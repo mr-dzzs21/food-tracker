@@ -34,7 +34,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used only to scan barcodes of food products. No photos are saved or sent.</string>
+	<string>The camera scans barcodes of food products. With AI photo it also takes a photo of your meal, which is only sent if you allow AI photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>With AI photo you can choose a photo of your meal. The app only gets the one photo you choose and sends it only if you allow AI photo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

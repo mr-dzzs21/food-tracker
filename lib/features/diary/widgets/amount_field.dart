@@ -14,12 +14,17 @@ class AmountField extends StatelessWidget {
     required this.isLiquid,
     this.onChanged,
     this.autofocus = false,
+    this.helperText,
   });
 
   final TextEditingController controller;
   final bool isLiquid;
   final ValueChanged<String>? onChanged;
   final bool autofocus;
+
+  /// A hint below the field (hidden while the error shows), e.g. the AI's
+  /// estimate on the KI-Foto review.
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +43,10 @@ class AmountField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: l10n.entryAmountLabel,
             suffixText: isLiquid ? 'ml' : 'g',
+            helperText: helperText,
+            // Long hints wrap instead of being cut off (large text).
+            helperMaxLines: 3,
+            errorMaxLines: 3,
             errorText: invalid ? l10n.amountInvalid : null,
           ),
         );

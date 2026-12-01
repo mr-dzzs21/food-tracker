@@ -1130,5 +1130,180 @@
   },
   "statsAverageNote": "Averages only count the days with entries.",
   "statsEmptyTitle": "No entries this week",
-  "statsEmptyText": "As soon as you log something, you'll see your week here."
+  "statsEmptyText": "As soon as you log something, you'll see your week here.",
+  "addFoodPhoto": "Photo",
+  "@addFoodPhoto": {
+    "description": "Button on the add-food page: recognise a meal from a photo (KI-Foto)"
+  },
+  "photoTitle": "AI photo",
+  "@photoTitle": {
+    "description": "Name of the feature that recognises food on a photo with an AI"
+  },
+  "photoChooseTitle": "Take a photo of your meal",
+  "photoChooseText": "The AI suggests what's on the plate and how much. You check everything before anything is logged.",
+  "photoSentNote": "Only the photo is sent – downscaled and without location data.",
+  "photoTakePhoto": "Take photo",
+  "photoPickPhoto": "Choose photo",
+  "@photoPickPhoto": {
+    "description": "Button: pick a photo from the photo library"
+  },
+  "photoTarget": "For: {meal} · {day}",
+  "@photoTarget": {
+    "description": "Where the recognised food will be logged, e.g. 'For: Dinner · Today, Nov 14'",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "photoDemoBadge": "Test AI",
+  "@photoDemoBadge": {
+    "description": "Label of the test recognizer (fixed example results, nothing is sent)"
+  },
+  "photoDemoNote": "Test AI: nothing is sent. The suggestions are always the same examples.",
+  "photoThumbnail": "Your photo",
+  "@photoThumbnail": {
+    "description": "Screen-reader label of the photo thumbnail"
+  },
+  "photoAnalysing": "The AI is looking at your photo …",
+  "photoUnavailableTitle": "AI photo isn't available in this version yet.",
+  "photoUnavailableText": "Search for your food in the list or scan the barcode.",
+  "photoFailureOffline": "You're offline. AI photo needs the internet.",
+  "photoFailureTimeout": "The analysis took too long. Try again in a moment.",
+  "photoFailureDailyLimit": "{count, plural, =1{You've already had 1 photo analysed today. You can continue tomorrow.} other{You've already had {count} photos analysed today. You can continue tomorrow.}}",
+  "@photoFailureDailyLimit": {
+    "description": "The daily limit of photos per user is reached",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoFailureBudget": "AI photo is no longer available this month.",
+  "@photoFailureBudget": {
+    "description": "The monthly budget of the app's AI costs is used up"
+  },
+  "photoFailureNotFood": "We couldn't spot any food in this photo. Try another photo.",
+  "photoFailureUnreadable": "We can't read this photo. Please use another one.",
+  "photoFailureServer": "Something went wrong with the analysis. Try again later.",
+  "photoFailureCameraDenied": "The app may not use the camera. You can allow it in your phone's settings.",
+  "photoFailurePhotosDenied": "The app may not open your photos. You can allow it in your phone's settings.",
+  "photoFailureNoCamera": "There's no camera here. Choose a photo instead.",
+  "photoAnotherPhoto": "Another photo",
+  "photoSearchInstead": "Search for food",
+  "@photoSearchInstead": {
+    "description": "Button: back to the normal search instead of the photo"
+  },
+  "photoReviewTitle": "Check the suggestions",
+  "photoReviewHint": "The AI estimates – check the amounts before you add them.",
+  "photoRecognizedAs": "Recognised: {name}",
+  "@photoRecognizedAs": {
+    "description": "What the AI saw, above the food it was matched to",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoConfidence": "{level, select, low{confidence low} medium{confidence medium} high{confidence high} other{}}",
+  "@photoConfidence": {
+    "description": "How sure the AI is about one suggestion; level = low/medium/high",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNoMatch": "No matching food found",
+  "photoChooseFood": "Choose food",
+  "photoChangeFood": "Choose another food",
+  "photoEstimateRange": "AI estimate: {range}",
+  "@photoEstimateRange": {
+    "description": "The range the AI estimated, e.g. 'AI estimate: 300–400 g'",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "photoRemoveRow": "Remove {name}",
+  "@photoRemoveRow": {
+    "description": "Tooltip of the remove button of one suggestion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAddRow": "Add food",
+  "@photoAddRow": {
+    "description": "Button: add a row for something the AI missed"
+  },
+  "photoTotal": "Total: {kcal}",
+  "@photoTotal": {
+    "description": "Sum of all rows, e.g. 'Total: 712 kcal'",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "photoFixRowsHint": "Choose a food and a valid amount for each row – or remove the row.",
+  "photoAddEntries": "{count, plural, =0{Nothing to add} =1{Add 1 entry} other{Add {count} entries}}",
+  "@photoAddEntries": {
+    "description": "Main button of the review screen",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoEntriesAdded": "{count, plural, =1{1 entry} other{{count} entries}} added to {meal}",
+  "@photoEntriesAdded": {
+    "description": "SnackBar after adding the reviewed suggestions. slot = breakfast/lunch/dinner/snacks for the built-in meals (German articles), otherwise 'other'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "photoRemainingToday": "{count, plural, =0{No AI photos left today} =1{1 AI photo left today} other{{count} AI photos left today}}",
+  "@photoRemainingToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoConsentTitle": "Allow AI photo?",
+  "photoConsentIntro": "With AI photo you take a picture of your meal, and an AI suggests what's on the plate and how much.",
+  "photoConsentWhatTitle": "What is sent",
+  "photoConsentWhatText": "Only the photo you take or choose – downscaled and without location data.",
+  "photoConsentWhoTitle": "To whom",
+  "photoConsentWhoText": "To this app's server and from there to Claude, the AI made by the company Anthropic. It recognises the food in the photo.",
+  "photoConsentNotTitle": "What is not sent",
+  "photoConsentNotText": "No diary entries, no goals and no account data – the app has no account.",
+  "photoConsentEstimateTitle": "Only estimates",
+  "photoConsentEstimateText": "The AI can be wrong. You check every suggestion before anything is logged.",
+  "photoConsentWithdrawTitle": "You can change your mind",
+  "photoConsentWithdrawText": "You can withdraw your permission any time in Profile under “AI photo allowed”.",
+  "photoConsentAllow": "Allow",
+  "photoConsentNotNow": "Not now",
+  "profilePhotoConsent": "AI photo allowed",
+  "@profilePhotoConsent": {
+    "description": "Switch in Profile: whether meal photos may be sent to the AI"
+  },
+  "profilePhotoConsentOn": "Photos go to Anthropic (Claude) to recognise the food.",
+  "profilePhotoConsentOff": "Off – no photos are sent.",
+  "profilePhotoConsentWithdrawn": "AI photo is off. No more photos will be sent.",
+  "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's server and to Claude (Anthropic) to recognise the food. Diary data is never sent."
 }

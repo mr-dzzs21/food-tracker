@@ -60,6 +60,17 @@ String formatAmount(
   return '${_number(amount, 1, locale)} $unit';
 }
 
+/// A range of amounts with one unit: `300–400 g`, `1.000–1.500 ml`.
+String formatAmountRange(
+  double min,
+  double max, {
+  required bool isLiquid,
+  required String locale,
+}) {
+  final unit = isLiquid ? 'ml' : 'g';
+  return '${_number(min, 1, locale)}–${_number(max, 1, locale)} $unit';
+}
+
 /// Parses a number the user typed in the language [locale] (`de`, `en`).
 /// Returns null for empty or invalid text.
 ///

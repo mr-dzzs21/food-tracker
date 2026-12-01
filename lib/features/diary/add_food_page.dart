@@ -15,13 +15,15 @@ import '../../core/widgets/status_view.dart';
 import '../../data/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
+import '../photo/meal_recognizer.dart';
 import '../products/product_repository.dart';
 import '../products/widgets/food_search_results.dart';
 import '../products/widgets/food_tile.dart';
 import 'day_label.dart';
 import 'diary_repository.dart';
 
-/// Adds food to one meal of one day: search, recents, favourites, own foods.
+/// Adds food to one meal of one day: search, recents, favourites, own foods
+/// – and KI-Foto, when this build has an AI.
 ///
 /// The search shows simple foods and foods on the device while the user
 /// types (FoodSearchResults), and the brand products of Open Food Facts below
@@ -134,6 +136,11 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     void openFood(Food food) =>
         unawaited(_open(Routes.food(food.id, day: day, mealId: mealId)));
 
+    // Without an AI in this build the "Foto" button is left out instead of
+    // leading to a "coming soon" page (a button that cannot work looks
+    // broken, and App Review rejects placeholder features).
+    final photoAvailable = ref.watch(mealRecognizerProvider).isAvailable;
+
     return Scaffold(
       appBar: PageHeader(
         title: slot == null
@@ -165,23 +172,35 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               0,
             ),
             child: _ActionButtons(
-              // The scanner and the form replace themselves with the
-              // product page and close this page after "Hinzufügen"
-              // (replaceInAddFlow), so nothing to wait for here.
-              scan: CtaButton(
-                onPressed: () =>
-                    unawaited(context.push(Routes.addFoodScan(day, mealId))),
-                icon: Icons.qr_code_scanner_rounded,
-                label: l10n.addFoodScan,
-              ),
-              createOwn: TonalButton(
-                large: true,
-                onPressed: () => unawaited(
-                  context.push(Routes.newFood(day: day, mealId: mealId)),
+              children: [
+                // The scanner and the form replace themselves with the
+                // product page and close this page after "Hinzufügen"
+                // (replaceInAddFlow), so nothing to wait for here.
+                CtaButton(
+                  onPressed: () =>
+                      unawaited(context.push(Routes.addFoodScan(day, mealId))),
+                  icon: Icons.qr_code_scanner_rounded,
+                  label: l10n.addFoodScan,
                 ),
-                icon: Icons.add_rounded,
-                label: l10n.addFoodCreateOwn,
-              ),
+                // KI-Foto closes with `true` after adding, like a product
+                // page.
+                if (photoAvailable)
+                  TonalButton(
+                    large: true,
+                    onPressed: () =>
+                        unawaited(_open(Routes.addFoodPhoto(day, mealId))),
+                    icon: Icons.photo_camera_rounded,
+                    label: l10n.addFoodPhoto,
+                  ),
+                TonalButton(
+                  large: true,
+                  onPressed: () => unawaited(
+                    context.push(Routes.newFood(day: day, mealId: mealId)),
+                  ),
+                  icon: Icons.add_rounded,
+                  label: l10n.addFoodCreateOwn,
+                ),
+              ],
             ),
           ),
           if (_filter.isEmpty)
@@ -313,42 +332,51 @@ class _FoodList extends StatelessWidget {
   }
 }
 
-/// "Scannen" and "Eigenes Lebensmittel" side by side, or below each other
-/// when there is not enough room (narrow screen or large text).
+/// "Scannen", "Foto" (if there) and "Eigenes Lebensmittel": side by side
+/// when there is room; on a phone the first two side by side and the last
+/// one below; all below each other with large text or a very narrow screen.
 class _ActionButtons extends StatelessWidget {
-  const _ActionButtons({required this.scan, required this.createOwn});
+  const _ActionButtons({required this.children});
 
-  final Widget scan;
-  final Widget createOwn;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (largeText || constraints.maxWidth < 340) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              scan,
-              const SizedBox(height: Spacing.s),
-              createOwn,
-            ],
-          );
+        final width = constraints.maxWidth;
+        if (largeText || width < 340) {
+          return _column(children);
         }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: scan),
-              const SizedBox(width: Spacing.s),
-              Expanded(child: createOwn),
-            ],
-          ),
-        );
+        if (children.length <= 2 || width >= 520) return _row(children);
+        return _column([_row(children.take(2).toList()), ...children.skip(2)]);
       },
     );
   }
+
+  static Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (index, child) in children.indexed) ...[
+        if (index > 0) const SizedBox(height: Spacing.s),
+        child,
+      ],
+    ],
+  );
+
+  /// Equal widths and equal heights (a label may wrap onto two lines).
+  static Widget _row(List<Widget> children) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, child) in children.indexed) ...[
+          if (index > 0) const SizedBox(width: Spacing.s),
+          Expanded(child: child),
+        ],
+      ],
+    ),
+  );
 }
 
 /// Replaces the current page of the add-food flow (the scanner or the

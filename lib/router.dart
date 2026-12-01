@@ -7,6 +7,8 @@ import 'core/widgets/app_nav_bar.dart';
 import 'features/diary/add_food_page.dart';
 import 'features/diary/today_page.dart';
 import 'features/goals/goal_page.dart';
+import 'features/photo/meal_photo_page.dart';
+import 'features/photo/photo_consent_page.dart';
 import 'features/products/food_form_page.dart';
 import 'features/products/product_page.dart';
 import 'features/profile/about_page.dart';
@@ -38,10 +40,17 @@ abstract final class Routes {
   static const myFoods = '/profile/my-foods';
   static const about = '/profile/about';
 
+  /// The KI-Foto consent page on its own (from the Profile switch).
+  static const photoConsent = '/profile/photo-consent';
+
   static String addFood(String day, int mealId) => '/today/add/$day/$mealId';
 
   static String addFoodScan(String day, int mealId) =>
       '${addFood(day, mealId)}/scan';
+
+  /// KI-Foto for this meal and day.
+  static String addFoodPhoto(String day, int mealId) =>
+      '${addFood(day, mealId)}/photo';
 
   static String search(String query) =>
       Uri(path: '/scan/search', queryParameters: {'q': query}).toString();
@@ -133,6 +142,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                           mealId: int.parse(state.pathParameters['mealId']!),
                         ),
                       ),
+                      GoRoute(
+                        path: 'photo',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (_, state) => MealPhotoPage(
+                          day: state.pathParameters['day']!,
+                          mealId: int.parse(state.pathParameters['mealId']!),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -176,6 +193,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const MyFoodsPage(),
                   ),
                   GoRoute(path: 'about', builder: (_, _) => const AboutPage()),
+                  GoRoute(
+                    path: 'photo-consent',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, _) => const PhotoConsentPage(),
+                  ),
                 ],
               ),
             ],

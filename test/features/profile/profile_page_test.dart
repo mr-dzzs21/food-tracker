@@ -1,5 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
+// `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
@@ -8,10 +10,13 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_page.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
+import 'package:food_tracker/features/photo/meal_recognizer.dart';
+import 'package:food_tracker/features/photo/photo_consent_page.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/photo_helpers.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -24,11 +29,19 @@ void main() {
   Future<void> openProfile(
     WidgetTester tester, {
     Locale locale = const Locale('de'),
+    List<Override> overrides = const [],
+    Map<String, int> intPreferences = const {},
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpFoodTrackerApp(tester, db: db, locale: locale);
+    await pumpFoodTrackerApp(
+      tester,
+      db: db,
+      locale: locale,
+      extraOverrides: overrides,
+      intPreferences: intPreferences,
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(AppNavBar),
@@ -244,5 +257,160 @@ void main() {
     await tester.tap(find.text('Abbrechen'));
     await tester.pumpAndSettle();
     expect(await db.select(db.userGoal).get(), hasLength(1));
+  });
+
+  group('KI-Foto switch', () {
+    final withAi = [mealAiModeProvider.overrideWithValue(MealAiMode.demo)];
+
+    Finder photoSwitch() => find.descendant(
+      of: find.ancestor(
+        of: find.text('KI-Foto erlaubt'),
+        matching: find.byType(CardRow),
+      ),
+      matching: find.byType(Switch),
+    );
+
+    bool switchValue(WidgetTester tester) =>
+        tester.widget<Switch>(photoSwitch()).value;
+
+    testWidgets('not there in a build without AI', (tester) async {
+      await openProfile(tester);
+      expect(find.text('KI-Foto erlaubt'), findsNothing);
+    });
+
+    testWidgets('switching on opens the consent page; "Erlauben" turns it on', (
+      tester,
+    ) async {
+      await openProfile(tester, overrides: withAi);
+      expect(switchValue(tester), isFalse);
+      expect(
+        find.text('Aus – es werden keine Fotos gesendet.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(photoSwitch());
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoConsentPage), findsOneWidget);
+      // Nothing is allowed before the user decides.
+      expect(
+        await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
+        isNull,
+      );
+
+      await tester.tap(find.text('Erlauben'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoConsentPage), findsNothing);
+      expect(switchValue(tester), isTrue);
+      expect(
+        find.text('Fotos gehen zur Erkennung an Anthropic (Claude).'),
+        findsOneWidget,
+      );
+      expect(
+        await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
+        1,
+      );
+    });
+
+    testWidgets('"Nicht jetzt" on the consent page leaves it off', (
+      tester,
+    ) async {
+      await openProfile(tester, overrides: withAi);
+      await tester.tap(find.text('KI-Foto erlaubt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nicht jetzt'));
+      await tester.pumpAndSettle();
+
+      expect(switchValue(tester), isFalse);
+      expect(
+        await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
+        isNull,
+      );
+    });
+
+    testWidgets('switching off withdraws at once, without a question', (
+      tester,
+    ) async {
+      await openProfile(
+        tester,
+        overrides: withAi,
+        intPreferences: photoConsentGiven,
+      );
+      expect(switchValue(tester), isTrue);
+
+      await tester.tap(photoSwitch());
+      await tester.pumpAndSettle();
+
+      expect(switchValue(tester), isFalse);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.text('KI-Foto ist aus. Es werden keine Fotos mehr gesendet.'),
+        findsOneWidget,
+      );
+      expect(
+        await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
+        isNull,
+      );
+    });
+
+    testWidgets('while the permission is given it can always be withdrawn, '
+        'also in a build without AI', (tester) async {
+      await openProfile(tester, intPreferences: photoConsentGiven);
+      expect(switchValue(tester), isTrue);
+      await tester.tap(find.text('KI-Foto erlaubt'));
+      await tester.pumpAndSettle();
+      expect(find.text('KI-Foto erlaubt'), findsNothing);
+    });
+
+    testWidgets('"Alle Daten löschen" takes the permission back, too', (
+      tester,
+    ) async {
+      await openProfile(
+        tester,
+        overrides: withAi,
+        intPreferences: photoConsentGiven,
+      );
+      await tester.tap(find.text('Alle Daten löschen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alles löschen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
+        isNull,
+      );
+      // The language follows the test device (English) after deleting.
+      final row = find.ancestor(
+        of: find.text('AI photo allowed'),
+        matching: find.byType(CardRow),
+      );
+      expect(
+        tester
+            .widget<Switch>(
+              find.descendant(of: row, matching: find.byType(Switch)),
+            )
+            .value,
+        isFalse,
+      );
+    });
+
+    testWidgets('screen readers read row and switch as one toggle', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await openProfile(tester, overrides: withAi);
+      expect(
+        tester.getSemantics(photoSwitch()),
+        matchesSemantics(
+          label: 'KI-Foto erlaubt\nAus – es werden keine Fotos gesendet.',
+          hasToggledState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
   });
 }

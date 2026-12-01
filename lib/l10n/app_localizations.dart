@@ -2041,6 +2041,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As soon as you log something, you\'ll see your week here.'**
   String get statsEmptyText;
+
+  /// Button on the add-food page: recognise a meal from a photo (KI-Foto)
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get addFoodPhoto;
+
+  /// Name of the feature that recognises food on a photo with an AI
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo'**
+  String get photoTitle;
+
+  /// No description provided for @photoChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of your meal'**
+  String get photoChooseTitle;
+
+  /// No description provided for @photoChooseText.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI suggests what\'s on the plate and how much. You check everything before anything is logged.'**
+  String get photoChooseText;
+
+  /// No description provided for @photoSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the photo is sent – downscaled and without location data.'**
+  String get photoSentNote;
+
+  /// No description provided for @photoTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get photoTakePhoto;
+
+  /// Button: pick a photo from the photo library
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get photoPickPhoto;
+
+  /// Where the recognised food will be logged, e.g. 'For: Dinner · Today, Nov 14'
+  ///
+  /// In en, this message translates to:
+  /// **'For: {meal} · {day}'**
+  String photoTarget(String meal, String day);
+
+  /// Label of the test recognizer (fixed example results, nothing is sent)
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI'**
+  String get photoDemoBadge;
+
+  /// No description provided for @photoDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: nothing is sent. The suggestions are always the same examples.'**
+  String get photoDemoNote;
+
+  /// Screen-reader label of the photo thumbnail
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get photoThumbnail;
+
+  /// No description provided for @photoAnalysing.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is looking at your photo …'**
+  String get photoAnalysing;
+
+  /// No description provided for @photoUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo isn\'t available in this version yet.'**
+  String get photoUnavailableTitle;
+
+  /// No description provided for @photoUnavailableText.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for your food in the list or scan the barcode.'**
+  String get photoUnavailableText;
+
+  /// No description provided for @photoFailureOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. AI photo needs the internet.'**
+  String get photoFailureOffline;
+
+  /// No description provided for @photoFailureTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The analysis took too long. Try again in a moment.'**
+  String get photoFailureTimeout;
+
+  /// The daily limit of photos per user is reached
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'ve already had 1 photo analysed today. You can continue tomorrow.} other{You\'ve already had {count} photos analysed today. You can continue tomorrow.}}'**
+  String photoFailureDailyLimit(int count);
+
+  /// The monthly budget of the app's AI costs is used up
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo is no longer available this month.'**
+  String get photoFailureBudget;
+
+  /// No description provided for @photoFailureNotFood.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t spot any food in this photo. Try another photo.'**
+  String get photoFailureNotFood;
+
+  /// No description provided for @photoFailureUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t read this photo. Please use another one.'**
+  String get photoFailureUnreadable;
+
+  /// No description provided for @photoFailureServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with the analysis. Try again later.'**
+  String get photoFailureServer;
+
+  /// No description provided for @photoFailureCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not use the camera. You can allow it in your phone\'s settings.'**
+  String get photoFailureCameraDenied;
+
+  /// No description provided for @photoFailurePhotosDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not open your photos. You can allow it in your phone\'s settings.'**
+  String get photoFailurePhotosDenied;
+
+  /// No description provided for @photoFailureNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no camera here. Choose a photo instead.'**
+  String get photoFailureNoCamera;
+
+  /// No description provided for @photoAnotherPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Another photo'**
+  String get photoAnotherPhoto;
+
+  /// Button: back to the normal search instead of the photo
+  ///
+  /// In en, this message translates to:
+  /// **'Search for food'**
+  String get photoSearchInstead;
+
+  /// No description provided for @photoReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the suggestions'**
+  String get photoReviewTitle;
+
+  /// No description provided for @photoReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI estimates – check the amounts before you add them.'**
+  String get photoReviewHint;
+
+  /// What the AI saw, above the food it was matched to
+  ///
+  /// In en, this message translates to:
+  /// **'Recognised: {name}'**
+  String photoRecognizedAs(String name);
+
+  /// How sure the AI is about one suggestion; level = low/medium/high
+  ///
+  /// In en, this message translates to:
+  /// **'{level, select, low{confidence low} medium{confidence medium} high{confidence high} other{}}'**
+  String photoConfidence(String level);
+
+  /// No description provided for @photoNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching food found'**
+  String get photoNoMatch;
+
+  /// No description provided for @photoChooseFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose food'**
+  String get photoChooseFood;
+
+  /// No description provided for @photoChangeFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another food'**
+  String get photoChangeFood;
+
+  /// The range the AI estimated, e.g. 'AI estimate: 300–400 g'
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimate: {range}'**
+  String photoEstimateRange(String range);
+
+  /// Tooltip of the remove button of one suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String photoRemoveRow(String name);
+
+  /// Button: add a row for something the AI missed
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get photoAddRow;
+
+  /// Sum of all rows, e.g. 'Total: 712 kcal'
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {kcal}'**
+  String photoTotal(String kcal);
+
+  /// No description provided for @photoFixRowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a food and a valid amount for each row – or remove the row.'**
+  String get photoFixRowsHint;
+
+  /// Main button of the review screen
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to add} =1{Add 1 entry} other{Add {count} entries}}'**
+  String photoAddEntries(int count);
+
+  /// SnackBar after adding the reviewed suggestions. slot = breakfast/lunch/dinner/snacks for the built-in meals (German articles), otherwise 'other'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}} added to {meal}'**
+  String photoEntriesAdded(int count, String slot, String meal);
+
+  /// No description provided for @photoRemainingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No AI photos left today} =1{1 AI photo left today} other{{count} AI photos left today}}'**
+  String photoRemainingToday(int count);
+
+  /// No description provided for @photoConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AI photo?'**
+  String get photoConsentTitle;
+
+  /// No description provided for @photoConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'With AI photo you take a picture of your meal, and an AI suggests what\'s on the plate and how much.'**
+  String get photoConsentIntro;
+
+  /// No description provided for @photoConsentWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent'**
+  String get photoConsentWhatTitle;
+
+  /// No description provided for @photoConsentWhatText.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the photo you take or choose – downscaled and without location data.'**
+  String get photoConsentWhatText;
+
+  /// No description provided for @photoConsentWhoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To whom'**
+  String get photoConsentWhoTitle;
+
+  /// No description provided for @photoConsentWhoText.
+  ///
+  /// In en, this message translates to:
+  /// **'To this app\'s server and from there to Claude, the AI made by the company Anthropic. It recognises the food in the photo.'**
+  String get photoConsentWhoText;
+
+  /// No description provided for @photoConsentNotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is not sent'**
+  String get photoConsentNotTitle;
+
+  /// No description provided for @photoConsentNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'No diary entries, no goals and no account data – the app has no account.'**
+  String get photoConsentNotText;
+
+  /// No description provided for @photoConsentEstimateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only estimates'**
+  String get photoConsentEstimateTitle;
+
+  /// No description provided for @photoConsentEstimateText.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI can be wrong. You check every suggestion before anything is logged.'**
+  String get photoConsentEstimateText;
+
+  /// No description provided for @photoConsentWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your mind'**
+  String get photoConsentWithdrawTitle;
+
+  /// No description provided for @photoConsentWithdrawText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw your permission any time in Profile under “AI photo allowed”.'**
+  String get photoConsentWithdrawText;
+
+  /// No description provided for @photoConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get photoConsentAllow;
+
+  /// No description provided for @photoConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get photoConsentNotNow;
+
+  /// Switch in Profile: whether meal photos may be sent to the AI
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo allowed'**
+  String get profilePhotoConsent;
+
+  /// No description provided for @profilePhotoConsentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos go to Anthropic (Claude) to recognise the food.'**
+  String get profilePhotoConsentOn;
+
+  /// No description provided for @profilePhotoConsentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off – no photos are sent.'**
+  String get profilePhotoConsentOff;
+
+  /// No description provided for @profilePhotoConsentWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo is off. No more photos will be sent.'**
+  String get profilePhotoConsentWithdrawn;
+
+  /// No description provided for @aboutPrivacyPhotoText.
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s server and to Claude (Anthropic) to recognise the food. Diary data is never sent.'**
+  String get aboutPrivacyPhotoText;
 }
 
 class _AppLocalizationsDelegate

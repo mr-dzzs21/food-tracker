@@ -82,11 +82,51 @@ class GoalCardDismissed extends AsyncNotifier<bool> {
 final goalCardDismissedProvider =
     AsyncNotifierProvider<GoalCardDismissed, bool>(GoalCardDismissed.new);
 
-/// Removes every stored setting (used by "Alle Daten löschen").
+/// Version of the KI-Foto consent text. Raise it when the text changes in a
+/// way people must agree to again (for example another AI company): then
+/// everyone sees the consent page once more before the next photo.
+const mealAiConsentVersion = 1;
+
+/// Whether the user allowed KI-Foto: meal photos may go to the app's server
+/// and to Anthropic's AI (Apple App Review 5.1.2(i) asks for this before any
+/// personal data goes to a third-party AI). Default: not allowed.
+///
+/// Stored as the version of the text the user agreed to, see
+/// [mealAiConsentVersion].
+class MealAiConsent extends AsyncNotifier<bool> {
+  static const _key = 'meal_ai_consent_version';
+
+  @override
+  Future<bool> build() async {
+    final version = await ref.read(sharedPreferencesProvider).getInt(_key);
+    return (version ?? 0) >= mealAiConsentVersion;
+  }
+
+  Future<void> allow() async {
+    state = const AsyncData(true);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setInt(_key, mealAiConsentVersion);
+  }
+
+  /// Takes the permission back: no photo is sent any more.
+  Future<void> withdraw() async {
+    state = const AsyncData(false);
+    await ref.read(sharedPreferencesProvider).remove(_key);
+  }
+}
+
+final mealAiConsentProvider = AsyncNotifierProvider<MealAiConsent, bool>(
+  MealAiConsent.new,
+);
+
+/// Removes every stored setting (used by "Alle Daten löschen"), also the
+/// KI-Foto permission.
 Future<void> clearAllSettings(WidgetRef ref) async {
   await ref.read(sharedPreferencesProvider).clear();
   ref
     ..invalidate(themeModeProvider)
     ..invalidate(localeProvider)
-    ..invalidate(goalCardDismissedProvider);
+    ..invalidate(goalCardDismissedProvider)
+    ..invalidate(mealAiConsentProvider);
 }

@@ -1195,4 +1195,262 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsEmptyText =>
       'As soon as you log something, you\'ll see your week here.';
+
+  @override
+  String get addFoodPhoto => 'Photo';
+
+  @override
+  String get photoTitle => 'AI photo';
+
+  @override
+  String get photoChooseTitle => 'Take a photo of your meal';
+
+  @override
+  String get photoChooseText =>
+      'The AI suggests what\'s on the plate and how much. You check everything before anything is logged.';
+
+  @override
+  String get photoSentNote =>
+      'Only the photo is sent – downscaled and without location data.';
+
+  @override
+  String get photoTakePhoto => 'Take photo';
+
+  @override
+  String get photoPickPhoto => 'Choose photo';
+
+  @override
+  String photoTarget(String meal, String day) {
+    return 'For: $meal · $day';
+  }
+
+  @override
+  String get photoDemoBadge => 'Test AI';
+
+  @override
+  String get photoDemoNote =>
+      'Test AI: nothing is sent. The suggestions are always the same examples.';
+
+  @override
+  String get photoThumbnail => 'Your photo';
+
+  @override
+  String get photoAnalysing => 'The AI is looking at your photo …';
+
+  @override
+  String get photoUnavailableTitle =>
+      'AI photo isn\'t available in this version yet.';
+
+  @override
+  String get photoUnavailableText =>
+      'Search for your food in the list or scan the barcode.';
+
+  @override
+  String get photoFailureOffline =>
+      'You\'re offline. AI photo needs the internet.';
+
+  @override
+  String get photoFailureTimeout =>
+      'The analysis took too long. Try again in a moment.';
+
+  @override
+  String photoFailureDailyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'ve already had $count photos analysed today. You can continue tomorrow.',
+      one: 'You\'ve already had 1 photo analysed today. You can continue tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoFailureBudget =>
+      'AI photo is no longer available this month.';
+
+  @override
+  String get photoFailureNotFood =>
+      'We couldn\'t spot any food in this photo. Try another photo.';
+
+  @override
+  String get photoFailureUnreadable =>
+      'We can\'t read this photo. Please use another one.';
+
+  @override
+  String get photoFailureServer =>
+      'Something went wrong with the analysis. Try again later.';
+
+  @override
+  String get photoFailureCameraDenied =>
+      'The app may not use the camera. You can allow it in your phone\'s settings.';
+
+  @override
+  String get photoFailurePhotosDenied =>
+      'The app may not open your photos. You can allow it in your phone\'s settings.';
+
+  @override
+  String get photoFailureNoCamera =>
+      'There\'s no camera here. Choose a photo instead.';
+
+  @override
+  String get photoAnotherPhoto => 'Another photo';
+
+  @override
+  String get photoSearchInstead => 'Search for food';
+
+  @override
+  String get photoReviewTitle => 'Check the suggestions';
+
+  @override
+  String get photoReviewHint =>
+      'The AI estimates – check the amounts before you add them.';
+
+  @override
+  String photoRecognizedAs(String name) {
+    return 'Recognised: $name';
+  }
+
+  @override
+  String photoConfidence(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'confidence low',
+      'medium': 'confidence medium',
+      'high': 'confidence high',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get photoNoMatch => 'No matching food found';
+
+  @override
+  String get photoChooseFood => 'Choose food';
+
+  @override
+  String get photoChangeFood => 'Choose another food';
+
+  @override
+  String photoEstimateRange(String range) {
+    return 'AI estimate: $range';
+  }
+
+  @override
+  String photoRemoveRow(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get photoAddRow => 'Add food';
+
+  @override
+  String photoTotal(String kcal) {
+    return 'Total: $kcal';
+  }
+
+  @override
+  String get photoFixRowsHint =>
+      'Choose a food and a valid amount for each row – or remove the row.';
+
+  @override
+  String photoAddEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count entries',
+      one: 'Add 1 entry',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoEntriesAdded(int count, String slot, String meal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0 added to $meal';
+  }
+
+  @override
+  String photoRemainingToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count AI photos left today',
+      one: '1 AI photo left today',
+      zero: 'No AI photos left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoConsentTitle => 'Allow AI photo?';
+
+  @override
+  String get photoConsentIntro =>
+      'With AI photo you take a picture of your meal, and an AI suggests what\'s on the plate and how much.';
+
+  @override
+  String get photoConsentWhatTitle => 'What is sent';
+
+  @override
+  String get photoConsentWhatText =>
+      'Only the photo you take or choose – downscaled and without location data.';
+
+  @override
+  String get photoConsentWhoTitle => 'To whom';
+
+  @override
+  String get photoConsentWhoText =>
+      'To this app\'s server and from there to Claude, the AI made by the company Anthropic. It recognises the food in the photo.';
+
+  @override
+  String get photoConsentNotTitle => 'What is not sent';
+
+  @override
+  String get photoConsentNotText =>
+      'No diary entries, no goals and no account data – the app has no account.';
+
+  @override
+  String get photoConsentEstimateTitle => 'Only estimates';
+
+  @override
+  String get photoConsentEstimateText =>
+      'The AI can be wrong. You check every suggestion before anything is logged.';
+
+  @override
+  String get photoConsentWithdrawTitle => 'You can change your mind';
+
+  @override
+  String get photoConsentWithdrawText =>
+      'You can withdraw your permission any time in Profile under “AI photo allowed”.';
+
+  @override
+  String get photoConsentAllow => 'Allow';
+
+  @override
+  String get photoConsentNotNow => 'Not now';
+
+  @override
+  String get profilePhotoConsent => 'AI photo allowed';
+
+  @override
+  String get profilePhotoConsentOn =>
+      'Photos go to Anthropic (Claude) to recognise the food.';
+
+  @override
+  String get profilePhotoConsentOff => 'Off – no photos are sent.';
+
+  @override
+  String get profilePhotoConsentWithdrawn =>
+      'AI photo is off. No more photos will be sent.';
+
+  @override
+  String get aboutPrivacyPhotoText =>
+      'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s server and to Claude (Anthropic) to recognise the food. Diary data is never sent.';
 }

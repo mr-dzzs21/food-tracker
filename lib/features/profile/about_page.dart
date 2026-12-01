@@ -11,6 +11,7 @@ import '../../core/widgets/eating_disorder_help.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/page_header.dart';
 import '../../l10n/app_localizations.dart';
+import '../photo/meal_recognizer.dart';
 import '../products/basic_foods.dart';
 
 /// About the app: version, licences, data source, disclaimers, help.
@@ -112,7 +113,14 @@ class AboutPage extends ConsumerWidget {
           ),
           _Section(
             title: l10n.aboutPrivacyTitle,
-            children: [Text(l10n.aboutPrivacyText)],
+            children: [
+              Text(l10n.aboutPrivacyText),
+              // Only builds with an AI can send meal photos.
+              if (ref.watch(mealRecognizerProvider).isAvailable) ...[
+                const SizedBox(height: Spacing.s),
+                Text(l10n.aboutPrivacyPhotoText),
+              ],
+            ],
           ),
           _Section(
             title: l10n.helpEdTitle,

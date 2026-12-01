@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,11 +20,17 @@ void main() {
   Future<void> openAbout(
     WidgetTester tester, {
     Locale locale = const Locale('de'),
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpFoodTrackerApp(tester, db: db, locale: locale);
+    await pumpFoodTrackerApp(
+      tester,
+      db: db,
+      locale: locale,
+      extraOverrides: overrides,
+    );
     ProviderScope.containerOf(tester.element(find.byType(FoodTrackerApp)))
         .read(routerProvider)
         .go(Routes.about);
@@ -73,6 +82,24 @@ void main() {
     );
     expect(find.text('0221 892031 anrufen'), findsOneWidget);
     expect(find.text('Webseite: essstoerungen.bioeg.de'), findsOneWidget);
+    // A build without AI sends no photos, so it does not mention them.
+    expect(find.textContaining('KI-Foto'), findsNothing);
+  });
+
+  testWidgets('a build with KI-Foto says where the photos go', (tester) async {
+    await openAbout(
+      tester,
+      overrides: [mealAiModeProvider.overrideWithValue(MealAiMode.demo)],
+    );
+    expect(
+      find.text(
+        'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – '
+        'verkleinert und ohne Ortsdaten – an den Server der App und an Claude '
+        '(Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie '
+        'gesendet.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('"Open-Source-Lizenzen" opens the licence page', (tester) async {

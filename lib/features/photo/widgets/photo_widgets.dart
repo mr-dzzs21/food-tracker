@@ -1,0 +1,108 @@
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../l10n/app_localizations.dart';
+
+/// The user's meal photo as a rounded square.
+class MealPhotoThumbnail extends StatelessWidget {
+  const MealPhotoThumbnail({super.key, required this.photo, this.size = 96});
+
+  /// The prepared JPEG.
+  final Uint8List photo;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.input),
+      child: Image.memory(
+        photo,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        // Decode only as big as shown, not the whole photo.
+        cacheWidth: pixels,
+        semanticLabel: AppLocalizations.of(context).photoThumbnail,
+        gaplessPlayback: true,
+        // A photo that cannot be shown is no reason to stop: an empty tile.
+        errorBuilder: (_, _, _) => ColoredBox(
+          color: colors.surfaceAlt,
+          child: SizedBox.square(dimension: size),
+        ),
+      ),
+    );
+  }
+}
+
+/// The small "Test-KI" pill: the suggestions come from the test AI, not
+/// from a real one.
+class TestAiBadge extends StatelessWidget {
+  const TestAiBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.ratingMediumBg,
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.m,
+          vertical: Spacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.science_rounded, size: 16, color: colors.ratingMedium),
+            const SizedBox(width: Spacing.xs),
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context).photoDemoBadge,
+                style: Theme.of(context).textTheme.labelMedium!
+                    .copyWith(color: colors.ratingMedium),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A tinted hint with an icon, e.g. "Die KI schätzt – prüf die Mengen …".
+class PhotoNote extends StatelessWidget {
+  const PhotoNote({super.key, required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return AppCard(
+      color: colors.tonal,
+      padding: const EdgeInsets.all(Spacing.m),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: Icon(icon, color: colors.onTonal)),
+          const SizedBox(width: Spacing.s),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(color: colors.onTonal),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

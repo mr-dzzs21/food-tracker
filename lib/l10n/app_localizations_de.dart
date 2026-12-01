@@ -1223,4 +1223,270 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get statsEmptyText =>
       'Sobald du etwas einträgst, siehst du hier deine Woche.';
+
+  @override
+  String get addFoodPhoto => 'Foto';
+
+  @override
+  String get photoTitle => 'KI-Foto';
+
+  @override
+  String get photoChooseTitle => 'Fotografier dein Essen';
+
+  @override
+  String get photoChooseText =>
+      'Die KI schlägt vor, was auf dem Teller ist und wie viel. Du prüfst alles, bevor etwas eingetragen wird.';
+
+  @override
+  String get photoSentNote =>
+      'Gesendet wird nur das Foto – verkleinert und ohne Ortsdaten.';
+
+  @override
+  String get photoTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get photoPickPhoto => 'Foto auswählen';
+
+  @override
+  String photoTarget(String meal, String day) {
+    return 'Für: $meal · $day';
+  }
+
+  @override
+  String get photoDemoBadge => 'Test-KI';
+
+  @override
+  String get photoDemoNote =>
+      'Test-KI: Es wird nichts gesendet. Die Vorschläge sind immer dieselben Beispiele.';
+
+  @override
+  String get photoThumbnail => 'Dein Foto';
+
+  @override
+  String get photoAnalysing => 'Die KI schaut sich dein Foto an …';
+
+  @override
+  String get photoUnavailableTitle =>
+      'KI-Foto gibt es in dieser Version noch nicht.';
+
+  @override
+  String get photoUnavailableText =>
+      'Such dein Essen einfach in der Liste oder scanne den Barcode.';
+
+  @override
+  String get photoFailureOffline =>
+      'Du bist offline. Für KI-Foto brauchst du Internet.';
+
+  @override
+  String get photoFailureTimeout =>
+      'Die Auswertung hat zu lange gedauert. Versuch es gleich noch mal.';
+
+  @override
+  String photoFailureDailyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Du hast heute schon $count Fotos auswerten lassen. Morgen geht\'s weiter.',
+      one:
+          'Du hast heute schon 1 Foto auswerten lassen. Morgen geht\'s weiter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoFailureBudget =>
+      'KI-Foto ist diesen Monat nicht mehr verfügbar.';
+
+  @override
+  String get photoFailureNotFood =>
+      'Auf diesem Foto haben wir kein Essen erkannt. Versuch es mit einem anderen Foto.';
+
+  @override
+  String get photoFailureUnreadable =>
+      'Dieses Foto können wir nicht lesen. Nimm bitte ein anderes.';
+
+  @override
+  String get photoFailureServer =>
+      'Bei der Auswertung ist etwas schiefgelaufen. Versuch es später noch mal.';
+
+  @override
+  String get photoFailureCameraDenied =>
+      'Die App darf die Kamera nicht benutzen. Du kannst das in den Einstellungen deines Telefons erlauben.';
+
+  @override
+  String get photoFailurePhotosDenied =>
+      'Die App darf deine Fotos nicht öffnen. Du kannst das in den Einstellungen deines Telefons erlauben.';
+
+  @override
+  String get photoFailureNoCamera =>
+      'Hier gibt es keine Kamera. Wähl stattdessen ein Foto aus.';
+
+  @override
+  String get photoAnotherPhoto => 'Anderes Foto';
+
+  @override
+  String get photoSearchInstead => 'Lebensmittel suchen';
+
+  @override
+  String get photoReviewTitle => 'Vorschläge prüfen';
+
+  @override
+  String get photoReviewHint =>
+      'Die KI schätzt – prüf die Mengen, bevor du hinzufügst.';
+
+  @override
+  String photoRecognizedAs(String name) {
+    return 'Erkannt: $name';
+  }
+
+  @override
+  String photoConfidence(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Sicherheit niedrig',
+      'medium': 'Sicherheit mittel',
+      'high': 'Sicherheit hoch',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get photoNoMatch => 'Kein passendes Lebensmittel gefunden';
+
+  @override
+  String get photoChooseFood => 'Lebensmittel wählen';
+
+  @override
+  String get photoChangeFood => 'Anderes Lebensmittel wählen';
+
+  @override
+  String photoEstimateRange(String range) {
+    return 'KI-Schätzung: $range';
+  }
+
+  @override
+  String photoRemoveRow(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String get photoAddRow => 'Lebensmittel hinzufügen';
+
+  @override
+  String photoTotal(String kcal) {
+    return 'Zusammen: $kcal';
+  }
+
+  @override
+  String get photoFixRowsHint =>
+      'Wähl für jede Zeile ein Lebensmittel und eine gültige Menge – oder entferne die Zeile.';
+
+  @override
+  String photoAddEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge hinzufügen',
+      one: '1 Eintrag hinzufügen',
+      zero: 'Nichts hinzuzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoEntriesAdded(int count, String slot, String meal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    String _temp1 = intl.Intl.selectLogic(slot, {
+      'breakfast': 'zum Frühstück',
+      'lunch': 'zum Mittagessen',
+      'dinner': 'zum Abendessen',
+      'snacks': 'zu den Snacks',
+      'other': 'zu $meal',
+    });
+    return '$_temp0 $_temp1 hinzugefügt';
+  }
+
+  @override
+  String photoRemainingToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Heute noch $count KI-Fotos übrig',
+      one: 'Heute noch 1 KI-Foto übrig',
+      zero: 'Heute keine KI-Fotos mehr übrig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoConsentTitle => 'KI-Foto erlauben?';
+
+  @override
+  String get photoConsentIntro =>
+      'Mit KI-Foto fotografierst du dein Essen, und eine KI schlägt vor, was und wie viel auf dem Teller ist.';
+
+  @override
+  String get photoConsentWhatTitle => 'Was gesendet wird';
+
+  @override
+  String get photoConsentWhatText =>
+      'Nur das Foto, das du aufnimmst oder auswählst – verkleinert und ohne Ortsdaten.';
+
+  @override
+  String get photoConsentWhoTitle => 'An wen';
+
+  @override
+  String get photoConsentWhoText =>
+      'An den Server dieser App und von dort an Claude, die KI des Unternehmens Anthropic. Sie erkennt das Essen auf dem Foto.';
+
+  @override
+  String get photoConsentNotTitle => 'Was nicht gesendet wird';
+
+  @override
+  String get photoConsentNotText =>
+      'Keine Einträge aus deinem Tagebuch, keine Ziele und keine Konto-Daten – die App hat kein Konto.';
+
+  @override
+  String get photoConsentEstimateTitle => 'Nur Schätzungen';
+
+  @override
+  String get photoConsentEstimateText =>
+      'Die KI kann sich irren. Du prüfst jeden Vorschlag, bevor etwas eingetragen wird.';
+
+  @override
+  String get photoConsentWithdrawTitle => 'Jederzeit widerrufbar';
+
+  @override
+  String get photoConsentWithdrawText =>
+      'Du kannst die Erlaubnis jederzeit im Profil unter „KI-Foto erlaubt“ zurücknehmen.';
+
+  @override
+  String get photoConsentAllow => 'Erlauben';
+
+  @override
+  String get photoConsentNotNow => 'Nicht jetzt';
+
+  @override
+  String get profilePhotoConsent => 'KI-Foto erlaubt';
+
+  @override
+  String get profilePhotoConsentOn =>
+      'Fotos gehen zur Erkennung an Anthropic (Claude).';
+
+  @override
+  String get profilePhotoConsentOff => 'Aus – es werden keine Fotos gesendet.';
+
+  @override
+  String get profilePhotoConsentWithdrawn =>
+      'KI-Foto ist aus. Es werden keine Fotos mehr gesendet.';
+
+  @override
+  String get aboutPrivacyPhotoText =>
+      'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den Server der App und an Claude (Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet.';
 }

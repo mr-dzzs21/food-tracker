@@ -94,6 +94,7 @@ Future<void> pumpFoodTrackerApp(
   List<BasicFood> basicFoods = const [],
   List<SimpleFood> simpleFoods = const [],
   List<Override> extraOverrides = const [],
+  Map<String, int> intPreferences = const {},
 }) async {
   final overrides = testOverrides(
     db: db,
@@ -109,6 +110,10 @@ Future<void> pumpFoodTrackerApp(
   await preferences.setString('locale', locale.languageCode);
   if (themeMode != null) {
     await preferences.setString('theme_mode', themeMode.name);
+  }
+  // Other stored settings, e.g. the KI-Foto permission.
+  for (final MapEntry(:key, :value) in intPreferences.entries) {
+    await preferences.setInt(key, value);
   }
   await tester.pumpWidget(
     ProviderScope(

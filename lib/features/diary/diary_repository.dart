@@ -118,39 +118,71 @@ class DiaryRepository {
   }) {
     _checkAmount(amount);
     _checkDay(day);
+    return _db.transaction(
+      () => _insertEntry(food, amount, day, mealSlotId, _clock.now()),
+    );
+  }
+
+  /// Logs several foods in meal [mealSlotId] on [day] at once (the KI-Foto
+  /// review) and returns the new ids in the same order. All or nothing: if
+  /// one amount is wrong, no entry is added.
+  Future<List<int>> addEntries({
+    required List<({Food food, double amount})> items,
+    required String day,
+    required int mealSlotId,
+  }) {
+    for (final item in items) {
+      _checkAmount(item.amount);
+    }
+    _checkDay(day);
     return _db.transaction(() async {
       final now = _clock.now();
-      final id = await _db
-          .into(_db.diaryEntries)
-          .insert(
-            DiaryEntriesCompanion.insert(
-              day: day,
-              mealSlotId: mealSlotId,
-              foodId: Value(food.id),
-              name: food.name,
-              brand: Value(food.brand),
-              amount: amount,
-              isLiquid: Value(food.isLiquid),
-              servingLabel: Value(food.servingLabel),
-              kcal: Value(food.kcal),
-              fat: Value(food.fat),
-              saturatedFat: Value(food.saturatedFat),
-              carbs: Value(food.carbs),
-              sugars: Value(food.sugars),
-              fibre: Value(food.fibre),
-              protein: Value(food.protein),
-              salt: Value(food.salt),
-              createdAt: now,
-            ),
-          );
-      // Written here (not via ProductRepository.markUsed) so the entry and
-      // the "last used" time are saved together in one transaction, and the
-      // diary does not need the Open Food Facts client.
-      await (_db.update(_db.foods)..where((f) => f.id.equals(food.id))).write(
-        FoodsCompanion(lastUsedAt: Value(now)),
-      );
-      return id;
+      return [
+        for (final item in items)
+          await _insertEntry(item.food, item.amount, day, mealSlotId, now),
+      ];
     });
+  }
+
+  /// Inserts one entry and sets the food's "last used" time. Call it inside
+  /// a transaction.
+  Future<int> _insertEntry(
+    Food food,
+    double amount,
+    String day,
+    int mealSlotId,
+    DateTime now,
+  ) async {
+    final id = await _db
+        .into(_db.diaryEntries)
+        .insert(
+          DiaryEntriesCompanion.insert(
+            day: day,
+            mealSlotId: mealSlotId,
+            foodId: Value(food.id),
+            name: food.name,
+            brand: Value(food.brand),
+            amount: amount,
+            isLiquid: Value(food.isLiquid),
+            servingLabel: Value(food.servingLabel),
+            kcal: Value(food.kcal),
+            fat: Value(food.fat),
+            saturatedFat: Value(food.saturatedFat),
+            carbs: Value(food.carbs),
+            sugars: Value(food.sugars),
+            fibre: Value(food.fibre),
+            protein: Value(food.protein),
+            salt: Value(food.salt),
+            createdAt: now,
+          ),
+        );
+    // Written here (not via ProductRepository.markUsed) so the entry and the
+    // "last used" time are saved together in one transaction, and the diary
+    // does not need the Open Food Facts client.
+    await (_db.update(_db.foods)..where((f) => f.id.equals(food.id))).write(
+      FoodsCompanion(lastUsedAt: Value(now)),
+    );
+    return id;
   }
 
   /// Changes the amount and the meal of an entry. The copied values stay.

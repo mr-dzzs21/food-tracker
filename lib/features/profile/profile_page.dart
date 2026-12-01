@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
 import '../goals/goals_repository.dart';
+import '../photo/meal_recognizer.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
 import '../stats/stats_providers.dart';
@@ -31,6 +32,9 @@ class ProfilePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
     final language = _LanguageChoice.of(ref.watch(localeProvider).value);
+    final photoAllowed = ref.watch(mealAiConsentProvider).value ?? false;
+    final showPhotoConsent =
+        ref.watch(mealRecognizerProvider).isAvailable || photoAllowed;
 
     final colors = context.appColors;
     final palettes = colors.mealPalettes;
@@ -73,6 +77,13 @@ class ProfilePage extends ConsumerWidget {
                 subtitle: language.label(l10n),
                 onTap: () => _chooseLanguage(context, ref, language),
               ),
+              // Only in builds with an AI – and always while the permission
+              // is given, so it can be taken back at any time.
+              if (showPhotoConsent)
+                _PhotoConsentRow(
+                  allowed: photoAllowed,
+                  leading: icon(Icons.photo_camera_rounded, palettes[0]),
+                ),
             ],
           ),
           SectionHeader(l10n.profileInfoTitle),
@@ -198,6 +209,49 @@ enum _LanguageChoice {
     german => l10n.languageGerman,
     english => l10n.languageEnglish,
   };
+}
+
+/// "KI-Foto erlaubt" with a switch. Switching on opens the consent page
+/// (the user should read what is sent first); switching off takes the
+/// permission back at once – as easy as giving it.
+class _PhotoConsentRow extends ConsumerWidget {
+  const _PhotoConsentRow({required this.allowed, required this.leading});
+
+  final bool allowed;
+  final Widget leading;
+
+  Future<void> _set(BuildContext context, WidgetRef ref, bool allow) async {
+    if (allow) {
+      await context.push<bool>(Routes.photoConsent);
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final withdrawn = AppLocalizations.of(context).profilePhotoConsentWithdrawn;
+    await ref.read(mealAiConsentProvider.notifier).withdraw();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(withdrawn)));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    // Row and switch are one control for screen readers.
+    return MergeSemantics(
+      child: CardRow(
+        leading: leading,
+        title: l10n.profilePhotoConsent,
+        subtitle: allowed
+            ? l10n.profilePhotoConsentOn
+            : l10n.profilePhotoConsentOff,
+        trailing: Switch.adaptive(
+          value: allowed,
+          onChanged: (value) => _set(context, ref, value),
+        ),
+        onTap: () => _set(context, ref, !allowed),
+      ),
+    );
+  }
 }
 
 /// A [CardGroup] with the page's side padding.

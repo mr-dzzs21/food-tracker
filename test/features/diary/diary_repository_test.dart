@@ -137,6 +137,43 @@ void main() {
     });
   });
 
+  group('addEntries (KI-Foto)', () {
+    test('adds several foods to one meal and day in order, all marked as '
+        'used', () async {
+      final oats = await insertFood();
+      final juice = await insertFood(name: 'Orangensaft', isLiquid: true);
+      final dinner = slot('dinner').id;
+
+      final ids = await repo.addEntries(
+        items: [(food: oats, amount: 60), (food: juice, amount: 200)],
+        day: '2026-11-13',
+        mealSlotId: dinner,
+      );
+
+      final entries = await repo.watchDay('2026-11-13').first;
+      expect(entries.map((e) => e.entry.id), ids);
+      expect(entries.map((e) => (e.entry.name, e.entry.amount, e.slot.id)), [
+        ('Haferflocken', 60.0, dinner),
+        ('Orangensaft', 200.0, dinner),
+      ]);
+      final foods = await db.select(db.foods).get();
+      expect(foods.every((f) => f.lastUsedAt == testNow), isTrue);
+    });
+
+    test('all or nothing: one wrong amount adds no entry', () async {
+      final oats = await insertFood();
+      expect(
+        () => repo.addEntries(
+          items: [(food: oats, amount: 60), (food: oats, amount: 0)],
+          day: day,
+          mealSlotId: slot('lunch').id,
+        ),
+        throwsArgumentError,
+      );
+      expect(await db.select(db.diaryEntries).get(), isEmpty);
+    });
+  });
+
   group('snapshot', () {
     test('the entry keeps its values when the food changes', () async {
       final food = await insertFood(name: 'Müsli', kcal: 380);
