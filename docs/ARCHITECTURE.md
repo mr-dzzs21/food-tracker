@@ -14,6 +14,7 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 | Texts | gen-l10n, ARB files for German (du) and English | |
 | Product data | own thin client for Open Food Facts on `package:http` | small, readable, easy to fake in tests |
 | Barcode scanning | mobile_scanner | camera runs only while the Scan tab is visible |
+| Meal photo (AI) | image_picker + `image` | system camera/photo picker; the photo is re-encoded without metadata (GPS) before it is sent – see [KI-FOTO.md](KI-FOTO.md) |
 
 ## Layers and folders
 
@@ -76,3 +77,12 @@ timeouts/network errors and pauses all requests to a server (search or product A
 - `integration_test/app_screenshots_test.dart` runs the real app on a simulator and saves screenshots.
 - CI (`.github/workflows/ci.yaml`) checks generated code, formatting, `flutter analyze`, all tests and an
   Android build on every push.
+
+## AI meal photo (KI-Foto)
+
+`features/photo/` talks to "some AI" only through `MealRecognizer` (`mealRecognizerProvider`). A normal build
+has none (`NotConfiguredMealRecognizer`: the "Foto" button is hidden); `--dart-define=MEAL_AI=demo` uses a test
+AI with fixed answers. The real one (phase 3) will call the app's own server, which holds the API key. The
+AI only suggests names and amounts; the review screen matches them to simple/BLS foods and the user confirms
+before anything is logged. Consent is stored with a version in the settings. Details and the server contract:
+[KI-FOTO.md](KI-FOTO.md).

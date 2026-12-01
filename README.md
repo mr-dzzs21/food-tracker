@@ -33,12 +33,17 @@ calculator. No account, no ads, no tracking.
 - **Goals:** estimate your daily need (Mifflin-St Jeor × activity level) or enter a goal yourself. The
   calculator never suggests less than max(1,200 kcal, your basal metabolic rate).
 - **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
+- **AI meal photo (in development):** take a photo of your meal and an AI suggests what and how much is on
+  the plate; you check every suggestion before anything is logged. Only after explicit consent, the photo is
+  sent without location data. Today only a test AI exists (`--dart-define=MEAL_AI=demo`); see
+  [docs/KI-FOTO.md](docs/KI-FOTO.md) (German).
 
 ## Privacy
 
 Everything you enter stays in a database on your device. The app has no account, no analytics, no ads and
 no tracking. The only network requests are product look-ups and searches at Open Food Facts, sent with the
-app name and version. Deleting all data is one button in the profile.
+app name and version – and, in a future version and only if you allow it, the AI meal photo (downscaled, no
+location data, no diary data). Deleting all data is one button in the profile.
 
 ## Health note
 
@@ -111,6 +116,7 @@ lib/
     scan/       scanner, text search page
     goals/      calculator, goal screen, reference intakes
     stats/      week statistics
+    photo/      AI meal photo: consent, photo without metadata, recognizer seam, review
     profile/    profile, settings, meals, about
   l10n/                              German + English texts (ARB files)
 assets/data/                         bundled food lists (see their README)
@@ -129,7 +135,8 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A German beginner tour of th
 - [ ] Fill in the Open Food Facts API usage form and decide on a contact for the User-Agent.
 - [ ] Final app name (check it is free), app icon, splash screen.
 - [ ] Localised iOS camera permission text (German `InfoPlist.strings`).
-- [ ] Privacy policy page; App Store privacy label / Play data-safety form.
+- [ ] Privacy policy page; App Store privacy label / Play data-safety form (with the AI meal photo, once its
+      server exists – see [docs/KI-FOTO.md](docs/KI-FOTO.md)).
 - [ ] Re-check the helpline number.
 
 ## Contributing

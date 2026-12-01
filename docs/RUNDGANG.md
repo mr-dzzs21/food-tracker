@@ -8,7 +8,7 @@ Fang mit dem Abschnitt an, der dich gerade interessiert.
 | Ordner | Was drin ist |
 |---|---|
 | `lib/` | der ganze App-Code |
-| `lib/features/` | ein Ordner pro Funktion: `diary` (Tagebuch), `products` (Produkte und Suche), `scan`, `goals` (Ziel), `stats` (Statistik), `profile` |
+| `lib/features/` | ein Ordner pro Funktion: `diary` (Tagebuch), `products` (Produkte und Suche), `scan`, `goals` (Ziel), `stats` (Statistik), `photo` (KI-Foto, siehe [KI-FOTO.md](KI-FOTO.md)), `profile` |
 | `lib/core/` | Dinge, die überall gebraucht werden: Farben und Abstände (`theme/`), Zahlenformat (`format.dart`), Datum (`clock.dart`), gemeinsame Bausteine (`widgets/`) |
 | `lib/data/` | die Datenbank (`database.dart`) und kleine Einstellungen |
 | `lib/l10n/` | alle Texte auf Deutsch (`app_de.arb`) und Englisch (`app_en.arb`) |
