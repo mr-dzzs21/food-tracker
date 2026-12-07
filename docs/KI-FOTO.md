@@ -1,19 +1,41 @@
 # KI-Foto
 
 Mit KI-Foto fotografiert man sein Essen. Eine KI schlägt vor, was auf dem Teller ist und wie viel. Der Nutzer
-prüft und ändert alles, erst dann wird etwas eingetragen. Die Nährwerte kommen immer aus den Listen der App
-(einfache Lebensmittel, BLS), die KI schätzt nur *was* und *wie viel*.
+prüft und ändert alles, erst dann wird etwas eingetragen.
+
+Woher die Nährwerte kommen („Beides“, entschieden am 01.12.2026):
+- **Einzelne Lebensmittel** (Pommes frites, Gewürzgurke, Wasser …) sucht die App in ihren eigenen Listen
+  (erst einfache Lebensmittel, dann BLS) und nimmt deren geprüfte Werte.
+- **Gerichte**, die keine Liste kennt (z. B. „Chicken-Burger“), kommen als ein Eintrag mit den Nährwerten, die
+  die KI schätzt, deutlich markiert als **„KI-Schätzung“**. Kennt die einfache Liste das Gericht, nimmt die App
+  deren Werte; auf dem Prüf-Bildschirm kann man dann zur KI-Schätzung wechseln („KI-Schätzung verwenden“).
+- Zeigt ein Foto mehrere Teller, zählt die KI **alles** auf dem Foto (man fotografiert sein eigenes Essen).
 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 | App-Seite mit **Test-KI**: Foto-Knopf, Einwilligung, Foto ohne Metadaten, Ergebnis prüfen und eintragen | fertig |
 | 2 | Modell-Test mit ca. 20 eigenen Fotos (Genauigkeit, echte Kosten) | offen |
-| 3 | Server (Cloudflare Worker) mit API-Schlüssel, App Attest / Play Integrity, Limits, Budget | offen |
+| 3 | Server (Cloudflare Worker, Ordner `server/`) mit API-Schlüssel, Limits, Budget + App-Anbindung | gebaut und getestet, noch nicht online (Konten fehlen); App Attest / Play Integrity offen |
 | 4 | Datenschutzerklärung, Store-Angaben, Release | offen |
 
 Entscheidungen: Modell **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **5 Fotos pro Nutzer und Tag**,
-**20 € Budget pro Monat**. Limit und Budget prüft in Phase 3 der Server; die App zeigt schon jetzt die passenden
-Meldungen.
+**20 € Budget pro Monat**. Limit und Budget prüft der Server (`server/`, Anleitung in `server/README.md`); die
+App zeigt die passenden Meldungen.
+
+## Mit dem echten Server bauen
+
+Sobald der Server läuft (Schritte in `server/README.md`), kennt man seine Adresse, z. B.
+`https://food-tracker-meal-ai.<name>.workers.dev`:
+
+```bash
+flutter build ios --release \
+  --dart-define=MEAL_AI=server \
+  --dart-define=MEAL_AI_URL=https://food-tracker-meal-ai.<name>.workers.dev
+# optional, wenn auf dem Server APP_KEY gesetzt ist:
+#   --dart-define=MEAL_AI_KEY=<derselbe Wert>
+```
+
+Ohne gültige `https://`-Adresse hat die App keine KI und zeigt keinen Foto-Knopf.
 
 ## Ausprobieren (Test-KI)
 
@@ -49,8 +71,10 @@ Alles in `lib/features/photo/`:
 Route: `/today/add/:day/:mealId/photo` (`Routes.addFoodPhoto`). Tag und Mahlzeit kommen von der
 Hinzufügen-Seite. Nach dem Eintragen geht es zurück zu „Heute“ mit SnackBar.
 
-Phase 3 braucht nur eine neue Klasse `ServerMealRecognizer extends MealRecognizer` (HTTP wie unten) und eine
-Zeile in `mealRecognizerProvider` (z. B. `MEAL_AI=server`). Die Bildschirme bleiben, wie sie sind.
+Der echte Weg ist `server_meal_recognizer.dart` (`ServerMealRecognizer`, HTTP wie unten), gewählt mit
+`MEAL_AI=server` in `mealRecognizerProvider`. Die Install-ID (zufällige UUID) erzeugt `MealAiInstallId` beim
+ersten KI-Foto. KI-Schätzungen werden als Lebensmittel mit `FoodSource.aiEstimate` gespeichert; die Bewertung
+(Ampel) zeigt für sie keine Ampel, weil es nur Schätzungen sind.
 
 ## Datenschutz
 
@@ -104,7 +128,8 @@ Accept-Language: de                 ← Sprache der Namen (de oder en)
 X-App-Version: 0.2.0+3
 X-Platform: ios | android
 X-Install-Id: <zufällige UUID, beim ersten KI-Foto erzeugt, nur lokal gespeichert>
-X-Attestation: <Apple App Attest Assertion bzw. Play-Integrity-Token>   ← Platzhalter, Details in Phase 3
+X-App-Key: <optional, nur wenn auf dem Server APP_KEY gesetzt ist>
+X-Attestation: <Apple App Attest Assertion bzw. Play-Integrity-Token>   ← Platzhalter, noch nicht gebaut
 ```
 
 Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen des Tageslimits und wird bei
@@ -122,7 +147,9 @@ Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen
       "min_grams": 300,
       "max_grams": 400,
       "confidence": "medium",
-      "is_liquid": false
+      "is_liquid": false,
+      "kind": "dish",
+      "per_100": { "kcal": 160, "protein": 7.5, "carbs": 18, "sugar": 3, "fat": 6, "salt": 0.9 }
     }
   ],
   "remaining_today": 4
@@ -132,7 +159,11 @@ Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen
 - `name`: kurz und allgemein, in der Sprache aus `Accept-Language` („Parmesan“, nicht „Parmigiano Reggiano DOP
   gerieben“), damit die App ihn in ihren Listen findet.
 - `grams`, `min_grams`, `max_grams`: Zahlen, bei Getränken ml. `confidence`: `low` | `medium` | `high`.
-- `items` leer → die App zeigt „kein Essen erkannt“. Besser: Server antwortet dann mit 422 `not_food`.
+- `kind`: `food` (ein einzelnes Lebensmittel oder Getränk, auch Beilagen wie Pommes) oder `dish` (ein
+  zusammengesetztes Gericht, das man als eins einträgt: Burger, Pizza, Lasagne, Döner).
+- `per_100`: Schätzung der KI pro 100 g (bei Getränken 100 ml): kcal, Eiweiß, Kohlenhydrate, Zucker, Fett,
+  Salz. Immer dabei; die App nutzt sie nur, wenn ihre Listen nichts Passendes haben (siehe oben).
+- Kein Essen auf dem Foto → 422 `not_food` (nie eine leere Liste).
 
 ### Fehler
 
@@ -146,6 +177,7 @@ Body immer: `{"error": {"code": "<code>", "message": "<für Logs>"}}`. Die App e
 | 413 | `too_large` | „Dieses Foto können wir nicht lesen …“ |
 | 422 | `not_food` oder `refused` (Claude lehnt ab) | „Auf diesem Foto haben wir kein Essen erkannt …“ |
 | 429 | `daily_limit` (+ `"limit": 5`) | „Du hast heute schon 5 Fotos auswerten lassen. Morgen geht's weiter.“ |
+| 429 | `ip_limit` (zu viele Fotos aus einem Netz, Standard 30 am Tag) | wie `daily_limit` |
 | 503 | `unavailable` (Anthropic überlastet) | „Bei der Auswertung ist etwas schiefgelaufen …“ + Nochmal versuchen |
 | 504 | `upstream_timeout` | „Die Auswertung hat zu lange gedauert …“ + Nochmal versuchen |
 | sonst 5xx | `server_error` | wie 503 |
@@ -170,14 +202,20 @@ Fehlgeschlagene Anfragen zählen **nicht** zum Tageslimit.
 - `stop_reason` prüfen, bevor man den Inhalt liest: `"refusal"` → 422 `refused`; `"max_tokens"` → 5xx.
 - `output_config.effort` im Modell-Test (Phase 2) messen, mit `low` anfangen (Standard bei Sonnet 5.5 ist
   `high`, das kostet mehr Denk-Token). `max_tokens` großzügig setzen (Denken zählt mit).
-- Optional: serverseitiger Fallback bei Ablehnung (`fallbacks: "default"`, Beta-Header
-  `server-side-fallback-2026-07-01`) – bei Essensfotos kaum nötig.
+- Serverseitiger Fallback bei Ablehnung ist eingebaut (`fallbacks: "default"`, Beta-Header
+  `server-side-fallback-2026-07-01`): lehnen Claudes Sicherheitsfilter ein Foto ab, versucht Anthropic es im
+  selben Aufruf mit dem empfohlenen Ersatzmodell. Bei Essensfotos kommt das praktisch nie vor.
+- Denken: Bei Sonnet 5.5 lässt sich Denken nicht einfach abschalten. Der Server lässt es adaptiv (kurz, mit
+  `effort: low`); `THINKING=between_tools` in `server/wrangler.jsonc` schaltet es ganz ab.
+- Umgesetzt in `server/src/claude.ts` (Anweisung, Schema, Prüfung der Antwort) und `server/src/index.ts`.
 - Die Anweisung (System-Prompt) bleibt immer gleich, damit Prompt-Caching greifen kann.
 - Der Server **speichert keine Fotos** und loggt nur Zähler (Install-ID gehasht, Datum, Kosten). Im
   Anthropic-Konto zusätzlich ein Ausgabenlimit setzen.
 
-Kosten (Preise 11/2026: 2 $ / 10 $ pro Million Token Ein-/Ausgabe): etwa 0,8–1,8 Cent pro Foto, also grob
-1.100–2.500 Fotos für 20 €. Genaue Werte erst nach dem Modell-Test.
+Kosten (Preise 11/2026: 2 $ / 10 $ pro Million Token Ein-/Ausgabe): ein Foto mit 1024 px sind gut 1.000
+Eingabe-Token, mit Anweisung etwa 1.500; die Antwort mit kurzem Denken einige hundert Token. Das ergibt etwa
+0,8–1,8 Cent pro Foto, also grob 1.100–2.500 Fotos für 20 €. Die echten Kosten stehen nach jedem Foto im Log
+des Servers (`cost_usd`), und der Server zählt sie gegen das Monatsbudget.
 
 ## Noch offen
 

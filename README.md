@@ -35,8 +35,9 @@ calculator. No account, no ads, no tracking.
 - **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
 - **AI meal photo (in development):** take a photo of your meal and an AI suggests what and how much is on
   the plate; you check every suggestion before anything is logged. Only after explicit consent, the photo is
-  sent without location data. Today only a test AI exists (`--dart-define=MEAL_AI=demo`); see
-  [docs/KI-FOTO.md](docs/KI-FOTO.md) (German).
+  sent without location data. Try it without costs with a test AI (`--dart-define=MEAL_AI=demo`); the real
+  AI runs through a small server in [`server/`](server/README.md) that keeps the API key, which is not online
+  yet. See [docs/KI-FOTO.md](docs/KI-FOTO.md) (German).
 
 ## Privacy
 
@@ -121,6 +122,7 @@ lib/
   l10n/                              German + English texts (ARB files)
 assets/data/                         bundled food lists (see their README)
 tool/                                scripts that build the bundled food lists
+server/                              KI-Foto server (Cloudflare Worker, TypeScript) – see its README
 test/                                unit and widget tests (mirrors lib/)
 integration_test/                    screenshot run on a simulator or device
 ```
@@ -136,7 +138,8 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A German beginner tour of th
 - [ ] Final app name (check it is free), app icon, splash screen.
 - [ ] Localised iOS camera permission text (German `InfoPlist.strings`).
 - [ ] Privacy policy page; App Store privacy label / Play data-safety form (with the AI meal photo, once its
-      server exists – see [docs/KI-FOTO.md](docs/KI-FOTO.md)).
+      server is online – see [docs/KI-FOTO.md](docs/KI-FOTO.md)).
+- [ ] KI-Foto: App Attest / Play Integrity on the server instead of the optional `APP_KEY`.
 - [ ] Re-check the helpline number.
 
 ## Contributing
