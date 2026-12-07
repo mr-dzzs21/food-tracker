@@ -13,7 +13,7 @@
     "types": "wrangler types"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.13.0"
+    "@anthropic-ai/sdk": "1.17.0"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.9.1",
