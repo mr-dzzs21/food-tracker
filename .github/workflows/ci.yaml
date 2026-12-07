@@ -1,5 +1,5 @@
 # Checks every push and pull request: generated code up to date, formatting,
-# lints, tests, and that the Android app builds.
+# lints, tests, that the Android app builds, and the KI-Foto server (server/).
 name: CI
 
 on:
@@ -59,3 +59,21 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter build apk --debug
+
+  server:
+    name: KI-Foto server (typecheck, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

@@ -1,0 +1,32 @@
+// The Cloudflare Worker that answers KI-Foto requests (see README.md).
+// Secrets (ANTHROPIC_API_KEY, optional APP_KEY) are NOT here: they are set
+// with `npx wrangler secret put …` and never written into a file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "food-tracker-meal-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": {
+    // Workers Logs: the console.log lines (status, time, tokens – never the
+    // photo or the answer) are kept a few days in the Cloudflare dashboard.
+    "enabled": true
+  },
+  "vars": {
+    // How much the model thinks: "low" (start), "medium" or "high".
+    "EFFORT": "low",
+    // "adaptive" (the model may think briefly) or "between_tools" (no
+    // thinking at all). See README.md.
+    "THINKING": "adaptive",
+    // Photos per installation and day (day in Europe/Berlin).
+    "DAILY_LIMIT_PER_INSTALL": "5",
+    // Photos per IP address and day, against apps that change their id.
+    "DAILY_LIMIT_PER_IP": "30",
+    // All photos of all users together may cost at most this much per
+    // month (in US dollars, what Anthropic bills; 21 $ ≈ 20 €).
+    "MONTHLY_BUDGET_USD": "21"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITS", "class_name": "UsageLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UsageLimiter"] }]
+}
