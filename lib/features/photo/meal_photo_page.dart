@@ -156,7 +156,8 @@ class _MealPhotoPageState extends ConsumerState<MealPhotoPage> {
   }
 
   /// Matches every suggestion to a food of the app's lists (simple foods
-  /// first, then the BLS), so the values come from checked data.
+  /// first, then the BLS for single foods), so the values come from checked
+  /// data where possible – otherwise the AI's estimate.
   static List<PhotoSuggestion> _match(
     List<RecognizedFood> items,
     String language,
@@ -167,7 +168,7 @@ class _MealPhotoPageState extends ConsumerState<MealPhotoPage> {
       (
         food: item,
         match: matchRecognizedFood(
-          item.name,
+          item,
           languageCode: language,
           simpleFoods: simpleFoods,
           basicFoods: basicFoods,

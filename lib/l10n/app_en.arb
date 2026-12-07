@@ -1163,7 +1163,7 @@
   "@photoDemoBadge": {
     "description": "Label of the test recognizer (fixed example results, nothing is sent)"
   },
-  "photoDemoNote": "Test AI: nothing is sent. The suggestions are always the same examples.",
+  "photoDemoNote": "Test AI: nothing is sent. It does not look at your photo and always shows the same example.",
   "photoThumbnail": "Your photo",
   "@photoThumbnail": {
     "description": "Screen-reader label of the photo thumbnail"
@@ -1305,5 +1305,19 @@
   "profilePhotoConsentOn": "Photos go to Anthropic (Claude) to recognise the food.",
   "profilePhotoConsentOff": "Off – no photos are sent.",
   "profilePhotoConsentWithdrawn": "AI photo is off. No more photos will be sent.",
-  "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's server and to Claude (Anthropic) to recognise the food. Diary data is never sent."
+  "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's server and to Claude (Anthropic) to recognise the food. Diary data is never sent.",
+  "photoDemoReviewNote": "Test AI: it does not look at your photo and always shows the same example.",
+  "@photoDemoReviewNote": {
+    "description": "Review screen of the test AI: makes clear the suggestions do not come from the photo"
+  },
+  "aiEstimateLabel": "AI estimate",
+  "@aiEstimateLabel": {
+    "description": "Marks a food whose nutrition values the AI estimated from a photo (not checked data)"
+  },
+  "photoUseAiEstimate": "Use AI estimate",
+  "@photoUseAiEstimate": {
+    "description": "Button in a review row: log the AI's own estimate instead of the matched food"
+  },
+  "productAiEstimateNote": "The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.",
+  "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated."
 }

@@ -400,6 +400,7 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     final fromOff = food.source == FoodSource.openFoodFacts && barcode != null;
     final fromBls = food.source.isFromBls;
     final fromOffAverage = food.source == FoodSource.offAverage;
+    final isEstimate = food.source == FoodSource.aiEstimate;
     final canAdd = amount != null && slot != null && !_adding;
 
     return Scaffold(
@@ -521,6 +522,14 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
                     label: Text(l10n.blsOpenWebsite),
                   ),
                   const SizedBox(height: Spacing.s),
+                ],
+                // Estimated by the AI from a photo (KI-Foto): say so.
+                if (isEstimate) ...[
+                  Text(
+                    l10n.productAiEstimateNote,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: Spacing.m),
                 ],
                 // Typical values from Open Food Facts products (ODbL): name
                 // the source and how many products they come from.
@@ -696,6 +705,9 @@ class _ProductHeader extends ConsumerWidget {
                 // Basic and simple foods have no brand: say what the values
                 // are.
                 if (food.source.isBundled) _InfoChip(l10n.productAverageChip),
+                // Values the AI estimated from a photo, not checked data.
+                if (food.source == FoodSource.aiEstimate)
+                  _InfoChip(l10n.aiEstimateLabel),
               ],
             ),
           ),

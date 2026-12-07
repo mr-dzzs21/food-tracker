@@ -29,14 +29,21 @@ enum FoodSource {
   /// ("skyr-natur"). It gets its own row – not the row of the BLS food with
   /// the same values – because name, portion and drink/food can differ
   /// ("Kefir" vs. "Kefir fettarm, mind. 1,5 % …").
-  simpleBls;
+  simpleBls,
+
+  /// A dish (or food) from a KI-Foto that no list of the app knows, with the
+  /// AI's own estimate of the nutrients ("KI-Schätzung"). Not checked data:
+  /// the product page says so and there is no traffic light. Its
+  /// `externalId` is the lower-case name, so a second photo of the same
+  /// dish updates the row instead of adding another one.
+  aiEstimate;
 
   /// Values from a list bundled with the app (BLS or Open Food Facts
   /// averages) instead of a package: averages for a kind of food, without a
   /// brand.
   bool get isBundled => switch (this) {
     bls || offAverage || simpleBls => true,
-    openFoodFacts || user => false,
+    openFoodFacts || user || aiEstimate => false,
   };
 
   /// Values from the BLS: the product page has to name it (CC BY 4.0).

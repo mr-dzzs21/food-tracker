@@ -78,30 +78,89 @@ class TestAiBadge extends StatelessWidget {
 
 /// A tinted hint with an icon, e.g. "Die KI schätzt – prüf die Mengen …".
 class PhotoNote extends StatelessWidget {
-  const PhotoNote({super.key, required this.icon, required this.text});
+  const PhotoNote({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.warning = false,
+  });
 
   final IconData icon;
   final String text;
 
+  /// Amber instead of the calm tint: something the user must not miss.
+  final bool warning;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final background = warning ? colors.ratingMediumBg : colors.tonal;
+    final iconColor = warning ? colors.ratingMedium : colors.onTonal;
+    final textColor = warning ? colors.ink : colors.onTonal;
     return AppCard(
-      color: colors.tonal,
+      color: background,
       padding: const EdgeInsets.all(Spacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Icon(icon, color: colors.onTonal)),
+          ExcludeSemantics(child: Icon(icon, color: iconColor)),
           const SizedBox(width: Spacing.s),
           Expanded(
             child: Text(
               text,
               style: Theme.of(context).textTheme.bodyMedium!
-                  .copyWith(color: colors.onTonal),
+                  .copyWith(color: textColor),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The review screen of the test AI says plainly that the suggestions have
+/// nothing to do with the photo (the small "Test-KI" pill was missed in a
+/// test: a burger photo got "Spaghetti" and the AI looked broken).
+class TestAiNote extends StatelessWidget {
+  const TestAiNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => PhotoNote(
+    icon: Icons.science_rounded,
+    text: AppLocalizations.of(context).photoDemoReviewNote,
+    warning: true,
+  );
+}
+
+/// The small "KI-Schätzung" pill: the values of this food are the AI's
+/// estimate, not checked data.
+class AiEstimatePill extends StatelessWidget {
+  const AiEstimatePill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.ratingMediumBg,
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.s, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.auto_awesome_rounded, size: 14, color: colors.ink),
+            const SizedBox(width: Spacing.xs),
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context).aiEstimateLabel,
+                style: Theme.of(context).textTheme.labelMedium!
+                    .copyWith(color: colors.ink),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

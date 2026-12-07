@@ -464,8 +464,44 @@ class ProductRepository {
     return _upsertBundledFood(food.source, food.externalId, data);
   }
 
-  /// Inserts or updates the food bundled with the app that is stored as
-  /// ([source], [externalId]); favourite and recents stay as they are.
+  /// Stores a dish (or food) of a KI-Foto that no list of the app knows,
+  /// with the AI's estimate of the nutrients per 100 g (or 100 ml) – see
+  /// [FoodSource.aiEstimate] – and returns its id.
+  ///
+  /// One row per name (ignoring case and spaces): a later photo of the same
+  /// dish updates the values instead of adding a second "Chickenburger" to
+  /// "Zuletzt". Diary entries keep their own copy, so past days stay as they
+  /// were.
+  Future<int> saveAiEstimateFood({
+    required String name,
+    required bool isLiquid,
+    required Nutrients nutrients,
+  }) {
+    final cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final data = FoodsCompanion(
+      source: const Value(FoodSource.aiEstimate),
+      externalId: Value(cleanName.toLowerCase()),
+      name: Value(cleanName),
+      isLiquid: Value(isLiquid),
+      kcal: Value(nutrients.kcal),
+      fat: Value(nutrients.fat),
+      saturatedFat: Value(nutrients.saturatedFat),
+      carbs: Value(nutrients.carbs),
+      sugars: Value(nutrients.sugars),
+      fibre: Value(nutrients.fibre),
+      protein: Value(nutrients.protein),
+      salt: Value(nutrients.salt),
+    );
+    return _upsertBundledFood(
+      FoodSource.aiEstimate,
+      cleanName.toLowerCase(),
+      data,
+    );
+  }
+
+  /// Inserts or updates the food stored as ([source], [externalId]) – a
+  /// food bundled with the app or an AI estimate; favourite and recents stay
+  /// as they are.
   Future<int> _upsertBundledFood(
     FoodSource source,
     String externalId,

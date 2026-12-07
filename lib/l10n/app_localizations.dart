@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoDemoNote.
   ///
   /// In en, this message translates to:
-  /// **'Test AI: nothing is sent. The suggestions are always the same examples.'**
+  /// **'Test AI: nothing is sent. It does not look at your photo and always shows the same example.'**
   String get photoDemoNote;
 
   /// Screen-reader label of the photo thumbnail
@@ -2401,6 +2401,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s server and to Claude (Anthropic) to recognise the food. Diary data is never sent.'**
   String get aboutPrivacyPhotoText;
+
+  /// Review screen of the test AI: makes clear the suggestions do not come from the photo
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: it does not look at your photo and always shows the same example.'**
+  String get photoDemoReviewNote;
+
+  /// Marks a food whose nutrition values the AI estimated from a photo (not checked data)
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimate'**
+  String get aiEstimateLabel;
+
+  /// Button in a review row: log the AI's own estimate instead of the matched food
+  ///
+  /// In en, this message translates to:
+  /// **'Use AI estimate'**
+  String get photoUseAiEstimate;
+
+  /// No description provided for @productAiEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.'**
+  String get productAiEstimateNote;
+
+  /// No description provided for @ratingAiEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimates get no traffic-light rating – the values are only estimated.'**
+  String get ratingAiEstimate;
 }
 
 class _AppLocalizationsDelegate

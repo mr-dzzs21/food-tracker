@@ -6,6 +6,7 @@ import '../../../core/widgets/card_list.dart';
 import '../../../core/widgets/icon_square.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../food_source.dart';
 
 /// One stored food in a list (recents, favourites, own foods): name, brand
 /// and kcal per 100 g/ml – a [CardRow], so put several of them into a
@@ -22,6 +23,7 @@ class FoodTile extends StatelessWidget {
     required this.isLiquid,
     required this.onTap,
     this.isFavourite = false,
+    this.isEstimate = false,
     this.trailing,
   });
 
@@ -38,6 +40,7 @@ class FoodTile extends StatelessWidget {
          kcal: food.kcal,
          isLiquid: food.isLiquid,
          isFavourite: food.isFavourite,
+         isEstimate: food.source == FoodSource.aiEstimate,
          onTap: onTap,
          trailing: trailing,
        );
@@ -51,6 +54,9 @@ class FoodTile extends StatelessWidget {
   final bool isLiquid;
 
   final bool isFavourite;
+
+  /// The values are the AI's estimate from a photo: says "KI-Schätzung".
+  final bool isEstimate;
   final VoidCallback onTap;
 
   /// Replaces the chevron (or star), e.g. with a "more" menu button.
@@ -59,7 +65,7 @@ class FoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final brand = this.brand;
+    final brand = isEstimate ? l10n.aiEstimateLabel : this.brand;
     final details = kcalPer100Text(kcal, isLiquid: isLiquid, l10n: l10n);
     final colors = context.appColors;
     return CardRow(

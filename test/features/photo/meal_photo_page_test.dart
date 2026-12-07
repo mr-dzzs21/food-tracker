@@ -452,6 +452,107 @@ void main() {
       expect((added.name, added.amount), ('Skyr natur', 150.0));
     });
 
+    testWidgets('a dish no list knows: logged with the AI estimate, marked '
+        '"KI-Schätzung"', (tester) async {
+      recognizer.result = const MealRecognition(
+        items: [
+          RecognizedFood(
+            name: 'Chicken-Burger',
+            grams: 220,
+            minGrams: 180,
+            maxGrams: 260,
+            kind: RecognizedKind.dish,
+            per100: Nutrients(
+              kcal: 245,
+              protein: 13,
+              carbs: 22,
+              sugars: 4,
+              fat: 11,
+              salt: 1.1,
+            ),
+          ),
+          RecognizedFood(
+            name: 'Wasser',
+            grams: 300,
+            minGrams: 250,
+            maxGrams: 350,
+            isLiquid: true,
+            per100: Nutrients(kcal: 0),
+          ),
+        ],
+      );
+      await openAddFood(tester, mealId: dinnerId, consent: true);
+      await openPhoto(tester);
+      await takePhoto(tester);
+
+      expect(
+        find.text('Erkannt: Chicken-Burger · Sicherheit mittel'),
+        findsOneWidget,
+      );
+      expect(find.text('Chicken-Burger'), findsOneWidget);
+      // Exactly one row is an estimate: the water comes from the list.
+      expect(find.text('KI-Schätzung'), findsOneWidget);
+      expect(find.text('245 kcal · pro 100 g'), findsOneWidget);
+      expect(find.text('539 kcal'), findsOneWidget); // 220 g × 245 / 100
+      // It already is the estimate, so no button to switch to it.
+      expect(find.text('KI-Schätzung verwenden'), findsNothing);
+      expect(find.text('Anderes Lebensmittel wählen'), findsNWidgets(2));
+
+      await tester.tap(find.text('2 Einträge hinzufügen'));
+      await tester.pumpAndSettle();
+
+      final added = await entries();
+      expect(added.map((e) => (e.name, e.amount, e.kcal)), [
+        ('Chicken-Burger', 220.0, 245.0),
+        ('Wasser', 300.0, 0.0),
+      ]);
+      expect(added.first.saturatedFat, isNull); // not estimated: unknown
+      final burger = (await db.select(db.foods).get()).firstWhere(
+        (f) => f.name == 'Chicken-Burger',
+      );
+      expect(burger.source, FoodSource.aiEstimate);
+      expect(burger.externalId, 'chicken-burger');
+      expect(burger.protein, 13);
+    });
+
+    testWidgets('a list match can be swapped for the AI estimate', (
+      tester,
+    ) async {
+      recognizer.result = const MealRecognition(
+        items: [
+          RecognizedFood(
+            name: 'Spaghetti Bolognese',
+            grams: 400,
+            minGrams: 350,
+            maxGrams: 450,
+            kind: RecognizedKind.dish,
+            per100: Nutrients(kcal: 180, protein: 8),
+          ),
+        ],
+      );
+      await openAddFood(tester, consent: true);
+      await openPhoto(tester);
+      await takePhoto(tester);
+
+      // Checked values from the simple list come first.
+      expect(find.text('156 kcal · pro 100 g'), findsOneWidget);
+      expect(find.text('KI-Schätzung'), findsNothing);
+      await tester.tap(find.text('KI-Schätzung verwenden'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('KI-Schätzung'), findsOneWidget);
+      expect(find.text('180 kcal · pro 100 g'), findsOneWidget);
+      expect(find.text('KI-Schätzung verwenden'), findsNothing);
+      await tester.tap(find.byType(CtaButton));
+      await tester.pumpAndSettle();
+      final added = (await entries()).single;
+      expect((added.name, added.kcal), ('Spaghetti Bolognese', 180.0));
+      expect(
+        (await db.select(db.foods).get()).single.source,
+        FoodSource.aiEstimate,
+      );
+    });
+
     testWidgets('"Lebensmittel hinzufügen" adds a row with the food\'s '
         'portion; an invalid amount blocks the button', (tester) async {
       await openAddFood(tester, consent: true);
@@ -717,8 +818,8 @@ void main() {
     expect(find.text('Test-KI'), findsOneWidget);
     expect(
       find.text(
-        'Test-KI: Es wird nichts gesendet. Die Vorschläge sind immer dieselben '
-        'Beispiele.',
+        'Test-KI: Es wird nichts gesendet. Sie schaut dein Foto nicht an und '
+        'zeigt immer dasselbe Beispiel.',
       ),
       findsOneWidget,
     );
@@ -732,10 +833,55 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
     expect(find.text('Vorschläge prüfen'), findsOneWidget);
-    expect(find.text('Test-KI'), findsOneWidget);
+    // Plainly, at the top: the test AI does not look at the photo (the
+    // owner's burger photo got "Spaghetti" and the small pill was missed).
+    expect(
+      find.text(
+        'Test-KI: Sie schaut dein Foto nicht an und zeigt immer dasselbe '
+        'Beispiel.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Spaghetti Bolognese'), findsOneWidget);
     expect(find.text('Parmesan mind. 30 % Fett i. Tr.'), findsOneWidget);
     expect(find.text('Wasser'), findsOneWidget);
+    // The example dish no list knows: logged with the AI's estimate.
+    expect(find.text('Bruschetta'), findsOneWidget);
+    expect(find.text('KI-Schätzung'), findsOneWidget);
+    expect(find.text('190 kcal · pro 100 g'), findsOneWidget);
+    expect(find.text('4 Einträge hinzufügen'), findsOneWidget);
+    expect(
+      tester.widget<CtaButton>(find.byType(CtaButton)).onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('English: the test AI says it does not look at the photo', (
+    tester,
+  ) async {
+    await openAddFood(
+      tester,
+      ai: false,
+      consent: true,
+      locale: const Locale('en'),
+      overrides: [
+        mealAiModeProvider.overrideWithValue(MealAiMode.demo),
+        mealPhotoPickerProvider.overrideWithValue(picker),
+      ],
+    );
+    await tester.tap(inAddFood('Photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take photo'));
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Test AI: it does not look at your photo and always shows the same '
+        'example.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('AI estimate'), findsOneWidget);
   });
 
   testWidgets('phone size at text scale 2.0: consent, photo buttons and '

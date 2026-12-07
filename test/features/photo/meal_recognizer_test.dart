@@ -17,8 +17,8 @@ void main() {
       expect(mealAiModeFrom(''), MealAiMode.off); // no define at all
       expect(mealAiModeFrom('Demo'), MealAiMode.off);
       expect(mealAiModeFrom(' demo'), MealAiMode.off);
-      expect(mealAiModeFrom('server'), MealAiMode.off);
       expect(mealAiModeFrom('true'), MealAiMode.off);
+      // MEAL_AI=server: see server_meal_recognizer_test.dart.
     });
 
     test('a normal build (no define) has no AI: nothing to show, nothing '
@@ -68,6 +68,7 @@ void main() {
       final items = result!.items;
       expect(items.map((i) => i.name), [
         'Spaghetti Bolognese',
+        'Bruschetta',
         'Parmesan',
         'Wasser',
       ]);
@@ -75,8 +76,12 @@ void main() {
         (items[0].grams, items[0].minGrams, items[0].maxGrams),
         (350, 300, 400),
       );
-      expect(items[1].confidence, RecognitionConfidence.low);
-      expect(items[2].isLiquid, isTrue);
+      // A dish no list of the app knows: shows the "KI-Schätzung" path.
+      expect(items[1].kind, RecognizedKind.dish);
+      expect(items[1].per100!.kcal, 190);
+      expect(items[2].confidence, RecognitionConfidence.low);
+      expect(items[3].isLiquid, isTrue);
+      expect(items.every((i) => i.per100?.kcal != null), isTrue);
       expect(result!.remainingToday, isNull); // no limits in the test AI
     });
 
@@ -85,6 +90,7 @@ void main() {
           .recognize(photo, languageCode: 'en');
       expect(result.items.map((i) => i.name), [
         'Spaghetti bolognese',
+        'Bruschetta',
         'Parmesan',
         'Water',
       ]);

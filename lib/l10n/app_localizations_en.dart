@@ -1229,7 +1229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoDemoNote =>
-      'Test AI: nothing is sent. The suggestions are always the same examples.';
+      'Test AI: nothing is sent. It does not look at your photo and always shows the same example.';
 
   @override
   String get photoThumbnail => 'Your photo';
@@ -1453,4 +1453,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutPrivacyPhotoText =>
       'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s server and to Claude (Anthropic) to recognise the food. Diary data is never sent.';
+
+  @override
+  String get photoDemoReviewNote =>
+      'Test AI: it does not look at your photo and always shows the same example.';
+
+  @override
+  String get aiEstimateLabel => 'AI estimate';
+
+  @override
+  String get photoUseAiEstimate => 'Use AI estimate';
+
+  @override
+  String get productAiEstimateNote =>
+      'The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.';
+
+  @override
+  String get ratingAiEstimate =>
+      'AI estimates get no traffic-light rating – the values are only estimated.';
 }

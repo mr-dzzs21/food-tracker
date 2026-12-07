@@ -74,6 +74,10 @@ enum NotRatedReason {
   /// Water, coffee, tea, spices, baby food, alcohol, … – the traffic light is
   /// not meant for these.
   excludedType,
+
+  /// The values are the AI's estimate from a photo (KI-Foto), not checked
+  /// data: a traffic light would look more precise than they are.
+  estimate,
 }
 
 /// The result of [rateProduct]: either [NotRated] or [Rated].
@@ -193,6 +197,7 @@ const _toBeRehydrated = 'en:dried-products-to-be-rehydrated';
 ///   food thresholds, or drink thresholds when [isLiquid]. A basic food of a
 ///   kind without a traffic light (water, coffee, spices, alcohol, …) carries
 ///   the matching category tag (tool/bls/README.md) and is not rated.
+/// - AI estimates (KI-Foto) are never rated.
 RatingResult rateProduct({
   required Nutrients nutrients,
   required List<String> categories,
@@ -216,6 +221,8 @@ RatingResult rateProduct({
         if (notRated != null) return notRated;
       }
       basis = isLiquid ? RatingBasis.drink : RatingBasis.food;
+    case FoodSource.aiEstimate:
+      return const NotRated(NotRatedReason.estimate);
   }
 
   final bounds = basis == RatingBasis.drink ? drinkBounds : foodBounds;

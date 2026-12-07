@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/photo/food_choice.dart';
+import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -58,14 +59,37 @@ final basicFoods = BasicFoodIndex(const [
   ),
 ]);
 
+/// The AI's estimate for a bruschetta-like dish.
+const estimate = Nutrients(
+  kcal: 190,
+  protein: 5.5,
+  carbs: 26,
+  sugars: 3,
+  fat: 7,
+  salt: 0.9,
+);
+
 void main() {
-  FoodChoice? match(String name, {String language = 'de'}) =>
-      matchRecognizedFood(
-        name,
-        languageCode: language,
-        simpleFoods: simpleFoods,
-        basicFoods: basicFoods,
-      );
+  FoodChoice? match(
+    String name, {
+    String language = 'de',
+    RecognizedKind kind = RecognizedKind.food,
+    Nutrients? per100,
+    bool isLiquid = false,
+  }) => matchRecognizedFood(
+    RecognizedFood(
+      name: name,
+      grams: 100,
+      minGrams: 80,
+      maxGrams: 120,
+      kind: kind,
+      per100: per100,
+      isLiquid: isLiquid,
+    ),
+    languageCode: language,
+    simpleFoods: simpleFoods,
+    basicFoods: basicFoods,
+  );
 
   test('the simple list comes first: the whole dish, not just "Spaghetti"', () {
     final choice = match('Spaghetti Bolognese');
@@ -82,9 +106,37 @@ void main() {
     expect(choice.portionGrams, isNull);
   });
 
-  test('nothing fits → null (the user chooses)', () {
+  test('nothing fits and no estimate → null (the user chooses)', () {
     expect(match('Gemischter Salat'), isNull);
     expect(match(''), isNull);
+    // An estimate without calories is no estimate.
+    expect(match('Gemischter Salat', per100: const Nutrients(fat: 3)), isNull);
+  });
+
+  test('nothing fits → the AI estimate, marked as such', () {
+    final choice = match('Bruschetta', per100: estimate, isLiquid: false);
+    expect(choice, isA<AiEstimateChoice>());
+    expect(choice!.nameFor('de'), 'Bruschetta');
+    expect(choice.kcal, 190);
+    expect(choice.isEstimate, isTrue);
+    expect(choice.portionGrams, isNull);
+    // The lists are checked data: they always come first.
+    expect(match('Parmesan', per100: estimate)!.isEstimate, isFalse);
+  });
+
+  test('a dish uses the simple list, then the estimate – never the BLS', () {
+    expect(
+      match('Spaghetti Bolognese', kind: RecognizedKind.dish),
+      isA<SimpleFoodChoice>(),
+    );
+    // The BLS knows "Eierteigwaren mit Bologneser Sauce" – fine for the
+    // single food, but a dish should not become another dish of the BLS.
+    expect(match('Eierteigwaren'), isA<BasicFoodChoice>());
+    expect(
+      match('Eierteigwaren', kind: RecognizedKind.dish, per100: estimate),
+      isA<AiEstimateChoice>(),
+    );
+    expect(match('Eierteigwaren', kind: RecognizedKind.dish), isNull);
   });
 
   test('drinks keep their unit', () {
@@ -99,8 +151,26 @@ void main() {
     );
   });
 
-  test('without lists (still loading or broken): no match', () {
-    expect(matchRecognizedFood('Wasser', languageCode: 'de'), isNull);
+  test('without lists (still loading or broken): only the estimate', () {
+    const water = RecognizedFood(
+      name: 'Wasser',
+      grams: 250,
+      minGrams: 200,
+      maxGrams: 300,
+      isLiquid: true,
+    );
+    expect(matchRecognizedFood(water, languageCode: 'de'), isNull);
+    const withEstimate = RecognizedFood(
+      name: 'Wasser',
+      grams: 250,
+      minGrams: 200,
+      maxGrams: 300,
+      isLiquid: true,
+      per100: Nutrients(kcal: 0),
+    );
+    final choice = matchRecognizedFood(withEstimate, languageCode: 'de');
+    expect(choice, isA<AiEstimateChoice>());
+    expect(choice!.isLiquid, isTrue);
   });
 
   group('store', () {
@@ -137,6 +207,29 @@ void main() {
       );
       expect(await StoredFoodChoice(parmesan).store(products, 'de'), parmesan);
       expect(await db.select(db.foods).get(), hasLength(2));
+    });
+
+    test('an AI estimate is stored as such, one row per name', () async {
+      final bruschetta = await match(
+        'Bruschetta',
+        per100: estimate,
+      )!.store(products, 'de');
+      expect(bruschetta.source, FoodSource.aiEstimate);
+      expect(bruschetta.externalId, 'bruschetta');
+      expect(bruschetta.name, 'Bruschetta');
+      expect(bruschetta.isLiquid, isFalse);
+      expect(bruschetta.nutrients, estimate);
+      expect(StoredFoodChoice(bruschetta).isEstimate, isTrue);
+
+      // A later photo of the same dish updates the row.
+      final again = await match(
+        '  BRUSCHETTA ',
+        per100: const Nutrients(kcal: 200),
+      )!.store(products, 'de');
+      expect(again.id, bruschetta.id);
+      expect(again.kcal, 200);
+      expect(again.fat, isNull);
+      expect(await db.select(db.foods).get(), hasLength(1));
     });
   });
 }

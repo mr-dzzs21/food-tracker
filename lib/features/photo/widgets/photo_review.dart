@@ -24,8 +24,9 @@ import '../meal_recognition.dart';
 import 'food_choice_sheet.dart';
 import 'photo_widgets.dart';
 
-/// One suggestion of the AI and the food of the app's lists it was matched
-/// to (`null`: nothing fits, the user chooses).
+/// One suggestion of the AI and what it is logged as: a food of the app's
+/// lists, the AI's own estimate ([AiEstimateChoice]), or `null` (nothing
+/// fits, the user chooses).
 typedef PhotoSuggestion = ({RecognizedFood food, FoodChoice? match});
 
 /// The review screen of KI-Foto: every suggestion as an editable row
@@ -140,6 +141,11 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     );
   }
 
+  /// Logs the AI's own estimate instead of the matched food (for example
+  /// when "Burger" found a veggie patty).
+  void _useEstimate(_Row row, AiEstimateChoice estimate) =>
+      setState(() => row.choice = estimate);
+
   void _remove(_Row row) {
     setState(() => _rows.remove(row));
     // The text field still uses the controller in this frame.
@@ -230,10 +236,6 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (widget.isDemo) ...[
-                      const TestAiBadge(),
-                      const SizedBox(height: Spacing.s),
-                    ],
                     if (slot != null)
                       Text(
                         l10n.photoTarget(
@@ -253,6 +255,11 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
             ],
           ),
           const SizedBox(height: Spacing.l),
+          // The test AI says plainly that it does not look at the photo.
+          if (widget.isDemo) ...[
+            const TestAiNote(),
+            const SizedBox(height: Spacing.m),
+          ],
           PhotoNote(icon: Icons.info_rounded, text: l10n.photoReviewHint),
           for (final row in _rows) ...[
             const SizedBox(height: Spacing.m),
@@ -260,6 +267,19 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
               key: row.key,
               row: row,
               onChoose: () => unawaited(_choose(row)),
+              // Only dishes: a list can hold a different variant of a dish,
+              // but a single food from a list ("Wasser") has checked values
+              // that an estimate would only make worse.
+              onUseEstimate: switch (row.suggestion) {
+                final suggestion?
+                    when suggestion.kind == RecognizedKind.dish &&
+                        !(row.choice?.isEstimate ?? false) =>
+                  switch (AiEstimateChoice.of(suggestion)) {
+                    final estimate? => () => _useEstimate(row, estimate),
+                    null => null,
+                  },
+                _ => null,
+              },
               onRemove: () => _remove(row),
               onAmountChanged: () => setState(() {}),
             ),
@@ -312,19 +332,24 @@ double? _totalKcal(List<({FoodChoice choice, double amount})> items) {
   return total;
 }
 
-/// One row: what the AI saw, the food it is logged as (change it, remove
-/// the row) and the amount with the AI's range below.
+/// One row: what the AI saw, the food it is logged as (change it, use the
+/// AI's estimate, remove the row) and the amount with the AI's range below.
+/// A food with estimated values carries the "KI-Schätzung" pill.
 class _RowCard extends StatelessWidget {
   const _RowCard({
     super.key,
     required this.row,
     required this.onChoose,
+    required this.onUseEstimate,
     required this.onRemove,
     required this.onAmountChanged,
   });
 
   final _Row row;
   final VoidCallback onChoose;
+
+  /// `null` when the row already uses the estimate, or there is none.
+  final VoidCallback? onUseEstimate;
   final VoidCallback onRemove;
   final VoidCallback onAmountChanged;
 
@@ -340,6 +365,9 @@ class _RowCard extends StatelessWidget {
     final kcalPer100 = choice?.kcal;
     final amount = parseEntryAmount(row.amount.text, language);
     final name = choice?.nameFor(language) ?? suggestion?.name ?? '';
+    final buttonStyle = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+    );
 
     return AppCard(
       child: Column(
@@ -365,6 +393,11 @@ class _RowCard extends StatelessWidget {
                         color: choice == null ? colors.inkMuted : null,
                       ),
                     ),
+                    if (choice?.isEstimate ?? false) ...[
+                      const SizedBox(height: Spacing.xs),
+                      const AiEstimatePill(),
+                      const SizedBox(height: Spacing.xs),
+                    ],
                     if (kcalPer100 != null)
                       Text(
                         '${formatNutrientValue(Nutrient.kcal, kcalPer100, l10n)}'
@@ -390,19 +423,31 @@ class _RowCard extends StatelessWidget {
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-              ),
-              onPressed: onChoose,
-              icon: Icon(
-                choice == null
-                    ? Icons.search_rounded
-                    : Icons.swap_horiz_rounded,
-              ),
-              label: Text(
-                choice == null ? l10n.photoChooseFood : l10n.photoChangeFood,
-              ),
+            child: Wrap(
+              spacing: Spacing.s,
+              children: [
+                TextButton.icon(
+                  style: buttonStyle,
+                  onPressed: onChoose,
+                  icon: Icon(
+                    choice == null
+                        ? Icons.search_rounded
+                        : Icons.swap_horiz_rounded,
+                  ),
+                  label: Text(
+                    choice == null
+                        ? l10n.photoChooseFood
+                        : l10n.photoChangeFood,
+                  ),
+                ),
+                if (onUseEstimate case final onUseEstimate?)
+                  TextButton.icon(
+                    style: buttonStyle,
+                    onPressed: onUseEstimate,
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: Text(l10n.photoUseAiEstimate),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: Spacing.xs),

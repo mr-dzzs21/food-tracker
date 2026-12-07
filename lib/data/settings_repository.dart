@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -120,8 +122,54 @@ final mealAiConsentProvider = AsyncNotifierProvider<MealAiConsent, bool>(
   MealAiConsent.new,
 );
 
+/// The random id KI-Foto sends to the app's server, so the server can count
+/// the photos per day (5 per installation). Made on the first photo and
+/// kept only on this device; linked to nothing (the app has no account).
+/// "Alle Daten löschen" removes it – the next photo gets a new one.
+class MealAiInstallId {
+  MealAiInstallId(this._preferences, {Random? random})
+    : _random = random ?? Random.secure();
+
+  static const key = 'meal_ai_install_id';
+
+  final SharedPreferencesAsync _preferences;
+  final Random _random;
+
+  /// The stored id, or a new one (stored before it is returned).
+  Future<String> get() async {
+    final stored = await _preferences.getString(key);
+    if (stored != null && isUuid(stored)) return stored;
+    final id = randomUuidV4(_random);
+    await _preferences.setString(key, id);
+    return id;
+  }
+}
+
+final mealAiInstallIdProvider = Provider<MealAiInstallId>(
+  (ref) => MealAiInstallId(ref.watch(sharedPreferencesProvider)),
+);
+
+/// A random UUID (version 4), for example
+/// `3f2c8a9e-1b7d-4c2a-9e5f-0a1b2c3d4e5f`.
+String randomUuidV4(Random random) {
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant 10xx
+  final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')];
+  return '${hex.sublist(0, 4).join()}-${hex.sublist(4, 6).join()}-'
+      '${hex.sublist(6, 8).join()}-${hex.sublist(8, 10).join()}-'
+      '${hex.sublist(10).join()}';
+}
+
+final _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
+/// Whether [text] is a UUID in lower case.
+bool isUuid(String text) => _uuid.hasMatch(text);
+
 /// Removes every stored setting (used by "Alle Daten löschen"), also the
-/// KI-Foto permission.
+/// KI-Foto permission and the KI-Foto install id.
 Future<void> clearAllSettings(WidgetRef ref) async {
   await ref.read(sharedPreferencesProvider).clear();
   ref

@@ -333,7 +333,7 @@
   "photoPickPhoto": "Foto auswählen",
   "photoTarget": "Für: {meal} · {day}",
   "photoDemoBadge": "Test-KI",
-  "photoDemoNote": "Test-KI: Es wird nichts gesendet. Die Vorschläge sind immer dieselben Beispiele.",
+  "photoDemoNote": "Test-KI: Es wird nichts gesendet. Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.",
   "photoThumbnail": "Dein Foto",
   "photoAnalysing": "Die KI schaut sich dein Foto an …",
   "photoUnavailableTitle": "KI-Foto gibt es in dieser Version noch nicht.",
@@ -383,5 +383,10 @@
   "profilePhotoConsentOn": "Fotos gehen zur Erkennung an Anthropic (Claude).",
   "profilePhotoConsentOff": "Aus – es werden keine Fotos gesendet.",
   "profilePhotoConsentWithdrawn": "KI-Foto ist aus. Es werden keine Fotos mehr gesendet.",
-  "aboutPrivacyPhotoText": "KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den Server der App und an Claude (Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet."
+  "aboutPrivacyPhotoText": "KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den Server der App und an Claude (Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet.",
+  "photoDemoReviewNote": "Test-KI: Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.",
+  "aiEstimateLabel": "KI-Schätzung",
+  "photoUseAiEstimate": "KI-Schätzung verwenden",
+  "productAiEstimateNote": "Diese Nährwerte hat die KI (Claude von Anthropic) nach einem Foto geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.",
+  "ratingAiEstimate": "Für KI-Schätzungen gibt es keine Ampel-Bewertung – die Werte sind nur geschätzt."
 }

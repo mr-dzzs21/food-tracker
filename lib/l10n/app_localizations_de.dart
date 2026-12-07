@@ -1257,7 +1257,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoDemoNote =>
-      'Test-KI: Es wird nichts gesendet. Die Vorschläge sind immer dieselben Beispiele.';
+      'Test-KI: Es wird nichts gesendet. Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.';
 
   @override
   String get photoThumbnail => 'Dein Foto';
@@ -1489,4 +1489,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aboutPrivacyPhotoText =>
       'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den Server der App und an Claude (Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet.';
+
+  @override
+  String get photoDemoReviewNote =>
+      'Test-KI: Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.';
+
+  @override
+  String get aiEstimateLabel => 'KI-Schätzung';
+
+  @override
+  String get photoUseAiEstimate => 'KI-Schätzung verwenden';
+
+  @override
+  String get productAiEstimateNote =>
+      'Diese Nährwerte hat die KI (Claude von Anthropic) nach einem Foto geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
+
+  @override
+  String get ratingAiEstimate =>
+      'Für KI-Schätzungen gibt es keine Ampel-Bewertung – die Werte sind nur geschätzt.';
 }

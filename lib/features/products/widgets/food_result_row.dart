@@ -6,6 +6,7 @@ import '../../../core/widgets/card_list.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../basic_foods.dart';
+import '../food_source.dart';
 import '../nutrient_format.dart';
 import '../nutrients.dart';
 import '../off_product_mapper.dart';
@@ -25,6 +26,7 @@ class FoodResultRow extends StatelessWidget {
     required this.isLiquid,
     required this.onTap,
     this.subtitle,
+    this.isEstimate = false,
   });
 
   /// A simple food ("Skyr natur") with its typical portion, in the UI
@@ -75,6 +77,7 @@ class FoodResultRow extends StatelessWidget {
         subtitle: food.brand,
         kcal: food.kcal,
         isLiquid: food.isLiquid,
+        isEstimate: food.source == FoodSource.aiEstimate,
         onTap: onTap,
       );
 
@@ -103,11 +106,15 @@ class FoodResultRow extends StatelessWidget {
   final bool isLiquid;
   final VoidCallback onTap;
 
+  /// The values are the AI's estimate from a photo: says "KI-Schätzung".
+  final bool isEstimate;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final kcal = this.kcal;
     final details = [
+      if (isEstimate) l10n.aiEstimateLabel,
       ?subtitle,
       // Without kcal the product cannot be logged before it is completed –
       // say so instead of showing a number.

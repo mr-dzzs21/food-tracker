@@ -51,6 +51,9 @@ class RatingSection extends StatelessWidget {
       NotRated(reason: NotRatedReason.excludedType) => [
         _Note(icon: Icons.info_outline_rounded, text: l10n.ratingNotRated),
       ],
+      NotRated(reason: NotRatedReason.estimate) => [
+        _Note(icon: Icons.info_outline_rounded, text: l10n.ratingAiEstimate),
+      ],
     };
 
     return Column(

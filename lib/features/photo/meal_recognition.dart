@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../products/nutrients.dart';
 
 // What the AI answers about a meal photo, and everything that can go wrong
 // on the way (KI-Foto). Pure Dart: no widgets, no network. The recognizers
@@ -9,6 +10,18 @@ import '../../l10n/app_localizations.dart';
 
 /// How sure the AI is about one suggestion.
 enum RecognitionConfidence { low, medium, high }
+
+/// What kind of thing the AI saw.
+enum RecognizedKind {
+  /// A single basic food or drink ("Pommes frites", "Apfel", "Wasser"):
+  /// matched to the simple foods, then to the BLS.
+  food,
+
+  /// A composed dish logged as one thing ("Chickenburger", "Lasagne"):
+  /// matched to the simple foods only, otherwise logged with the AI's
+  /// estimate (the BLS search finds other dishes for such names).
+  dish,
+}
 
 /// One thing the AI saw on the plate, for example "Spaghetti Bolognese, about
 /// 350 g (300–400 g)".
@@ -24,6 +37,8 @@ class RecognizedFood {
     required this.maxGrams,
     this.confidence = RecognitionConfidence.medium,
     this.isLiquid = false,
+    this.kind = RecognizedKind.food,
+    this.per100,
   });
 
   /// The name in the UI language, short and generic ("Parmesan").
@@ -40,6 +55,13 @@ class RecognizedFood {
 
   /// True for drinks: the amount is in ml.
   final bool isLiquid;
+
+  final RecognizedKind kind;
+
+  /// The AI's own estimate of the nutrients per 100 g (or 100 ml), `null`
+  /// when it gave none. Only used when no food of the app's lists fits
+  /// ("KI-Schätzung"); checked values from the lists come first.
+  final Nutrients? per100;
 }
 
 /// The answer for one photo.
