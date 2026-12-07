@@ -1442,5 +1442,78 @@
   "@notificationChannelGoals": {
     "description": "Android notification channel name"
   },
-  "notificationChannelGoalsText": "When you reach a daily goal"
+  "notificationChannelGoalsText": "When you reach a daily goal",
+  "profileLiveActivity": "Live Activity",
+  "@profileLiveActivity": {
+    "description": "Profile row with a switch: the Live Activity (Lock Screen and Dynamic Island, iOS only)."
+  },
+  "profileLiveActivityText": "Calories and macros on the Lock Screen and in the Dynamic Island",
+  "@profileLiveActivityText": {
+    "description": "Subtitle of the Live Activity row."
+  },
+  "profileLiveActivityDisabled": "Turned off in iOS Settings: Food Tracker → Live Activities",
+  "@profileLiveActivityDisabled": {
+    "description": "Subtitle of the Live Activity row when Live Activities are turned off for the app in the iOS settings."
+  },
+  "liveActivityLeft": "{kcal} kcal left",
+  "@liveActivityLeft": {
+    "description": "Live Activity headline with a goal: kcal left today. kcal is already formatted (may be 'at most 850').",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityOver": "{kcal} kcal over your goal",
+  "@liveActivityOver": {
+    "description": "Live Activity headline above the goal. Neutral wording, no warning.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityEaten": "{kcal} kcal eaten",
+  "@liveActivityEaten": {
+    "description": "Live Activity headline without a goal: kcal eaten today.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityShort": "{kcal} kcal",
+  "@liveActivityShort": {
+    "description": "Short Live Activity text for the small Dynamic Island when the headline does not fit.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityShortOver": "+{kcal} kcal",
+  "@liveActivityShortOver": {
+    "description": "Short Live Activity text above the goal (kcal over the goal).",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityOfGoal": "{eaten} of {goal} kcal",
+  "@liveActivityOfGoal": {
+    "description": "Live Activity second line: kcal eaten of the daily goal.",
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityStale": "Open the app for today",
+  "@liveActivityStale": {
+    "description": "Live Activity after midnight: the numbers are from yesterday until the app is opened."
+  }
 }

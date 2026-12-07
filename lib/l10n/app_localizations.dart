@@ -2689,6 +2689,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When you reach a daily goal'**
   String get notificationChannelGoalsText;
+
+  /// Profile row with a switch: the Live Activity (Lock Screen and Dynamic Island, iOS only).
+  ///
+  /// In en, this message translates to:
+  /// **'Live Activity'**
+  String get profileLiveActivity;
+
+  /// Subtitle of the Live Activity row.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories and macros on the Lock Screen and in the Dynamic Island'**
+  String get profileLiveActivityText;
+
+  /// Subtitle of the Live Activity row when Live Activities are turned off for the app in the iOS settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off in iOS Settings: Food Tracker → Live Activities'**
+  String get profileLiveActivityDisabled;
+
+  /// Live Activity headline with a goal: kcal left today. kcal is already formatted (may be 'at most 850').
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal left'**
+  String liveActivityLeft(String kcal);
+
+  /// Live Activity headline above the goal. Neutral wording, no warning.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal over your goal'**
+  String liveActivityOver(String kcal);
+
+  /// Live Activity headline without a goal: kcal eaten today.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal eaten'**
+  String liveActivityEaten(String kcal);
+
+  /// Short Live Activity text for the small Dynamic Island when the headline does not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String liveActivityShort(String kcal);
+
+  /// Short Live Activity text above the goal (kcal over the goal).
+  ///
+  /// In en, this message translates to:
+  /// **'+{kcal} kcal'**
+  String liveActivityShortOver(String kcal);
+
+  /// Live Activity second line: kcal eaten of the daily goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal} kcal'**
+  String liveActivityOfGoal(String eaten, String goal);
+
+  /// Live Activity after midnight: the numbers are from yesterday until the app is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app for today'**
+  String get liveActivityStale;
 }
 
 class _AppLocalizationsDelegate

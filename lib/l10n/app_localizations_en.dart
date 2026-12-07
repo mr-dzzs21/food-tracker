@@ -1619,4 +1619,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationChannelGoalsText => 'When you reach a daily goal';
+
+  @override
+  String get profileLiveActivity => 'Live Activity';
+
+  @override
+  String get profileLiveActivityText =>
+      'Calories and macros on the Lock Screen and in the Dynamic Island';
+
+  @override
+  String get profileLiveActivityDisabled =>
+      'Turned off in iOS Settings: Food Tracker → Live Activities';
+
+  @override
+  String liveActivityLeft(String kcal) {
+    return '$kcal kcal left';
+  }
+
+  @override
+  String liveActivityOver(String kcal) {
+    return '$kcal kcal over your goal';
+  }
+
+  @override
+  String liveActivityEaten(String kcal) {
+    return '$kcal kcal eaten';
+  }
+
+  @override
+  String liveActivityShort(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String liveActivityShortOver(String kcal) {
+    return '+$kcal kcal';
+  }
+
+  @override
+  String liveActivityOfGoal(String eaten, String goal) {
+    return '$eaten of $goal kcal';
+  }
+
+  @override
+  String get liveActivityStale => 'Open the app for today';
 }

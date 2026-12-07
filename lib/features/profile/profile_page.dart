@@ -18,6 +18,8 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
 import '../goals/goals_repository.dart';
+import '../live_activity/live_activities.dart';
+import '../live_activity/live_activity_service.dart';
 import '../photo/meal_recognizer.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
@@ -38,6 +40,11 @@ class ProfilePage extends ConsumerWidget {
     final showPhotoConsent =
         ref.watch(mealRecognizerProvider).isAvailable || photoAllowed;
     final remindersOn = ref.watch(reminderSettingsProvider).value?.enabled;
+    // Only on iPhones with iOS 16.2 or newer.
+    final liveActivity = ref.watch(liveActivityAvailabilityProvider).value;
+    final showLiveActivity =
+        liveActivity != null &&
+        liveActivity != LiveActivityAvailability.unsupported;
 
     final colors = context.appColors;
     final palettes = colors.mealPalettes;
@@ -78,6 +85,12 @@ class ProfilePage extends ConsumerWidget {
                 },
                 onTap: () => context.push(Routes.reminders),
               ),
+              if (showLiveActivity)
+                _LiveActivityRow(
+                  allowedBySystem:
+                      liveActivity == LiveActivityAvailability.enabled,
+                  leading: icon(Icons.donut_large_rounded, palettes[1]),
+                ),
               CardRow(
                 leading: icon(Icons.dark_mode_rounded, palettes[2]),
                 title: l10n.profileTheme,
@@ -182,8 +195,10 @@ class ProfilePage extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     // Read before the settings are cleared (the language may change).
     final done = l10n.profileDeleteAllDone;
-    // No reminder may come for a diary that no longer exists.
+    // No reminder and no Live Activity may stay for a diary that no longer
+    // exists.
     await ref.read(remindersProvider).clearAll();
+    await ref.read(liveActivitiesProvider).endAll();
     if (!context.mounted) return;
     // Diary, foods and goal go; the four default meals come back.
     await ref.read(databaseProvider).deleteAllData();
@@ -194,6 +209,7 @@ class ProfilePage extends ConsumerWidget {
     ref
       ..invalidate(reminderSettingsProvider)
       ..invalidate(reminderCardDismissedProvider)
+      ..invalidate(liveActivitySettingProvider)
       ..invalidate(selectedDayProvider)
       ..invalidate(selectedWeekProvider);
     messenger.showSnackBar(SnackBar(content: Text(done)));
@@ -267,6 +283,38 @@ class _PhotoConsentRow extends ConsumerWidget {
           onChanged: (value) => _set(context, ref, value),
         ),
         onTap: () => _set(context, ref, !allowed),
+      ),
+    );
+  }
+}
+
+/// "Live-Aktivität" with a switch (on by default): kcal left and the macros
+/// on the Lock Screen and in the Dynamic Island. When Live Activities are off
+/// in the iOS settings, the subtitle says where to turn them on.
+class _LiveActivityRow extends ConsumerWidget {
+  const _LiveActivityRow({
+    required this.allowedBySystem,
+    required this.leading,
+  });
+
+  final bool allowedBySystem;
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final enabled = ref.watch(liveActivitySettingProvider).value ?? true;
+    void set(bool value) => ref.read(liveActivitiesProvider).setEnabled(value);
+    // Row and switch are one control for screen readers.
+    return MergeSemantics(
+      child: CardRow(
+        leading: leading,
+        title: l10n.profileLiveActivity,
+        subtitle: allowedBySystem
+            ? l10n.profileLiveActivityText
+            : l10n.profileLiveActivityDisabled,
+        trailing: Switch.adaptive(value: enabled, onChanged: set),
+        onTap: () => set(!enabled),
       ),
     );
   }

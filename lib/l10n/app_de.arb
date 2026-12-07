@@ -431,5 +431,15 @@
   "notificationChannelReminders": "Erinnerungen",
   "notificationChannelRemindersText": "Mahlzeiten, Abend und Wochenrückblick",
   "notificationChannelGoals": "Ziel erreicht",
-  "notificationChannelGoalsText": "Wenn du ein Tagesziel erreichst"
+  "notificationChannelGoalsText": "Wenn du ein Tagesziel erreichst",
+  "profileLiveActivity": "Live-Aktivität",
+  "profileLiveActivityText": "Kalorien und Makros auf dem Sperrbildschirm und in der Dynamic Island",
+  "profileLiveActivityDisabled": "In den iOS-Einstellungen ausgeschaltet: Food Tracker → Live-Aktivitäten",
+  "liveActivityLeft": "{kcal} kcal übrig",
+  "liveActivityOver": "{kcal} kcal über dem Ziel",
+  "liveActivityEaten": "{kcal} kcal gegessen",
+  "liveActivityShort": "{kcal} kcal",
+  "liveActivityShortOver": "+{kcal} kcal",
+  "liveActivityOfGoal": "{eaten} von {goal} kcal",
+  "liveActivityStale": "Öffne die App für heute"
 }

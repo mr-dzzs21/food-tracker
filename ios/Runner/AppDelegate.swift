@@ -16,5 +16,9 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Live Activity "Heute" (Sperrbildschirm und Dynamic Island).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LiveActivityChannel") {
+      LiveActivityChannel.register(with: registrar)
+    }
   }
 }

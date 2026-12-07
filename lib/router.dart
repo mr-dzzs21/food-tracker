@@ -6,6 +6,7 @@ import 'core/clock.dart';
 import 'core/keyboard.dart';
 import 'core/widgets/app_nav_bar.dart';
 import 'features/diary/add_food_page.dart';
+import 'features/diary/diary_repository.dart';
 import 'features/diary/today_page.dart';
 import 'features/goals/goal_page.dart';
 import 'features/photo/meal_photo_page.dart';
@@ -38,6 +39,11 @@ abstract final class Routes {
   /// The goal page opened from "Heute" (same page, but on the Today tab, so
   /// "back" and saving return there).
   static const todayGoal = '/today/goal';
+
+  /// "Heute" showing today, even if another day was picked: the link of
+  /// the Live Activity (`foodtracker:///today/now`, see
+  /// ios/FoodLiveActivity/FoodLiveActivityWidget.swift).
+  static const todayNow = '/today/now';
   static const meals = '/profile/meals';
   static const myFoods = '/profile/my-foods';
   static const about = '/profile/about';
@@ -136,6 +142,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const TodayPage(),
                 routes: [
                   GoRoute(path: 'goal', builder: (_, _) => const GoalPage()),
+                  GoRoute(
+                    path: 'now',
+                    redirect: (_, _) {
+                      // Only a change is written: on a cold start this runs
+                      // while the app is built, and the day is today anyway.
+                      final today = todayKey(ref.read(clockProvider));
+                      if (ref.read(selectedDayProvider) != today) {
+                        ref.read(selectedDayProvider.notifier).today();
+                      }
+                      return Routes.today;
+                    },
+                  ),
                   GoRoute(
                     path: 'add/:day/:mealId',
                     builder: (_, state) => AddFoodPage(

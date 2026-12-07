@@ -15,6 +15,7 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 | Product data | own thin client for Open Food Facts on `package:http` | small, readable, easy to fake in tests |
 | Barcode scanning | mobile_scanner | camera runs only while the Scan tab is visible |
 | Reminders | flutter_local_notifications + timezone + flutter_timezone | local notifications only (no push server); planned with wall-clock times in the phone's time zone |
+| Live Activity (iOS) | ActivityKit + WidgetKit, own method channel (no plugin, no App Group) | the app sends ready-made texts; a small SwiftUI extension only draws them |
 | Meal photo (AI) | image_picker + `image` | system camera/photo picker; the photo is re-encoded without metadata (GPS) before it is sent – see [KI-FOTO.md](KI-FOTO.md) |
 
 ## Layers and folders
@@ -106,3 +107,30 @@ tapped (also on a cold start). Settings: `ReminderSettings` in shared_preference
 default; per-meal times default to 10:00 / 14:00 / 20:00, none for snacks and own meals). The system
 permission is asked only when the user turns reminders on (Profile → Erinnerungen or the card on "Heute").
 Android: inexact alarms (no exact-alarm permission), boot receiver, monochrome `@drawable/ic_notification`.
+
+## Live Activity (iOS)
+
+The Live Activity "Heute" shows kcal left (or eaten, against the EU reference without a goal), "1.150 von
+2.000 kcal" and the three macro bars on the Lock Screen and in the Dynamic Island. Only iPhones with iOS 16.2
+or newer; the app's minimum stays iOS 15.
+
+- **Dart** (`features/live_activity/`): `buildLiveActivityContent` (pure) formats and translates everything –
+  the widget gets finished strings and numbers, so German/English and "1.150" vs "1,150" are decided in one
+  place and tested. `decideLiveActivity` (pure) holds the rules: start only when the app opens or comes back,
+  when the profile switch is turned on or on the first entry of the day; update on every diary, goal or
+  language change (equal content is skipped); end when switched off and on "Alle Daten löschen"; an activity
+  from another day (after midnight) is ended and replaced. Apple ends an activity after 8 hours at the
+  latest – the next app open simply starts a new one. `LiveActivities` (`liveActivitiesProvider`, kept alive
+  by `FoodTrackerApp`) applies them through `LiveActivityService`; tests use `FakeLiveActivityService` from
+  `test/helpers/fake_live_activity.dart`. The setting `live_activity_enabled` is on by default.
+- **Channel** `food_tracker/live_activity` (`ios/Runner/LiveActivityChannel.swift`, registered in
+  `AppDelegate.didInitializeImplicitFlutterEngine`): `availability`, `current`, `start`, `update`, `end`. The
+  state travels as JSON and is decoded into `FoodActivityAttributes.ContentState`
+  (`ios/Shared/FoodActivityAttributes.swift`, a member of both targets). `staleDate` is the next local
+  midnight; then the widget hides yesterday's numbers behind "Öffne die App für heute".
+- **Extension** `FoodLiveActivity` (`ios/FoodLiveActivity/`, bundle id
+  `com.diyarkaymaz.foodTracker.LiveActivity`, iOS 16.2, embedded via "Embed Foundation Extensions" before
+  Flutter's "Thin Binary" phase – the other order makes Xcode report a dependency cycle). Garden colours light
+  and dark (the Dynamic Island always dark), system text styles for Dynamic Type, never red above the goal.
+- **Tap** opens `foodtracker:///today/now` (URL scheme `foodtracker`, `FlutterDeepLinkingEnabled`): go_router
+  redirects `/today/now` to `/today` and switches the Today page back to today.

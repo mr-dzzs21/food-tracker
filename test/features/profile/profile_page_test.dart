@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 // `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -10,12 +11,16 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_page.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
+import 'package:food_tracker/features/live_activity/live_activities.dart';
+import 'package:food_tracker/features/live_activity/live_activity_service.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/photo/photo_consent_page.dart';
 import 'package:food_tracker/features/products/food_source.dart';
+import 'package:food_tracker/features/profile/profile_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_live_activity.dart';
 import '../../helpers/photo_helpers.dart';
 import '../../helpers/pump_app.dart';
 
@@ -31,6 +36,7 @@ void main() {
     Locale locale = const Locale('de'),
     List<Override> overrides = const [],
     Map<String, int> intPreferences = const {},
+    FakeLiveActivityService? liveActivities,
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
@@ -41,6 +47,7 @@ void main() {
       locale: locale,
       extraOverrides: overrides,
       intPreferences: intPreferences,
+      liveActivities: liveActivities,
     );
     await tester.tap(
       find.descendant(
@@ -415,6 +422,101 @@ void main() {
         ),
       );
       semantics.dispose();
+    });
+  });
+
+  group('Live-Aktivität', () {
+    /// Lets the app finish talking to the fake "phone".
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await ProviderScope.containerOf(tester.element(find.byType(ProfilePage)))
+          .read(liveActivitiesProvider)
+          .idle;
+      await tester.pumpAndSettle();
+    }
+
+    Finder switchOf(String title) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(CardRow)),
+      matching: find.byType(Switch),
+    );
+
+    testWidgets('only on phones that support it (not Android, iPad, old iOS)', (
+      tester,
+    ) async {
+      await openProfile(tester);
+      expect(find.text('Live-Aktivität'), findsNothing);
+    });
+
+    testWidgets('a switch, on by default: off ends the activity, on starts '
+        'it again', (tester) async {
+      final phone = FakeLiveActivityService();
+      await openProfile(tester, liveActivities: phone);
+      await settle(tester);
+      expect(
+        find.text(
+          'Kalorien und Makros auf dem Sperrbildschirm und in der '
+          'Dynamic Island',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<Switch>(switchOf('Live-Aktivität')).value, isTrue);
+      expect(phone.runningDay, '2026-11-14');
+
+      await tester.tap(switchOf('Live-Aktivität'));
+      await settle(tester);
+      expect(tester.widget<Switch>(switchOf('Live-Aktivität')).value, isFalse);
+      expect(phone.calls.last, 'end');
+      expect(phone.runningDay, isNull);
+
+      // The whole row is the switch.
+      await tester.tap(find.text('Live-Aktivität'));
+      await settle(tester);
+      expect(tester.widget<Switch>(switchOf('Live-Aktivität')).value, isTrue);
+      expect(phone.calls.last, 'start');
+    });
+
+    testWidgets('off in the iOS settings: the row says where to turn it on', (
+      tester,
+    ) async {
+      await openProfile(
+        tester,
+        liveActivities: FakeLiveActivityService(
+          availabilityValue: LiveActivityAvailability.disabled,
+        ),
+      );
+      expect(
+        find.text(
+          'In den iOS-Einstellungen ausgeschaltet: Food Tracker → '
+          'Live-Aktivitäten',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"Alle Daten löschen" ends it and resets the switch to on', (
+      tester,
+    ) async {
+      final phone = FakeLiveActivityService();
+      await openProfile(tester, liveActivities: phone);
+      await settle(tester);
+      await tester.tap(switchOf('Live-Aktivität'));
+      await settle(tester);
+      await tester.tap(switchOf('Live-Aktivität'));
+      await settle(tester);
+      expect(phone.runningDay, '2026-11-14');
+
+      await tester.tap(find.text('Alle Daten löschen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alles löschen'));
+      await settle(tester);
+      expect(phone.calls.last, 'end');
+      expect(phone.runningDay, isNull);
+      // The language follows the test device (English) after the reset.
+      expect(tester.widget<Switch>(switchOf('Live Activity')).value, isTrue);
+      expect(
+        await SharedPreferencesAsync().getBool(LiveActivitySetting.key),
+        isNull,
+      );
     });
   });
 }

@@ -36,6 +36,9 @@ calculator. No account, no ads, no tracking.
 - **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
   entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your
   calorie or protein goal. Planned on the phone only – no server, no push service.
+- **Live Activity (iPhone, iOS 16.2+):** kcal left and the protein / carbs / fat bars of the day on the Lock
+  Screen and in the Dynamic Island, updated with every entry. Neutral above the goal ("120 kcal over your
+  goal", no red); after midnight it asks you to open the app. Switch in Profile (on by default).
 - **AI meal photo (in development):** take a photo of your meal and an AI suggests what and how much is on
   the plate; you check every suggestion before anything is logged. Only after explicit consent, the photo is
   sent without location data. Try it without costs with a test AI (`--dart-define=MEAL_AI=demo`); the real
@@ -122,11 +125,14 @@ lib/
     stats/      week statistics
     photo/      AI meal photo: consent, photo without metadata, recognizer seam, review
     reminders/  local notifications: planning (pure), settings page, the notification system seam
+    live_activity/  iOS Live Activity: content and rules (pure), coordinator, method channel seam
     profile/    profile, settings, meals, about
   l10n/                              German + English texts (ARB files)
 assets/data/                         bundled food lists (see their README)
 tool/                                scripts that build the bundled food lists
 server/                              KI-Foto server (Cloudflare Worker, TypeScript) – see its README
+ios/FoodLiveActivity/                widget extension that draws the Live Activity (SwiftUI)
+ios/Shared/                          ActivityKit attributes, shared by the app and the extension
 test/                                unit and widget tests (mirrors lib/)
 integration_test/                    screenshot run on a simulator or device
 ```

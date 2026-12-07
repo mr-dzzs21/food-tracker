@@ -27,14 +27,29 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.diyarkaymaz.foodTracker</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>foodtracker</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera scans barcodes of food products. With AI photo it also takes a photo of your meal, which is only sent if you allow AI photo.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>With AI photo you can choose a photo of your meal. The app only gets the one photo you choose and sends it only if you allow AI photo.</string>
 	<key>UIApplicationSceneManifest</key>
