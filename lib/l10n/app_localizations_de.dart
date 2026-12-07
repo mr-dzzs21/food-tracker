@@ -1694,16 +1694,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String liveActivityShort(String kcal) {
-    return '$kcal kcal';
-  }
-
-  @override
-  String liveActivityShortOver(String kcal) {
-    return '+$kcal kcal';
-  }
-
-  @override
   String liveActivityOfGoal(String eaten, String goal) {
     return '$eaten von $goal kcal';
   }

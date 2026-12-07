@@ -438,8 +438,6 @@
   "liveActivityLeft": "{kcal} kcal übrig",
   "liveActivityOver": "{kcal} kcal über dem Ziel",
   "liveActivityEaten": "{kcal} kcal gegessen",
-  "liveActivityShort": "{kcal} kcal",
-  "liveActivityShortOver": "+{kcal} kcal",
   "liveActivityOfGoal": "{eaten} von {goal} kcal",
   "liveActivityStale": "Öffne die App für heute"
 }

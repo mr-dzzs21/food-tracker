@@ -51,16 +51,15 @@ struct FoodLiveActivityWidget: Widget {
               .foregroundStyle(palette.ringEnd)
               .accessibilityLabel(state.staleText)
           } else {
-            // The long form when it fits, otherwise "850 kcal".
-            ViewThatFits(in: .horizontal) {
-              Text(state.headline)
-              Text(state.short)
-            }
-            .font(.caption.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(palette.ink)
-            .lineLimit(1)
-            .accessibilityLabel(state.accessibilityLabel)
+            // Only the number ("850"), so the island stays about as wide
+            // as without the app. The words are in the expanded view.
+            Text(state.short)
+              .font(.caption.weight(.semibold))
+              .monospacedDigit()
+              .foregroundStyle(palette.ink)
+              .lineLimit(1)
+              .minimumScaleFactor(0.8)
+              .accessibilityLabel(state.accessibilityLabel)
           }
         }
       } minimal: {

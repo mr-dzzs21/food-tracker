@@ -78,7 +78,9 @@ class LiveActivityContent {
   /// "850 kcal übrig" / "120 kcal über dem Ziel" / "1.150 kcal gegessen".
   final String headline;
 
-  /// "850 kcal" – for the small Dynamic Island when [headline] does not fit.
+  /// Only the number: "850" / "+120" / "≤850". Shown next to the camera in
+  /// the small Dynamic Island, so the island stays about as wide as when
+  /// the app is not running.
   final String short;
 
   /// "1.150 von 2.000 kcal" / "von 2.000 kcal (Richtwert)".
@@ -161,7 +163,11 @@ LiveActivityContent buildLiveActivityContent({
   if (goalKcal == null) {
     final reference = formatKcal(ReferenceIntake.kcal.toDouble(), locale);
     headline = l10n.liveActivityEaten(eatenText);
-    short = l10n.liveActivityShort(eatenText);
+    short = switch (totals.stateOf(Nutrient.kcal)) {
+      TotalState.complete => formatKcal(eaten, locale),
+      TotalState.partial => '≥${formatKcal(eaten, locale)}',
+      TotalState.unknown => '–',
+    };
     detail = l10n.todayRingOfReference(reference);
     ringSentence = l10n.todayRingSemanticsEaten(eatenText, reference);
     target = ReferenceIntake.kcal.toDouble();
@@ -174,13 +180,13 @@ LiveActivityContent buildLiveActivityContent({
       // Unknown values can only make the real "left" smaller.
       final left = complete ? number : l10n.totalAtMost(number);
       headline = l10n.liveActivityLeft(left);
-      short = l10n.liveActivityShort(left);
+      short = complete ? number : '≤$number';
       ringSentence = l10n.todayRingSemanticsLeft(left, goalText, eatenText);
     } else {
       final number = formatKcal(eaten - goalKcal, locale);
       final over = complete ? number : l10n.totalAtLeast(number);
       headline = l10n.liveActivityOver(over);
-      short = l10n.liveActivityShortOver(over);
+      short = complete ? '+$number' : '≥+$number';
       ringSentence = l10n.todayRingSemanticsOver(over, goalText, eatenText);
     }
   }

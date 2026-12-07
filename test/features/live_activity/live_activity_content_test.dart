@@ -53,7 +53,7 @@ void main() {
     test('kcal left, "x von y kcal" and the macro bars', () {
       final content = build(goalRow: goal());
       expect(content.headline, '850 kcal übrig');
-      expect(content.short, '850 kcal');
+      expect(content.short, '850');
       expect(content.detail, '1.150 von 2.000 kcal');
       expect(content.progress, closeTo(0.575, 1e-9));
       expect(content.macros.map((m) => m.kind), ['protein', 'carbs', 'fat']);
@@ -83,7 +83,7 @@ void main() {
         totals: eaten(kcal: 2120, protein: 130),
       );
       expect(content.headline, '120 kcal über dem Ziel');
-      expect(content.short, '+120 kcal');
+      expect(content.short, '+120');
       expect(content.detail, '2.120 von 2.000 kcal');
       expect(content.progress, 1);
       expect(content.macros.first.value, '130/100 g');
@@ -121,6 +121,7 @@ void main() {
       ]);
       final content = build(goalRow: goal(), totals: totals);
       expect(content.headline, 'höchstens 850 kcal übrig');
+      expect(content.short, '≤850');
       expect(content.detail, 'mind. 1.150 von 2.000 kcal');
       expect(content.macros.first.value, '72/100 g');
       // Nobody knew carbs: "–".
@@ -133,7 +134,7 @@ void main() {
     test('kcal eaten "von 2.000 kcal (Richtwert)"', () {
       final content = build();
       expect(content.headline, '1.150 kcal gegessen');
-      expect(content.short, '1.150 kcal');
+      expect(content.short, '1.150');
       expect(content.detail, 'von 2.000 kcal (Richtwert)');
       expect(content.progress, closeTo(0.575, 1e-9));
       expect(content.macros.map((m) => m.value), [
@@ -171,7 +172,7 @@ void main() {
     expect(left.staleText, 'Open the app for today');
     final over = build(goalRow: goal(), totals: eaten(kcal: 3250), l10n: en);
     expect(over.headline, '1,250 kcal over your goal');
-    expect(over.short, '+1,250 kcal');
+    expect(over.short, '+1,250');
     final noGoal = build(l10n: en);
     expect(noGoal.headline, '1,150 kcal eaten');
     expect(noGoal.detail, 'of 2,000 kcal (reference)');

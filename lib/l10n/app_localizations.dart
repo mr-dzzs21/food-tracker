@@ -2726,18 +2726,6 @@ abstract class AppLocalizations {
   /// **'{kcal} kcal eaten'**
   String liveActivityEaten(String kcal);
 
-  /// Short Live Activity text for the small Dynamic Island when the headline does not fit.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String liveActivityShort(String kcal);
-
-  /// Short Live Activity text above the goal (kcal over the goal).
-  ///
-  /// In en, this message translates to:
-  /// **'+{kcal} kcal'**
-  String liveActivityShortOver(String kcal);
-
   /// Live Activity second line: kcal eaten of the daily goal.
   ///
   /// In en, this message translates to:

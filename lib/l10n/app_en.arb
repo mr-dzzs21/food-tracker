@@ -1482,24 +1482,6 @@
       }
     }
   },
-  "liveActivityShort": "{kcal} kcal",
-  "@liveActivityShort": {
-    "description": "Short Live Activity text for the small Dynamic Island when the headline does not fit.",
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "liveActivityShortOver": "+{kcal} kcal",
-  "@liveActivityShortOver": {
-    "description": "Short Live Activity text above the goal (kcal over the goal).",
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
   "liveActivityOfGoal": "{eaten} of {goal} kcal",
   "@liveActivityOfGoal": {
     "description": "Live Activity second line: kcal eaten of the daily goal.",

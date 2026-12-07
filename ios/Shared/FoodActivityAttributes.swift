@@ -28,7 +28,7 @@ struct FoodActivityAttributes: ActivityAttributes {
     var progress: Double
     /// "850 kcal übrig", "120 kcal über dem Ziel" or "1.150 kcal gegessen".
     var headline: String
-    /// A shorter form for the small Dynamic Island: "850 kcal".
+    /// Only the number for the small Dynamic Island: "850" / "+120".
     var short: String
     /// "1.150 von 2.000 kcal".
     var detail: String
