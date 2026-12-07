@@ -16,7 +16,7 @@
     "@anthropic-ai/sdk": "1.13.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.9.1",
+    "@cloudflare/vitest-plugin": "1.10.3",
     "typescript": "7.0.2",
     "vitest": "4.1.12",
     "wrangler": "4.167.0"
