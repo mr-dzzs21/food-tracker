@@ -511,6 +511,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scannerTitle => 'Barcode scannen';
 
   @override
+  String get scanTapToStart => 'Zum Scannen tippen';
+
+  @override
+  String get scanTapToStartHint => 'Die Kamera startet erst, wenn du tippst.';
+
+  @override
   String get scannerHint => 'Halte die Kamera auf einen Barcode.';
 
   @override

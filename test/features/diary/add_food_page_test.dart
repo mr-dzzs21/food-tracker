@@ -493,6 +493,32 @@ void main() {
     expect(entry.kcal, 64);
   });
 
+  // Flutter gives the focus back to the field that had it when a page on top
+  // closes – the keyboard would pop up again over the results (the owner's
+  // test on the iPhone).
+  testWidgets('back from a search hit: the keyboard stays closed', (
+    tester,
+  ) async {
+    final router = await openAddFood(tester, simpleFoods: simpleFoods);
+
+    await typeSearch(tester, 'skyr');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(inPage('Skyr natur'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(AddFoodPage), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isFalse,
+    );
+    // The search is still there.
+    expect(inPage('Skyr natur'), findsOneWidget);
+  });
+
   testWidgets('an Open Food Facts average names how many products it comes '
       'from', (tester) async {
     await openAddFood(tester, simpleFoods: simpleFoods);

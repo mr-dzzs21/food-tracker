@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../keyboard.dart';
 import '../theme/app_theme.dart';
 import 'buttons.dart';
 
@@ -45,6 +46,9 @@ class SearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         onChanged: onChanged,
         onSubmitted: (_) => _submit(),
+        // A tap next to the field (on the results, for example) closes the
+        // keyboard, as people expect on a phone.
+        onTapOutside: (_) => closeKeyboard(),
         decoration: InputDecoration(
           hintText: hintText,
           fillColor: colors.surface,

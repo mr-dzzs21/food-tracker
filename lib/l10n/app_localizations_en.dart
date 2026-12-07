@@ -490,6 +490,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scannerTitle => 'Scan barcode';
 
   @override
+  String get scanTapToStart => 'Tap to scan';
+
+  @override
+  String get scanTapToStartHint => 'The camera only starts when you tap.';
+
+  @override
   String get scannerHint => 'Point the camera at a barcode.';
 
   @override

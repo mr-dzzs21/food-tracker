@@ -516,6 +516,14 @@
   "@scannerTitle": {
     "description": "Title of the full-screen scanner"
   },
+  "scanTapToStart": "Tap to scan",
+  "@scanTapToStart": {
+    "description": "Scan tab: the camera area before the camera runs. Tapping it starts the camera."
+  },
+  "scanTapToStartHint": "The camera only starts when you tap.",
+  "@scanTapToStartHint": {
+    "description": "Scan tab: small line under scanTapToStart."
+  },
   "scannerHint": "Point the camera at a barcode.",
   "@scannerHint": {
     "description": "Hint over the camera preview"

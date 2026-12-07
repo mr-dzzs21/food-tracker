@@ -83,6 +83,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Taps "Zum Scannen tippen": the camera only starts then.
+  Future<void> startCamera(WidgetTester tester) async {
+    await tester.tap(find.text('Zum Scannen tippen'));
+    await tester.pumpAndSettle();
+  }
+
   group('ScanPage', () {
     testWidgets('shows the camera area and "Zuletzt angesehen", newest first', (
       tester,
@@ -93,7 +99,9 @@ void main() {
       await startApp(tester);
       await openScanTab(tester);
 
-      expect(find.byKey(FakeScanner.boxKey), findsOneWidget);
+      // No camera until the user taps.
+      expect(find.byKey(FakeScanner.boxKey), findsNothing);
+      expect(find.text('Zum Scannen tippen'), findsOneWidget);
       expect(find.text('Zuletzt angesehen'), findsOneWidget);
       expect(find.text('Nie angesehen'), findsNothing);
       expect(
@@ -154,6 +162,7 @@ void main() {
     ) async {
       final router = await startApp(tester);
       await openScanTab(tester);
+      await startCamera(tester);
 
       unawaited(scanner.scan(crisps));
       await tester.pumpAndSettle();
@@ -168,6 +177,80 @@ void main() {
       expect(scanner.isRunning, isTrue);
     });
 
+    testWidgets('the camera starts only on tap and goes off when the tab is '
+        'left', (tester) async {
+      await startApp(tester);
+      await openScanTab(tester);
+      expect(scanner.isRunning, isFalse);
+
+      await startCamera(tester);
+      expect(find.byKey(FakeScanner.boxKey), findsOneWidget);
+      expect(scanner.isRunning, isTrue);
+      expect(find.text('Zum Scannen tippen'), findsNothing);
+
+      // To "Heute" and back: off again, until the next tap.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppNavBar),
+          matching: find.byIcon(Icons.home_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openScanTab(tester);
+      expect(find.byKey(FakeScanner.boxKey), findsNothing);
+      expect(find.text('Zum Scannen tippen'), findsOneWidget);
+    });
+
+    testWidgets('after a search the camera is off again', (tester) async {
+      final router = await startApp(tester);
+      await openScanTab(tester);
+      await startCamera(tester);
+
+      await tester.enterText(find.byType(TextField), 'Haferflocken');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(location(router), Routes.search('Haferflocken'));
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(FakeScanner.boxKey), findsNothing);
+      expect(find.text('Zum Scannen tippen'), findsOneWidget);
+    });
+
+    testWidgets('a page opening on top closes the keyboard for good', (
+      tester,
+    ) async {
+      final router = await startApp(tester);
+      await openScanTab(tester);
+      await tester.showKeyboard(find.byType(TextField));
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      // Without a tap next to the field: only the navigator observer acts.
+      unawaited(router.push(Routes.product(crisps)));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(location(router), Routes.scan);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('switching tabs closes the keyboard', (tester) async {
+      await startApp(tester);
+      await openScanTab(tester);
+      await tester.showKeyboard(find.byType(TextField));
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppNavBar),
+          matching: find.byIcon(Icons.home_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     // "Selbst eintragen" replaces the product page with the form
     // (pushReplacement), and go_router never completes the future of a
     // replaced page: the camera must start again anyway.
@@ -175,6 +258,7 @@ void main() {
         'scans again', (tester) async {
       final router = await startApp(tester);
       await openScanTab(tester);
+      await startCamera(tester);
 
       unawaited(scanner.scan(unknown));
       await tester.pumpAndSettle();
@@ -197,6 +281,7 @@ void main() {
         'scans again', (tester) async {
       final router = await startApp(tester);
       await openScanTab(tester);
+      await startCamera(tester);
 
       unawaited(scanner.scan(unknown));
       await tester.pumpAndSettle();
@@ -242,6 +327,9 @@ void main() {
     );
     await openScanTab(tester);
 
+    expect(tester.takeException(), isNull);
+    expect(find.text('Zum Scannen tippen'), findsOneWidget);
+    await startCamera(tester);
     expect(tester.takeException(), isNull);
     expect(find.byKey(FakeScanner.boxKey), findsOneWidget);
   });

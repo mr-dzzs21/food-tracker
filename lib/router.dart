@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/clock.dart';
+import 'core/keyboard.dart';
 import 'core/widgets/app_nav_bar.dart';
 import 'features/diary/add_food_page.dart';
 import 'features/diary/today_page.dart';
@@ -116,11 +117,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: Routes.today,
+    // Every navigator (this one and one per tab) closes the keyboard when a
+    // page opens, so it does not come back when that page closes.
+    observers: [CloseKeyboardOnPush()],
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
           StatefulShellBranch(
+            observers: [CloseKeyboardOnPush()],
             routes: [
               GoRoute(
                 path: Routes.today,
@@ -157,6 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            observers: [CloseKeyboardOnPush()],
             routes: [
               GoRoute(
                 path: Routes.scan,
@@ -173,11 +179,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            observers: [CloseKeyboardOnPush()],
             routes: [
               GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
             ],
           ),
           StatefulShellBranch(
+            observers: [CloseKeyboardOnPush()],
             routes: [
               GoRoute(
                 path: Routes.profile,
@@ -264,9 +272,12 @@ class HomeShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: AppNavBar(
         selectedIndex: shell.currentIndex,
-        // Tapping the open tab again goes back to its first page.
-        onSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        // Tapping the open tab again goes back to its first page. A
+        // keyboard left open on the old tab closes.
+        onSelected: (index) {
+          closeKeyboard();
+          shell.goBranch(index, initialLocation: index == shell.currentIndex);
+        },
         destinations: [
           AppNavDestination(icon: Icons.home_rounded, label: l10n.tabToday),
           AppNavDestination(

@@ -842,6 +842,18 @@ abstract class AppLocalizations {
   /// **'Scan barcode'**
   String get scannerTitle;
 
+  /// Scan tab: the camera area before the camera runs. Tapping it starts the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to scan'**
+  String get scanTapToStart;
+
+  /// Scan tab: small line under scanTapToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera only starts when you tap.'**
+  String get scanTapToStartHint;
+
   /// Hint over the camera preview
   ///
   /// In en, this message translates to:
