@@ -1327,5 +1327,120 @@
     "description": "Button in a review row: log the AI's own estimate instead of the matched food"
   },
   "productAiEstimateNote": "The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.",
-  "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated."
+  "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated.",
+  "profileReminders": "Reminders",
+  "@profileReminders": {
+    "description": "Row in Profile that opens the reminder settings"
+  },
+  "profileRemindersOn": "On",
+  "profileRemindersOff": "Off",
+  "remindersTitle": "Reminders",
+  "@remindersTitle": {
+    "description": "Title of the reminder settings page"
+  },
+  "remindersMasterTitle": "Reminders",
+  "@remindersMasterTitle": {
+    "description": "Main switch on the reminder settings page"
+  },
+  "remindersMasterText": "Short notes from the app. They are planned on your phone only – nothing is sent anywhere.",
+  "remindersMealsTitle": "Forgot a meal?",
+  "@remindersMealsTitle": {
+    "description": "Switch: one reminder per meal if nothing is logged for it"
+  },
+  "remindersMealsText": "Only if nothing is logged for that meal on that day yet.",
+  "remindersMealAt": "at {time}",
+  "@remindersMealAt": {
+    "description": "Reminder time of one meal, e.g. 'um 10:00'",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersMealOff": "No reminder",
+  "@remindersMealOff": {
+    "description": "A meal without reminder time"
+  },
+  "remindersMealSwitch": "Reminder for {meal}",
+  "@remindersMealSwitch": {
+    "description": "Semantics label of the switch of one meal's reminder",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersEveningTitle": "Evening reminder",
+  "remindersEveningText": "Every evening: log your whole day.",
+  "@remindersEveningText": {
+    "description": "Subtitle of the evening reminder switch"
+  },
+  "remindersWeeklyTitle": "Weekly review",
+  "remindersWeeklyText": "Sundays: your week in the statistics.",
+  "@remindersWeeklyText": {
+    "description": "Subtitle of the weekly review switch"
+  },
+  "remindersGoalTitle": "Goal reached",
+  "remindersGoalText": "When you reach your calorie or protein goal for the day.",
+  "remindersGoalNeedsGoal": "Works only with your own daily goal.",
+  "remindersTime": "Time",
+  "@remindersTime": {
+    "description": "Row that opens a time picker"
+  },
+  "remindersDeniedTitle": "Notifications are off",
+  "@remindersDeniedTitle": {
+    "description": "Shown when the system does not allow notifications"
+  },
+  "remindersDeniedIos": "Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.",
+  "remindersDeniedAndroid": "Food Tracker may not send you notifications right now. You can allow them in your phone's settings: Apps → Food Tracker → Notifications.",
+  "remindersOpenSettings": "Open settings",
+  "remindersEnabledSnack": "Reminders are on. You can change them in Profile.",
+  "todayRemindersCardTitle": "Turn on reminders?",
+  "@todayRemindersCardTitle": {
+    "description": "Card on Today that offers reminders"
+  },
+  "todayRemindersCardText": "A short note when a meal is not logged yet – and on Sunday your week in review.",
+  "todayRemindersCardButton": "Turn on",
+  "notificationMealTitle": "{meal} logged yet?",
+  "@notificationMealTitle": {
+    "description": "Title of the meal reminder, e.g. 'Frühstück schon eingetragen?'",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealBody": "Nothing is logged for {meal} today yet – tap here to add it.",
+  "@notificationMealBody": {
+    "description": "Text of the meal reminder. slot = breakfast/lunch/dinner/snacks for the built-in meals (German articles), otherwise 'other'.",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEveningTitle": "All logged?",
+  "notificationEveningBody": "Remember to log your whole day.",
+  "notificationWeeklyTitle": "Your week in review",
+  "notificationWeeklyBody": "Your week is done – have a look at your statistics.",
+  "notificationGoalKcalTitle": "Calorie goal reached",
+  "@notificationGoalKcalTitle": {
+    "description": "Neutral, never judging"
+  },
+  "notificationGoalKcalBody": "You have reached your calorie goal for today.",
+  "notificationGoalProteinTitle": "Protein goal done!",
+  "notificationGoalProteinBody": "Nice – you reached your protein goal for today.",
+  "notificationChannelReminders": "Reminders",
+  "@notificationChannelReminders": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelRemindersText": "Meals, evening and weekly review",
+  "notificationChannelGoals": "Goal reached",
+  "@notificationChannelGoals": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelGoalsText": "When you reach a daily goal"
 }

@@ -21,6 +21,8 @@ import '../goals/goals_repository.dart';
 import '../photo/meal_recognizer.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
+import '../reminders/reminder_settings.dart';
+import '../reminders/reminders.dart';
 import '../stats/stats_providers.dart';
 
 /// Tab "Profil": daily goal and all settings.
@@ -35,6 +37,7 @@ class ProfilePage extends ConsumerWidget {
     final photoAllowed = ref.watch(mealAiConsentProvider).value ?? false;
     final showPhotoConsent =
         ref.watch(mealRecognizerProvider).isAvailable || photoAllowed;
+    final remindersOn = ref.watch(reminderSettingsProvider).value?.enabled;
 
     final colors = context.appColors;
     final palettes = colors.mealPalettes;
@@ -64,6 +67,16 @@ class ProfilePage extends ConsumerWidget {
                 leading: icon(Icons.kitchen_rounded, palettes[1]),
                 title: l10n.myFoodsTitle,
                 onTap: () => context.push(Routes.myFoods),
+              ),
+              CardRow(
+                leading: icon(Icons.notifications_rounded, palettes[3]),
+                title: l10n.profileReminders,
+                subtitle: switch (remindersOn) {
+                  true => l10n.profileRemindersOn,
+                  false => l10n.profileRemindersOff,
+                  null => null,
+                },
+                onTap: () => context.push(Routes.reminders),
               ),
               CardRow(
                 leading: icon(Icons.dark_mode_rounded, palettes[2]),
@@ -169,13 +182,18 @@ class ProfilePage extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     // Read before the settings are cleared (the language may change).
     final done = l10n.profileDeleteAllDone;
+    // No reminder may come for a diary that no longer exists.
+    await ref.read(remindersProvider).clearAll();
+    if (!context.mounted) return;
     // Diary, foods and goal go; the four default meals come back.
     await ref.read(databaseProvider).deleteAllData();
     if (!context.mounted) return;
-    // Theme, language and the hidden "Ziel festlegen" card are reset too.
+    // Theme, language, reminders and the hidden cards are reset too.
     await clearAllSettings(ref);
     if (!context.mounted) return;
     ref
+      ..invalidate(reminderSettingsProvider)
+      ..invalidate(reminderCardDismissedProvider)
       ..invalidate(selectedDayProvider)
       ..invalidate(selectedWeekProvider);
     messenger.showSnackBar(SnackBar(content: Text(done)));

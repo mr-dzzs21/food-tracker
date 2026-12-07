@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Der Release-Build (R8) darf das Mitteilungs-Symbol nicht entfernen:
+     es wird nur über seinen Namen ("ic_notification") benutzt. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

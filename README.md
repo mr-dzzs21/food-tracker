@@ -33,6 +33,9 @@ calculator. No account, no ads, no tracking.
 - **Goals:** estimate your daily need (Mifflin-St Jeor × activity level) or enter a goal yourself. The
   calculator never suggests less than max(1,200 kcal, your basal metabolic rate).
 - **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
+- **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
+  entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your
+  calorie or protein goal. Planned on the phone only – no server, no push service.
 - **AI meal photo (in development):** take a photo of your meal and an AI suggests what and how much is on
   the plate; you check every suggestion before anything is logged. Only after explicit consent, the photo is
   sent without location data. Try it without costs with a test AI (`--dart-define=MEAL_AI=demo`); the real
@@ -118,6 +121,7 @@ lib/
     goals/      calculator, goal screen, reference intakes
     stats/      week statistics
     photo/      AI meal photo: consent, photo without metadata, recognizer seam, review
+    reminders/  local notifications: planning (pure), settings page, the notification system seam
     profile/    profile, settings, meals, about
   l10n/                              German + English texts (ARB files)
 assets/data/                         bundled food lists (see their README)

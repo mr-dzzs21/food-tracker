@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/clock.dart';
 import 'core/theme/app_theme.dart';
 import 'data/settings_repository.dart';
+import 'features/reminders/reminders.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
 
@@ -21,10 +24,19 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
   @override
   void initState() {
     super.initState();
-    // Back in the foreground – maybe on a new day: "Heute" moves on.
+    // Back in the foreground – maybe on a new day: "Heute" moves on, and
+    // the reminders of the next days are planned again.
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(todayProvider.notifier).refresh(),
+      onResume: () {
+        ref.read(todayProvider.notifier).refresh();
+        ref.read(remindersProvider).requestSync();
+      },
     );
+    // After the first frame (the router exists then): a tapped notification
+    // that started the app opens its page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(remindersProvider).start());
+    });
   }
 
   @override
@@ -35,6 +47,9 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the reminders listening to the diary (Riverpod pauses providers
+    // nobody listens to; a `read` alone would not be enough).
+    ref.watch(remindersProvider);
     // While the settings are still loading, follow the system.
     final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
     final locale = ref.watch(localeProvider).value;

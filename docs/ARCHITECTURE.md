@@ -14,6 +14,7 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 | Texts | gen-l10n, ARB files for German (du) and English | |
 | Product data | own thin client for Open Food Facts on `package:http` | small, readable, easy to fake in tests |
 | Barcode scanning | mobile_scanner | camera runs only while the Scan tab is visible |
+| Reminders | flutter_local_notifications + timezone + flutter_timezone | local notifications only (no push server); planned with wall-clock times in the phone's time zone |
 | Meal photo (AI) | image_picker + `image` | system camera/photo picker; the photo is re-encoded without metadata (GPS) before it is sent – see [KI-FOTO.md](KI-FOTO.md) |
 
 ## Layers and folders
@@ -89,3 +90,19 @@ amounts and an estimate of the nutrients; the review screen matches single foods
 the estimate only for dishes no list knows (stored as `FoodSource.aiEstimate`, never rated). The user confirms
 before anything is logged. Consent is stored with a version in the settings. Details and the server contract:
 [KI-FOTO.md](KI-FOTO.md).
+
+## Reminders (local notifications)
+
+`features/reminders/` talks to the phone only through `NotificationService` (`notificationServiceProvider`;
+tests use `FakeNotificationService` from `test/helpers/fake_notifications.dart`). The rules are pure Dart in
+`reminder_plan.dart`: `planReminders` returns one-shot notifications for a rolling window (today + 6 days, at
+most 40 – iOS keeps only 64): a reminder per visible meal with a time unless that meal already has an entry
+that day, the evening reminder, the next Sunday's weekly review. Ids are stable per day and kind
+(`notificationId`), so planning again replaces instead of duplicating. `Reminders` (`remindersProvider`, kept
+alive by `FoodTrackerApp`) plans again on start, on resume, on every diary change (`reminderWindowEntriesProvider`)
+and on every settings change; it shows "Ziel erreicht" when an entry brings today's kcal or protein total to a
+real goal (once per day each, remembered in the settings) and opens the right page when a notification is
+tapped (also on a cold start). Settings: `ReminderSettings` in shared_preferences (master switch off by
+default; per-meal times default to 10:00 / 14:00 / 20:00, none for snacks and own meals). The system
+permission is asked only when the user turns reminders on (Profile → Erinnerungen or the card on "Heute").
+Android: inexact alarms (no exact-alarm permission), boot receiver, monochrome `@drawable/ic_notification`.

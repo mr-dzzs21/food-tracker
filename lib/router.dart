@@ -16,6 +16,7 @@ import 'features/profile/about_page.dart';
 import 'features/profile/meals_settings_page.dart';
 import 'features/profile/my_foods_page.dart';
 import 'features/profile/profile_page.dart';
+import 'features/reminders/reminders_page.dart';
 import 'features/scan/scan_page.dart';
 import 'features/scan/scanner_page.dart';
 import 'features/scan/search_results_page.dart';
@@ -40,6 +41,9 @@ abstract final class Routes {
   static const meals = '/profile/meals';
   static const myFoods = '/profile/my-foods';
   static const about = '/profile/about';
+
+  /// Profile → "Erinnerungen" (notifications).
+  static const reminders = '/profile/reminders';
 
   /// The KI-Foto consent page on its own (from the Profile switch).
   static const photoConsent = '/profile/photo-consent';
@@ -201,6 +205,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const MyFoodsPage(),
                   ),
                   GoRoute(path: 'about', builder: (_, _) => const AboutPage()),
+                  GoRoute(
+                    path: 'reminders',
+                    builder: (_, _) => const RemindersPage(),
+                  ),
                   GoRoute(
                     path: 'photo-consent',
                     parentNavigatorKey: _rootNavigatorKey,

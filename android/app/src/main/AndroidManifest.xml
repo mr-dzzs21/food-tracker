@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Nötig, damit die App Produkte bei Open Food Facts abrufen kann. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Erinnerungen: nach einem Neustart plant das Plugin die Mitteilungen
+         neu. POST_NOTIFICATIONS (Android 13+) bringt das Plugin selbst mit.
+         Bewusst KEIN SCHEDULE_EXACT_ALARM: eine Erinnerung darf ein paar
+         Minuten später kommen. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="Food Tracker"
         android:name="${applicationName}"
@@ -27,6 +32,21 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Zeigt geplante Erinnerungen an (flutter_local_notifications). -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <!-- Plant die Erinnerungen nach einem Neustart oder Update neu. -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

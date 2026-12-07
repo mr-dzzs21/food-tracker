@@ -2443,6 +2443,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI estimates get no traffic-light rating – the values are only estimated.'**
   String get ratingAiEstimate;
+
+  /// Row in Profile that opens the reminder settings
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get profileReminders;
+
+  /// No description provided for @profileRemindersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get profileRemindersOn;
+
+  /// No description provided for @profileRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get profileRemindersOff;
+
+  /// Title of the reminder settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// Main switch on the reminder settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersMasterTitle;
+
+  /// No description provided for @remindersMasterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Short notes from the app. They are planned on your phone only – nothing is sent anywhere.'**
+  String get remindersMasterText;
+
+  /// Switch: one reminder per meal if nothing is logged for it
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot a meal?'**
+  String get remindersMealsTitle;
+
+  /// No description provided for @remindersMealsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if nothing is logged for that meal on that day yet.'**
+  String get remindersMealsText;
+
+  /// Reminder time of one meal, e.g. 'um 10:00'
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String remindersMealAt(String time);
+
+  /// A meal without reminder time
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get remindersMealOff;
+
+  /// Semantics label of the switch of one meal's reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder for {meal}'**
+  String remindersMealSwitch(String meal);
+
+  /// No description provided for @remindersEveningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reminder'**
+  String get remindersEveningTitle;
+
+  /// Subtitle of the evening reminder switch
+  ///
+  /// In en, this message translates to:
+  /// **'Every evening: log your whole day.'**
+  String get remindersEveningText;
+
+  /// No description provided for @remindersWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get remindersWeeklyTitle;
+
+  /// Subtitle of the weekly review switch
+  ///
+  /// In en, this message translates to:
+  /// **'Sundays: your week in the statistics.'**
+  String get remindersWeeklyText;
+
+  /// No description provided for @remindersGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get remindersGoalTitle;
+
+  /// No description provided for @remindersGoalText.
+  ///
+  /// In en, this message translates to:
+  /// **'When you reach your calorie or protein goal for the day.'**
+  String get remindersGoalText;
+
+  /// No description provided for @remindersGoalNeedsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Works only with your own daily goal.'**
+  String get remindersGoalNeedsGoal;
+
+  /// Row that opens a time picker
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get remindersTime;
+
+  /// Shown when the system does not allow notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get remindersDeniedTitle;
+
+  /// No description provided for @remindersDeniedIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.'**
+  String get remindersDeniedIos;
+
+  /// No description provided for @remindersDeniedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Food Tracker may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Food Tracker → Notifications.'**
+  String get remindersDeniedAndroid;
+
+  /// No description provided for @remindersOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get remindersOpenSettings;
+
+  /// No description provided for @remindersEnabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are on. You can change them in Profile.'**
+  String get remindersEnabledSnack;
+
+  /// Card on Today that offers reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders?'**
+  String get todayRemindersCardTitle;
+
+  /// No description provided for @todayRemindersCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note when a meal is not logged yet – and on Sunday your week in review.'**
+  String get todayRemindersCardText;
+
+  /// No description provided for @todayRemindersCardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get todayRemindersCardButton;
+
+  /// Title of the meal reminder, e.g. 'Frühstück schon eingetragen?'
+  ///
+  /// In en, this message translates to:
+  /// **'{meal} logged yet?'**
+  String notificationMealTitle(String meal);
+
+  /// Text of the meal reminder. slot = breakfast/lunch/dinner/snacks for the built-in meals (German articles), otherwise 'other'.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged for {meal} today yet – tap here to add it.'**
+  String notificationMealBody(String slot, String meal);
+
+  /// No description provided for @notificationEveningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All logged?'**
+  String get notificationEveningTitle;
+
+  /// No description provided for @notificationEveningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember to log your whole day.'**
+  String get notificationEveningBody;
+
+  /// No description provided for @notificationWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week in review'**
+  String get notificationWeeklyTitle;
+
+  /// No description provided for @notificationWeeklyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is done – have a look at your statistics.'**
+  String get notificationWeeklyBody;
+
+  /// Neutral, never judging
+  ///
+  /// In en, this message translates to:
+  /// **'Calorie goal reached'**
+  String get notificationGoalKcalTitle;
+
+  /// No description provided for @notificationGoalKcalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached your calorie goal for today.'**
+  String get notificationGoalKcalBody;
+
+  /// No description provided for @notificationGoalProteinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein goal done!'**
+  String get notificationGoalProteinTitle;
+
+  /// No description provided for @notificationGoalProteinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice – you reached your protein goal for today.'**
+  String get notificationGoalProteinBody;
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationChannelReminders;
+
+  /// No description provided for @notificationChannelRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals, evening and weekly review'**
+  String get notificationChannelRemindersText;
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get notificationChannelGoals;
+
+  /// No description provided for @notificationChannelGoalsText.
+  ///
+  /// In en, this message translates to:
+  /// **'When you reach a daily goal'**
+  String get notificationChannelGoalsText;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,7 @@ import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/basic_foods_repository.dart';
 import 'package:food_tracker/features/products/simple_foods.dart';
 import 'package:food_tracker/features/products/simple_foods_repository.dart';
+import 'package:food_tracker/features/reminders/notification_service.dart';
 import 'package:food_tracker/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -22,6 +23,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'fake_notifications.dart';
 
 /// "Now" in every test: Saturday, 14 November 2026, 12:00 local time.
 final testNow = DateTime(2026, 11, 14, 12);
@@ -55,6 +58,8 @@ void useInMemoryPreferences() {
 /// [realFoodLists] keeps the real bundled lists instead (only for the
 /// integration test on a simulator or device, where the isolate runs).
 /// [clock] replaces the fixed clock at [now] (e.g. a clock a test moves on).
+/// [notifications] records what the app plans (a fresh fake by default, so no
+/// test talks to the phone's notification system).
 List<Override> testOverrides({
   required AppDatabase db,
   http.Client? client,
@@ -63,6 +68,7 @@ List<Override> testOverrides({
   List<BasicFood> basicFoods = const [],
   List<SimpleFood> simpleFoods = const [],
   bool realFoodLists = false,
+  FakeNotificationService? notifications,
 }) {
   useInMemoryPreferences();
   return [
@@ -79,6 +85,9 @@ List<Override> testOverrides({
     clockProvider.overrideWithValue(clock ?? Clock.fixed(now ?? testNow)),
     sharedPreferencesProvider.overrideWithValue(SharedPreferencesAsync()),
     appVersionProvider.overrideWithValue('0.1.0-test'),
+    notificationServiceProvider.overrideWithValue(
+      notifications ?? FakeNotificationService(),
+    ),
   ];
 }
 
@@ -95,6 +104,8 @@ Future<void> pumpFoodTrackerApp(
   List<SimpleFood> simpleFoods = const [],
   List<Override> extraOverrides = const [],
   Map<String, int> intPreferences = const {},
+  Map<String, bool> boolPreferences = const {},
+  FakeNotificationService? notifications,
 }) async {
   final overrides = testOverrides(
     db: db,
@@ -103,6 +114,7 @@ Future<void> pumpFoodTrackerApp(
     clock: clock,
     basicFoods: basicFoods,
     simpleFoods: simpleFoods,
+    notifications: notifications,
   );
   // The app reads its language (and theme) from the settings, so store them
   // there.
@@ -114,6 +126,9 @@ Future<void> pumpFoodTrackerApp(
   // Other stored settings, e.g. the KI-Foto permission.
   for (final MapEntry(:key, :value) in intPreferences.entries) {
     await preferences.setInt(key, value);
+  }
+  for (final MapEntry(:key, :value) in boolPreferences.entries) {
+    await preferences.setBool(key, value);
   }
   await tester.pumpWidget(
     ProviderScope(
@@ -138,6 +153,7 @@ Future<void> pumpWidgetInApp(
   List<BasicFood> basicFoods = const [],
   List<SimpleFood> simpleFoods = const [],
   List<Override> extraOverrides = const [],
+  FakeNotificationService? notifications,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -149,6 +165,7 @@ Future<void> pumpWidgetInApp(
           now: now,
           basicFoods: basicFoods,
           simpleFoods: simpleFoods,
+          notifications: notifications,
         ),
         ...extraOverrides,
       ],

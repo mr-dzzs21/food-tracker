@@ -16,6 +16,8 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../goals/goals_repository.dart';
 import '../products/nutrients.dart';
+import '../reminders/enable_reminders.dart';
+import '../reminders/reminder_settings.dart';
 import 'diary_repository.dart';
 import 'total_text.dart';
 import 'widgets/calorie_ring.dart';
@@ -23,6 +25,7 @@ import 'widgets/goal_prompt.dart';
 import 'widgets/macro_bars.dart';
 import 'widgets/meal_card.dart';
 import 'widgets/meal_sheet.dart';
+import 'widgets/reminder_prompt.dart';
 
 /// Tab "Heute": weekday and date with ‹ ›, the summary card (calorie ring
 /// and macro bars), below it one white card per meal. Tapping a card opens
@@ -209,6 +212,13 @@ class _TodayContent extends ConsumerWidget {
     final goal = this.goal;
     final showGoalPrompt =
         goal == null && ref.watch(goalCardDismissedProvider).value == false;
+    // Reminders are offered in context: once something is logged, and never
+    // together with the goal card.
+    final showReminderPrompt =
+        !showGoalPrompt &&
+        entries.isNotEmpty &&
+        ref.watch(reminderSettingsProvider).value?.enabled == false &&
+        ref.watch(reminderCardDismissedProvider).value == false;
     final missingKcal = totals.all[Nutrient.kcal].missingCount;
     final smallStyle = theme.textTheme.labelMedium!.copyWith(
       color: colors.inkMuted,
@@ -292,6 +302,20 @@ class _TodayContent extends ConsumerWidget {
               onSetGoal: () => context.push(Routes.todayGoal),
               onDismiss: () =>
                   ref.read(goalCardDismissedProvider.notifier).dismiss(),
+            ),
+          ),
+        if (showReminderPrompt)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.l,
+              Spacing.m,
+              Spacing.l,
+              0,
+            ),
+            child: ReminderPrompt(
+              onTurnOn: () => turnOnReminders(context, ref, confirm: true),
+              onDismiss: () =>
+                  ref.read(reminderCardDismissedProvider.notifier).dismiss(),
             ),
           ),
         const SizedBox(height: Spacing.xs),

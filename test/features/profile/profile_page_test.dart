@@ -243,7 +243,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2.300 kcal pro Tag'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.scrollUntilVisible(
+      find.text('Alle Daten löschen'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Alle Daten löschen'), findsOneWidget);

@@ -1477,4 +1477,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ratingAiEstimate =>
       'AI estimates get no traffic-light rating – the values are only estimated.';
+
+  @override
+  String get profileReminders => 'Reminders';
+
+  @override
+  String get profileRemindersOn => 'On';
+
+  @override
+  String get profileRemindersOff => 'Off';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersMasterTitle => 'Reminders';
+
+  @override
+  String get remindersMasterText =>
+      'Short notes from the app. They are planned on your phone only – nothing is sent anywhere.';
+
+  @override
+  String get remindersMealsTitle => 'Forgot a meal?';
+
+  @override
+  String get remindersMealsText =>
+      'Only if nothing is logged for that meal on that day yet.';
+
+  @override
+  String remindersMealAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get remindersMealOff => 'No reminder';
+
+  @override
+  String remindersMealSwitch(String meal) {
+    return 'Reminder for $meal';
+  }
+
+  @override
+  String get remindersEveningTitle => 'Evening reminder';
+
+  @override
+  String get remindersEveningText => 'Every evening: log your whole day.';
+
+  @override
+  String get remindersWeeklyTitle => 'Weekly review';
+
+  @override
+  String get remindersWeeklyText => 'Sundays: your week in the statistics.';
+
+  @override
+  String get remindersGoalTitle => 'Goal reached';
+
+  @override
+  String get remindersGoalText =>
+      'When you reach your calorie or protein goal for the day.';
+
+  @override
+  String get remindersGoalNeedsGoal => 'Works only with your own daily goal.';
+
+  @override
+  String get remindersTime => 'Time';
+
+  @override
+  String get remindersDeniedTitle => 'Notifications are off';
+
+  @override
+  String get remindersDeniedIos =>
+      'Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.';
+
+  @override
+  String get remindersDeniedAndroid =>
+      'Food Tracker may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Food Tracker → Notifications.';
+
+  @override
+  String get remindersOpenSettings => 'Open settings';
+
+  @override
+  String get remindersEnabledSnack =>
+      'Reminders are on. You can change them in Profile.';
+
+  @override
+  String get todayRemindersCardTitle => 'Turn on reminders?';
+
+  @override
+  String get todayRemindersCardText =>
+      'A short note when a meal is not logged yet – and on Sunday your week in review.';
+
+  @override
+  String get todayRemindersCardButton => 'Turn on';
+
+  @override
+  String notificationMealTitle(String meal) {
+    return '$meal logged yet?';
+  }
+
+  @override
+  String notificationMealBody(String slot, String meal) {
+    return 'Nothing is logged for $meal today yet – tap here to add it.';
+  }
+
+  @override
+  String get notificationEveningTitle => 'All logged?';
+
+  @override
+  String get notificationEveningBody => 'Remember to log your whole day.';
+
+  @override
+  String get notificationWeeklyTitle => 'Your week in review';
+
+  @override
+  String get notificationWeeklyBody =>
+      'Your week is done – have a look at your statistics.';
+
+  @override
+  String get notificationGoalKcalTitle => 'Calorie goal reached';
+
+  @override
+  String get notificationGoalKcalBody =>
+      'You have reached your calorie goal for today.';
+
+  @override
+  String get notificationGoalProteinTitle => 'Protein goal done!';
+
+  @override
+  String get notificationGoalProteinBody =>
+      'Nice – you reached your protein goal for today.';
+
+  @override
+  String get notificationChannelReminders => 'Reminders';
+
+  @override
+  String get notificationChannelRemindersText =>
+      'Meals, evening and weekly review';
+
+  @override
+  String get notificationChannelGoals => 'Goal reached';
+
+  @override
+  String get notificationChannelGoalsText => 'When you reach a daily goal';
 }

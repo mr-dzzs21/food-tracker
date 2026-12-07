@@ -1513,4 +1513,157 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ratingAiEstimate =>
       'Für KI-Schätzungen gibt es keine Ampel-Bewertung – die Werte sind nur geschätzt.';
+
+  @override
+  String get profileReminders => 'Erinnerungen';
+
+  @override
+  String get profileRemindersOn => 'An';
+
+  @override
+  String get profileRemindersOff => 'Aus';
+
+  @override
+  String get remindersTitle => 'Erinnerungen';
+
+  @override
+  String get remindersMasterTitle => 'Erinnerungen';
+
+  @override
+  String get remindersMasterText =>
+      'Kurze Hinweise der App. Sie werden nur auf deinem Handy geplant – nichts wird verschickt.';
+
+  @override
+  String get remindersMealsTitle => 'Mahlzeit vergessen?';
+
+  @override
+  String get remindersMealsText =>
+      'Nur wenn für die Mahlzeit an dem Tag noch nichts eingetragen ist.';
+
+  @override
+  String remindersMealAt(String time) {
+    return 'um $time';
+  }
+
+  @override
+  String get remindersMealOff => 'Keine Erinnerung';
+
+  @override
+  String remindersMealSwitch(String meal) {
+    return 'Erinnerung für $meal';
+  }
+
+  @override
+  String get remindersEveningTitle => 'Abend-Erinnerung';
+
+  @override
+  String get remindersEveningText =>
+      'Jeden Abend: deinen Tag vollständig eintragen.';
+
+  @override
+  String get remindersWeeklyTitle => 'Wochenrückblick';
+
+  @override
+  String get remindersWeeklyText => 'Sonntags: deine Woche in der Statistik.';
+
+  @override
+  String get remindersGoalTitle => 'Ziel erreicht';
+
+  @override
+  String get remindersGoalText =>
+      'Wenn du dein Kalorien- oder Eiweißziel für heute erreichst.';
+
+  @override
+  String get remindersGoalNeedsGoal =>
+      'Funktioniert nur mit deinem eigenen Tagesziel.';
+
+  @override
+  String get remindersTime => 'Uhrzeit';
+
+  @override
+  String get remindersDeniedTitle => 'Mitteilungen sind aus';
+
+  @override
+  String get remindersDeniedIos =>
+      'Food Tracker darf dir gerade keine Mitteilungen schicken. Du kannst sie in den iPhone-Einstellungen erlauben: Apps → Food Tracker → Mitteilungen → „Mitteilungen erlauben“.';
+
+  @override
+  String get remindersDeniedAndroid =>
+      'Food Tracker darf dir gerade keine Mitteilungen schicken. Du kannst sie in den Einstellungen deines Handys erlauben: Apps → Food Tracker → Benachrichtigungen.';
+
+  @override
+  String get remindersOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get remindersEnabledSnack =>
+      'Erinnerungen sind an. Im Profil kannst du sie anpassen.';
+
+  @override
+  String get todayRemindersCardTitle => 'Erinnerungen einschalten?';
+
+  @override
+  String get todayRemindersCardText =>
+      'Ein kurzer Hinweis, wenn eine Mahlzeit noch fehlt – und sonntags dein Wochenrückblick.';
+
+  @override
+  String get todayRemindersCardButton => 'Einschalten';
+
+  @override
+  String notificationMealTitle(String meal) {
+    return '$meal schon eingetragen?';
+  }
+
+  @override
+  String notificationMealBody(String slot, String meal) {
+    String _temp0 = intl.Intl.selectLogic(slot, {
+      'breakfast': 'Für dein Frühstück ist heute noch nichts eingetragen – tippe hier zum Nachtragen.',
+      'lunch': 'Für dein Mittagessen ist heute noch nichts eingetragen – tippe hier zum Nachtragen.',
+      'dinner': 'Für dein Abendessen ist heute noch nichts eingetragen – tippe hier zum Nachtragen.',
+      'snacks': 'Für deine Snacks ist heute noch nichts eingetragen – tippe hier zum Nachtragen.',
+      'other':
+          'Für „$meal“ ist heute noch nichts eingetragen – tippe hier zum Nachtragen.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationEveningTitle => 'Alles eingetragen?';
+
+  @override
+  String get notificationEveningBody =>
+      'Denk dran, deinen Tag vollständig einzutragen.';
+
+  @override
+  String get notificationWeeklyTitle => 'Dein Wochenrückblick';
+
+  @override
+  String get notificationWeeklyBody =>
+      'Deine Woche ist fertig – schau dir deine Statistik an.';
+
+  @override
+  String get notificationGoalKcalTitle => 'Kalorienziel erreicht';
+
+  @override
+  String get notificationGoalKcalBody =>
+      'Du hast dein Kalorienziel für heute erreicht.';
+
+  @override
+  String get notificationGoalProteinTitle => 'Eiweißziel geschafft!';
+
+  @override
+  String get notificationGoalProteinBody =>
+      'Super – du hast dein Eiweißziel für heute erreicht.';
+
+  @override
+  String get notificationChannelReminders => 'Erinnerungen';
+
+  @override
+  String get notificationChannelRemindersText =>
+      'Mahlzeiten, Abend und Wochenrückblick';
+
+  @override
+  String get notificationChannelGoals => 'Ziel erreicht';
+
+  @override
+  String get notificationChannelGoalsText => 'Wenn du ein Tagesziel erreichst';
 }
