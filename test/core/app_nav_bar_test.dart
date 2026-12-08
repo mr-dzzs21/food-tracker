@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/pump_app.dart';
@@ -28,7 +31,9 @@ void main() {
         extraOverrides: [FakeScanner().override],
       );
 
-  testWidgets('four tabs as buttons; the open one is selected', (tester) async {
+  testWidgets('four tabs and the "+" as buttons; the open tab is selected', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
 
@@ -48,7 +53,36 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(48), reason: label);
       expect(size.height, greaterThanOrEqualTo(48), reason: label);
     }
+    expect(
+      tester.getSemantics(tab('Essen hinzufügen')),
+      isSemantics(
+        label: 'Essen hinzufügen',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSize(tab('Essen hinzufügen')).width,
+      greaterThanOrEqualTo(48),
+    );
     semantics.dispose();
+  });
+
+  testWidgets('order: Heute, Statistik, "+", Scannen, Profil', (tester) async {
+    await pumpApp(tester);
+    final xs = [
+      for (final label in [
+        'Heute',
+        'Statistik',
+        'Essen hinzufügen',
+        'Scannen',
+        'Profil',
+      ])
+        tester.getCenter(tab(label)).dx,
+    ];
+    for (var i = 1; i < xs.length; i++) {
+      expect(xs[i], greaterThan(xs[i - 1]));
+    }
   });
 
   testWidgets('tapping a tab opens it and marks it selected', (tester) async {
@@ -63,69 +97,24 @@ void main() {
       isSemantics(isSelected: true),
     );
     expect(tester.getSemantics(tab('Heute')), isSemantics(isSelected: false));
-    // The open tab is a mint pill with icon and label; the others show
-    // only their icon (the tooltip names them).
+    // Every tab shows its name; the open one in the full text colour.
     final context = tester.element(find.byType(AppNavBar));
-    final label = tester.widget<Text>(
-      find.descendant(
-        of: find.byType(AppNavBar),
-        matching: find.text('Statistik'),
-      ),
-    );
-    expect(label.style?.color, context.appColors.onNavActive);
-    expect(
-      find.descendant(of: find.byType(AppNavBar), matching: find.text('Heute')),
-      findsNothing,
-    );
-    // (The tooltip is not in the semantics tree – the tab's own node names
-    // it – so find.byTooltip does not see it.)
-    expect(
-      find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Heute'),
-      findsOneWidget,
-    );
+    Color? colorOf(String label) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byType(AppNavBar),
+            matching: find.text(label),
+          ),
+        )
+        .style
+        ?.color;
+    expect(colorOf('Statistik'), context.appColors.navActive);
+    expect(colorOf('Heute'), context.appColors.navInactive);
 
     await tester.tap(tab('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Dein Tagesziel'), findsOneWidget);
     semantics.dispose();
-  });
-
-  /// The width of the tab called [label] (the open one is wider).
-  double pillWidth(WidgetTester tester, String label) =>
-      tester.getSize(tab(label)).width;
-
-  testWidgets('the open tab grows smoothly, the old one shrinks', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    final todayWide = pillWidth(tester, 'Heute');
-    final statsNarrow = pillWidth(tester, 'Statistik');
-    expect(todayWide, greaterThan(statsNarrow));
-
-    await tester.tap(tab('Statistik'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    // Half-way: the new tab is wider than before, not yet full width.
-    final halfway = pillWidth(tester, 'Statistik');
-    expect(halfway, greaterThan(statsNarrow));
-    expect(halfway, lessThan(todayWide));
-
-    await tester.pumpAndSettle();
-    expect(pillWidth(tester, 'Statistik'), todayWide);
-    expect(pillWidth(tester, 'Heute'), statsNarrow);
-  });
-
-  testWidgets('reduced motion: the pill moves at once', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await pumpApp(tester);
-    final wide = pillWidth(tester, 'Heute');
-
-    await tester.tap(tab('Profil'));
-    await tester.pump();
-    await tester.pump();
-    expect(pillWidth(tester, 'Profil'), wide);
   });
 
   testWidgets('a new screen width applies at once (no overflow)', (
@@ -137,11 +126,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pump();
     expect(tester.takeException(), isNull);
-    // 360 − 2 × 18 px margin − 2 × 8 px padding = 308 px for the tabs.
-    expect(
-      pillWidth(tester, 'Heute'),
-      closeTo(308 * AppNavBar.selectedShare, 0.01),
-    );
+    expect(find.text('Statistik'), findsOneWidget);
   });
 
   testWidgets('the floating bar covers no page content', (tester) async {
@@ -172,10 +157,32 @@ void main() {
     final context = tester.element(find.byType(AppNavBar));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(tester.takeException(), isNull);
-    // Only the open tab shows its label.
     expect(
       find.descendant(of: find.byType(AppNavBar), matching: find.text('Heute')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('"+" adds food to the meal of the time of day, from any tab', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FoodTrackerApp)),
+    );
+    final lunch = (await (db.select(
+      db.mealSlots,
+    )..where((s) => s.builtIn.equals('lunch'))).getSingle()).id;
+
+    // testNow is 12:00: lunch (from 11:00).
+    await tester.tap(tab('Statistik'));
+    await tester.pumpAndSettle();
+    await tester.tap(tab('Essen hinzufügen'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(routerProvider).state.uri.toString(),
+      Routes.addFood('2026-11-14', lunch),
+    );
+    expect(find.textContaining('Mittagessen'), findsWidgets);
   });
 }

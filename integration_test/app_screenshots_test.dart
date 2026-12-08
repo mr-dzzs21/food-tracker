@@ -181,18 +181,30 @@ Future<int> _seed(AppDatabase db) async {
     ),
   );
 
-  final diary = DiaryRepository(db, Clock.fixed(testNow));
-  // Default meals: 1 breakfast, 2 lunch, 3 dinner, 4 snacks.
-  Future<void> eat(Food food, double amount, String day, int meal) =>
-      diary.addEntry(food: food, amount: amount, day: day, mealSlotId: meal);
+  // Default meals: 1 breakfast, 2 lunch, 3 dinner, 4 snacks. Today's
+  // entries are logged at different times, so the day ring shows them
+  // spread over the morning ("now" is testNow, 12:00).
+  Future<void> eat(
+    Food food,
+    double amount,
+    String day,
+    int meal, {
+    DateTime? at,
+  }) => DiaryRepository(
+    db,
+    Clock.fixed(at ?? testNow),
+  ).addEntry(food: food, amount: amount, day: day, mealSlotId: meal);
 
   const today = '2026-11-14';
-  await eat(oats, 60, today, 1);
-  await eat(milk, 200, today, 1);
-  await eat(banana, 120, today, 1);
-  await eat(pasta, 125, today, 2);
-  await eat(sauce, 150, today, 2);
-  await eat(crisps, 30, today, 4);
+  final breakfast = DateTime(2026, 11, 14, 7, 45);
+  final snack = DateTime(2026, 11, 14, 10, 15);
+  final lunch = DateTime(2026, 11, 14, 11, 50);
+  await eat(oats, 60, today, 1, at: breakfast);
+  await eat(milk, 200, today, 1, at: breakfast);
+  await eat(banana, 120, today, 1, at: breakfast);
+  await eat(pasta, 125, today, 2, at: lunch);
+  await eat(sauce, 150, today, 2, at: lunch);
+  await eat(crisps, 30, today, 4, at: snack);
 
   // Monday to Friday of this week.
   const week = [

@@ -81,11 +81,7 @@ void main() {
         expectReadable(colors.onTonal, colors.tonal, what: 'tonal');
         expectReadable(colors.onSelected, colors.selected, what: 'pill');
         expectReadable(colors.ink, colors.surfaceAlt, what: 'unselected pill');
-        expectReadable(
-          colors.onNavActive,
-          colors.navActive,
-          what: 'active tab',
-        );
+        expectReadable(colors.navActive, colors.navBar, what: 'open tab');
         expectReadable(colors.navInactive, colors.navBar, what: 'tab icon');
         expectReadable(colors.snackAction, colors.cta, what: 'undo button');
       });
@@ -112,7 +108,7 @@ void main() {
 
   group('theme', () {
     for (final brightness in Brightness.values) {
-      test('uses the tokens and Manrope ($brightness)', () {
+      test('uses the tokens and Plus Jakarta Sans ($brightness)', () {
         final theme = buildTheme(brightness);
         final colors = theme.extension<AppColors>()!;
         expect(
@@ -123,7 +119,7 @@ void main() {
         expect(theme.colorScheme.primary, colors.brand);
         expect(theme.colorScheme.surface, colors.surface);
         expect(theme.textTheme.bodyMedium!.fontFamily, appFontFamily);
-        expect(appFontFamily, 'Manrope');
+        expect(appFontFamily, 'Plus Jakarta Sans');
         expect(theme.textTheme.headlineMedium!.fontSize, 30);
         expect(theme.textTheme.headlineMedium!.fontWeight, FontWeight.w800);
         expect(theme.textTheme.headlineSmall!.fontSize, 26);
@@ -151,14 +147,14 @@ void main() {
     });
   });
 
-  test('the Manrope licence is on the licence page', () async {
+  test('the font licence is on the licence page', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerAppLicenses();
     final entries = await LicenseRegistry.licenses.toList();
-    final manrope = entries.where((e) => e.packages.contains('Manrope'));
-    expect(manrope, isNotEmpty);
+    final font = entries.where((e) => e.packages.contains(appFontFamily));
+    expect(font, isNotEmpty);
     expect(
-      manrope.first.paragraphs.map((p) => p.text).join(' '),
+      font.first.paragraphs.map((p) => p.text).join(' '),
       contains('SIL OPEN FONT LICENSE'),
     );
   });

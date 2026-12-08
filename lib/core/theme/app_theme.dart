@@ -4,15 +4,16 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
-// The visual language of the app (design A "Garten", see
-// .notes/design/design-a.md): warm cream page, white cards with soft
-// shadows, very round shapes, the Manrope font. Screens never type colours or
-// radii themselves – they use the tokens here and the shared widgets in
-// lib/core/widgets/.
+// The visual language of the app (design "Abend", see
+// .notes/design/design-abend.md): a deep green-black page with slightly
+// lighter cards in dark mode (a cool light grey page with white cards in
+// light mode), one fresh green, very round shapes, the Plus Jakarta Sans
+// font. Screens never type colours or radii themselves – they use the tokens
+// here and the shared widgets in lib/core/widgets/.
 
 /// The font of the whole app (bundled in assets/fonts/, licence in
-/// Manrope-OFL.txt).
-const appFontFamily = 'Manrope';
+/// PlusJakartaSans-OFL.txt).
+const appFontFamily = 'Plus Jakarta Sans';
 
 /// Numbers with equal widths, so "1.240" does not jump while it changes.
 const tabularFigures = [FontFeature.tabularFigures()];
@@ -112,7 +113,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.navBar,
     required this.navInactive,
     required this.navActive,
-    required this.onNavActive,
     required this.selected,
     required this.onSelected,
     required this.star,
@@ -133,7 +133,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onCamera,
   });
 
-  /// Warm cream page background behind cards.
+  /// Page background behind cards.
   final Color background;
 
   /// Cards, sheets and dialogs.
@@ -174,9 +174,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navBar;
   final Color navInactive;
 
-  /// The pill of the selected tab and its icon/label.
+  /// Icon and name of the open tab.
   final Color navActive;
-  final Color onNavActive;
 
   /// A selected pill or segment ("100 g", "Berechnen").
   final Color selected;
@@ -257,38 +256,37 @@ class AppColors extends ThemeExtension<AppColors> {
   // Colours with transparency are written as 0xAARRGGBB, e.g. ink at 10 %
   // = 0x1A17251E (0x1A = 26 = 10 % of 255).
   static const light = AppColors(
-    background: Color(0xFFF6F3EC),
+    background: Color(0xFFF1F4F2),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFF2F1EC),
-    track: Color(0xFFEEF0EA),
-    ink: Color(0xFF17251E),
-    inkMuted: Color(0xFF5E6D64),
-    border: Color(0x1A17251E),
-    brand: Color(0xFF1F5C45),
-    ringStart: Color(0xFF2E8B57),
+    surfaceAlt: Color(0xFFE9EEEB),
+    track: Color(0xFFE2E8E4),
+    ink: Color(0xFF0F1713),
+    inkMuted: Color(0xFF56635C),
+    border: Color(0x1A0F1713),
+    brand: Color(0xFF17794D),
+    ringStart: Color(0xFF2FAE72),
     ringEnd: Color(0xFF9BD770),
-    cta: Color(0xFF1F5C45),
+    cta: Color(0xFF17794D),
     onCta: Color(0xFFFFFFFF),
-    tonal: Color(0xFFDDF1E4),
-    onTonal: Color(0xFF1D5E3A),
-    navBar: Color(0xFF17251E),
-    navInactive: Color(0xFF9DB3A6),
-    navActive: Color(0xFFCFEBD9),
-    onNavActive: Color(0xFF17251E),
-    selected: Color(0xFF17251E),
+    tonal: Color(0xFFDCF2E5),
+    onTonal: Color(0xFF145C3B),
+    navBar: Color(0xFFFFFFFF),
+    navInactive: Color(0xFF5F6C65),
+    navActive: Color(0xFF0F1713),
+    selected: Color(0xFF0F1713),
     onSelected: Color(0xFFFFFFFF),
     star: Color(0xFFB7791F),
-    snackAction: Color(0xFF9FE0B4),
-    shadow: Color(0xFF17251E),
+    snackAction: Color(0xFFC9F5DC),
+    shadow: Color(0xFF0F1713),
     ratingLow: Color(0xFF1D5E3A),
     ratingLowBg: Color(0xFFDDF1E4),
     ratingMedium: Color(0xFF7A5200),
     ratingMediumBg: Color(0xFFFBEFD3),
     ratingHigh: Color(0xFF8E2E17),
     ratingHighBg: Color(0xFFFBE4DC),
-    protein: Color(0xFF5B8DEF),
-    carbs: Color(0xFFF2B544),
-    fat: Color(0xFFC78BE0),
+    protein: Color(0xFFE5704D),
+    carbs: Color(0xFFD9A63A),
+    fat: Color(0xFF4A90D9),
     mealPalettes: [
       MealPalette(Color(0xFFFDEBD2), Color(0xFFA4521A)),
       MealPalette(Color(0xFFDDF1E4), Color(0xFF1F5C45)),
@@ -297,34 +295,33 @@ class AppColors extends ThemeExtension<AppColors> {
       MealPalette(Color(0xFFD8ECFF), Color(0xFF1F5FA8)),
       MealPalette(Color(0xFFFFE0EA), Color(0xFFA8325E)),
     ],
-    camera: Color(0xFF17251E),
+    camera: Color(0xFF0F1713),
     cameraScrim: Color(0x99000000),
     onCamera: Color(0xFFFFFFFF),
   );
 
   static const dark = AppColors(
-    background: Color(0xFF131814),
-    surface: Color(0xFF1D241F),
-    surfaceAlt: Color(0xFF262E28),
-    track: Color(0xFF2C352F),
-    ink: Color(0xFFECEFE8),
-    inkMuted: Color(0xFFA3B1A8),
-    border: Color(0x1AECEFE8),
-    brand: Color(0xFF8FD3AE),
-    ringStart: Color(0xFF3FAE6A),
-    ringEnd: Color(0xFFA8E07F),
-    cta: Color(0xFF8FD3AE),
-    onCta: Color(0xFF131814),
-    tonal: Color(0xFF163A25),
-    onTonal: Color(0xFF9FE0B4),
-    navBar: Color(0xFF2A332D),
-    navInactive: Color(0xFF9DB3A6),
-    navActive: Color(0xFFCFEBD9),
-    onNavActive: Color(0xFF17251E),
-    selected: Color(0xFFECEFE8),
-    onSelected: Color(0xFF131814),
+    background: Color(0xFF0D1210),
+    surface: Color(0xFF151C19),
+    surfaceAlt: Color(0xFF1D2622),
+    track: Color(0xFF26302B),
+    ink: Color(0xFFEEF3EF),
+    inkMuted: Color(0xFF8F9C95),
+    border: Color(0x1AEEF3EF),
+    brand: Color(0xFF4CC38A),
+    ringStart: Color(0xFF3BB57D),
+    ringEnd: Color(0xFFA6E08B),
+    cta: Color(0xFF4CC38A),
+    onCta: Color(0xFF0D1210),
+    tonal: Color(0xFF143326),
+    onTonal: Color(0xFF9BE3BC),
+    navBar: Color(0xFF1A2320),
+    navInactive: Color(0xFF8F9C95),
+    navActive: Color(0xFFEEF3EF),
+    selected: Color(0xFFEEF3EF),
+    onSelected: Color(0xFF0D1210),
     star: Color(0xFFF2C14E),
-    snackAction: Color(0xFF0E4D2F),
+    snackAction: Color(0xFF0B3D26),
     shadow: Color(0x00000000),
     ratingLow: Color(0xFF9FE0B4),
     ratingLowBg: Color(0xFF163A25),
@@ -332,9 +329,9 @@ class AppColors extends ThemeExtension<AppColors> {
     ratingMediumBg: Color(0xFF3F3412),
     ratingHigh: Color(0xFFFFB4A0),
     ratingHighBg: Color(0xFF4A2219),
-    protein: Color(0xFF8AB8F0),
-    carbs: Color(0xFFF2C14E),
-    fat: Color(0xFFD7A6EB),
+    protein: Color(0xFFF08A6C),
+    carbs: Color(0xFFE8C46A),
+    fat: Color(0xFF7DB7E8),
     mealPalettes: [
       MealPalette(Color(0xFF3A2A1F), Color(0xFFFFB98A)),
       MealPalette(Color(0xFF173626), Color(0xFF8EE0A8)),
@@ -343,7 +340,7 @@ class AppColors extends ThemeExtension<AppColors> {
       MealPalette(Color(0xFF16283D), Color(0xFF9CC8FF)),
       MealPalette(Color(0xFF3D1B28), Color(0xFFFFB0CB)),
     ],
-    camera: Color(0xFF0B0F0C),
+    camera: Color(0xFF080B0A),
     cameraScrim: Color(0x99000000),
     onCamera: Color(0xFFFFFFFF),
   );
@@ -375,7 +372,6 @@ class AppColors extends ThemeExtension<AppColors> {
       navBar: mix(navBar, other.navBar),
       navInactive: mix(navInactive, other.navInactive),
       navActive: mix(navActive, other.navActive),
-      onNavActive: mix(onNavActive, other.onNavActive),
       selected: mix(selected, other.selected),
       onSelected: mix(onSelected, other.onSelected),
       star: mix(star, other.star),
@@ -405,7 +401,7 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 }
 
-/// The text styles of the app (all Manrope, numbers in design-a.md):
+/// The text styles of the app (all Plus Jakarta Sans):
 ///
 /// | Style          | Size/weight | Used for                            |
 /// |----------------|-------------|-------------------------------------|

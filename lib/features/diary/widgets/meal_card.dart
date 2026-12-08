@@ -25,9 +25,14 @@ class MealCard extends StatelessWidget {
     required this.totals,
     required this.onOpen,
     required this.onAdd,
+    this.time,
   });
 
   final MealSlot slot;
+
+  /// When the meal was eaten ("08:10", as on the day ring); `null` while it
+  /// has no entries.
+  final String? time;
 
   /// The names of the meal's entries on this day, in diary order.
   final List<String> entryNames;
@@ -40,6 +45,7 @@ class MealCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
+    final time = this.time;
     final palette = mealPaletteOf(slot, colors);
     final name = mealSlotName(slot, l10n);
     final kcal = totalText(totals, Nutrient.kcal, l10n);
@@ -80,7 +86,30 @@ class MealCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(name, style: theme.textTheme.titleSmall),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                              if (time != null) ...[
+                                const SizedBox(width: Spacing.s),
+                                Text(
+                                  time,
+                                  style: theme.textTheme.labelMedium!.copyWith(
+                                    color: colors.inkMuted,
+                                    fontFeatures: tabularFigures,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                           Text(
                             entryNames.isEmpty
                                 ? entries

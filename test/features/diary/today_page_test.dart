@@ -7,7 +7,8 @@ import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
-import 'package:food_tracker/features/diary/widgets/calorie_ring.dart';
+import 'package:food_tracker/features/diary/widgets/day_ring.dart';
+import 'package:food_tracker/features/diary/widgets/kcal_summary.dart';
 import 'package:food_tracker/features/diary/widgets/macro_bars.dart';
 import 'package:food_tracker/features/diary/widgets/meal_card.dart';
 import 'package:food_tracker/features/diary/widgets/meal_sheet.dart';
@@ -93,17 +94,29 @@ void main() {
   Finder inSheet(String text) =>
       find.descendant(of: find.byType(MealSheet), matching: find.text(text));
 
-  /// How the calorie ring is painted (progress, colours).
-  CalorieRingPainter ringPainter(WidgetTester tester) =>
+  /// How the kcal bar under the day ring is painted (fill, colours).
+  KcalBarPainter barPainter(WidgetTester tester) =>
       tester
               .widget<CustomPaint>(
                 find.descendant(
-                  of: find.byType(CalorieRing),
+                  of: find.byType(KcalBar),
                   matching: find.byType(CustomPaint),
                 ),
               )
               .painter!
-          as CalorieRingPainter;
+          as KcalBarPainter;
+
+  /// How the day ring is painted (green part, "now").
+  DayRingPainter dayPainter(WidgetTester tester) =>
+      tester
+              .widget<CustomPaint>(
+                find.descendant(
+                  of: find.byType(DayRing),
+                  matching: find.byType(CustomPaint),
+                ),
+              )
+              .painter!
+          as DayRingPainter;
 
   /// How the macro bar number [index] (0 = protein) is painted.
   MacroBarPainter macroPainter(WidgetTester tester, int index) =>
@@ -130,7 +143,8 @@ void main() {
     expect(find.text('Ziel festlegen'), findsOneWidget);
     expect(find.text('500'), findsOneWidget);
     expect(find.text('kcal gegessen'), findsOneWidget);
-    expect(find.text('von 2.000 kcal (Richtwert)'), findsOneWidget);
+    expect(find.text('500 gegessen'), findsOneWidget);
+    expect(find.text('Richtwert 2.000'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
         '500 kcal gegessen von 2.000 kcal Richtwert. '
@@ -138,9 +152,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    // The ring fills relative to 2,000 kcal, the bars relative to the
-    // reference intakes (protein 50 g).
-    expect(ringPainter(tester).progress, closeTo(0.25, 0.001));
+    // The kcal bar fills relative to 2,000 kcal, the macro bars relative to
+    // the reference intakes (protein 50 g).
+    expect(barPainter(tester).fraction, closeTo(0.25, 0.001));
     expect(find.text('20/50 g'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Eiweiß: 20 von 50 g (Richtwert)'),
@@ -202,7 +216,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location(tester), Routes.today);
-    expect(find.text('Gegessen 0 · Ziel 2.000 kcal'), findsOneWidget);
+    expect(find.text('0 gegessen'), findsOneWidget);
+    expect(find.text('Ziel 2.000'), findsOneWidget);
   });
 
   testWidgets('with goal: kcal left and macros of the goal', (tester) async {
@@ -213,10 +228,10 @@ void main() {
     expect(find.text('Leg dein Tagesziel fest'), findsNothing);
     expect(find.text('1.240'), findsOneWidget);
     expect(find.text('kcal übrig'), findsOneWidget);
-    expect(find.text('von 2.490'), findsOneWidget);
-    expect(find.text('Gegessen 1.250 · Ziel 2.490 kcal'), findsOneWidget);
+    expect(find.text('1.250 gegessen'), findsOneWidget);
+    expect(find.text('Ziel 2.490'), findsOneWidget);
     expect(find.text('50/120 g'), findsOneWidget);
-    expect(ringPainter(tester).progress, closeTo(1250 / 2490, 0.001));
+    expect(barPainter(tester).fraction, closeTo(1250 / 2490, 0.001));
     expect(
       find.bySemanticsLabel(
         '1.240 kcal übrig von 2.490 kcal. Gegessen: 1.250 kcal.',
@@ -226,7 +241,7 @@ void main() {
     expect(find.bySemanticsLabel('Eiweiß: 50 von 120 g'), findsOneWidget);
   });
 
-  testWidgets('over the goal: full green ring, neutral text', (tester) async {
+  testWidgets('over the goal: full green bar, neutral text', (tester) async {
     await goals.saveGoal(kcal: 2000);
     await log(kcal: 290, amount: 800); // 2320 kcal
     await pumpTall(tester);
@@ -234,10 +249,10 @@ void main() {
     expect(find.text('320'), findsOneWidget);
     expect(find.text('kcal über deinem Ziel'), findsOneWidget);
 
-    final context = tester.element(find.byType(CalorieRing));
+    final context = tester.element(find.byType(KcalBar));
     final theme = Theme.of(context);
-    final painter = ringPainter(tester);
-    expect(painter.progress, greaterThanOrEqualTo(1));
+    final painter = barPainter(tester);
+    expect(painter.fraction, greaterThanOrEqualTo(1));
     // The same green as below the goal – never a warning colour.
     expect(painter.startColor, context.appColors.ringStart);
     expect(painter.endColor, context.appColors.ringEnd);
@@ -270,19 +285,19 @@ void main() {
       fail('the new entry did not reach the page');
     }
 
-    testWidgets('ring, number and bars move from the old to the new value', (
+    testWidgets('number and bars move from the old to the new value', (
       tester,
     ) async {
       await goals.saveGoal(kcal: 2000, protein: 100);
       await log(amount: 200); // 500 kcal
       await pumpTall(tester);
-      expect(ringPainter(tester).progress, closeTo(0.25, 0.001));
+      expect(barPainter(tester).fraction, closeTo(0.25, 0.001));
       expect(find.text('1.500'), findsOneWidget);
 
       await logMore(tester);
       await tester.pump(const Duration(milliseconds: 200));
       // On the way: between the old and the new value.
-      final progress = ringPainter(tester).progress;
+      final progress = barPainter(tester).fraction;
       expect(progress, greaterThan(0.25));
       expect(progress, lessThan(0.5));
       expect(find.text('1.500'), findsNothing);
@@ -292,14 +307,15 @@ void main() {
       expect(bar, lessThan(0.4));
 
       await tester.pumpAndSettle();
-      expect(ringPainter(tester).progress, closeTo(0.5, 0.001));
+      expect(barPainter(tester).fraction, closeTo(0.5, 0.001));
       expect(find.text('1.000'), findsOneWidget);
       expect(macroPainter(tester, 0).fraction, closeTo(0.4, 0.001));
     });
 
-    testWidgets('the ring fills from 0 when it appears', (tester) async {
+    testWidgets('the kcal bar fills from 0 when it appears', (tester) async {
       final shown = ValueNotifier(false);
       addTearDown(shown.dispose);
+      final totals = NutrientTotals.sum([const Nutrients(kcal: 500)]);
       await pumpWidgetInApp(
         tester,
         db: db,
@@ -307,9 +323,11 @@ void main() {
           body: ValueListenableBuilder(
             valueListenable: shown,
             builder: (context, isShown, _) => isShown
-                ? CalorieRing(
-                    totals: NutrientTotals.sum([const Nutrients(kcal: 500)]),
-                    goalKcal: 2000,
+                ? Column(
+                    children: [
+                      KcalCenter(totals: totals, goalKcal: 2000),
+                      KcalBar(totals: totals, mealKcal: [500], goalKcal: 2000),
+                    ],
                   )
                 : const SizedBox(),
           ),
@@ -317,11 +335,11 @@ void main() {
       );
       shown.value = true;
       await tester.pump();
-      expect(ringPainter(tester).progress, 0);
+      expect(barPainter(tester).fraction, 0);
       await tester.pump(const Duration(milliseconds: 100));
-      expect(ringPainter(tester).progress, inExclusiveRange(0, 0.25));
+      expect(barPainter(tester).fraction, inExclusiveRange(0, 0.25));
       await tester.pumpAndSettle();
-      expect(ringPainter(tester).progress, closeTo(0.25, 0.001));
+      expect(barPainter(tester).fraction, closeTo(0.25, 0.001));
       expect(find.text('1.500'), findsOneWidget);
     });
 
@@ -337,7 +355,7 @@ void main() {
 
       await logMore(tester);
       await tester.pump();
-      expect(ringPainter(tester).progress, closeTo(0.5, 0.001));
+      expect(barPainter(tester).fraction, closeTo(0.5, 0.001));
       expect(find.text('1.000'), findsOneWidget);
       expect(macroPainter(tester, 0).fraction, closeTo(0.4, 0.001));
     });
@@ -391,7 +409,8 @@ void main() {
     await pumpTall(tester);
 
     expect(find.text('höchstens 1.500'), findsOneWidget);
-    expect(find.text('Gegessen mind. 500 · Ziel 2.000 kcal'), findsOneWidget);
+    expect(find.text('mind. 500 gegessen'), findsOneWidget);
+    expect(find.text('Ziel 2.000'), findsOneWidget);
   });
 
   testWidgets('a meal card opens its entries; empty meals say so', (
@@ -562,26 +581,26 @@ void main() {
     await log(amount: 200); // today: 500 kcal
     await log(name: 'Gestern', amount: 400, day: '2026-11-13'); // 1000 kcal
     await pumpTall(tester);
-    expect(ringPainter(tester).progress, closeTo(0.25, 0.001));
+    expect(barPainter(tester).fraction, closeTo(0.25, 0.001));
 
     await tester.tap(find.byTooltip('Vorheriger Tag'));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(CalorieRing), findsOneWidget);
+    expect(find.byType(DayRing), findsOneWidget);
     expect(find.text('13. November'), findsOneWidget);
 
     // Wait until the new day's entries are there (the label changes at
     // once), then look half-way through the animation.
-    final newLine = find.text('Gegessen 1.000 · Ziel 2.000 kcal');
+    final newLine = find.text('1.000 gegessen');
     for (var i = 0; i < 10 && newLine.evaluate().isEmpty; i++) {
       await tester.pump();
     }
     await tester.pump(const Duration(milliseconds: 200));
-    final progress = ringPainter(tester).progress;
+    final progress = barPainter(tester).fraction;
     expect(progress, greaterThan(0.25)); // from the old value, not from 0
     expect(progress, lessThan(0.5));
     await tester.pumpAndSettle();
-    expect(ringPainter(tester).progress, closeTo(0.5, 0.001));
+    expect(barPainter(tester).fraction, closeTo(0.5, 0.001));
   });
 
   testWidgets('back in the foreground after midnight: "Heute" is the new '
@@ -666,9 +685,9 @@ void main() {
     expect(find.text('November 14'), findsOneWidget);
     expect(find.text('1,240'), findsOneWidget);
     expect(find.text('kcal left'), findsOneWidget);
-    expect(find.text('of 2,490'), findsOneWidget);
     expect(find.text('Breakfast'), findsOneWidget);
-    expect(find.text('Eaten 1,250 · goal 2,490 kcal'), findsOneWidget);
+    expect(find.text('1,250 eaten'), findsOneWidget);
+    expect(find.text('Goal 2,490'), findsOneWidget);
     expect(find.text('Nothing yet'), findsNWidgets(3));
     expect(find.text('50/120 g'), findsOneWidget);
     expect(find.byTooltip('Add to Lunch'), findsOneWidget);
@@ -685,7 +704,7 @@ void main() {
     final context = tester.element(find.byType(MealCard).first);
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(context.appColors.background, AppColors.dark.background);
-    expect(ringPainter(tester).startColor, AppColors.dark.ringStart);
+    expect(barPainter(tester).startColor, AppColors.dark.ringStart);
     expect(find.text('1.250'), findsOneWidget);
     await openMeal(tester, 'Frühstück');
     expect(inSheet('Haferflocken'), findsOneWidget);
@@ -705,7 +724,7 @@ void main() {
       await log(name: 'Suppe', kcal: null, meal: 'dinner');
       await pumpFoodTrackerApp(tester, db: db);
 
-      expect(find.byType(CalorieRing), findsOneWidget);
+      expect(find.byType(DayRing), findsOneWidget);
       // Overflow errors would fail the test. Scroll through the whole list
       // so every part is laid out once.
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
@@ -718,4 +737,113 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  group('day ring', () {
+    /// Logs [name] in [meal] today as if it was logged at [hour]:[minute].
+    Future<void> logAt(int hour, int minute, String meal) async {
+      final food = await db
+          .into(db.foods)
+          .insertReturning(
+            FoodsCompanion.insert(
+              source: FoodSource.user,
+              name: 'Essen $hour',
+              kcal: const Value(100),
+              createdAt: testNow,
+            ),
+          );
+      await DiaryRepository(
+        db,
+        Clock.fixed(DateTime(2026, 11, 14, hour, minute)),
+      ).addEntry(
+        food: food,
+        amount: 100,
+        day: '2026-11-14',
+        mealSlotId: await slotId(meal),
+      );
+    }
+
+    testWidgets('meals sit at the time they were logged; "jetzt" on today', (
+      tester,
+    ) async {
+      await logAt(8, 10, 'breakfast');
+      await logAt(9, 0, 'breakfast'); // the first entry counts
+      await logAt(11, 30, 'lunch');
+      await pumpTall(tester);
+
+      expect(
+        find.bySemanticsLabel(
+          'Tagesverlauf: Frühstück um 08:10, Mittagessen um 11:30',
+        ),
+        findsOneWidget,
+      );
+      // On the ring and in the meal cards.
+      expect(find.text('08:10'), findsNWidgets(2));
+      expect(find.text('11:30'), findsNWidgets(2));
+      expect(find.text('jetzt'), findsOneWidget);
+      final painter = dayPainter(tester);
+      expect(painter.now, 12 * 60);
+      // Green from 6 to 12 o'clock: 6 of 16 hours.
+      expect(painter.greenFraction, closeTo(6 / 16, 0.001));
+    });
+
+    test('the day runs from 6 (lower left) over the top to 22 '
+        '(lower right)', () {
+      expect(DayRing.angleOf(DayRing.dayStart), 240);
+      expect(DayRing.angleOf(14 * 60), 360);
+      expect(DayRing.angleOf(DayRing.dayEnd) % 360, 120);
+      expect(DayRing.daySweepDegrees, 240);
+    });
+
+    testWidgets('past days are green all day, future days not at all', (
+      tester,
+    ) async {
+      await pumpTall(tester);
+      expect(
+        find.bySemanticsLabel('Tagesverlauf: noch keine Mahlzeit'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('Vorheriger Tag'));
+      await tester.pumpAndSettle();
+      expect(dayPainter(tester).greenFraction, 1);
+      expect(dayPainter(tester).now, isNull);
+      expect(find.text('jetzt'), findsNothing);
+
+      await tester.tap(find.byTooltip('Nächster Tag'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Nächster Tag'));
+      await tester.pumpAndSettle();
+      expect(dayPainter(tester).greenFraction, 0);
+      expect(find.text('jetzt'), findsNothing);
+    });
+
+    testWidgets('a day filled in later shows its meals at usual times', (
+      tester,
+    ) async {
+      await log(day: '2026-11-13'); // logged on the 14th
+      await log(day: '2026-11-13', meal: 'dinner');
+      await pumpTall(tester);
+      await tester.tap(find.byTooltip('Vorheriger Tag'));
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(
+          'Tagesverlauf: Frühstück um 08:00, Abendessen um 19:00',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the "jetzt" dot moves on every minute', (tester) async {
+      var now = DateTime(2026, 11, 14, 12, 0, 30);
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpFoodTrackerApp(tester, db: db, clock: Clock(() => now));
+      expect(dayPainter(tester).now, 12 * 60);
+
+      now = DateTime(2026, 11, 14, 12, 1, 0);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(dayPainter(tester).now, 12 * 60 + 1);
+    });
+  });
 }

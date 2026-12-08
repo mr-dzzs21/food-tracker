@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
-import '../../core/format.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
@@ -19,17 +18,18 @@ import '../products/nutrients.dart';
 import '../reminders/enable_reminders.dart';
 import '../reminders/reminder_settings.dart';
 import 'diary_repository.dart';
-import 'total_text.dart';
-import 'widgets/calorie_ring.dart';
+import 'widgets/day_ring.dart';
 import 'widgets/goal_prompt.dart';
+import 'widgets/kcal_summary.dart';
 import 'widgets/macro_bars.dart';
 import 'widgets/meal_card.dart';
 import 'widgets/meal_sheet.dart';
 import 'widgets/reminder_prompt.dart';
 
-/// Tab "Heute": weekday and date with ‹ ›, the summary card (calorie ring
-/// and macro bars), below it one white card per meal. Tapping a card opens
-/// its entries in a sheet.
+/// Tab "Heute": weekday and date with ‹ ›, the summary card (the day ring
+/// with the kcal in the middle and the kcal bar), the three macro cards,
+/// below them one card per meal. Tapping a card opens its entries in a
+/// sheet.
 class TodayPage extends ConsumerWidget {
   const TodayPage({super.key});
 
@@ -232,6 +232,17 @@ class _TodayContent extends ConsumerWidget {
         if (!slot.isHidden || slotIdsWithEntries.contains(slot.id)) slot,
     ];
 
+    final ringMeals = ringMealsOf(entries, day);
+    final materialL10n = MaterialLocalizations.of(context);
+    final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
+    final mealTimes = {
+      for (final meal in ringMeals)
+        meal.slot.id: materialL10n.formatTimeOfDay(
+          TimeOfDay(hour: meal.minute ~/ 60, minute: meal.minute % 60),
+          alwaysUse24HourFormat: use24h,
+        ),
+    };
+
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.xl),
       children: [
@@ -244,31 +255,38 @@ class _TodayContent extends ConsumerWidget {
             0,
           ),
           child: SummaryCard(
-            child: _DaySummary(totals: totals.all, goal: goal),
+            child: _DaySummary(
+              day: day,
+              totals: totals,
+              ringMeals: ringMeals,
+              goal: goal,
+            ),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            Spacing.page,
-            Spacing.m,
-            Spacing.page,
+            Spacing.l,
+            Spacing.s,
+            Spacing.l,
             0,
           ),
-          child: Text(
-            goal == null
-                ? l10n.todayReferenceNote
-                : l10n.todayEatenGoalLine(
-                    totalText(totals.all, Nutrient.kcal, l10n),
-                    formatKcal(goal.kcal.toDouble(), l10n.localeName),
-                  ),
-            style: smallStyle,
-          ),
+          child: MacroBars(totals: totals.all, goal: goal),
         ),
+        if (goal == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.page,
+              Spacing.m,
+              Spacing.page,
+              0,
+            ),
+            child: Text(l10n.todayReferenceNote, style: smallStyle),
+          ),
         if (missingKcal > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.page,
-              Spacing.xs,
+              Spacing.s,
               Spacing.page,
               0,
             ),
@@ -318,12 +336,26 @@ class _TodayContent extends ConsumerWidget {
                   ref.read(reminderCardDismissedProvider.notifier).dismiss(),
             ),
           ),
-        const SizedBox(height: Spacing.xs),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.page,
+            Spacing.xl,
+            Spacing.page,
+            Spacing.xs,
+          ),
+          child: Text(l10n.mealsTitle, style: theme.textTheme.titleMedium),
+        ),
         for (final slot in shownSlots)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.l, 10, Spacing.l, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.l,
+              Spacing.s,
+              Spacing.l,
+              0,
+            ),
             child: MealCard(
               slot: slot,
+              time: mealTimes[slot.id],
               entryNames: [
                 for (final item in entries)
                   if (item.slot.id == slot.id)
@@ -360,41 +392,61 @@ class _TodayContent extends ConsumerWidget {
   }
 }
 
-/// Ring and macro bars. Side by side on a normal phone; stacked when the
-/// space is narrow or the text is very large.
-class _DaySummary extends StatelessWidget {
-  const _DaySummary({required this.totals, required this.goal});
+/// The day ring with the kcal in the middle, and the kcal bar below it.
+///
+/// On today the ring is green up to now and shows a "jetzt" dot that moves
+/// on every minute; past days are green all day, future days not at all.
+class _DaySummary extends ConsumerWidget {
+  const _DaySummary({
+    required this.day,
+    required this.totals,
+    required this.ringMeals,
+    required this.goal,
+  });
 
-  final NutrientTotals totals;
+  final String day;
+  final DayTotals totals;
+  final List<RingMeal> ringMeals;
   final UserGoalRow? goal;
 
   @override
-  Widget build(BuildContext context) {
-    final ring = CalorieRing(totals: totals, goalKcal: goal?.kcal);
-    final macros = MacroBars(totals: totals, goal: goal);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked =
-            constraints.maxWidth < 280 ||
-            MediaQuery.textScalerOf(context).scale(1) > 1.5;
-        if (stacked) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: ring),
-              const SizedBox(height: Spacing.l),
-              macros,
-            ],
-          );
-        }
-        return Row(
-          children: [
-            ring,
-            const SizedBox(width: Spacing.l),
-            Expanded(child: macros),
-          ],
-        );
-      },
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final clock = ref.watch(clockProvider);
+    final goalKcal = goal?.kcal;
+    final center = KcalCenter(totals: totals.all, goalKcal: goalKcal);
+    final bar = KcalBar(
+      totals: totals.all,
+      mealKcal: [
+        for (final meal in ringMeals)
+          totals.forMeal(meal.slot.id)[Nutrient.kcal].value,
+      ],
+      goalKcal: goalKcal,
+    );
+
+    Widget ring(int? greenUntil, int? now) => DayRing(
+      meals: ringMeals,
+      greenUntil: greenUntil,
+      now: now,
+      center: center,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (day == today)
+          MinuteTicker(
+            now: clock.now,
+            builder: (context, now) {
+              final minute = minuteOfDay(now);
+              return ring(minute, minute);
+            },
+          )
+        else
+          ring(day.compareTo(today) < 0 ? DayRing.dayEnd : null, null),
+        const SizedBox(height: Spacing.s),
+        bar,
+      ],
     );
   }
 }

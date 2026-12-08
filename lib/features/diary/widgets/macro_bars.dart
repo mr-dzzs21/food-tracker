@@ -9,8 +9,9 @@ import '../../products/nutrient_format.dart';
 import '../../products/nutrients.dart';
 import '../total_text.dart';
 
-/// Protein, carbohydrates and fat of the day: name, "45/120 g" and a
-/// rounded bar in the macro's colour.
+/// Protein, carbohydrates and fat of the day: three small cards side by side
+/// (below each other when the space is narrow or the text very large), each
+/// with the name, "45/120 g" and a rounded bar in the macro's colour.
 ///
 /// The bars fill relative to the macro goal; without one (no goal, or a goal
 /// without that macro) relative to the EU reference intake
@@ -27,29 +28,71 @@ class MacroBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final goal = this.goal;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, (nutrient, goalGrams, reference, color)) in [
-          (
-            Nutrient.protein,
-            goal?.protein,
-            ReferenceIntake.protein,
-            colors.protein,
+    final cards = [
+      for (final (nutrient, goalGrams, reference, color) in [
+        (
+          Nutrient.protein,
+          goal?.protein,
+          ReferenceIntake.protein,
+          colors.protein,
+        ),
+        (Nutrient.carbs, goal?.carbs, ReferenceIntake.carbs, colors.carbs),
+        (Nutrient.fat, goal?.fat, ReferenceIntake.fat, colors.fat),
+      ])
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(Radii.l + 4),
+            boxShadow: colors.cardShadow,
           ),
-          (Nutrient.carbs, goal?.carbs, ReferenceIntake.carbs, colors.carbs),
-          (Nutrient.fat, goal?.fat, ReferenceIntake.fat, colors.fat),
-        ].indexed) ...[
-          if (index > 0) const SizedBox(height: 10),
-          _MacroBar(
-            nutrient: nutrient,
-            totals: totals,
-            goalGrams: (goalGrams != null && goalGrams > 0) ? goalGrams : null,
-            referenceGrams: reference,
-            color: color,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.m,
+              Spacing.m,
+              Spacing.m,
+              14,
+            ),
+            child: _MacroBar(
+              nutrient: nutrient,
+              totals: totals,
+              goalGrams: (goalGrams != null && goalGrams > 0)
+                  ? goalGrams
+                  : null,
+              referenceGrams: reference,
+              color: color,
+            ),
           ),
-        ],
-      ],
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth < 300 ||
+            MediaQuery.textScalerOf(context).scale(1) > 1.3;
+        if (stacked) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, card) in cards.indexed) ...[
+                if (index > 0) const SizedBox(height: Spacing.s),
+                card,
+              ],
+            ],
+          );
+        }
+        // Equal heights, also when a name wraps.
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, card) in cards.indexed) ...[
+                if (index > 0) const SizedBox(width: Spacing.s),
+                Expanded(child: card),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -98,24 +141,20 @@ class _MacroBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Wrap instead of Row: with large text the value moves to the
-          // next line instead of overflowing.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: Spacing.s,
-            children: [
-              Text(name, style: labelStyle),
-              Text(
-                l10n.todayMacroCompact(eatenText, targetText),
-                style: labelStyle.copyWith(
-                  color: colors.inkMuted,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: tabularFigures,
-                ),
-              ),
-            ],
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle.copyWith(color: colors.inkMuted),
           ),
-          const SizedBox(height: Spacing.xs),
+          const SizedBox(height: 2),
+          Text(
+            l10n.todayMacroCompact(eatenText, targetText),
+            style: theme.textTheme.titleSmall!.copyWith(
+              fontFeatures: tabularFigures,
+            ),
+          ),
+          const SizedBox(height: Spacing.s),
           TweenAnimationBuilder<double>(
             // Grows from empty when it appears, later from the old value.
             tween: Tween(begin: 0, end: totals[nutrient].value / target),
@@ -124,7 +163,7 @@ class _MacroBar extends StatelessWidget {
                 : progressAnimationDuration,
             curve: Curves.easeOutCubic,
             builder: (context, fraction, _) => SizedBox(
-              height: 8,
+              height: 6,
               child: CustomPaint(
                 painter: MacroBarPainter(
                   fraction: fraction,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -286,36 +288,55 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// The frame around the four tabs: the page of the current tab plus the
 /// app's own floating navigation bar at the bottom. The page ends above the
 /// bar, so the bar never covers text or buttons.
-class HomeShell extends StatelessWidget {
+///
+/// The bar shows Heute, Statistik, the green "+", Scannen and Profil. The
+/// "+" adds food to the day shown on "Heute", in the meal that fits the
+/// time of day (Profil → Mahlzeiten).
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
+  /// The branch (see the router) of each tab, in the order of the bar.
+  static const _branchOfTab = [0, 2, 1, 3];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Kept loaded, so the "+" knows the meals at once.
+    final slots = ref.watch(mealSlotsProvider).value;
     return Scaffold(
       body: shell,
       bottomNavigationBar: AppNavBar(
-        selectedIndex: shell.currentIndex,
+        selectedIndex: _branchOfTab.indexOf(shell.currentIndex),
         // Tapping the open tab again goes back to its first page. A
         // keyboard left open on the old tab closes.
         onSelected: (index) {
           closeKeyboard();
-          shell.goBranch(index, initialLocation: index == shell.currentIndex);
+          final branch = _branchOfTab[index];
+          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
         },
         destinations: [
           AppNavDestination(icon: Icons.home_rounded, label: l10n.tabToday),
           AppNavDestination(
-            icon: Icons.qr_code_scanner_rounded,
-            label: l10n.tabScan,
-          ),
-          AppNavDestination(
             icon: Icons.bar_chart_rounded,
             label: l10n.tabStats,
           ),
+          AppNavDestination(
+            icon: Icons.qr_code_scanner_rounded,
+            label: l10n.tabScan,
+          ),
           AppNavDestination(icon: Icons.person_rounded, label: l10n.tabProfile),
         ],
+        addLabel: l10n.navAddFood,
+        onAdd: () {
+          final now = ref.read(clockProvider).now();
+          final slot = preselectMealSlot(slots ?? const [], minuteOfDay(now));
+          if (slot == null) return;
+          closeKeyboard();
+          final day = ref.read(selectedDayProvider);
+          unawaited(context.push(Routes.addFood(day, slot.id)));
+        },
       ),
     );
   }

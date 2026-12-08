@@ -8,6 +8,10 @@
   "tabScan": "Scan",
   "tabStats": "Statistics",
   "tabProfile": "Profile",
+  "navAddFood": "Add food",
+  "@navAddFood": {
+    "description": "The round green \"+\" in the middle of the navigation bar (screen reader label and tooltip)"
+  },
   "actionRetry": "Try again",
   "actionCancel": "Cancel",
   "actionSave": "Save",
@@ -113,15 +117,6 @@
   "@todayRingOver": {
     "description": "Small label under the big number when more was eaten than the goal. Neutral wording, never 'failed'."
   },
-  "todayRingOfGoal": "of {goal}",
-  "@todayRingOfGoal": {
-    "description": "Under the remaining kcal, e.g. 'von 2.490'",
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "todayRingSemanticsLeft": "{left} kcal left of {goal} kcal. Eaten: {eaten} kcal.",
   "@todayRingSemanticsLeft": {
     "description": "Screen reader sentence for the calorie ring",
@@ -164,23 +159,52 @@
       }
     }
   },
+  "todayBarEaten": "eaten",
+  "@todayBarEaten": {
+    "description": "Under the kcal bar on Heute, after the eaten kcal in bold: \"1.165 gegessen\""
+  },
+  "todayBarGoal": "Goal",
+  "@todayBarGoal": {
+    "description": "Under the kcal bar on Heute, before the daily goal in bold: \"Ziel 2.000\""
+  },
+  "todayBarReference": "Reference",
+  "@todayBarReference": {
+    "description": "Under the kcal bar on Heute without a goal, before the EU reference intake in bold: \"Richtwert 2.000\""
+  },
+  "dayRingNow": "now",
+  "@dayRingNow": {
+    "description": "Label next to the dot that marks the current time on the day ring"
+  },
+  "dayRingMeal": "{meal} at {time}",
+  "@dayRingMeal": {
+    "description": "Screen reader text for one meal on the day ring, e.g. \"Frühstück um 08:10\"",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRingMeals": "Your day: {meals}",
+  "@dayRingMeals": {
+    "description": "Screen reader label of the day ring; {meals} is a comma-separated list of dayRingMeal texts",
+    "placeholders": {
+      "meals": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRingEmpty": "Your day: no meal yet",
+  "@dayRingEmpty": {
+    "description": "Screen reader label of the day ring when nothing is logged on that day"
+  },
   "todayRingOfReference": "of {reference} kcal (reference)",
   "@todayRingOfReference": {
     "description": "Small text in the calorie ring without a goal: the EU reference intake for adults",
     "placeholders": {
       "reference": {
-        "type": "String"
-      }
-    }
-  },
-  "todayEatenGoalLine": "Eaten {eaten} · goal {goal} kcal",
-  "@todayEatenGoalLine": {
-    "description": "Line under the summary card on Today",
-    "placeholders": {
-      "eaten": {
-        "type": "String"
-      },
-      "goal": {
         "type": "String"
       }
     }

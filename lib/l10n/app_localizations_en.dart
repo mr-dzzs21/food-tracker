@@ -25,6 +25,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
+  String get navAddFood => 'Add food';
+
+  @override
   String get actionRetry => 'Try again';
 
   @override
@@ -158,11 +161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayRingOver => 'kcal above your goal';
 
   @override
-  String todayRingOfGoal(String goal) {
-    return 'of $goal';
-  }
-
-  @override
   String todayRingSemanticsLeft(String left, String goal, String eaten) {
     return '$left kcal left of $goal kcal. Eaten: $eaten kcal.';
   }
@@ -178,13 +176,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String todayRingOfReference(String reference) {
-    return 'of $reference kcal (reference)';
+  String get todayBarEaten => 'eaten';
+
+  @override
+  String get todayBarGoal => 'Goal';
+
+  @override
+  String get todayBarReference => 'Reference';
+
+  @override
+  String get dayRingNow => 'now';
+
+  @override
+  String dayRingMeal(String meal, String time) {
+    return '$meal at $time';
   }
 
   @override
-  String todayEatenGoalLine(String eaten, String goal) {
-    return 'Eaten $eaten · goal $goal kcal';
+  String dayRingMeals(String meals) {
+    return 'Your day: $meals';
+  }
+
+  @override
+  String get dayRingEmpty => 'Your day: no meal yet';
+
+  @override
+  String todayRingOfReference(String reference) {
+    return 'of $reference kcal (reference)';
   }
 
   @override

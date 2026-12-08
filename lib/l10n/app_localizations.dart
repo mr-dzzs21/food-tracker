@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get tabProfile;
 
+  /// The round green "+" in the middle of the navigation bar (screen reader label and tooltip)
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get navAddFood;
+
   /// No description provided for @actionRetry.
   ///
   /// In en, this message translates to:
@@ -362,12 +368,6 @@ abstract class AppLocalizations {
   /// **'kcal above your goal'**
   String get todayRingOver;
 
-  /// Under the remaining kcal, e.g. 'von 2.490'
-  ///
-  /// In en, this message translates to:
-  /// **'of {goal}'**
-  String todayRingOfGoal(String goal);
-
   /// Screen reader sentence for the calorie ring
   ///
   /// In en, this message translates to:
@@ -386,17 +386,53 @@ abstract class AppLocalizations {
   /// **'{eaten} kcal eaten of a reference intake of {reference} kcal. No daily goal set.'**
   String todayRingSemanticsEaten(String eaten, String reference);
 
+  /// Under the kcal bar on Heute, after the eaten kcal in bold: "1.165 gegessen"
+  ///
+  /// In en, this message translates to:
+  /// **'eaten'**
+  String get todayBarEaten;
+
+  /// Under the kcal bar on Heute, before the daily goal in bold: "Ziel 2.000"
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get todayBarGoal;
+
+  /// Under the kcal bar on Heute without a goal, before the EU reference intake in bold: "Richtwert 2.000"
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get todayBarReference;
+
+  /// Label next to the dot that marks the current time on the day ring
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get dayRingNow;
+
+  /// Screen reader text for one meal on the day ring, e.g. "Frühstück um 08:10"
+  ///
+  /// In en, this message translates to:
+  /// **'{meal} at {time}'**
+  String dayRingMeal(String meal, String time);
+
+  /// Screen reader label of the day ring; {meals} is a comma-separated list of dayRingMeal texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your day: {meals}'**
+  String dayRingMeals(String meals);
+
+  /// Screen reader label of the day ring when nothing is logged on that day
+  ///
+  /// In en, this message translates to:
+  /// **'Your day: no meal yet'**
+  String get dayRingEmpty;
+
   /// Small text in the calorie ring without a goal: the EU reference intake for adults
   ///
   /// In en, this message translates to:
   /// **'of {reference} kcal (reference)'**
   String todayRingOfReference(String reference);
-
-  /// Line under the summary card on Today
-  ///
-  /// In en, this message translates to:
-  /// **'Eaten {eaten} · goal {goal} kcal'**
-  String todayEatenGoalLine(String eaten, String goal);
 
   /// Line under the summary card on Today when no goal is set
   ///

@@ -71,8 +71,8 @@ heavily on you, the German BIÖG eating-disorder helpline is 0221 892031
 Details, including exactly what was changed: [`assets/data/README.md`](assets/data/README.md). Open Food
 Facts values are maintained by volunteers and can be incomplete or wrong – please correct them on
 openfoodfacts.org when you find a mistake. The app's **source code** is released under the
-[MIT licence](LICENSE); the bundled **data** keeps its own licences above. The Manrope font is under the
-SIL Open Font License (`assets/fonts/Manrope-OFL.txt`).
+[MIT licence](LICENSE); the bundled **data** keeps its own licences above. The Plus Jakarta Sans font is under
+the SIL Open Font License (`assets/fonts/PlusJakartaSans-OFL.txt`).
 
 ## Build it yourself
 
