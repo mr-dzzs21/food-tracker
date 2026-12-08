@@ -272,7 +272,8 @@ void main() {
       await settle(tester);
       expect(location(tester), '/today/add/2026-11-14/$lunch');
       expect(find.byType(AddFoodPage), findsOneWidget);
-      expect(find.text('Mittagessen · Heute, 14. Nov.'), findsOneWidget);
+      expect(find.text('Mittagessen'), findsWidgets);
+      expect(find.text('Heute, 14. Nov.'), findsOneWidget);
     });
 
     testWidgets('the weekly review opens the statistics', (tester) async {

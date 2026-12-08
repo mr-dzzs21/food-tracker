@@ -339,12 +339,12 @@ void main() {
       db.mealSlots,
     )..where((s) => s.builtIn.equals('breakfast'))).getSingle()).id;
 
-    /// The "Scannen" button of the add-food page (the tab bar has one too).
+    /// The "Barcode scannen" tile of the add-food page.
     Future<void> tapScanButton(WidgetTester tester) async {
       await tester.tap(
         find.descendant(
           of: find.byType(AddFoodPage),
-          matching: find.text('Scannen'),
+          matching: find.text('Barcode scannen'),
         ),
       );
       await tester.pumpAndSettle();

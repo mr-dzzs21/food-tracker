@@ -247,7 +247,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AddFoodPage),
-        matching: find.text('Eigenes Lebensmittel'),
+        matching: find.text('Manuell eingeben'),
       ),
     );
     await tester.pumpAndSettle();

@@ -604,18 +604,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodKcalUnknown => 'Calories unknown';
 
   @override
-  String addFoodTitle(String meal, String day) {
-    return '$meal · $day';
-  }
-
-  @override
   String get addFoodSearchHint => 'Search foods';
 
   @override
-  String get addFoodScan => 'Scan';
+  String get addFoodChooseMeal => 'Choose meal';
 
   @override
-  String get addFoodCreateOwn => 'Own food';
+  String get addFoodPhotoTitle => 'Take a photo';
+
+  @override
+  String get addFoodPhotoHint => 'AI counts the calories on your plate';
+
+  @override
+  String get addFoodScanTitle => 'Scan a barcode';
+
+  @override
+  String get addFoodScanHint => 'Packaged food';
+
+  @override
+  String get addFoodManualTitle => 'Enter manually';
+
+  @override
+  String get addFoodManualHint => 'Name and nutrition values';
 
   @override
   String get addFoodSegmentRecent => 'Recent';
@@ -635,7 +645,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'No favourites yet. Tap the star on a product page.';
 
   @override
-  String get addFoodOwnEmpty => 'No own foods yet. Create one with “Own food”.';
+  String get addFoodOwnEmpty =>
+      'No own foods yet. Create one with “Enter manually”.';
 
   @override
   String get foodFormNewTitle => 'New food';
@@ -1233,9 +1244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsEmptyText =>
       'As soon as you log something, you\'ll see your week here.';
-
-  @override
-  String get addFoodPhoto => 'Photo';
 
   @override
   String get photoTitle => 'AI photo';

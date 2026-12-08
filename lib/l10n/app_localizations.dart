@@ -1034,29 +1034,53 @@ abstract class AppLocalizations {
   /// **'Calories unknown'**
   String get foodKcalUnknown;
 
-  /// Title of the add-food page, e.g. 'Breakfast · Today, Nov 14'
-  ///
-  /// In en, this message translates to:
-  /// **'{meal} · {day}'**
-  String addFoodTitle(String meal, String day);
-
   /// No description provided for @addFoodSearchHint.
   ///
   /// In en, this message translates to:
   /// **'Search foods'**
   String get addFoodSearchHint;
 
-  /// Button that opens the barcode scanner
+  /// Tooltip of the meal name at the top of "Essen hinzufügen" and title of the sheet that switches the meal
   ///
   /// In en, this message translates to:
-  /// **'Scan'**
-  String get addFoodScan;
+  /// **'Choose meal'**
+  String get addFoodChooseMeal;
 
-  /// Button that opens the form for an own food
+  /// Title of the big green KI-Foto tile on "Essen hinzufügen"
   ///
   /// In en, this message translates to:
-  /// **'Own food'**
-  String get addFoodCreateOwn;
+  /// **'Take a photo'**
+  String get addFoodPhotoTitle;
+
+  /// Text under "Foto machen" on the big green tile
+  ///
+  /// In en, this message translates to:
+  /// **'AI counts the calories on your plate'**
+  String get addFoodPhotoHint;
+
+  /// Tile on "Essen hinzufügen" that opens the barcode scanner
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode'**
+  String get addFoodScanTitle;
+
+  /// Text under "Barcode scannen"
+  ///
+  /// In en, this message translates to:
+  /// **'Packaged food'**
+  String get addFoodScanHint;
+
+  /// Tile on "Essen hinzufügen" that opens the form for an own food
+  ///
+  /// In en, this message translates to:
+  /// **'Enter manually'**
+  String get addFoodManualTitle;
+
+  /// Text under "Manuell eingeben"
+  ///
+  /// In en, this message translates to:
+  /// **'Name and nutrition values'**
+  String get addFoodManualHint;
 
   /// No description provided for @addFoodSegmentRecent.
   ///
@@ -1091,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @addFoodOwnEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No own foods yet. Create one with “Own food”.'**
+  /// **'No own foods yet. Create one with “Enter manually”.'**
   String get addFoodOwnEmpty;
 
   /// No description provided for @foodFormNewTitle.
@@ -2101,12 +2125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As soon as you log something, you\'ll see your week here.'**
   String get statsEmptyText;
-
-  /// Button on the add-food page: recognise a meal from a photo (KI-Foto)
-  ///
-  /// In en, this message translates to:
-  /// **'Photo'**
-  String get addFoodPhoto;
 
   /// Name of the feature that recognises food on a photo with an AI
   ///

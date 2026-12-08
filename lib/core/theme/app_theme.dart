@@ -109,6 +109,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.cta,
     required this.onCta,
     required this.tonal,
+    required this.heroTile,
+    required this.onHeroTile,
     required this.onTonal,
     required this.navBar,
     required this.navInactive,
@@ -169,6 +171,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Secondary buttons and the "Heute" pill.
   final Color tonal;
   final Color onTonal;
+
+  /// The big green "Foto machen" tile on "Essen hinzufügen" and its text.
+  final Color heroTile;
+  final Color onHeroTile;
 
   /// The floating navigation bar and its icons that are not selected.
   final Color navBar;
@@ -269,6 +275,8 @@ class AppColors extends ThemeExtension<AppColors> {
     cta: Color(0xFF17794D),
     onCta: Color(0xFFFFFFFF),
     tonal: Color(0xFFDCF2E5),
+    heroTile: Color(0xFF17794D),
+    onHeroTile: Color(0xFFFFFFFF),
     onTonal: Color(0xFF145C3B),
     navBar: Color(0xFFFFFFFF),
     navInactive: Color(0xFF5F6C65),
@@ -314,6 +322,8 @@ class AppColors extends ThemeExtension<AppColors> {
     cta: Color(0xFF4CC38A),
     onCta: Color(0xFF0D1210),
     tonal: Color(0xFF143326),
+    heroTile: Color(0xFF1F7A52),
+    onHeroTile: Color(0xFFFFFFFF),
     onTonal: Color(0xFF9BE3BC),
     navBar: Color(0xFF1A2320),
     navInactive: Color(0xFF8F9C95),
@@ -368,6 +378,8 @@ class AppColors extends ThemeExtension<AppColors> {
       cta: mix(cta, other.cta),
       onCta: mix(onCta, other.onCta),
       tonal: mix(tonal, other.tonal),
+      heroTile: mix(heroTile, other.heroTile),
+      onHeroTile: mix(onHeroTile, other.onHeroTile),
       onTonal: mix(onTonal, other.onTonal),
       navBar: mix(navBar, other.navBar),
       navInactive: mix(navInactive, other.navInactive),

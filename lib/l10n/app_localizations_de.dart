@@ -626,18 +626,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get foodKcalUnknown => 'Kalorien unbekannt';
 
   @override
-  String addFoodTitle(String meal, String day) {
-    return '$meal · $day';
-  }
-
-  @override
   String get addFoodSearchHint => 'Lebensmittel suchen';
 
   @override
-  String get addFoodScan => 'Scannen';
+  String get addFoodChooseMeal => 'Mahlzeit wählen';
 
   @override
-  String get addFoodCreateOwn => 'Eigenes Lebensmittel';
+  String get addFoodPhotoTitle => 'Foto machen';
+
+  @override
+  String get addFoodPhotoHint => 'KI zählt die Kalorien auf deinem Teller';
+
+  @override
+  String get addFoodScanTitle => 'Barcode scannen';
+
+  @override
+  String get addFoodScanHint => 'Verpackte Lebensmittel';
+
+  @override
+  String get addFoodManualTitle => 'Manuell eingeben';
+
+  @override
+  String get addFoodManualHint => 'Name und Nährwerte';
 
   @override
   String get addFoodSegmentRecent => 'Zuletzt';
@@ -658,7 +668,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addFoodOwnEmpty =>
-      'Noch keine eigenen Lebensmittel. Leg eins mit „Eigenes Lebensmittel“ an.';
+      'Noch keine eigenen Lebensmittel. Leg eins mit „Manuell eingeben“ an.';
 
   @override
   String get foodFormNewTitle => 'Neues Lebensmittel';
@@ -1261,9 +1271,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get statsEmptyText =>
       'Sobald du etwas einträgst, siehst du hier deine Woche.';
-
-  @override
-  String get addFoodPhoto => 'Foto';
 
   @override
   String get photoTitle => 'KI-Foto';

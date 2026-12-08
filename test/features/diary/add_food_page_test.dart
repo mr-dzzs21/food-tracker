@@ -8,6 +8,7 @@ import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/core/widgets/pill_choices.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
+import 'package:food_tracker/features/diary/widgets/add_actions.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -168,7 +169,8 @@ void main() {
     await insertFood('Mein Brot', source: FoodSource.user);
     await openAddFood(tester);
 
-    expect(find.text('Frühstück · Heute, 14. Nov.'), findsOneWidget);
+    expect(inPage('Frühstück'), findsOneWidget);
+    expect(inPage('Heute, 14. Nov.'), findsOneWidget);
 
     // "Zuletzt" is selected first: only foods that were logged before.
     expect(find.text('Apfel'), findsOneWidget);
@@ -216,21 +218,16 @@ void main() {
     expect(isSelected('Favoriten'), isTrue);
     expect(isSelected('Zuletzt'), isFalse);
     expect(isSelected('Eigene'), isFalse);
-    // Scan and own food are the two big buttons at the top.
-    expect(
-      find.descendant(
-        of: find.byType(CtaButton),
-        matching: find.text('Scannen'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(TonalButton),
-        matching: find.text('Eigenes Lebensmittel'),
-      ),
-      findsOneWidget,
-    );
+    // Barcode and manual entry are the two tiles at the top.
+    for (final title in ['Barcode scannen', 'Manuell eingeben']) {
+      expect(
+        find.descendant(
+          of: find.byType(AddActionTile),
+          matching: find.text(title),
+        ),
+        findsOneWidget,
+      );
+    }
     semantics.dispose();
   });
 
@@ -255,7 +252,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Noch keine eigenen Lebensmittel. Leg eins mit „Eigenes Lebensmittel“ '
+        'Noch keine eigenen Lebensmittel. Leg eins mit „Manuell eingeben“ '
         'an.',
       ),
       findsOneWidget,
@@ -569,12 +566,12 @@ void main() {
     expect((await db.select(db.foods).getSingle()).lastUsedAt, testNow);
   });
 
-  testWidgets('"Eigenes Lebensmittel" opens the form for this meal', (
+  testWidgets('"Manuell eingeben" opens the form for this meal', (
     tester,
   ) async {
     final router = await openAddFood(tester);
 
-    await tester.tap(inPage('Eigenes Lebensmittel'));
+    await tester.tap(inPage('Manuell eingeben'));
     await tester.pumpAndSettle();
 
     expect(
@@ -628,11 +625,12 @@ void main() {
   testWidgets('English texts', (tester) async {
     await openAddFood(tester, locale: const Locale('en'));
 
-    expect(find.text('Breakfast · Today, Nov 14'), findsOneWidget);
+    expect(inPage('Breakfast'), findsOneWidget);
+    expect(inPage('Today, Nov 14'), findsOneWidget);
     expect(find.text('Recent'), findsOneWidget);
     expect(find.text('Favourites'), findsOneWidget);
     expect(find.text('My foods'), findsOneWidget);
-    expect(inPage('Scan'), findsOneWidget);
-    expect(inPage('Own food'), findsOneWidget);
+    expect(inPage('Scan a barcode'), findsOneWidget);
+    expect(inPage('Enter manually'), findsOneWidget);
   });
 }

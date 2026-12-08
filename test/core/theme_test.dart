@@ -79,6 +79,7 @@ void main() {
       test('buttons, pills, navigation bar and links', () {
         expectReadable(colors.onCta, colors.cta, what: 'CTA');
         expectReadable(colors.onTonal, colors.tonal, what: 'tonal');
+        expectReadable(colors.onHeroTile, colors.heroTile, what: 'photo tile');
         expectReadable(colors.onSelected, colors.selected, what: 'pill');
         expectReadable(colors.ink, colors.surfaceAlt, what: 'unselected pill');
         expectReadable(colors.navActive, colors.navBar, what: 'open tab');

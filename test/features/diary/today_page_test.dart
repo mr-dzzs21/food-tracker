@@ -453,7 +453,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MealSheet), findsNothing);
-    expect(find.text('Abendessen · Heute, 14. Nov.'), findsOneWidget);
+    expect(find.text('Abendessen'), findsWidgets);
+    expect(find.text('Heute, 14. Nov.'), findsOneWidget);
   });
 
   testWidgets('swipe deletes an entry, "Rückgängig" brings it back', (
@@ -673,7 +674,8 @@ void main() {
     await tester.tap(find.byTooltip('Zum Mittagessen hinzufügen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mittagessen · Heute, 14. Nov.'), findsOneWidget);
+    expect(find.text('Mittagessen'), findsWidgets);
+    expect(find.text('Heute, 14. Nov.'), findsOneWidget);
   });
 
   testWidgets('English', (tester) async {

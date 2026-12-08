@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
@@ -21,9 +20,13 @@ import '../products/widgets/food_search_results.dart';
 import '../products/widgets/food_tile.dart';
 import 'day_label.dart';
 import 'diary_repository.dart';
+import 'meal_style.dart';
+import 'widgets/add_actions.dart';
 
-/// Adds food to one meal of one day: search, recents, favourites, own foods
-/// – and KI-Foto, when this build has an AI.
+/// Adds food to one meal of one day. At the top the ways to add: the big
+/// green "Foto machen" tile (KI-Foto, only when this build has an AI),
+/// "Barcode scannen" and "Manuell eingeben"; below them recents, favourites
+/// and own foods. The meal name at the top switches the meal.
 ///
 /// The search shows simple foods and foods on the device while the user
 /// types (FoodSearchResults), and the brand products of Open Food Facts below
@@ -141,11 +144,23 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     // broken, and App Review rejects placeholder features).
     final photoAvailable = ref.watch(mealRecognizerProvider).isAvailable;
 
+    final searching = _filter.isNotEmpty;
+    final visibleSlots = [
+      for (final s in slots)
+        if (!s.isHidden || s.id == mealId) s,
+    ];
+
     return Scaffold(
       appBar: PageHeader(
-        title: slot == null
-            ? dayText
-            : l10n.addFoodTitle(mealSlotName(slot, l10n), dayText),
+        titleWidget: slot == null
+            ? Text(dayText, style: PageHeader.titleStyle(context, large: false))
+            : _MealTitle(
+                meal: mealSlotName(slot, l10n),
+                day: dayText,
+                onTap: visibleSlots.length < 2
+                    ? null
+                    : () => unawaited(_chooseMeal(visibleSlots, mealId)),
+              ),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.xxl),
@@ -164,52 +179,103 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               onSubmitted: _onSubmitted,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.m,
-              Spacing.l,
-              0,
-            ),
-            child: _ActionButtons(
-              children: [
-                // The scanner and the form replace themselves with the
-                // product page and close this page after "Hinzufügen"
-                // (replaceInAddFlow), so nothing to wait for here.
-                CtaButton(
-                  onPressed: () =>
-                      unawaited(context.push(Routes.addFoodScan(day, mealId))),
-                  icon: Icons.qr_code_scanner_rounded,
-                  label: l10n.addFoodScan,
+          // While searching the results get the room.
+          if (!searching) ...[
+            // KI-Foto closes with `true` after adding, like a product page.
+            if (photoAvailable)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.l,
+                  Spacing.m,
+                  Spacing.l,
+                  0,
                 ),
-                // KI-Foto closes with `true` after adding, like a product
-                // page.
-                if (photoAvailable)
-                  TonalButton(
-                    large: true,
-                    onPressed: () =>
-                        unawaited(_open(Routes.addFoodPhoto(day, mealId))),
-                    icon: Icons.photo_camera_rounded,
-                    label: l10n.addFoodPhoto,
-                  ),
-                TonalButton(
-                  large: true,
-                  onPressed: () => unawaited(
-                    context.push(Routes.newFood(day: day, mealId: mealId)),
-                  ),
-                  icon: Icons.add_rounded,
-                  label: l10n.addFoodCreateOwn,
+                child: PhotoActionTile(
+                  title: l10n.addFoodPhotoTitle,
+                  hint: l10n.addFoodPhotoHint,
+                  onTap: () =>
+                      unawaited(_open(Routes.addFoodPhoto(day, mealId))),
                 ),
-              ],
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.l,
+                Spacing.s,
+                Spacing.l,
+                0,
+              ),
+              // The scanner and the form replace themselves with the
+              // product page and close this page after "Hinzufügen"
+              // (replaceInAddFlow), so nothing to wait for here.
+              child: AddActionRow(
+                children: [
+                  AddActionTile(
+                    icon: Icons.qr_code_scanner_rounded,
+                    title: l10n.addFoodScanTitle,
+                    hint: l10n.addFoodScanHint,
+                    onTap: () => unawaited(
+                      context.push(Routes.addFoodScan(day, mealId)),
+                    ),
+                  ),
+                  AddActionTile(
+                    icon: Icons.edit_rounded,
+                    title: l10n.addFoodManualTitle,
+                    hint: l10n.addFoodManualHint,
+                    onTap: () => unawaited(
+                      context.push(Routes.newFood(day: day, mealId: mealId)),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (_filter.isEmpty)
-            ..._segmentList(l10n, openFood)
-          else
+            ..._segmentList(l10n, openFood),
+          ] else
             _searchResults(),
         ],
       ),
     );
+  }
+
+  /// Lets the user pick another meal; the page then adds to that one (the
+  /// search text stays).
+  Future<void> _chooseMeal(List<MealSlot> slots, int current) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.page,
+                0,
+                Spacing.page,
+                Spacing.s,
+              ),
+              child: Text(
+                l10n.addFoodChooseMeal,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            for (final slot in slots)
+              ListTile(
+                leading: Icon(mealIconOf(slot)),
+                title: Text(mealSlotName(slot, l10n)),
+                trailing: slot.id == current
+                    ? Icon(Icons.check_rounded, color: context.appColors.brand)
+                    : null,
+                selected: slot.id == current,
+                onTap: () => Navigator.pop(context, slot.id),
+              ),
+            const SizedBox(height: Spacing.s),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == current || !mounted) return;
+    context.replace(Routes.addFood(widget.day, picked));
   }
 
   /// Segments "Zuletzt · Favoriten · Eigene" and the chosen list.
@@ -332,51 +398,61 @@ class _FoodList extends StatelessWidget {
   }
 }
 
-/// "Scannen", "Foto" (if there) and "Eigenes Lebensmittel": side by side
-/// when there is room; on a phone the first two side by side and the last
-/// one below; all below each other with large text or a very narrow screen.
-class _ActionButtons extends StatelessWidget {
-  const _ActionButtons({required this.children});
+/// The meal name (with a ▾ when it can be switched) and the day below it.
+class _MealTitle extends StatelessWidget {
+  const _MealTitle({required this.meal, required this.day, this.onTap});
 
-  final List<Widget> children;
+  final String meal;
+  final String day;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        if (largeText || width < 340) {
-          return _column(children);
-        }
-        if (children.length <= 2 || width >= 520) return _row(children);
-        return _column([_row(children.take(2).toList()), ...children.skip(2)]);
-      },
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final onTap = this.onTap;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                meal,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PageHeader.titleStyle(context, large: false),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.expand_more_rounded, color: colors.inkMuted),
+          ],
+        ),
+        Text(
+          day,
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(color: colors.inkMuted, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+    // Two lines must fit into the header's height: they grow with the text
+    // size only up to 1.3× (iOS does not scale navigation titles at all).
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: onTap == null
+          ? content
+          : Tooltip(
+              message: l10n.addFoodChooseMeal,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(Radii.s),
+                child: content,
+              ),
+            ),
     );
   }
-
-  static Widget _column(List<Widget> children) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (index, child) in children.indexed) ...[
-        if (index > 0) const SizedBox(height: Spacing.s),
-        child,
-      ],
-    ],
-  );
-
-  /// Equal widths and equal heights (a label may wrap onto two lines).
-  static Widget _row(List<Widget> children) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, child) in children.indexed) ...[
-          if (index > 0) const SizedBox(width: Spacing.s),
-          Expanded(child: child),
-        ],
-      ],
-    ),
-  );
 }
 
 /// Replaces the current page of the add-food flow (the scanner or the

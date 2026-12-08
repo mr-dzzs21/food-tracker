@@ -23,6 +23,7 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
+import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/router.dart';
 import 'package:integration_test/integration_test.dart';
@@ -258,12 +259,16 @@ void main() {
     String locale = 'de',
     String theme = 'light',
   }) async {
-    final overrides = testOverrides(
-      db: db,
-      now: testNow,
-      // Load the real bundled food lists, so the search shows real results.
-      realFoodLists: true,
-    );
+    final overrides =
+        testOverrides(
+          db: db,
+          now: testNow,
+          // Load the real bundled food lists, so the search shows real results.
+          realFoodLists: true,
+        )..add(
+          // The test AI, so "Essen hinzufügen" shows the "Foto machen" tile.
+          mealAiModeProvider.overrideWithValue(MealAiMode.demo),
+        );
     final prefs = SharedPreferencesAsync();
     await prefs.setString('locale', locale);
     await prefs.setString('theme_mode', theme);
@@ -353,6 +358,8 @@ void main() {
     await shot(tester, '11-today-dark');
     app.go(Routes.food(crispsId));
     await shot(tester, '12-product-dark');
+    app.go(Routes.addFood('2026-11-14', 3));
+    await shot(tester, '12b-add-food-dark');
     app.go(Routes.stats);
     await shot(tester, '13-stats-dark');
 

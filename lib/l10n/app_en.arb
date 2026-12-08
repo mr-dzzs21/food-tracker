@@ -641,33 +641,41 @@
     }
   },
   "foodKcalUnknown": "Calories unknown",
-  "addFoodTitle": "{meal} · {day}",
-  "@addFoodTitle": {
-    "description": "Title of the add-food page, e.g. 'Breakfast · Today, Nov 14'",
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "addFoodSearchHint": "Search foods",
-  "addFoodScan": "Scan",
-  "@addFoodScan": {
-    "description": "Button that opens the barcode scanner"
+  "addFoodChooseMeal": "Choose meal",
+  "@addFoodChooseMeal": {
+    "description": "Tooltip of the meal name at the top of \"Essen hinzufügen\" and title of the sheet that switches the meal"
   },
-  "addFoodCreateOwn": "Own food",
-  "@addFoodCreateOwn": {
-    "description": "Button that opens the form for an own food"
+  "addFoodPhotoTitle": "Take a photo",
+  "@addFoodPhotoTitle": {
+    "description": "Title of the big green KI-Foto tile on \"Essen hinzufügen\""
+  },
+  "addFoodPhotoHint": "AI counts the calories on your plate",
+  "@addFoodPhotoHint": {
+    "description": "Text under \"Foto machen\" on the big green tile"
+  },
+  "addFoodScanTitle": "Scan a barcode",
+  "@addFoodScanTitle": {
+    "description": "Tile on \"Essen hinzufügen\" that opens the barcode scanner"
+  },
+  "addFoodScanHint": "Packaged food",
+  "@addFoodScanHint": {
+    "description": "Text under \"Barcode scannen\""
+  },
+  "addFoodManualTitle": "Enter manually",
+  "@addFoodManualTitle": {
+    "description": "Tile on \"Essen hinzufügen\" that opens the form for an own food"
+  },
+  "addFoodManualHint": "Name and nutrition values",
+  "@addFoodManualHint": {
+    "description": "Text under \"Manuell eingeben\""
   },
   "addFoodSegmentRecent": "Recent",
   "addFoodSegmentFavourites": "Favourites",
   "addFoodSegmentOwn": "My foods",
   "addFoodRecentEmpty": "Nothing here yet. Foods you add to your diary appear here.",
   "addFoodFavouritesEmpty": "No favourites yet. Tap the star on a product page.",
-  "addFoodOwnEmpty": "No own foods yet. Create one with “Own food”.",
+  "addFoodOwnEmpty": "No own foods yet. Create one with “Enter manually”.",
   "foodFormNewTitle": "New food",
   "foodFormEditTitle": "Edit food",
   "foodFormRequired": "{label} *",
@@ -1176,10 +1184,6 @@
   "statsAverageNote": "Averages only count the days with entries.",
   "statsEmptyTitle": "No entries this week",
   "statsEmptyText": "As soon as you log something, you'll see your week here.",
-  "addFoodPhoto": "Photo",
-  "@addFoodPhoto": {
-    "description": "Button on the add-food page: recognise a meal from a photo (KI-Foto)"
-  },
   "photoTitle": "AI photo",
   "@photoTitle": {
     "description": "Name of the feature that recognises food on a photo with an AI"

@@ -9,6 +9,7 @@ import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
+import 'package:food_tracker/features/diary/widgets/add_actions.dart';
 import 'package:food_tracker/features/photo/meal_photo.dart';
 import 'package:food_tracker/features/photo/meal_photo_page.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
@@ -135,9 +136,9 @@ void main() {
   Finder inAddFood(String text) =>
       find.descendant(of: find.byType(AddFoodPage), matching: find.text(text));
 
-  /// Taps "Foto" on the add-food page.
+  /// Taps "Foto machen" on the add-food page.
   Future<void> openPhoto(WidgetTester tester) async {
-    await tester.tap(inAddFood('Foto'));
+    await tester.tap(inAddFood('Foto machen'));
     await tester.pumpAndSettle();
   }
 
@@ -159,13 +160,14 @@ void main() {
       SharedPreferencesAsync().getInt('meal_ai_consent_version');
 
   group('a build without AI', () {
-    testWidgets('has no "Foto" button; the page itself says it is not there '
-        'yet and sends nothing', (tester) async {
+    testWidgets('has no "Foto machen" tile; the page itself says it is not '
+        'there yet and sends nothing', (tester) async {
       final router = await openAddFood(tester, ai: false);
 
-      expect(inAddFood('Scannen'), findsOneWidget);
-      expect(inAddFood('Eigenes Lebensmittel'), findsOneWidget);
-      expect(inAddFood('Foto'), findsNothing);
+      expect(inAddFood('Barcode scannen'), findsOneWidget);
+      expect(inAddFood('Manuell eingeben'), findsOneWidget);
+      expect(inAddFood('Foto machen'), findsNothing);
+      expect(find.byType(PhotoActionTile), findsNothing);
 
       // Only reachable by a direct link.
       unawaited(router.push(Routes.addFoodPhoto(today, breakfastId)));
@@ -183,33 +185,29 @@ void main() {
     });
   });
 
-  testWidgets('with an AI: "Foto" next to "Scannen"; on a phone '
-      '"Eigenes Lebensmittel" goes below, on a wide screen all in one row', (
-    tester,
-  ) async {
+  testWidgets('with an AI: the big "Foto machen" tile on top, "Barcode '
+      'scannen" and "Manuell eingeben" side by side below it', (tester) async {
     await openAddFood(tester, size: const Size(390, 844));
-    // The top of the button with this label (labels may wrap).
+    // The top of the tile with this title.
     double top(String text) => tester
         .getTopLeft(
           find.ancestor(
             of: inAddFood(text),
-            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            matching: find.byWidgetPredicate(
+              (w) => w is PhotoActionTile || w is AddActionTile,
+            ),
           ),
         )
         .dy;
 
-    expect(inAddFood('Foto'), findsOneWidget);
+    expect(find.byType(PhotoActionTile), findsOneWidget);
     expect(
-      find.ancestor(of: inAddFood('Foto'), matching: find.byType(TonalButton)),
+      inAddFood('KI zählt die Kalorien auf deinem Teller'),
       findsOneWidget,
     );
-    expect(top('Foto'), top('Scannen'));
-    expect(top('Eigenes Lebensmittel'), greaterThan(top('Scannen')));
-
-    tester.view.physicalSize = const Size(800, 2400);
-    await tester.pumpAndSettle();
-    expect(top('Eigenes Lebensmittel'), top('Scannen'));
-    expect(top('Foto'), top('Scannen'));
+    expect(top('Barcode scannen'), greaterThan(top('Foto machen')));
+    expect(top('Manuell eingeben'), top('Barcode scannen'));
+    expect(tester.takeException(), isNull);
   });
 
   group('consent', () {
@@ -869,7 +867,7 @@ void main() {
         mealPhotoPickerProvider.overrideWithValue(picker),
       ],
     );
-    await tester.tap(inAddFood('Photo'));
+    await tester.tap(inAddFood('Take a photo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Take photo'));
     await tester.pump(const Duration(milliseconds: 1600));
@@ -892,7 +890,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
-      inAddFood('Foto'),
+      inAddFood('Foto machen'),
       100,
       scrollable: find
           .descendant(
@@ -937,7 +935,7 @@ void main() {
       ],
     );
     await openAddFood(tester, locale: const Locale('en'));
-    await tester.tap(inAddFood('Photo'));
+    await tester.tap(inAddFood('Take a photo'));
     await tester.pumpAndSettle();
 
     expect(find.text('Allow AI photo?'), findsOneWidget);

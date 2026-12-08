@@ -95,8 +95,11 @@ flutter:
   # The licence of the bundled font; shown on the licence page (see
   # lib/core/licenses.dart). The basic foods (BLS, CC BY 4.0): made by
   # tool/bls/convert_bls.py, source and licence in assets/data/README.md.
+  # The photo on the KI-Foto tile: Unsplash License, see
+  # assets/images/README.md.
   assets:
     - assets/fonts/PlusJakartaSans-OFL.txt
+    - assets/images/meal_photo_tile.jpg
     - assets/data/bls_4_0.tsv
     - assets/data/simple_foods_bls.tsv
     - assets/data/simple_foods_off.tsv
