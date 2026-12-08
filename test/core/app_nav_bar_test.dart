@@ -4,6 +4,8 @@ import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/features/diary/add_food_page.dart';
+import 'package:food_tracker/features/stats/stats_page.dart';
 import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,13 +33,13 @@ void main() {
         extraOverrides: [FakeScanner().override],
       );
 
-  testWidgets('four tabs and the "+" as buttons; the open tab is selected', (
+  testWidgets('three tabs and the "+" as buttons; the open tab is selected', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
 
-    for (final label in ['Heute', 'Scannen', 'Statistik', 'Profil']) {
+    for (final label in ['Heute', 'Statistik', 'Profil']) {
       expect(
         tester.getSemantics(tab(label)),
         isSemantics(
@@ -68,21 +70,19 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('order: Heute, Statistik, "+", Scannen, Profil', (tester) async {
+  testWidgets('order: Heute, Statistik, Profil, then the "+" on its own', (
+    tester,
+  ) async {
     await pumpApp(tester);
     final xs = [
-      for (final label in [
-        'Heute',
-        'Statistik',
-        'Essen hinzufügen',
-        'Scannen',
-        'Profil',
-      ])
+      for (final label in ['Heute', 'Statistik', 'Profil', 'Essen hinzufügen'])
         tester.getCenter(tab(label)).dx,
     ];
     for (var i = 1; i < xs.length; i++) {
       expect(xs[i], greaterThan(xs[i - 1]));
     }
+    // No "Scannen" tab: scanning is part of adding food.
+    expect(tab('Scannen'), findsNothing);
   });
 
   testWidgets('tapping a tab opens it and marks it selected', (tester) async {
@@ -184,5 +184,52 @@ void main() {
       Routes.addFood('2026-11-14', lunch),
     );
     expect(find.textContaining('Mittagessen'), findsWidgets);
+  });
+
+  testWidgets('"+" on another tab opens over it and leaves that tab as it '
+      'was', (tester) async {
+    await pumpApp(tester);
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(FoodTrackerApp)),
+    ).read(routerProvider);
+
+    await tester.tap(tab('Statistik'));
+    await tester.pumpAndSettle();
+    await tester.tap(tab('Essen hinzufügen'));
+    await tester.pumpAndSettle();
+    // The page covers the whole screen, the bar too.
+    expect(find.byType(AddFoodPage).hitTestable(), findsOneWidget);
+    expect(find.byType(AppNavBar).hitTestable(), findsNothing);
+
+    // "Zurück" returns to Statistik.
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(StatsPage).hitTestable(), findsOneWidget);
+    expect(find.byType(AddFoodPage), findsNothing);
+
+    // Statistik shows the statistics again later (owner's bug: it showed
+    // "Essen hinzufügen" once the "+" had been tapped there).
+    await tester.tap(tab('Heute'));
+    await tester.pumpAndSettle();
+    await tester.tap(tab('Statistik'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StatsPage).hitTestable(), findsOneWidget);
+    expect(find.byType(AddFoodPage), findsNothing);
+  });
+
+  testWidgets('switching tabs closes the keyboard', (tester) async {
+    await pumpApp(tester);
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(FoodTrackerApp)),
+    ).read(routerProvider);
+    // Profil → Ziel has a text field.
+    router.go(Routes.goal);
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField).first);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(tab('Heute'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }

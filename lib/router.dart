@@ -22,9 +22,7 @@ import 'features/profile/meals_settings_page.dart';
 import 'features/profile/my_foods_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/reminders/reminders_page.dart';
-import 'features/scan/scan_page.dart';
 import 'features/scan/scanner_page.dart';
-import 'features/scan/search_results_page.dart';
 import 'features/stats/stats_page.dart';
 import 'l10n/app_localizations.dart';
 
@@ -35,7 +33,6 @@ import 'l10n/app_localizations.dart';
 /// `context.push(Routes.product('4001686301265'))`.
 abstract final class Routes {
   static const today = '/today';
-  static const scan = '/scan';
   static const stats = '/stats';
   static const profile = '/profile';
   static const goal = '/profile/goal';
@@ -70,9 +67,6 @@ abstract final class Routes {
   /// "Foto vom Etikett" for this meal.
   static String addFoodLabel(String day, int mealId) =>
       '${addFood(day, mealId)}/label';
-
-  static String search(String query) =>
-      Uri(path: '/scan/search', queryParameters: {'q': query}).toString();
 
   /// The product page of a barcode. [fromSearch]: the code is from an Open
   /// Food Facts search hit, so it is not checked like a scanned code
@@ -162,8 +156,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                       return Routes.today;
                     },
                   ),
+                  // Over the tabs and the bar: the "+" of the bar opens it
+                  // from every tab, and "back" returns to that tab. On a tab's
+                  // own navigator it would stay in the tab the "+" was
+                  // tapped on (go_router pushes there), even on Statistik.
+                  // Below /today, so a link to it (reminder) has Heute
+                  // underneath.
                   GoRoute(
                     path: 'add/:day/:mealId',
+                    parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, state) => AddFoodPage(
                       day: state.pathParameters['day']!,
                       mealId: int.parse(state.pathParameters['mealId']!),
@@ -194,23 +195,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            observers: [CloseKeyboardOnPush()],
-            routes: [
-              GoRoute(
-                path: Routes.scan,
-                builder: (_, _) => const ScanPage(),
-                routes: [
-                  GoRoute(
-                    path: 'search',
-                    builder: (_, state) => SearchResultsPage(
-                      query: state.uri.queryParameters['q'] ?? '',
-                    ),
                   ),
                 ],
               ),
@@ -305,20 +289,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// The frame around the four tabs: the page of the current tab plus the
+/// The frame around the three tabs: the page of the current tab plus the
 /// app's own floating navigation bar at the bottom. The page ends above the
 /// bar, so the bar never covers text or buttons.
 ///
-/// The bar shows Heute, Statistik, the green "+", Scannen and Profil. The
-/// "+" adds food to the day shown on "Heute", in the meal that fits the
-/// time of day (Profil → Mahlzeiten).
+/// The bar shows Heute, Statistik and Profil, and the green "+" next to
+/// them. The "+" adds food to the day shown on "Heute", in the meal that
+/// fits the time of day (Profil → Mahlzeiten). Scanning a barcode is part
+/// of adding food ("+" → "Barcode scannen"), so it has no tab of its own.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
-
-  /// The branch (see the router) of each tab, in the order of the bar.
-  static const _branchOfTab = [0, 2, 1, 3];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -328,23 +310,19 @@ class HomeShell extends ConsumerWidget {
     return Scaffold(
       body: shell,
       bottomNavigationBar: AppNavBar(
-        selectedIndex: _branchOfTab.indexOf(shell.currentIndex),
+        // The tabs are in the order of the branches (see the router).
+        selectedIndex: shell.currentIndex,
         // Tapping the open tab again goes back to its first page. A
         // keyboard left open on the old tab closes.
         onSelected: (index) {
           closeKeyboard();
-          final branch = _branchOfTab[index];
-          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+          shell.goBranch(index, initialLocation: index == shell.currentIndex);
         },
         destinations: [
           AppNavDestination(icon: Icons.home_rounded, label: l10n.tabToday),
           AppNavDestination(
             icon: Icons.bar_chart_rounded,
             label: l10n.tabStats,
-          ),
-          AppNavDestination(
-            icon: Icons.qr_code_scanner_rounded,
-            label: l10n.tabScan,
           ),
           AppNavDestination(icon: Icons.person_rounded, label: l10n.tabProfile),
         ],

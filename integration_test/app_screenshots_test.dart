@@ -334,11 +334,6 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
-    app.go(Routes.scan);
-    // Give the camera time to start (or to report that there is none).
-    await tester.pump(const Duration(seconds: 3));
-    await shot(tester, '06-scan');
-
     app.go(Routes.stats);
     await shot(tester, '07-stats');
 

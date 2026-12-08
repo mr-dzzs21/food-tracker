@@ -110,12 +110,6 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get tabToday;
 
-  /// No description provided for @tabScan.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan'**
-  String get tabScan;
-
   /// No description provided for @tabStats.
   ///
   /// In en, this message translates to:
@@ -848,47 +842,17 @@ abstract class AppLocalizations {
   /// **'The rating is for guidance only and is not medical advice.'**
   String get disclaimerRating;
 
-  /// Hint in the search field on the Scan tab
-  ///
-  /// In en, this message translates to:
-  /// **'Search for a product'**
-  String get searchFieldHint;
-
   /// Tooltip of the search button next to a search field
   ///
   /// In en, this message translates to:
   /// **'Search'**
   String get searchSubmit;
 
-  /// No description provided for @scanRecentlyViewedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recently viewed'**
-  String get scanRecentlyViewedTitle;
-
-  /// No description provided for @scanRecentlyViewedEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Products you scan or search for appear here.'**
-  String get scanRecentlyViewedEmpty;
-
   /// Title of the full-screen scanner
   ///
   /// In en, this message translates to:
   /// **'Scan barcode'**
   String get scannerTitle;
-
-  /// Scan tab: the camera area before the camera runs. Tapping it starts the camera.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to scan'**
-  String get scanTapToStart;
-
-  /// Scan tab: small line under scanTapToStart.
-  ///
-  /// In en, this message translates to:
-  /// **'The camera only starts when you tap.'**
-  String get scanTapToStartHint;
 
   /// Hint over the camera preview
   ///
@@ -937,18 +901,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera could not start. Try again or use the search.'**
   String get scannerError;
-
-  /// Title of the search results page
-  ///
-  /// In en, this message translates to:
-  /// **'Search: {query}'**
-  String searchResultsTitle(String query);
-
-  /// No description provided for @searchEmptyQuery.
-  ///
-  /// In en, this message translates to:
-  /// **'Type what you are looking for.'**
-  String get searchEmptyQuery;
 
   /// Section with matching foods already stored on the phone
   ///

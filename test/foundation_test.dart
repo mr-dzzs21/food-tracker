@@ -158,10 +158,9 @@ void main() {
     await pumpFoodTrackerApp(tester, db: db);
 
     expect(find.byType(AppNavBar), findsOneWidget);
-    // The open tab shows its label, the others their icon (all four are
-    // named for screen readers).
+    // All three tabs are named for screen readers.
     expect(find.text('Heute'), findsWidgets);
-    for (final label in ['Heute', 'Scannen', 'Statistik', 'Profil']) {
+    for (final label in ['Heute', 'Statistik', 'Profil']) {
       expect(
         find.descendant(
           of: find.byType(AppNavBar),

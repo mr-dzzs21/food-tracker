@@ -184,7 +184,11 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: Spacing.xxl),
+        // The page covers the tab bar, so the list ends above the home
+        // indicator itself.
+        padding: EdgeInsets.only(
+          bottom: Spacing.xxl + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(

@@ -16,9 +16,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabToday => 'Heute';
 
   @override
-  String get tabScan => 'Scannen';
-
-  @override
   String get tabStats => 'Statistik';
 
   @override
@@ -513,26 +510,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Bewertung ist eine Orientierung und keine medizinische Beratung.';
 
   @override
-  String get searchFieldHint => 'Produkt suchen';
-
-  @override
   String get searchSubmit => 'Suchen';
 
   @override
-  String get scanRecentlyViewedTitle => 'Zuletzt angesehen';
-
-  @override
-  String get scanRecentlyViewedEmpty =>
-      'Hier erscheinen Produkte, die du gescannt oder gesucht hast.';
-
-  @override
   String get scannerTitle => 'Barcode scannen';
-
-  @override
-  String get scanTapToStart => 'Zum Scannen tippen';
-
-  @override
-  String get scanTapToStartHint => 'Die Kamera startet erst, wenn du tippst.';
 
   @override
   String get scannerHint => 'Halte die Kamera auf einen Barcode.';
@@ -560,14 +541,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get scannerError =>
       'Die Kamera konnte nicht starten. Versuch es noch mal oder nutze die Suche.';
-
-  @override
-  String searchResultsTitle(String query) {
-    return 'Suche: $query';
-  }
-
-  @override
-  String get searchEmptyQuery => 'Gib ein, was du suchst.';
 
   @override
   String get searchLocalTitle => 'Auf deinem Gerät';

@@ -629,10 +629,6 @@ final recentlyUsedFoodsProvider = StreamProvider.autoDispose<List<Food>>(
   (ref) => ref.watch(productRepositoryProvider).watchRecentlyUsed(),
 );
 
-final recentlyViewedFoodsProvider = StreamProvider.autoDispose<List<Food>>(
-  (ref) => ref.watch(productRepositoryProvider).watchRecentlyViewed(),
-);
-
 final favouriteFoodsProvider = StreamProvider.autoDispose<List<Food>>(
   (ref) => ref.watch(productRepositoryProvider).watchFavourites(),
 );

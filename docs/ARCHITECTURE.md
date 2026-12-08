@@ -8,12 +8,12 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 |---|---|---|
 | UI | Flutter 3.47 with `material_ui` (the Material library that moved out of the SDK in 3.47) | iOS + Android from one code base |
 | State | Riverpod 3 without code generation | testable (overrides), no build step for state |
-| Navigation | go_router, `StatefulShellRoute.indexedStack` for the 4 tabs | every screen has an address (`Routes` helpers in `lib/router.dart`) |
+| Navigation | go_router, `StatefulShellRoute.indexedStack` for the 3 tabs (Heute, Statistik, Profil; "Essen hinzufügen" opens above them) | every screen has an address (`Routes` helpers in `lib/router.dart`) |
 | Database | drift (SQLite) | typed queries, watched streams, migrations, in-memory tests |
 | Small settings | shared_preferences (`SharedPreferencesAsync`) | theme, language, a dismissed hint |
 | Texts | gen-l10n, ARB files for German (du) and English | |
 | Product data | own thin client for Open Food Facts on `package:http` | small, readable, easy to fake in tests |
-| Barcode scanning | mobile_scanner | camera runs only while the Scan tab is visible |
+| Barcode scanning | mobile_scanner | camera runs only while the scanner page ("+" → "Barcode scannen") is open |
 | Reminders | flutter_local_notifications + timezone + flutter_timezone | local notifications only (no push server); planned with wall-clock times in the phone's time zone |
 | Live Activity (iOS) | ActivityKit + WidgetKit, own method channel (no plugin, no App Group) | the app sends ready-made texts; a small SwiftUI extension only draws them |
 | Meal photo (AI) | image_picker + `image` | system camera/photo picker; the photo is re-encoded without metadata (GPS) before it is sent – see [KI-FOTO.md](KI-FOTO.md) |

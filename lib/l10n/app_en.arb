@@ -5,7 +5,6 @@
     "description": "App name shown in the task switcher"
   },
   "tabToday": "Today",
-  "tabScan": "Scan",
   "tabStats": "Statistics",
   "tabProfile": "Profile",
   "navAddFood": "Add food",
@@ -526,27 +525,13 @@
   "@disclaimerRating": {
     "description": "Short disclaimer for own foods (no Open Food Facts data)"
   },
-  "searchFieldHint": "Search for a product",
-  "@searchFieldHint": {
-    "description": "Hint in the search field on the Scan tab"
-  },
   "searchSubmit": "Search",
   "@searchSubmit": {
     "description": "Tooltip of the search button next to a search field"
   },
-  "scanRecentlyViewedTitle": "Recently viewed",
-  "scanRecentlyViewedEmpty": "Products you scan or search for appear here.",
   "scannerTitle": "Scan barcode",
   "@scannerTitle": {
     "description": "Title of the full-screen scanner"
-  },
-  "scanTapToStart": "Tap to scan",
-  "@scanTapToStart": {
-    "description": "Scan tab: the camera area before the camera runs. Tapping it starts the camera."
-  },
-  "scanTapToStartHint": "The camera only starts when you tap.",
-  "@scanTapToStartHint": {
-    "description": "Scan tab: small line under scanTapToStart."
   },
   "scannerHint": "Point the camera at a barcode.",
   "@scannerHint": {
@@ -574,16 +559,6 @@
     "description": "Shown on devices without a camera (e.g. the simulator)"
   },
   "scannerError": "The camera could not start. Try again or use the search.",
-  "searchResultsTitle": "Search: {query}",
-  "@searchResultsTitle": {
-    "description": "Title of the search results page",
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "searchEmptyQuery": "Type what you are looking for.",
   "searchLocalTitle": "On your device",
   "@searchLocalTitle": {
     "description": "Section with matching foods already stored on the phone"

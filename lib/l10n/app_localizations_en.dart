@@ -16,9 +16,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabToday => 'Today';
 
   @override
-  String get tabScan => 'Scan';
-
-  @override
   String get tabStats => 'Statistics';
 
   @override
@@ -492,26 +489,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The rating is for guidance only and is not medical advice.';
 
   @override
-  String get searchFieldHint => 'Search for a product';
-
-  @override
   String get searchSubmit => 'Search';
 
   @override
-  String get scanRecentlyViewedTitle => 'Recently viewed';
-
-  @override
-  String get scanRecentlyViewedEmpty =>
-      'Products you scan or search for appear here.';
-
-  @override
   String get scannerTitle => 'Scan barcode';
-
-  @override
-  String get scanTapToStart => 'Tap to scan';
-
-  @override
-  String get scanTapToStartHint => 'The camera only starts when you tap.';
 
   @override
   String get scannerHint => 'Point the camera at a barcode.';
@@ -538,14 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scannerError =>
       'The camera could not start. Try again or use the search.';
-
-  @override
-  String searchResultsTitle(String query) {
-    return 'Search: $query';
-  }
-
-  @override
-  String get searchEmptyQuery => 'Type what you are looking for.';
 
   @override
   String get searchLocalTitle => 'On your device';

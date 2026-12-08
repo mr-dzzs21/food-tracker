@@ -89,7 +89,13 @@ void main() {
   List<http.Request> searches() =>
       requests.where((r) => r.url.host == 'search.openfoodfacts.org').toList();
 
-  /// Starts the app on a tall screen and opens the results for [query].
+  /// The day and meal the search adds to (lunch, set in [openSearch]).
+  const day = '2026-11-14';
+  late int mealId;
+
+  /// Starts the app on a tall screen, opens "Essen hinzufügen" and
+  /// searches for [query] with the search key (brand products load at
+  /// once).
   Future<GoRouter> openSearch(
     WidgetTester tester,
     String query, {
@@ -116,7 +122,13 @@ void main() {
     final router = ProviderScope.containerOf(
       tester.element(find.byType(FoodTrackerApp)),
     ).read(routerProvider);
-    unawaited(router.push(Routes.search(query)));
+    mealId = (await (db.select(
+      db.mealSlots,
+    )..where((s) => s.builtIn.equals('lunch'))).getSingle()).id;
+    unawaited(router.push(Routes.addFood(day, mealId)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, query);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     return router;
   }
@@ -124,7 +136,6 @@ void main() {
   testWidgets('shows brand products with brand and kcal', (tester) async {
     await openSearch(tester, 'Haferflocken');
 
-    expect(find.text('Suche: Haferflocken'), findsOneWidget);
     expect(find.text('Markenprodukte (Deutschland)'), findsOneWidget);
     expect(find.text('Zarte Haferflocken'), findsOneWidget);
     // Brand without "xx:" below the name; kcal from the Nutri-Score data
@@ -231,7 +242,10 @@ void main() {
     expect(food.name, 'Haferflocken');
     expect(food.servingSize, 40);
     expect(food.servingLabel, '4 EL');
-    expect(router.state.uri.toString(), Routes.food(food.id));
+    expect(
+      router.state.uri.toString(),
+      Routes.food(food.id, day: day, mealId: mealId),
+    );
     expect(find.text('4 EL (40\u00A0g)'), findsOneWidget);
   });
 
@@ -250,7 +264,10 @@ void main() {
     final food = (await db.select(db.foods).get()).single;
     expect(food.source, FoodSource.bls);
     expect(food.externalId, 'B782100');
-    expect(router.state.uri.toString(), Routes.food(food.id));
+    expect(
+      router.state.uri.toString(),
+      Routes.food(food.id, day: day, mealId: mealId),
+    );
     expect(find.text('Durchschnittswerte'), findsOneWidget);
   });
 
@@ -262,7 +279,12 @@ void main() {
 
     expect(
       router.state.uri.toString(),
-      Routes.product('4260070610493', fromSearch: true),
+      Routes.product(
+        '4260070610493',
+        day: day,
+        mealId: mealId,
+        fromSearch: true,
+      ),
     );
   });
 
@@ -419,7 +441,6 @@ void main() {
   testWidgets('English texts', (tester) async {
     await openSearch(tester, 'Haferflocken', locale: const Locale('en'));
 
-    expect(find.text('Search: Haferflocken'), findsOneWidget);
     expect(find.text('Brand products (Germany)'), findsOneWidget);
     expect(find.text('Spielberger Mühle'), findsOneWidget);
     expect(find.text('355 kcal'), findsOneWidget);
