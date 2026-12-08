@@ -67,6 +67,9 @@ Alles in `lib/features/photo/`:
 | `photo_consent_page.dart` | Einwilligungs-Seite (auch aus dem Profil) |
 | `widgets/photo_review.dart` | Prüf-Bildschirm: Zeilen ändern, entfernen, ergänzen, „X Einträge hinzufügen“ |
 | `widgets/food_choice_sheet.dart` | Suche für „Anderes Lebensmittel wählen“ (nur auf dem Gerät, ohne Online-Suche) |
+| `widgets/photo_steps.dart` | Gemeinsame Schritte von KI-Foto und Etikett: Foto wählen, Warten, Fehler |
+| `label_reader.dart` | „Foto vom Etikett“: `LabelReader` (Server, Test-KI, keine KI) und `parseLabelResponse` |
+| `label_photo_page.dart` | Etikett-Ablauf: Einwilligung → Foto → KI liest → ausgefülltes Formular (`FoodFormPage(fromLabel:)`) |
 
 Route: `/today/add/:day/:mealId/photo` (`Routes.addFoodPhoto`). Tag und Mahlzeit kommen von der
 Hinzufügen-Seite. Nach dem Eintragen geht es zurück zu „Heute“ mit SnackBar.
@@ -314,6 +317,62 @@ Fotos und Schätzungen haben getrennte Zähler: Fünf Fotos am Tag nehmen keine 
   nicht als Anweisung gelesen wird.
 - Kosten: ein neuer Suchbegriff etwa 0,5–1 Cent; bei Zeitüberschreitung bucht der Server den schlimmsten Fall
   (gut 2 Cent) aufs Budget.
+
+## Foto vom Etikett
+
+Auf „Essen hinzufügen“ fotografiert man die **Nährwerttabelle** einer Packung. Der Server lässt Claude die
+Werte ablesen, die App füllt damit das Formular „Manuell eingeben“ vor. Man prüft alles und speichert es als
+eigenes Lebensmittel. Gleiches Modell, gleiche Einstellungen und gleiche Einwilligung wie KI-Foto. Ein
+Etikett-Foto **zählt wie ein Essensfoto**: dieselben 5 Fotos am Tag, dasselbe IP-Limit, dasselbe Budget.
+
+### Anfrage
+
+Wie bei KI-Foto (gleiche Header, JPEG höchstens 1 MB, gleiche Vorbereitung ohne Metadaten), nur die Adresse
+ist anders:
+
+```
+POST https://<worker>/v1/label-reading
+Content-Type: image/jpeg
+```
+
+### Antwort 200
+
+```json
+{
+  "label": {
+    "name": "Schoko-Hafer-Riegel",
+    "brand": "Beispielmarke",
+    "is_liquid": false,
+    "per_100": {
+      "kcal": 432, "fat": 17, "saturated_fat": 6.8, "carbs": 58, "sugar": 27,
+      "fibre": null, "protein": 7.9, "salt": 0.43
+    },
+    "portion_grams": 25,
+    "portion_name": "1 Riegel"
+  },
+  "remaining_today": 4
+}
+```
+
+- Werte **wie gedruckt**, pro 100 g (bei Getränken 100 ml, `is_liquid: true`). Steht nur „pro Portion“ und
+  die Portionsgröße da, rechnet Claude auf 100 g um. kJ werden zu kcal, Natrium × 2,5 zu Salz.
+- `null` heißt: nicht auf dem Foto lesbar. Die App lässt das Feld dann leer (nie 0).
+- `kcal` ist immer da (ganze Zahl, 0–900); ohne lesbare Energie gibt es 422 `not_food`. Die übrigen Werte
+  sind 0–100 g; Zucker höchstens so viel wie Kohlenhydrate, gesättigte Fettsäuren höchstens so viel wie Fett.
+- `name`/`brand`: so gedruckt, sonst leerer Text. `portion_grams` ganze Zahl ≥ 1 oder `null`;
+  `portion_name` in der Sprache aus `Accept-Language`, leer ohne Portion.
+
+### Fehler
+
+Wie bei KI-Foto. `422 not_food` heißt hier: keine Nährwerttabelle (oder keine Energie) auf dem Foto; die App
+sagt das passend und bietet „Anderes Foto“ an. Was zählt, auch wie bei KI-Foto.
+
+### Was der Server mit Claude macht
+
+- Gleiches Modell, gleicher Fallback; `max_tokens` 2.048; Structured Outputs mit `is_label` und Zahlen, die
+  `null` sein dürfen (`anyOf` number/null).
+- Feste Anweisung (`LABEL_SYSTEM_PROMPT` in `server/src/claude.ts`): Zahlen wie gedruckt abschreiben, nichts
+  schätzen, Fehlendes als `null`.
 
 ## Noch offen
 

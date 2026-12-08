@@ -5,7 +5,13 @@
 import { createExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 
-import { createWorker, ENDPOINT, ESTIMATE_ENDPOINT, type WorkerOptions } from "../src/index";
+import {
+  createWorker,
+  ENDPOINT,
+  ESTIMATE_ENDPOINT,
+  LABEL_ENDPOINT,
+  type WorkerOptions,
+} from "../src/index";
 
 export const testEnv = env as Env;
 
@@ -34,6 +40,14 @@ export function photoRequest(
     headers,
     body: options.body === undefined ? jpeg() : options.body,
   });
+}
+
+/** A label photo as the app's "Foto vom Etikett" sends it: like a meal photo. */
+export function labelRequest(
+  options: { body?: BodyInit | null; headers?: Record<string, string>; method?: string } = {},
+): Request {
+  const photo = photoRequest(options);
+  return new Request(`https://meal-ai.example${LABEL_ENDPOINT}`, photo);
 }
 
 /**
@@ -153,6 +167,26 @@ export const burgerMeal = {
       per_100: { kcal: 27, protein: 0, carbs: 6.5, sugar: 6.4, fat: 0, salt: 0.01 },
     },
   ],
+};
+
+/** The table of a cereal bar, as the model would read it: no fibre printed. */
+export const barLabel = {
+  is_label: true,
+  name: "Schoko-Hafer-Riegel",
+  brand: "Beispielmarke",
+  is_liquid: false,
+  per_100: {
+    kcal: 432,
+    fat: 17,
+    saturated_fat: 6.8,
+    carbs: 58,
+    sugar: 27,
+    fibre: null,
+    protein: 7.9,
+    salt: 0.43,
+  },
+  portion_grams: 25,
+  portion_name: "1 Riegel",
 };
 
 /** Claude's answer for "Börekstange", as the model would give it. */

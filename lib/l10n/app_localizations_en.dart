@@ -628,6 +628,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFoodManualHint => 'Name and nutrition values';
 
   @override
+  String get addFoodLabelTitle => 'Photo of the label';
+
+  @override
+  String get addFoodLabelHint => 'Nutrition table on the pack';
+
+  @override
   String get addFoodSegmentRecent => 'Recent';
 
   @override
@@ -661,6 +667,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodFormRequiredHint => '* required';
+
+  @override
+  String get foodFormFromLabel =>
+      'Read from the label by the AI. Compare the values with the pack before you save.';
 
   @override
   String get foodFormName => 'Name';
@@ -1276,6 +1286,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoDemoNote =>
       'Test AI: nothing is sent. It does not look at your photo and always shows the same example.';
+
+  @override
+  String get labelTitle => 'Read a label';
+
+  @override
+  String get labelChooseTitle => 'Take a photo of the nutrition table';
+
+  @override
+  String get labelChooseText =>
+      'The AI reads the values and fills in the form for you. You check everything before you save.';
+
+  @override
+  String get labelDemoNote =>
+      'Test AI: nothing is sent. It does not look at your photo and always reads the same example label.';
+
+  @override
+  String get labelReading => 'The AI is reading the label …';
+
+  @override
+  String get labelFailureNoTable =>
+      'We found no nutrition table on this photo. Take it straight on and sharp, with the whole table.';
+
+  @override
+  String get labelEnterManually => 'Enter it yourself';
+
+  @override
+  String get labelUnavailableTitle =>
+      'Photo of the label is not in this version yet.';
 
   @override
   String get photoThumbnail => 'Your photo';

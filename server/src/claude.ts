@@ -2,6 +2,8 @@
 // - recognizeMeal: what is on a meal photo (POST /v1/meal-recognition).
 // - estimateFood: typical foods with nutrients for a search term
 //   (POST /v1/food-estimate, "Mit KI schätzen").
+// - readLabel: the nutrition table on a photo of a package
+//   (POST /v1/label-reading, "Foto vom Etikett").
 //
 // One Messages API request each: a fixed system prompt, the photo or the
 // search term in the user turn, and structured outputs (a JSON schema the
@@ -477,6 +479,188 @@ export function cleanFood(raw: unknown, language: Language): EstimatedFood | nul
     grams: Math.max(1, Math.round(Math.min(grams, MAX_GRAMS))),
     is_liquid: isLiquid,
     per_100: per100,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// "Foto vom Etikett": the nutrition table of a package (POST /v1/label-reading)
+
+/**
+ * Upper limit for thinking plus the JSON answer. One table is about 200
+ * tokens of JSON; the rest leaves room for short thinking (2,048 × $10 per
+ * million ≈ 2 cents).
+ */
+export const LABEL_MAX_TOKENS = 2048;
+
+/**
+ * Never changes between requests (the language goes into the user turn),
+ * like [SYSTEM_PROMPT].
+ */
+export const LABEL_SYSTEM_PROMPT = `You read the nutrition table on a photo of a food or drink package for a calorie-tracking app. The app fills a form with your values; the user checks and corrects them before the food is saved.
+
+- Copy the numbers as printed. Never estimate or guess a value that is not readable on the photo: use null for it.
+- per_100: the values per 100 g, or per 100 ml for drinks (then is_liquid is true). If the table only has values per portion and the portion's weight or volume is printed, convert them to 100 g (100 ml).
+- kcal: the energy in kcal, never kJ; if only kJ is printed, divide by 4.184. fat, saturated_fat, carbs, sugar, fibre, protein and salt in grams. If only sodium is printed, salt is sodium × 2.5.
+- name: the product name if it is on the photo, as printed (without the brand); otherwise an empty string. brand: the brand if it is on the photo; otherwise an empty string.
+- portion_grams and portion_name: a portion printed on the package, for example 25 g and "1 Riegel" in the language the request asks for. Without one, null and an empty string.
+
+If the photo shows no nutrition table, or no energy value can be read, set is_label to false.`;
+
+const NULLABLE_NUMBER = { anyOf: [{ type: "number" }, { type: "null" }] } as const;
+
+/** The answer's shape for a label; [cleanLabel] checks the numbers. */
+export const LABEL_SCHEMA = {
+  type: "object",
+  properties: {
+    is_label: { type: "boolean" },
+    name: { type: "string" },
+    brand: { type: "string" },
+    is_liquid: { type: "boolean" },
+    per_100: {
+      type: "object",
+      properties: {
+        kcal: NULLABLE_NUMBER,
+        fat: NULLABLE_NUMBER,
+        saturated_fat: NULLABLE_NUMBER,
+        carbs: NULLABLE_NUMBER,
+        sugar: NULLABLE_NUMBER,
+        fibre: NULLABLE_NUMBER,
+        protein: NULLABLE_NUMBER,
+        salt: NULLABLE_NUMBER,
+      },
+      required: ["kcal", "fat", "saturated_fat", "carbs", "sugar", "fibre", "protein", "salt"],
+      additionalProperties: false,
+    },
+    portion_grams: NULLABLE_NUMBER,
+    portion_name: { type: "string" },
+  },
+  required: ["is_label", "name", "brand", "is_liquid", "per_100", "portion_grams", "portion_name"],
+  additionalProperties: false,
+} as const;
+
+/** Per 100 g (100 ml) as printed: `null` where the label has no value. */
+export interface LabelPer100 {
+  kcal: number;
+  fat: number | null;
+  saturated_fat: number | null;
+  carbs: number | null;
+  sugar: number | null;
+  fibre: number | null;
+  protein: number | null;
+  salt: number | null;
+}
+
+/** The label the app gets (docs/KI-FOTO.md, "Foto vom Etikett"). */
+export interface LabelValues {
+  /** Empty when the photo shows no name. */
+  name: string;
+  brand: string;
+  is_liquid: boolean;
+  per_100: LabelPer100;
+  /** A printed portion in g (ml), or `null`. */
+  portion_grams: number | null;
+  /** Empty without a portion. */
+  portion_name: string;
+}
+
+/** What Claude's answer to a label photo means for the app. */
+export type LabelOutcome =
+  | { type: "label"; label: LabelValues; usage: Anthropic.Beta.BetaUsage }
+  /** No nutrition table (or no energy value) on the photo. */
+  | { type: "not_label"; usage: Anthropic.Beta.BetaUsage }
+  | { type: "refused"; usage: Anthropic.Beta.BetaUsage }
+  | { type: "bad_output"; reason: string; usage: Anthropic.Beta.BetaUsage };
+
+/** Sends the label photo to Claude. Errors are thrown like in [recognizeMeal]. */
+export async function readLabel(
+  client: Anthropic,
+  jpeg: Uint8Array,
+  options: CallOptions,
+): Promise<LabelOutcome> {
+  const response = await client.beta.messages.create(
+    {
+      model: MODEL,
+      max_tokens: LABEL_MAX_TOKENS,
+      betas: [FALLBACK_BETA],
+      fallbacks: "default",
+      system: LABEL_SYSTEM_PROMPT,
+      ...(options.thinking === "between_tools"
+        ? { thinking: { type: "between_tools" as const } }
+        : {}),
+      output_config: {
+        effort: options.effort,
+        format: { type: "json_schema", schema: LABEL_SCHEMA },
+      },
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: { type: "base64", media_type: "image/jpeg", data: toBase64(jpeg) },
+            },
+            {
+              type: "text",
+              text: `Write the portion name in ${LANGUAGE_NAMES[options.language]}.`,
+            },
+          ],
+        },
+      ],
+    },
+    requestOptions(options),
+  );
+  return readLabelAnswer(response);
+}
+
+/** Turns a finished response to a label photo into an outcome. Never throws. */
+export function readLabelAnswer(response: Anthropic.Beta.BetaMessage): LabelOutcome {
+  const usage = response.usage;
+  const parsed = parseAnswer(response);
+  if (parsed.type !== "json") return { ...parsed, usage };
+  const data = parsed.data;
+  if (!isRecord(data) || typeof data.is_label !== "boolean") {
+    return { type: "bad_output", reason: "unexpected JSON", usage };
+  }
+  if (!data.is_label) return { type: "not_label", usage };
+  const label = cleanLabel(data);
+  return label === null ? { type: "not_label", usage } : { type: "label", label, usage };
+}
+
+/**
+ * Checks a label like [cleanItem]: kcal 0–900 (required: without it nothing
+ * can be counted, so `null`), grams 0–100 or `null`; sugar is part of the
+ * carbs and saturated fat part of the fat.
+ */
+export function cleanLabel(raw: Record<string, unknown>): LabelValues | null {
+  const per100 = isRecord(raw.per_100) ? raw.per_100 : {};
+  const kcal = finite(per100.kcal);
+  if (kcal === null || kcal < 0) return null;
+  const grams = (value: unknown, digits = 1): number | null => {
+    const number = finite(value);
+    return number === null || number < 0 ? null : round(Math.min(number, 100), digits);
+  };
+  const fat = grams(per100.fat);
+  const carbs = grams(per100.carbs);
+  const atMost = (value: number | null, total: number | null) =>
+    value === null || total === null ? value : Math.min(value, total);
+  const portion = finite(raw.portion_grams);
+  const hasPortion = portion !== null && portion > 0;
+  return {
+    name: cleanText(raw.name, 80),
+    brand: cleanText(raw.brand, 60),
+    is_liquid: raw.is_liquid === true,
+    per_100: {
+      kcal: Math.round(Math.min(kcal, 900)),
+      fat,
+      saturated_fat: atMost(grams(per100.saturated_fat), fat),
+      carbs,
+      sugar: atMost(grams(per100.sugar), carbs),
+      fibre: grams(per100.fibre),
+      protein: grams(per100.protein),
+      salt: grams(per100.salt, 2),
+    },
+    portion_grams: hasPortion ? Math.max(1, Math.round(Math.min(portion, MAX_GRAMS))) : null,
+    portion_name: hasPortion ? cleanText(raw.portion_name, 40) : "",
   };
 }
 

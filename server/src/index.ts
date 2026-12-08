@@ -1,14 +1,16 @@
-// The KI server of the app. Two addresses, both asking Claude:
+// The KI server of the app. Three addresses, all asking Claude:
 // - POST /v1/meal-recognition with a JPEG: what is on the meal photo.
 // - POST /v1/food-estimate with a search term: typical foods with estimated
 //   nutrients ("Mit KI schätzen" when the food search finds too little).
+// - POST /v1/label-reading with a JPEG: the nutrition table of a package
+//   ("Foto vom Etikett"). It counts like a meal photo (the same limits).
 // The contract with the app is in docs/KI-FOTO.md.
 //
 // Order of the checks: cheap ones first (address, app key, headers, body),
 // then (estimates only) the cache, then the daily limits and the budget,
 // and only then the paid request to Claude.
 //
-// Privacy: the photo is only held in memory for this request. Neither the
+// Privacy: a photo is only held in memory for its request. Neither the
 // photo nor Claude's answer to it is stored or logged. Estimates are cached
 // for 30 days under the search term (no id, no IP address; see limits.ts).
 // The log line has the status, the time and token counts only – never the
@@ -19,6 +21,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import {
   ANTHROPIC_TIMEOUT_MS,
   estimateFood,
+  readLabel,
   recognizeMeal,
   type CallOptions,
   type EstimatedFood,
@@ -36,6 +39,9 @@ export const ENDPOINT = "/v1/meal-recognition";
 
 /** "Mit KI schätzen": typical foods for a search term. */
 export const ESTIMATE_ENDPOINT = "/v1/food-estimate";
+
+/** "Foto vom Etikett": the nutrition table on a photo of a package. */
+export const LABEL_ENDPOINT = "/v1/label-reading";
 
 /** The app sends at most 1024 px at JPEG quality 80 – far below this. */
 export const MAX_PHOTO_BYTES = 1024 * 1024;
@@ -88,11 +94,12 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
 
 export default createWorker();
 
-type Endpoint = "photo" | "estimate";
+type Endpoint = "photo" | "estimate" | "label";
 
 function endpointOf(pathname: string): Endpoint | null {
   if (pathname === ENDPOINT) return "photo";
   if (pathname === ESTIMATE_ENDPOINT) return "estimate";
+  if (pathname === LABEL_ENDPOINT) return "label";
   return null;
 }
 
@@ -126,9 +133,14 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
 
   const installId = request.headers.get("X-Install-Id") ?? "";
   if (!UUID.test(installId)) return fail(400, "bad_request", "X-Install-Id must be a UUID.");
-  return endpoint === "photo"
-    ? handlePhoto(request, env, options, installId)
-    : handleEstimate(request, env, options, installId);
+  switch (endpoint) {
+    case "photo":
+      return handlePhoto(request, env, options, installId);
+    case "estimate":
+      return handleEstimate(request, env, options, installId);
+    case "label":
+      return handleLabel(request, env, options, installId);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -140,31 +152,15 @@ async function handlePhoto(
   options: WorkerOptions,
   installId: string,
 ): Promise<Handled> {
-  if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("image/jpeg")) {
-    return fail(400, "bad_request", "Content-Type must be image/jpeg.");
-  }
-  const photo = await readBody(request, MAX_PHOTO_BYTES);
-  if (photo === "too_large") return fail(413, "too_large", "The photo is larger than 1 MB.");
-  if (!isJpeg(photo)) return fail(400, "bad_request", "The body is not a JPEG.");
-
+  const photo = await readPhoto(request);
+  if (!(photo instanceof Uint8Array)) return photo;
   const settings = serverSettings(env);
   if ("response" in settings) return settings;
   const paid = await askClaude(
     request,
     env,
     options,
-    {
-      installId,
-      settings,
-      now: options.now?.() ?? new Date(),
-      language: languageOf(request.headers.get("Accept-Language")),
-      quota: {
-        keyPrefix: "",
-        installLimit: settings.installLimit,
-        ipLimit: settings.ipLimit,
-        timeoutCostUsd: TIMEOUT_COST_USD,
-      },
-    },
+    photoContext(request, installId, settings, options),
     (client, call) => recognizeMeal(client, photo, call),
   );
   if (!paid.ok) return paid.handled;
@@ -183,6 +179,80 @@ async function handlePhoto(
       };
     case "not_food":
       return { ...fail(422, "not_food", "No food on the photo."), ...billed };
+    case "refused":
+      return { ...fail(422, "refused", "Claude declined the photo."), ...billed };
+    case "bad_output":
+      return { ...fail(502, "server_error", `Unusable answer (${outcome.reason}).`), ...billed };
+  }
+}
+
+/** The JPEG of a photo request, or the error answer. */
+async function readPhoto(request: Request): Promise<Uint8Array | Handled> {
+  if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("image/jpeg")) {
+    return fail(400, "bad_request", "Content-Type must be image/jpeg.");
+  }
+  const photo = await readBody(request, MAX_PHOTO_BYTES);
+  if (photo === "too_large") return fail(413, "too_large", "The photo is larger than 1 MB.");
+  if (!isJpeg(photo)) return fail(400, "bad_request", "The body is not a JPEG.");
+  return photo;
+}
+
+/** Meal and label photos share one set of counters and limits. */
+function photoContext(
+  request: Request,
+  installId: string,
+  settings: Settings,
+  options: WorkerOptions,
+) {
+  return {
+    installId,
+    settings,
+    now: options.now?.() ?? new Date(),
+    language: languageOf(request.headers.get("Accept-Language")),
+    quota: {
+      keyPrefix: "",
+      installLimit: settings.installLimit,
+      ipLimit: settings.ipLimit,
+      timeoutCostUsd: TIMEOUT_COST_USD,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/label-reading
+
+async function handleLabel(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  const photo = await readPhoto(request);
+  if (!(photo instanceof Uint8Array)) return photo;
+  const settings = serverSettings(env);
+  if ("response" in settings) return settings;
+  const paid = await askClaude(
+    request,
+    env,
+    options,
+    photoContext(request, installId, settings, options),
+    (client, call) => readLabel(client, photo, call),
+  );
+  if (!paid.ok) return paid.handled;
+
+  // Claude answered: the photo counts, also without a table on it.
+  const { outcome, billed } = paid;
+  switch (outcome.type) {
+    case "label":
+      return {
+        response: Response.json(
+          { label: outcome.label, remaining_today: paid.remainingToday },
+          { headers: noStore },
+        ),
+        ...billed,
+      };
+    case "not_label":
+      return { ...fail(422, "not_food", "No nutrition table on the photo."), ...billed };
     case "refused":
       return { ...fail(422, "refused", "Claude declined the photo."), ...billed };
     case "bad_output":

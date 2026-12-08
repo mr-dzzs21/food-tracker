@@ -670,6 +670,14 @@
   "@addFoodManualHint": {
     "description": "Text under \"Manuell eingeben\""
   },
+  "addFoodLabelTitle": "Photo of the label",
+  "@addFoodLabelTitle": {
+    "description": "Add food: tile that reads the nutrition table of a package with the AI"
+  },
+  "addFoodLabelHint": "Nutrition table on the pack",
+  "@addFoodLabelHint": {
+    "description": "Add food: hint under \"Foto vom Etikett\""
+  },
   "addFoodSegmentRecent": "Recent",
   "addFoodSegmentFavourites": "Favourites",
   "addFoodSegmentOwn": "My foods",
@@ -688,6 +696,10 @@
     }
   },
   "foodFormRequiredHint": "* required",
+  "foodFormFromLabel": "Read from the label by the AI. Compare the values with the pack before you save.",
+  "@foodFormFromLabel": {
+    "description": "Own-food form: note when the values come from \"Foto vom Etikett\""
+  },
   "foodFormName": "Name",
   "foodFormBrand": "Brand (optional)",
   "foodFormBarcode": "Barcode",
@@ -1213,6 +1225,38 @@
     "description": "Label of the test recognizer (fixed example results, nothing is sent)"
   },
   "photoDemoNote": "Test AI: nothing is sent. It does not look at your photo and always shows the same example.",
+  "labelTitle": "Read a label",
+  "@labelTitle": {
+    "description": "\"Foto vom Etikett\": page title"
+  },
+  "labelChooseTitle": "Take a photo of the nutrition table",
+  "@labelChooseTitle": {
+    "description": "\"Foto vom Etikett\": heading before the photo"
+  },
+  "labelChooseText": "The AI reads the values and fills in the form for you. You check everything before you save.",
+  "@labelChooseText": {
+    "description": "\"Foto vom Etikett\": what happens with the photo"
+  },
+  "labelDemoNote": "Test AI: nothing is sent. It does not look at your photo and always reads the same example label.",
+  "@labelDemoNote": {
+    "description": "\"Foto vom Etikett\" with the test AI"
+  },
+  "labelReading": "The AI is reading the label …",
+  "@labelReading": {
+    "description": "\"Foto vom Etikett\": while the AI works"
+  },
+  "labelFailureNoTable": "We found no nutrition table on this photo. Take it straight on and sharp, with the whole table.",
+  "@labelFailureNoTable": {
+    "description": "\"Foto vom Etikett\": no table on the photo"
+  },
+  "labelEnterManually": "Enter it yourself",
+  "@labelEnterManually": {
+    "description": "\"Foto vom Etikett\": open the empty form instead"
+  },
+  "labelUnavailableTitle": "Photo of the label is not in this version yet.",
+  "@labelUnavailableTitle": {
+    "description": "\"Foto vom Etikett\" in a build without AI"
+  },
   "photoThumbnail": "Your photo",
   "@photoThumbnail": {
     "description": "Screen-reader label of the photo thumbnail"

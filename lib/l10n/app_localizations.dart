@@ -1082,6 +1082,18 @@ abstract class AppLocalizations {
   /// **'Name and nutrition values'**
   String get addFoodManualHint;
 
+  /// Add food: tile that reads the nutrition table of a package with the AI
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the label'**
+  String get addFoodLabelTitle;
+
+  /// Add food: hint under "Foto vom Etikett"
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition table on the pack'**
+  String get addFoodLabelHint;
+
   /// No description provided for @addFoodSegmentRecent.
   ///
   /// In en, this message translates to:
@@ -1141,6 +1153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'* required'**
   String get foodFormRequiredHint;
+
+  /// Own-food form: note when the values come from "Foto vom Etikett"
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the label by the AI. Compare the values with the pack before you save.'**
+  String get foodFormFromLabel;
 
   /// No description provided for @foodFormName.
   ///
@@ -2179,6 +2197,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test AI: nothing is sent. It does not look at your photo and always shows the same example.'**
   String get photoDemoNote;
+
+  /// "Foto vom Etikett": page title
+  ///
+  /// In en, this message translates to:
+  /// **'Read a label'**
+  String get labelTitle;
+
+  /// "Foto vom Etikett": heading before the photo
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of the nutrition table'**
+  String get labelChooseTitle;
+
+  /// "Foto vom Etikett": what happens with the photo
+  ///
+  /// In en, this message translates to:
+  /// **'The AI reads the values and fills in the form for you. You check everything before you save.'**
+  String get labelChooseText;
+
+  /// "Foto vom Etikett" with the test AI
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: nothing is sent. It does not look at your photo and always reads the same example label.'**
+  String get labelDemoNote;
+
+  /// "Foto vom Etikett": while the AI works
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is reading the label …'**
+  String get labelReading;
+
+  /// "Foto vom Etikett": no table on the photo
+  ///
+  /// In en, this message translates to:
+  /// **'We found no nutrition table on this photo. Take it straight on and sharp, with the whole table.'**
+  String get labelFailureNoTable;
+
+  /// "Foto vom Etikett": open the empty form instead
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it yourself'**
+  String get labelEnterManually;
+
+  /// "Foto vom Etikett" in a build without AI
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the label is not in this version yet.'**
+  String get labelUnavailableTitle;
 
   /// Screen-reader label of the photo thumbnail
   ///

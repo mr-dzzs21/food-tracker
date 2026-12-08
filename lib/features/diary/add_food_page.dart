@@ -14,6 +14,7 @@ import '../../core/widgets/status_view.dart';
 import '../../data/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
+import '../photo/label_reader.dart';
 import '../photo/meal_recognizer.dart';
 import '../products/product_repository.dart';
 import '../products/widgets/food_search_results.dart';
@@ -143,8 +144,28 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     // leading to a "coming soon" page (a button that cannot work looks
     // broken, and App Review rejects placeholder features).
     final photoAvailable = ref.watch(mealRecognizerProvider).isAvailable;
+    final labelAvailable = ref.watch(labelReaderProvider).isAvailable;
 
     final searching = _filter.isNotEmpty;
+    final scanTile = AddActionTile(
+      icon: Icons.qr_code_scanner_rounded,
+      title: l10n.addFoodScanTitle,
+      hint: l10n.addFoodScanHint,
+      onTap: () => unawaited(context.push(Routes.addFoodScan(day, mealId))),
+    );
+    final labelTile = AddActionTile(
+      icon: Icons.document_scanner_rounded,
+      title: l10n.addFoodLabelTitle,
+      hint: l10n.addFoodLabelHint,
+      onTap: () => unawaited(context.push(Routes.addFoodLabel(day, mealId))),
+    );
+    final manualTile = AddActionTile(
+      icon: Icons.edit_rounded,
+      title: l10n.addFoodManualTitle,
+      hint: l10n.addFoodManualHint,
+      onTap: () =>
+          unawaited(context.push(Routes.newFood(day: day, mealId: mealId))),
+    );
     final visibleSlots = [
       for (final s in slots)
         if (!s.isHidden || s.id == mealId) s,
@@ -204,30 +225,33 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
                 Spacing.l,
                 0,
               ),
-              // The scanner and the form replace themselves with the
-              // product page and close this page after "Hinzufügen"
-              // (replaceInAddFlow), so nothing to wait for here.
+              // The scanner, the label page and the form replace
+              // themselves with the product page and close this page after
+              // "Hinzufügen" (replaceInAddFlow), so nothing to wait for here.
               child: AddActionRow(
                 children: [
-                  AddActionTile(
-                    icon: Icons.qr_code_scanner_rounded,
-                    title: l10n.addFoodScanTitle,
-                    hint: l10n.addFoodScanHint,
-                    onTap: () => unawaited(
-                      context.push(Routes.addFoodScan(day, mealId)),
-                    ),
-                  ),
-                  AddActionTile(
-                    icon: Icons.edit_rounded,
-                    title: l10n.addFoodManualTitle,
-                    hint: l10n.addFoodManualHint,
-                    onTap: () => unawaited(
-                      context.push(Routes.newFood(day: day, mealId: mealId)),
-                    ),
-                  ),
+                  scanTile,
+                  if (labelAvailable) labelTile else manualTile,
                 ],
               ),
             ),
+            // With the label tile, "Manuell eingeben" gets its own row.
+            if (labelAvailable)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.l,
+                  Spacing.s,
+                  Spacing.l,
+                  0,
+                ),
+                child: AddActionTile(
+                  icon: manualTile.icon,
+                  title: manualTile.title,
+                  hint: manualTile.hint,
+                  onTap: manualTile.onTap,
+                  wide: true,
+                ),
+              ),
             ..._segmentList(l10n, openFood),
           ] else
             _searchResults(),

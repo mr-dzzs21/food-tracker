@@ -11,6 +11,8 @@ import 'features/diary/add_food_page.dart';
 import 'features/diary/diary_repository.dart';
 import 'features/diary/today_page.dart';
 import 'features/goals/goal_page.dart';
+import 'features/photo/label_photo_page.dart';
+import 'features/photo/label_reader.dart';
 import 'features/photo/meal_photo_page.dart';
 import 'features/photo/photo_consent_page.dart';
 import 'features/products/food_form_page.dart';
@@ -64,6 +66,10 @@ abstract final class Routes {
   /// KI-Foto for this meal and day.
   static String addFoodPhoto(String day, int mealId) =>
       '${addFood(day, mealId)}/photo';
+
+  /// "Foto vom Etikett" for this meal.
+  static String addFoodLabel(String day, int mealId) =>
+      '${addFood(day, mealId)}/label';
 
   static String search(String query) =>
       Uri(path: '/scan/search', queryParameters: {'q': query}).toString();
@@ -179,6 +185,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                           mealId: int.parse(state.pathParameters['mealId']!),
                         ),
                       ),
+                      GoRoute(
+                        path: 'label',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (_, state) => LabelPhotoPage(
+                          day: state.pathParameters['day']!,
+                          mealId: int.parse(state.pathParameters['mealId']!),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -260,6 +274,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           barcode: state.uri.queryParameters['barcode'],
           day: _dayParam(state),
           mealId: _mealParam(state),
+          // From "Foto vom Etikett": the values the AI read. Not in the
+          // link, so a restored page simply starts empty.
+          fromLabel: switch (state.extra) {
+            final LabelReading reading => reading,
+            _ => null,
+          },
         ),
       ),
       GoRoute(

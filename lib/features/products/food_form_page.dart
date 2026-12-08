@@ -20,6 +20,8 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/add_food_page.dart';
 import '../diary/diary_repository.dart';
+import '../photo/label_reader.dart';
+import '../photo/widgets/photo_widgets.dart';
 import 'food_source.dart';
 import 'nutrient_format.dart';
 import 'nutrients.dart';
@@ -38,6 +40,8 @@ enum FoodFormResult {
 /// - [foodId] set: edit that food.
 /// - [barcode] set: create a food for a product Open Food Facts does not know.
 /// - [day]/[mealId] set: after saving, continue to add the new food there.
+/// - [fromLabel] set: a new food with the values "Foto vom Etikett" read;
+///   a note asks the user to compare them with the package.
 ///
 /// A new food opens its product page afterwards (it replaces the form), so
 /// the user sees the result and can add it to the diary right away.
@@ -48,12 +52,14 @@ class FoodFormPage extends ConsumerStatefulWidget {
     this.barcode,
     this.day,
     this.mealId,
+    this.fromLabel,
   });
 
   final int? foodId;
   final String? barcode;
   final String? day;
   final int? mealId;
+  final LabelReading? fromLabel;
 
   /// Highest kcal per 100 g: pure fat has about 900.
   static const maxKcal = 900.0;
@@ -94,6 +100,20 @@ class _FoodFormPageState extends ConsumerState<FoodFormPage> {
   void initState() {
     super.initState();
     unawaited(_load());
+  }
+
+  /// The label's values go in once; the language for the numbers is only
+  /// known here, not in initState.
+  bool _labelFilled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final label = widget.fromLabel;
+    if (label != null && !_labelFilled && !_isEdit && widget.barcode == null) {
+      _labelFilled = true;
+      _fillFromLabel(label);
+    }
   }
 
   @override
@@ -142,6 +162,23 @@ class _FoodFormPageState extends ConsumerState<FoodFormPage> {
     final nutrients = food.nutrients;
     for (final nutrient in Nutrient.values) {
       _values[nutrient]!.text = text(nutrients[nutrient]);
+    }
+  }
+
+  /// Puts what the AI read from a label into the text fields; what it could
+  /// not read stays empty.
+  void _fillFromLabel(LabelReading label) {
+    final locale = AppLocalizations.of(context).localeName;
+    String text(double? value) =>
+        value == null ? '' : formatInputNumber(value, locale, maxDecimals: 3);
+
+    _name.text = label.name;
+    _brand.text = label.brand;
+    _isLiquid = label.isLiquid;
+    _servingSize.text = text(label.portionGrams);
+    _servingLabel.text = label.portionName;
+    for (final nutrient in Nutrient.values) {
+      _values[nutrient]!.text = text(label.per100[nutrient]);
     }
   }
 
@@ -352,6 +389,20 @@ class _FoodFormPageState extends ConsumerState<FoodFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.fromLabel != null && !_isEdit)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.l,
+                    0,
+                    Spacing.l,
+                    Spacing.m,
+                  ),
+                  child: PhotoNote(
+                    icon: Icons.fact_check_rounded,
+                    text: l10n.foodFormFromLabel,
+                    warning: true,
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.l),
                 child: AppCard(

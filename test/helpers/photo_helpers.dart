@@ -4,9 +4,11 @@ import 'dart:typed_data';
 // `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:food_tracker/data/settings_repository.dart';
+import 'package:food_tracker/features/photo/label_reader.dart';
 import 'package:food_tracker/features/photo/meal_photo.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
+import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:image/image.dart' as img;
 
 /// A small real JPEG (8 × 6 px), as the picker would return it.
@@ -50,6 +52,47 @@ class FakeMealRecognizer extends MealRecognizer {
     return result;
   }
 }
+
+/// A label reader for tests: records every call and answers with [result],
+/// or throws [failure].
+class FakeLabelReader extends LabelReader {
+  FakeLabelReader({this.result = exampleLabel, this.failure});
+
+  LabelReading result;
+  MealPhotoFailure? failure;
+
+  /// Every photo that was "sent", with its language.
+  final calls = <({Uint8List jpeg, String languageCode})>[];
+
+  @override
+  Future<LabelReading> read(
+    Uint8List jpeg, {
+    required String languageCode,
+  }) async {
+    calls.add((jpeg: jpeg, languageCode: languageCode));
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    return result;
+  }
+}
+
+/// The table of a cereal bar: no fibre printed.
+const exampleLabel = LabelReading(
+  name: 'Schoko-Hafer-Riegel',
+  brand: 'Beispielmarke',
+  per100: Nutrients(
+    kcal: 432,
+    fat: 17,
+    saturatedFat: 6.8,
+    carbs: 58,
+    sugars: 27,
+    protein: 7.9,
+    salt: 0.43,
+  ),
+  portionGrams: 25,
+  portionName: '1 Riegel',
+  remainingToday: 3,
+);
 
 /// A picker for tests: returns [photo] (`null` = the user cancelled) or
 /// throws [failure], and counts the calls.

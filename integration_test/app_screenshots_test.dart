@@ -14,6 +14,8 @@
 // Everything is offline and repeatable: an in-memory database with example
 // foods, a fixed "today" and no internet (Open Food Facts is never called).
 
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,7 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
+import 'package:food_tracker/features/photo/label_reader.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/router.dart';
@@ -360,6 +363,11 @@ void main() {
     await shot(tester, '12-product-dark');
     app.go(Routes.addFood('2026-11-14', 3));
     await shot(tester, '12b-add-food-dark');
+    // What "Foto vom Etikett" fills in (the camera is not on the simulator).
+    final label = await const DemoLabelReader(delay: Duration.zero)
+        .read(Uint8List(0), languageCode: 'de');
+    app.go(Routes.newFood(day: '2026-11-14', mealId: 3), extra: label);
+    await shot(tester, '12c-label-form-dark');
     app.go(Routes.stats);
     await shot(tester, '13-stats-dark');
 
@@ -374,5 +382,6 @@ class GoRouterLike {
   GoRouterLike(this._container);
   final ProviderContainer _container;
 
-  void go(String location) => _container.read(routerProvider).go(location);
+  void go(String location, {Object? extra}) =>
+      _container.read(routerProvider).go(location, extra: extra);
 }

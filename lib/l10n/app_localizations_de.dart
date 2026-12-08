@@ -650,6 +650,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addFoodManualHint => 'Name und Nährwerte';
 
   @override
+  String get addFoodLabelTitle => 'Foto vom Etikett';
+
+  @override
+  String get addFoodLabelHint => 'Nährwerttabelle der Packung';
+
+  @override
   String get addFoodSegmentRecent => 'Zuletzt';
 
   @override
@@ -683,6 +689,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get foodFormRequiredHint => '* Pflichtfeld';
+
+  @override
+  String get foodFormFromLabel =>
+      'Von der KI vom Etikett gelesen. Vergleich die Werte mit der Packung, bevor du speicherst.';
 
   @override
   String get foodFormName => 'Name';
@@ -1303,6 +1313,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get photoDemoNote =>
       'Test-KI: Es wird nichts gesendet. Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.';
+
+  @override
+  String get labelTitle => 'Etikett lesen';
+
+  @override
+  String get labelChooseTitle => 'Fotografier die Nährwerttabelle';
+
+  @override
+  String get labelChooseText =>
+      'Die KI liest die Werte ab und füllt das Formular für dich aus. Du prüfst alles, bevor du speicherst.';
+
+  @override
+  String get labelDemoNote =>
+      'Test-KI: Es wird nichts gesendet. Sie schaut dein Foto nicht an und liest immer dasselbe Beispiel-Etikett.';
+
+  @override
+  String get labelReading => 'Die KI liest das Etikett …';
+
+  @override
+  String get labelFailureNoTable =>
+      'Auf diesem Foto haben wir keine Nährwerttabelle erkannt. Fotografier die Tabelle gerade, scharf und ganz.';
+
+  @override
+  String get labelEnterManually => 'Selbst eingeben';
+
+  @override
+  String get labelUnavailableTitle =>
+      'Foto vom Etikett gibt es in dieser Version noch nicht.';
 
   @override
   String get photoThumbnail => 'Dein Foto';
