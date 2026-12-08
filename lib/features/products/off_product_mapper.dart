@@ -216,13 +216,26 @@ final _tagLanguage = RegExp(r'^[a-z]{2}:');
 /// Name fallback order from the brief (R3). OFF overwrites `product_name`
 /// with the name in the product's *main* language, so the name in the UI
 /// language (`product_name_de` / `_en`) must be asked for first.
-String? _pickName(Map<String, Object?> json, String languageCode) =>
-    _readText(json['product_name_$languageCode']) ??
-    _readText(json['product_name']) ??
-    _readText(json['product_name_en']) ??
-    _readText(json['generic_name_$languageCode']) ??
-    _readText(json['generic_name']) ??
-    _readText(json['abbreviated_product_name']);
+///
+/// A main name in another script ("Панирани лучени кръгчета") is only used
+/// when there is no English name either.
+String? _pickName(Map<String, Object?> json, String languageCode) {
+  final main = _readText(json['product_name']);
+  final english = _readText(json['product_name_en']);
+  final readableMain = main != null && !_nonLatinLetter.hasMatch(main)
+      ? main
+      : null;
+  return _readText(json['product_name_$languageCode']) ??
+      readableMain ??
+      english ??
+      main ??
+      _readText(json['generic_name_$languageCode']) ??
+      _readText(json['generic_name']) ??
+      _readText(json['abbreviated_product_name']);
+}
+
+/// A letter that is not Latin (Cyrillic, Greek, Arabic, …).
+final _nonLatinLetter = RegExp(r'(?=\p{L})\P{Script=Latin}', unicode: true);
 
 String? _readNutriScore(Object? value) {
   final grade = _readText(value)?.toLowerCase();

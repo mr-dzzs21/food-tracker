@@ -559,6 +559,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchLoadMore => 'Load more';
 
   @override
+  String searchShowWithoutKcal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count products without calories',
+      one: 'Show 1 product without calories',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchHideWithoutKcal => 'Hide products without calories';
+
+  @override
   String foodKcalPer100g(String kcal) {
     return '$kcal kcal per 100 g';
   }

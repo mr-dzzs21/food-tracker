@@ -968,6 +968,18 @@ abstract class AppLocalizations {
   /// **'Load more'**
   String get searchLoadMore;
 
+  /// Button under the brand-product results: unfolds the hits whose calories Open Food Facts does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 product without calories} other{Show {count} products without calories}}'**
+  String searchShowWithoutKcal(int count);
+
+  /// Button that folds the hits without calories away again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide products without calories'**
+  String get searchHideWithoutKcal;
+
   /// No description provided for @foodKcalPer100g.
   ///
   /// In en, this message translates to:

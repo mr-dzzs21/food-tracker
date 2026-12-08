@@ -359,33 +359,61 @@ void main() {
     expect(searches().map((r) => r.url.queryParameters['page']), ['1', '2']);
   });
 
-  testWidgets('hits with known kcal come first, in the server order; hits '
-      'without kcal stay at the end', (tester) async {
-    Map<String, Object?> hit(String code, String name, {num? kcal}) => {
-      'code': code,
-      'product_name': name,
-      'nutriments': {'energy-kcal_100g': ?kcal},
-    };
+  Map<String, Object?> hit(String code, String name, {num? kcal}) => {
+    'code': code,
+    'product_name': name,
+    'nutriments': {'energy-kcal_100g': ?kcal},
+  };
+
+  String onePage(List<Map<String, Object?>> hits) => jsonEncode({
+    'hits': hits,
+    'count': hits.length,
+    'page': 1,
+    'page_count': 1,
+  });
+
+  testWidgets('hits with known kcal show in the server order; hits without '
+      'kcal are folded away behind a button', (tester) async {
     respond = (_) async => jsonResponse(
-      jsonEncode({
-        'hits': [
-          hit('4000000000001', 'Ohne Kalorien A'),
-          hit('4000000000002', 'Mit Kalorien B', kcal: 100),
-          hit('4000000000003', 'Ohne Kalorien C'),
-          hit('4000000000004', 'Mit Kalorien D', kcal: 200),
-        ],
-        'count': 4,
-        'page': 1,
-        'page_count': 1,
-      }),
+      onePage([
+        hit('4000000000001', 'Ohne Kalorien A'),
+        hit('4000000000002', 'Mit Kalorien B', kcal: 100),
+        hit('4000000000003', 'Ohne Kalorien C'),
+        hit('4000000000004', 'Mit Kalorien D', kcal: 200),
+      ]),
     );
     await openSearch(tester, 'Kalorien');
 
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
     expect(top('Mit Kalorien B'), lessThan(top('Mit Kalorien D')));
+    expect(find.text('Ohne Kalorien A'), findsNothing);
+    expect(find.text('Kalorien unbekannt'), findsNothing);
+
+    await tester.tap(find.text('2 Produkte ohne Kalorienangabe zeigen'));
+    await tester.pumpAndSettle();
     expect(top('Mit Kalorien D'), lessThan(top('Ohne Kalorien A')));
     expect(top('Ohne Kalorien A'), lessThan(top('Ohne Kalorien C')));
     expect(find.text('Kalorien unbekannt'), findsNWidgets(2));
+
+    await tester.tap(find.text('Produkte ohne Kalorienangabe ausblenden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ohne Kalorien A'), findsNothing);
+  });
+
+  testWidgets('when no hit has kcal, they all show without a button', (
+    tester,
+  ) async {
+    respond = (_) async => jsonResponse(
+      onePage([
+        hit('4000000000001', 'Ohne Kalorien A'),
+        hit('4000000000003', 'Ohne Kalorien C'),
+      ]),
+    );
+    await openSearch(tester, 'Kalorien');
+
+    expect(find.text('Ohne Kalorien A'), findsOneWidget);
+    expect(find.text('Ohne Kalorien C'), findsOneWidget);
+    expect(find.textContaining('ohne Kalorienangabe'), findsNothing);
   });
 
   testWidgets('English texts', (tester) async {

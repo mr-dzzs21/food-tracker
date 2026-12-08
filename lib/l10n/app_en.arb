@@ -587,6 +587,19 @@
   "searchNoOnlineResults": "No results at Open Food Facts.",
   "searchNoResultsHint": "Check the spelling or add the food yourself.",
   "searchLoadMore": "Load more",
+  "searchShowWithoutKcal": "{count, plural, =1{Show 1 product without calories} other{Show {count} products without calories}}",
+  "@searchShowWithoutKcal": {
+    "description": "Button under the brand-product results: unfolds the hits whose calories Open Food Facts does not know.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHideWithoutKcal": "Hide products without calories",
+  "@searchHideWithoutKcal": {
+    "description": "Button that folds the hits without calories away again."
+  },
   "foodKcalPer100g": "{kcal} kcal per 100 g",
   "@foodKcalPer100g": {
     "placeholders": {

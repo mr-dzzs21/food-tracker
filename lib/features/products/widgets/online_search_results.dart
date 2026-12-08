@@ -12,7 +12,9 @@ import '../product_repository.dart';
 import 'food_result_row.dart';
 
 /// Open Food Facts search results for [query] ("Markenprodukte"), page by
-/// page; hits with known kcal first ([knownKcalFirst]).
+/// page. Hits without kcal ("Kalorien unbekannt") are folded away behind a
+/// small button – they are mostly half-filled entries nobody can log as
+/// they are – unless no hit has kcal ([splitByKcal]).
 ///
 /// Loads the first page when shown and one more page per tap on
 /// "Mehr laden". The screens show it only for a text the user stopped typing
@@ -40,10 +42,16 @@ class _OnlineSearchResultsState extends ConsumerState<OnlineSearchResults> {
   /// How many pages the user asked for so far.
   int _pageCount = 1;
 
+  /// Whether the user opened the hits without kcal.
+  bool _showWithoutKcal = false;
+
   @override
   void didUpdateWidget(OnlineSearchResults oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.query != widget.query) _pageCount = 1;
+    if (oldWidget.query != widget.query) {
+      _pageCount = 1;
+      _showWithoutKcal = false;
+    }
   }
 
   @override
@@ -67,9 +75,15 @@ class _OnlineSearchResultsState extends ConsumerState<OnlineSearchResults> {
     }
     if (!first.hasValue) return const _Loading();
 
-    final products = knownKcalFirst([
+    final (:withKcal, :withoutKcal) = splitByKcal([
       for (final page in pages) ...?page.value?.products,
     ]);
+    // Only hits without kcal: show them, an empty list would be worse.
+    final foldable = withKcal.isNotEmpty && withoutKcal.isNotEmpty;
+    final products = [
+      ...withKcal,
+      if (!foldable || _showWithoutKcal) ...withoutKcal,
+    ];
     if (products.isEmpty) {
       return StatusView(
         icon: Icons.search_off_rounded,
@@ -95,6 +109,27 @@ class _OnlineSearchResultsState extends ConsumerState<OnlineSearchResults> {
             ],
           ),
         ),
+        if (foldable)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.s),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () =>
+                    setState(() => _showWithoutKcal = !_showWithoutKcal),
+                icon: Icon(
+                  _showWithoutKcal
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                ),
+                label: Text(
+                  _showWithoutKcal
+                      ? l10n.searchHideWithoutKcal
+                      : l10n.searchShowWithoutKcal(withoutKcal.length),
+                ),
+              ),
+            ),
+          ),
         switch (last) {
           AsyncError(:final error) when !last.isLoading => _ErrorView(
             error: error,
@@ -130,15 +165,21 @@ class _OnlineSearchResultsState extends ConsumerState<OnlineSearchResults> {
   }
 }
 
-/// The search results with known kcal first, then those without ("Kalorien
-/// unbekannt"), which cannot be logged before the user completes them. The
-/// server's order (relevance) stays the same inside both groups.
-List<OffProduct> knownKcalFirst(List<OffProduct> products) => [
-  for (final product in products)
-    if (product.nutrients.kcal != null) product,
-  for (final product in products)
-    if (product.nutrients.kcal == null) product,
-];
+/// The search results split into those with known kcal and those without
+/// ("Kalorien unbekannt"), which cannot be logged before the user completes
+/// them. The server's order (relevance) stays the same inside both groups.
+({List<OffProduct> withKcal, List<OffProduct> withoutKcal}) splitByKcal(
+  List<OffProduct> products,
+) => (
+  withKcal: [
+    for (final product in products)
+      if (product.nutrients.kcal != null) product,
+  ],
+  withoutKcal: [
+    for (final product in products)
+      if (product.nutrients.kcal == null) product,
+  ],
+);
 
 class _Loading extends StatelessWidget {
   const _Loading();

@@ -358,10 +358,18 @@ void main() {
       expect(h.requests.single.headers['User-Agent'], userAgent);
     });
 
-    test('asks for nutriscore_data (energy), no longer for nutriments', () {
+    test('asks for nutriments, nutriscore_data and the German and English '
+        'names', () {
       final fields = OpenFoodFactsClient.searchFields.split(',');
-      expect(fields, contains('nutriscore_data'));
-      expect(fields, isNot(contains('nutriments')));
+      expect(
+        fields,
+        containsAll([
+          'nutriments',
+          'nutriscore_data',
+          'product_name_de',
+          'product_name_en',
+        ]),
+      );
     });
 
     test(

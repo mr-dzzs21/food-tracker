@@ -49,11 +49,16 @@ class OpenFoodFactsClient {
       'nutriscore_version,nova_group,categories_tags,lang,completeness,'
       'states_tags,product_type';
 
-  /// Since 2026-11 the search service no longer returns `nutriments`;
-  /// `nutriscore_data` still holds the energy (kcal for the result list).
+  /// `nutriments` holds the kcal of most hits (in 2026-11 the search
+  /// service briefly sent none; it does again since 2026-12).
+  /// `nutriscore_data` stays as a second source of the energy. The names in
+  /// German and English are asked for separately: `product_name` is the
+  /// name in the product's main language, for example Bulgarian for a Lidl
+  /// product that also has a German name.
   static const searchFields =
-      'code,product_name,brands,quantity,image_front_small_url,'
-      'nutriscore_grade,nutriscore_data,completeness';
+      'code,product_name,product_name_de,product_name_en,brands,quantity,'
+      'image_front_small_url,nutriscore_grade,nutriscore_data,nutriments,'
+      'completeness';
 
   /// Text searches only find products sold in Germany (owner decision: the
   /// list was full of foreign brands). Barcode lookups stay worldwide – the

@@ -179,6 +179,30 @@ void main() {
       expect(parse({}).name, isNull);
     });
 
+    test('a main name in another script gives way to the German or English '
+        'one', () {
+      // A Lidl product with Bulgarian as its main language (live, 2026-12).
+      const bulgarian = 'Панирани лучени кръгчета';
+      expect(
+        parse({'product_name': bulgarian, 'product_name_de': 'Onionrings'})
+            .name,
+        'Onionrings',
+      );
+      expect(
+        parse({'product_name': bulgarian, 'product_name_en': 'Onion rings'})
+            .name,
+        'Onion rings',
+      );
+      // Nothing else: the Bulgarian name is better than none.
+      expect(parse({'product_name': bulgarian}).name, bulgarian);
+      // Latin names with accents stay the main name.
+      expect(
+        parse({'product_name': 'Crème brûlée', 'product_name_en': 'Cream'})
+            .name,
+        'Crème brûlée',
+      );
+    });
+
     test('liquid by unit, even without categories', () {
       expect(parse({'product_quantity_unit': 'ml'}).isLiquid, isTrue);
       expect(parse({'serving_quantity_unit': 'ML'}).isLiquid, isTrue);

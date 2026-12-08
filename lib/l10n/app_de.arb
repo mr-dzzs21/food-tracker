@@ -145,6 +145,8 @@
   "searchNoOnlineResults": "Keine Treffer bei Open Food Facts.",
   "searchNoResultsHint": "Prüf die Schreibweise oder trag das Lebensmittel selbst ein.",
   "searchLoadMore": "Mehr laden",
+  "searchShowWithoutKcal": "{count, plural, =1{1 Produkt ohne Kalorienangabe zeigen} other{{count} Produkte ohne Kalorienangabe zeigen}}",
+  "searchHideWithoutKcal": "Produkte ohne Kalorienangabe ausblenden",
   "foodKcalPer100g": "{kcal} kcal pro 100 g",
   "foodKcalPer100ml": "{kcal} kcal pro 100 ml",
   "foodKcalUnknown": "Kalorien unbekannt",
