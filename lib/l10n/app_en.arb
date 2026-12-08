@@ -1320,13 +1320,13 @@
   },
   "aiEstimateLabel": "AI estimate",
   "@aiEstimateLabel": {
-    "description": "Marks a food whose nutrition values the AI estimated from a photo (not checked data)"
+    "description": "Marks a food whose nutrition values the AI estimated (KI-Foto or \"Estimate with AI\" in the search; not checked data)"
   },
   "photoUseAiEstimate": "Use AI estimate",
   "@photoUseAiEstimate": {
     "description": "Button in a review row: log the AI's own estimate instead of the matched food"
   },
-  "productAiEstimateNote": "The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.",
+  "productAiEstimateNote": "The AI (Claude by Anthropic) estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.",
   "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated.",
   "profileReminders": "Reminders",
   "@profileReminders": {
@@ -1497,5 +1497,62 @@
   "liveActivityStale": "Open the app for today",
   "@liveActivityStale": {
     "description": "Live Activity after midnight: the numbers are from yesterday until the app is opened."
+  },
+  "searchCheckedValues": "checked values",
+  "@searchCheckedValues": {
+    "description": "Screen reader label of the small check mark on search rows whose values come from the lists bundled with the app (BLS, Open Food Facts averages)"
+  },
+  "estimatePromptTitle": "Not what you're looking for?",
+  "@estimatePromptTitle": {
+    "description": "Card at the end of the search results that offers the AI estimate"
+  },
+  "estimateButton": "Estimate with AI",
+  "@estimateButton": {
+    "description": "Button in the search: ask the AI (our server, Claude) for typical variants of the search term with estimated nutrition values"
+  },
+  "estimatePrivacyNote": "For this, your search term is sent to our server and to Anthropic (Claude).",
+  "@estimatePrivacyNote": {
+    "description": "Small note below the \"Estimate with AI\" button: what leaves the phone"
+  },
+  "estimateSectionTitle": "AI estimate",
+  "@estimateSectionTitle": {
+    "description": "Section title above the foods the AI estimated for the search term"
+  },
+  "estimateLoading": "The AI is estimating typical variants …",
+  "@estimateLoading": {
+    "description": "Shown while the AI estimate for the search term loads"
+  },
+  "estimateResultNote": "Estimated by Claude (Anthropic) – the values can be far off. Tap a variant to open it.",
+  "@estimateResultNote": {
+    "description": "Small note below the AI estimates in the search"
+  },
+  "estimateFailureOffline": "You're offline. The AI estimate needs internet.",
+  "@estimateFailureOffline": {
+    "description": "AI estimate in the search: no internet connection"
+  },
+  "estimateFailureDailyLimit": "{count, plural, =1{You've used up today's AI estimates (1 per day). You can continue tomorrow.} other{You've used up today's AI estimates ({count} per day). You can continue tomorrow.}}",
+  "@estimateFailureDailyLimit": {
+    "description": "AI estimate in the search: the daily limit per user is reached",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "estimateFailureNetworkLimit": "This network has already asked for a lot of AI estimates today. Try again tomorrow or over another network, for example mobile data.",
+  "@estimateFailureNetworkLimit": {
+    "description": "AI estimate in the search: too many estimates from one network (IP address) today"
+  },
+  "estimateFailureBudget": "AI estimates are no longer available this month.",
+  "@estimateFailureBudget": {
+    "description": "AI estimate in the search: the monthly budget of the app's AI costs is used up"
+  },
+  "estimateFailureNotFood": "The AI can't estimate this – is it a food or a drink?",
+  "@estimateFailureNotFood": {
+    "description": "AI estimate in the search: the search term is not a food or drink"
+  },
+  "estimateFailureServer": "Something went wrong with the AI estimate. Try again in a moment.",
+  "@estimateFailureServer": {
+    "description": "AI estimate in the search: any other problem (server error, timeout, unreadable answer)"
   }
 }

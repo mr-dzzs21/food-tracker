@@ -2420,7 +2420,7 @@ abstract class AppLocalizations {
   /// **'Test AI: it does not look at your photo and always shows the same example.'**
   String get photoDemoReviewNote;
 
-  /// Marks a food whose nutrition values the AI estimated from a photo (not checked data)
+  /// Marks a food whose nutrition values the AI estimated (KI-Foto or "Estimate with AI" in the search; not checked data)
   ///
   /// In en, this message translates to:
   /// **'AI estimate'**
@@ -2435,7 +2435,7 @@ abstract class AppLocalizations {
   /// No description provided for @productAiEstimateNote.
   ///
   /// In en, this message translates to:
-  /// **'The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.'**
+  /// **'The AI (Claude by Anthropic) estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.'**
   String get productAiEstimateNote;
 
   /// No description provided for @ratingAiEstimate.
@@ -2737,6 +2737,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the app for today'**
   String get liveActivityStale;
+
+  /// Screen reader label of the small check mark on search rows whose values come from the lists bundled with the app (BLS, Open Food Facts averages)
+  ///
+  /// In en, this message translates to:
+  /// **'checked values'**
+  String get searchCheckedValues;
+
+  /// Card at the end of the search results that offers the AI estimate
+  ///
+  /// In en, this message translates to:
+  /// **'Not what you\'re looking for?'**
+  String get estimatePromptTitle;
+
+  /// Button in the search: ask the AI (our server, Claude) for typical variants of the search term with estimated nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate with AI'**
+  String get estimateButton;
+
+  /// Small note below the "Estimate with AI" button: what leaves the phone
+  ///
+  /// In en, this message translates to:
+  /// **'For this, your search term is sent to our server and to Anthropic (Claude).'**
+  String get estimatePrivacyNote;
+
+  /// Section title above the foods the AI estimated for the search term
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimate'**
+  String get estimateSectionTitle;
+
+  /// Shown while the AI estimate for the search term loads
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is estimating typical variants …'**
+  String get estimateLoading;
+
+  /// Small note below the AI estimates in the search
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by Claude (Anthropic) – the values can be far off. Tap a variant to open it.'**
+  String get estimateResultNote;
+
+  /// AI estimate in the search: no internet connection
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. The AI estimate needs internet.'**
+  String get estimateFailureOffline;
+
+  /// AI estimate in the search: the daily limit per user is reached
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'ve used up today\'s AI estimates (1 per day). You can continue tomorrow.} other{You\'ve used up today\'s AI estimates ({count} per day). You can continue tomorrow.}}'**
+  String estimateFailureDailyLimit(int count);
+
+  /// AI estimate in the search: too many estimates from one network (IP address) today
+  ///
+  /// In en, this message translates to:
+  /// **'This network has already asked for a lot of AI estimates today. Try again tomorrow or over another network, for example mobile data.'**
+  String get estimateFailureNetworkLimit;
+
+  /// AI estimate in the search: the monthly budget of the app's AI costs is used up
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimates are no longer available this month.'**
+  String get estimateFailureBudget;
+
+  /// AI estimate in the search: the search term is not a food or drink
+  ///
+  /// In en, this message translates to:
+  /// **'The AI can\'t estimate this – is it a food or a drink?'**
+  String get estimateFailureNotFood;
+
+  /// AI estimate in the search: any other problem (server error, timeout, unreadable answer)
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with the AI estimate. Try again in a moment.'**
+  String get estimateFailureServer;
 }
 
 class _AppLocalizationsDelegate

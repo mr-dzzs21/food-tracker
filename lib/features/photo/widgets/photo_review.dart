@@ -19,6 +19,7 @@ import '../../diary/widgets/amount_field.dart';
 import '../../products/nutrient_format.dart';
 import '../../products/nutrients.dart';
 import '../../products/product_repository.dart';
+import '../../products/widgets/ai_estimate_pill.dart';
 import '../food_choice.dart';
 import '../meal_recognition.dart';
 import 'food_choice_sheet.dart';

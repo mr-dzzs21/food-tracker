@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/errors.dart';
 import 'package:food_tracker/features/products/off_client.dart';
+import 'package:food_tracker/features/products/off_product_mapper.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -465,6 +467,170 @@ void main() {
         h.client.search('hafer'),
         throwsFailure<ServerUnavailable>(),
       );
+    });
+  });
+
+  group('broader search when few products are found', () {
+    /// A search answer with one hit per code (name = code).
+    http.Response hits(List<String> codes, {int pageCount = 1}) => jsonResponse(
+      jsonEncode({
+        'hits': [
+          for (final code in codes) {'code': code, 'product_name': code},
+        ],
+        'count': codes.length,
+        'page': 1,
+        'page_count': pageCount,
+      }),
+    );
+
+    bool isBroad(http.Request request) =>
+        request.url.queryParameters['q']!.contains('~');
+
+    test('the broader query: fuzzy + prefix for words of 4 letters', () {
+      expect(broadSearchQuery('Börekstange'), '(börekstange~ OR börekstange*)');
+      expect(broadSearchQuery('nutela'), '(nutela~ OR nutela*)');
+      // Short words stay; signs and quotes cannot break the syntax.
+      expect(
+        broadSearchQuery('Ei mit "Speck" (Bio)'),
+        'ei mit (speck~ OR speck*) bio',
+      );
+      expect(
+        broadSearchQuery('Coca-Cola 0,5'),
+        '(coca~ OR coca*) (cola~ OR cola*) 0 5',
+      );
+      expect(broadSearchQuery('Grießbrei'), '(grießbrei~ OR grießbrei*)');
+      // Nothing to make broader.
+      expect(broadSearchQuery('Ei mit Öl'), isNull);
+      expect(broadSearchQuery('7up 1234'), isNull);
+      expect(broadSearchQuery(''), isNull);
+    });
+
+    test('merge: normal hits first, then only new ones; the page stays the '
+        'normal one', () {
+      OffSearchPage page(List<String> codes, {int pageCount = 1}) =>
+          OffSearchPage(
+            products: [for (final c in codes) OffProduct(barcode: c, name: c)],
+            count: codes.length,
+            page: 1,
+            pageCount: pageCount,
+          );
+      final merged = mergeSearchPages(
+        page(['1', '2']),
+        page(['3', '2', '4', '1'], pageCount: 138),
+      );
+      expect(
+        [for (final p in merged.products) p.barcode],
+        ['1', '2', '3', '4'],
+      );
+      expect(merged.count, 4);
+      expect(merged.hasMore, isFalse);
+    });
+
+    test(
+      'fewer than 5 products: one broader search, merged and deduped',
+      () async {
+        final h = Harness(
+          (request) async => isBroad(request)
+              ? hits(['91001179', '4000000000002', '4000000000003'])
+              : hits(['91001179']),
+        );
+        final page = await h.client.search(' Börekstange ');
+
+        expect(
+          [for (final p in page.products) p.barcode],
+          ['91001179', '4000000000002', '4000000000003'],
+        );
+        expect(page.hasMore, isFalse);
+        expect(
+          [for (final r in h.requests) r.url.queryParameters['q']],
+          [
+            'Börekstange countries:"en:germany"',
+            '(börekstange~ OR börekstange*) countries:"en:germany"',
+          ],
+        );
+        // Same page, language and fields as the normal search.
+        final broad = h.requests.last.url.queryParameters;
+        expect(broad['page'], '1');
+        expect(broad['langs'], 'de,en');
+        expect(broad['fields'], OpenFoodFactsClient.searchFields);
+        // Spaced out like every search (the clock does not move here).
+        expect(h.delays, [OpenFoodFactsClient.minSearchInterval]);
+      },
+    );
+
+    test('no results at all: the broader search finds the typo', () async {
+      final h = Harness(
+        (request) async =>
+            isBroad(request) ? hits(['3017620422003']) : hits([]),
+      );
+      final page = await h.client.search('nutela');
+      expect(page.products.single.barcode, '3017620422003');
+      expect(h.requests, hasLength(2));
+    });
+
+    test('5 products or more pages: no broader search', () async {
+      final five = Harness((_) async => hits(['1', '2', '3', '4', '5']));
+      await five.client.search('skyr');
+      expect(five.requests, hasLength(1));
+
+      // Few hits on this page, but more pages (e.g. a trimmed recording).
+      final more = Harness((_) async => hits(['1'], pageCount: 24));
+      await more.client.search('skyr');
+      expect(more.requests, hasLength(1));
+    });
+
+    test(
+      'only page 1 gets the broader search; "Mehr laden" stays normal',
+      () async {
+        final h = Harness((_) async => hits(['1']));
+        await h.client.search('Börekstange', page: 2);
+        expect(
+          h.requests.single.url.queryParameters['q'],
+          isNot(contains('~')),
+        );
+      },
+    );
+
+    test('no word with 4 letters: no broader search', () async {
+      final h = Harness((_) async => hits([]));
+      await h.client.search('Ei');
+      expect(h.requests, hasLength(1));
+    });
+
+    test('a failed broader search keeps the normal results', () async {
+      final h = Harness(
+        (request) async => isBroad(request)
+            ? jsonResponse('{}', status: 429)
+            : hits(['91001179']),
+      );
+      final page = await h.client.search('Börekstange');
+      expect(page.products.single.barcode, '91001179');
+      // No retry for the broader search.
+      expect(h.requests, hasLength(2));
+    });
+
+    test('a broader search cancelled while it waits is not sent', () async {
+      final requests = <http.Request>[];
+      final cancel = Completer<void>();
+      final client = OpenFoodFactsClient(
+        MockClient((request) async {
+          requests.add(request);
+          return hits([]);
+        }),
+        userAgent: userAgent,
+        clock: Clock.fixed(DateTime(2026, 11, 14, 12)),
+        // The user types on while the broader search waits for its slot.
+        delay: (_) async {
+          if (!cancel.isCompleted) cancel.complete();
+          await Future<void>.delayed(Duration.zero);
+        },
+      );
+
+      await expectLater(
+        client.search('nutela', cancel: cancel.future),
+        throwsA(isA<SearchCancelled>()),
+      );
+      expect(requests, hasLength(1));
     });
   });
 }

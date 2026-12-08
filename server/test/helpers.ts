@@ -1,10 +1,11 @@
 // Helpers for the server tests: a fake Anthropic API (no network, no
-// costs), photo requests like the app sends them, and calling the Worker.
+// costs), photo and estimate requests like the app sends them, and calling
+// the Worker.
 
 import { createExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 
-import { createWorker, ENDPOINT, type WorkerOptions } from "../src/index";
+import { createWorker, ENDPOINT, ESTIMATE_ENDPOINT, type WorkerOptions } from "../src/index";
 
 export const testEnv = env as Env;
 
@@ -33,6 +34,45 @@ export function photoRequest(
     headers,
     body: options.body === undefined ? jpeg() : options.body,
   });
+}
+
+/**
+ * A request as the app's "Mit KI schätzen" sends it (docs/KI-FOTO.md).
+ * [body] is a search term (sent as `{"query": …}`) or the raw body.
+ */
+export function estimateRequest(
+  options: {
+    query?: string;
+    body?: BodyInit | null;
+    headers?: Record<string, string>;
+    method?: string;
+  } = {},
+): Request {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    "Accept-Language": "de",
+    "X-App-Version": "0.2.0",
+    "X-Platform": "ios",
+    "X-Install-Id": crypto.randomUUID(),
+  });
+  for (const [name, value] of Object.entries(options.headers ?? {})) headers.set(name, value);
+  const body =
+    options.body !== undefined
+      ? options.body
+      : JSON.stringify({ query: options.query ?? "Börekstange" });
+  return new Request(`https://meal-ai.example${ESTIMATE_ENDPOINT}`, {
+    method: options.method ?? "POST",
+    headers,
+    body,
+  });
+}
+
+/**
+ * A search term no other test uses, so the shared cache never answers
+ * a test by surprise ("Börekstange 1a2b3c4d").
+ */
+export function uniqueQuery(base = "Börekstange"): string {
+  return `${base} ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 /** Sends [request] to a Worker with the given fakes. */
@@ -111,6 +151,34 @@ export const burgerMeal = {
       max_grams: 400,
       confidence: "medium",
       per_100: { kcal: 27, protein: 0, carbs: 6.5, sugar: 6.4, fat: 0, salt: 0.01 },
+    },
+  ],
+};
+
+/** Claude's answer for "Börekstange", as the model would give it. */
+export const boerekFoods = {
+  is_food: true,
+  foods: [
+    {
+      name: "Börekstange mit Käse",
+      portion_name: "1 Stück",
+      grams: 90,
+      is_liquid: false,
+      per_100: { kcal: 280, protein: 9, carbs: 27, sugar: 2, fat: 15, salt: 1.1 },
+    },
+    {
+      name: "Börekstange mit Spinat und Feta",
+      portion_name: "1 Stück",
+      grams: 100,
+      is_liquid: false,
+      per_100: { kcal: 250, protein: 8, carbs: 25, sugar: 1.5, fat: 13, salt: 1 },
+    },
+    {
+      name: "Börekstange mit Hackfleisch",
+      portion_name: "1 Stück",
+      grams: 100,
+      is_liquid: false,
+      per_100: { kcal: 300, protein: 11, carbs: 25, sugar: 1.5, fat: 17, salt: 1.2 },
     },
   ],
 };

@@ -1,33 +1,51 @@
-// The KI-Foto server: POST /v1/meal-recognition with a JPEG, answer with
-// what Claude sees on it. The contract with the app is in docs/KI-FOTO.md.
+// The KI server of the app. Two addresses, both asking Claude:
+// - POST /v1/meal-recognition with a JPEG: what is on the meal photo.
+// - POST /v1/food-estimate with a search term: typical foods with estimated
+//   nutrients ("Mit KI schätzen" when the food search finds too little).
+// The contract with the app is in docs/KI-FOTO.md.
 //
-// Order of the checks: cheap ones first (address, app key, headers, photo),
-// then the daily limits and the budget, and only then the paid request to
-// Claude.
+// Order of the checks: cheap ones first (address, app key, headers, body),
+// then (estimates only) the cache, then the daily limits and the budget,
+// and only then the paid request to Claude.
 //
 // Privacy: the photo is only held in memory for this request. Neither the
-// photo nor Claude's answer is stored or logged – the log line has the
-// status, the time and token counts only.
+// photo nor Claude's answer to it is stored or logged. Estimates are cached
+// for 30 days under the search term (no id, no IP address; see limits.ts).
+// The log line has the status, the time and token counts only – never the
+// search term.
 
 import Anthropic from "@anthropic-ai/sdk";
 
 import {
   ANTHROPIC_TIMEOUT_MS,
+  estimateFood,
   recognizeMeal,
-  type ClaudeOutcome,
+  type CallOptions,
+  type EstimatedFood,
   type Effort,
   type Language,
   type Thinking,
 } from "./claude";
-import { costUsd, TIMEOUT_COST_USD } from "./cost";
-import type { ReserveResult, UsageLimiter } from "./limits";
+import { costUsd, ESTIMATE_TIMEOUT_COST_USD, TIMEOUT_COST_USD } from "./cost";
+import type { UsageLimiter } from "./limits";
 
 export { UsageLimiter } from "./limits";
 
+/** The photo address (the name stays for the tests and the app). */
 export const ENDPOINT = "/v1/meal-recognition";
+
+/** "Mit KI schätzen": typical foods for a search term. */
+export const ESTIMATE_ENDPOINT = "/v1/food-estimate";
 
 /** The app sends at most 1024 px at JPEG quality 80 – far below this. */
 export const MAX_PHOTO_BYTES = 1024 * 1024;
+
+/** `{"query": "…"}` with at most 60 characters needs far less than this. */
+export const MAX_ESTIMATE_BYTES = 2 * 1024;
+
+/** Allowed length of a search term, in characters (Unicode code points). */
+export const MIN_QUERY_LENGTH = 2;
+export const MAX_QUERY_LENGTH = 60;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,7 +80,7 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
     async fetch(request, env) {
       const started = Date.now();
       const result = await handle(request, env, options);
-      log(result, Date.now() - started);
+      log(result, endpointOf(new URL(request.url).pathname), Date.now() - started);
       return result.response;
     },
   };
@@ -70,12 +88,22 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
 
 export default createWorker();
 
+type Endpoint = "photo" | "estimate";
+
+function endpointOf(pathname: string): Endpoint | null {
+  if (pathname === ENDPOINT) return "photo";
+  if (pathname === ESTIMATE_ENDPOINT) return "estimate";
+  return null;
+}
+
 /** A response plus what goes into the log line. */
 interface Handled {
   response: Response;
   code?: ErrorCode;
   usage?: Anthropic.Beta.BetaUsage;
   costUsd?: number;
+  /** An estimate served from the cache. */
+  cached?: boolean;
 }
 
 async function handle(request: Request, env: Env, options: WorkerOptions): Promise<Handled> {
@@ -84,7 +112,8 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
     // For a quick check in the browser after deploying.
     return { response: new Response("KI-Foto-Server läuft.\n", { headers: textHeaders }) };
   }
-  if (url.pathname !== ENDPOINT) return fail(404, "not_found", "Unknown address.");
+  const endpoint = endpointOf(url.pathname);
+  if (endpoint === null) return fail(404, "not_found", "Unknown address.");
   if (request.method !== "POST") {
     return fail(405, "method_not_allowed", "Use POST.", undefined, { Allow: "POST" });
   }
@@ -97,78 +126,57 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
 
   const installId = request.headers.get("X-Install-Id") ?? "";
   if (!UUID.test(installId)) return fail(400, "bad_request", "X-Install-Id must be a UUID.");
+  return endpoint === "photo"
+    ? handlePhoto(request, env, options, installId)
+    : handleEstimate(request, env, options, installId);
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/meal-recognition
+
+async function handlePhoto(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
   if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("image/jpeg")) {
     return fail(400, "bad_request", "Content-Type must be image/jpeg.");
   }
-  const photo = await readPhoto(request);
+  const photo = await readBody(request, MAX_PHOTO_BYTES);
   if (photo === "too_large") return fail(413, "too_large", "The photo is larger than 1 MB.");
   if (!isJpeg(photo)) return fail(400, "bad_request", "The body is not a JPEG.");
 
-  if (!env.ANTHROPIC_API_KEY) {
-    return fail(500, "server_error", "ANTHROPIC_API_KEY is not set (wrangler secret put).");
-  }
-  const settings = readSettings(env);
-  if (settings === null) return fail(500, "server_error", "A setting in wrangler.jsonc is invalid.");
-
-  const now = options.now?.() ?? new Date();
-  const day = berlinDay(now);
-  const keys = {
-    day,
-    month: day.slice(0, 7),
-    installKey: await sha256(`install:${installId.toLowerCase()}`),
-    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day),
-  };
-  const limiter = (env.LIMITS as DurableObjectNamespace<UsageLimiter>).getByName("global");
-  const reserved: ReserveResult = await limiter.reserve({
-    ...keys,
-    installLimit: settings.installLimit,
-    ipLimit: settings.ipLimit,
-    budgetUsd: settings.budgetUsd,
-  });
-  if (!reserved.ok) {
-    switch (reserved.code) {
-      case "budget_exhausted":
-        return fail(402, "budget_exhausted", "The monthly budget is used up.");
-      case "daily_limit":
-        return fail(429, "daily_limit", "Daily limit reached.", { limit: settings.installLimit });
-      case "ip_limit":
-        return fail(429, "ip_limit", "Daily limit for this network reached.");
-    }
-  }
-
-  const client = new Anthropic({
-    apiKey: env.ANTHROPIC_API_KEY,
-    ...(options.anthropicFetch ? { fetch: options.anthropicFetch } : {}),
-  });
-  const timeoutMs = options.anthropicTimeoutMs ?? ANTHROPIC_TIMEOUT_MS;
-  let outcome: ClaudeOutcome;
-  try {
-    outcome = await recognizeMeal(client, photo, {
+  const settings = serverSettings(env);
+  if ("response" in settings) return settings;
+  const paid = await askClaude(
+    request,
+    env,
+    options,
+    {
+      installId,
+      settings,
+      now: options.now?.() ?? new Date(),
       language: languageOf(request.headers.get("Accept-Language")),
-      effort: settings.effort,
-      thinking: settings.thinking,
-      signal: AbortSignal.timeout(timeoutMs),
-      timeoutMs,
-    });
-  } catch (error) {
-    // No answer from Claude: the photo does not count for the user. Only a
-    // request cut off by the time limit may still have cost something.
-    const failure = anthropicFailure(error);
-    const cost = failure.code === "upstream_timeout" ? TIMEOUT_COST_USD : 0;
-    await limiter.settle({ ...keys, counted: false, costUsd: cost });
-    return { ...fail(failure.status, failure.code, failure.message), costUsd: cost };
-  }
+      quota: {
+        keyPrefix: "",
+        installLimit: settings.installLimit,
+        ipLimit: settings.ipLimit,
+        timeoutCostUsd: TIMEOUT_COST_USD,
+      },
+    },
+    (client, call) => recognizeMeal(client, photo, call),
+  );
+  if (!paid.ok) return paid.handled;
 
   // Claude answered, so the photo cost money and counts – also when the
   // answer is "no food".
-  const cost = costUsd(outcome.usage);
-  await limiter.settle({ ...keys, counted: true, costUsd: cost });
-  const billed = { usage: outcome.usage, costUsd: cost };
+  const { outcome, billed } = paid;
   switch (outcome.type) {
     case "items":
       return {
         response: Response.json(
-          { items: outcome.items, remaining_today: reserved.remainingToday },
+          { items: outcome.items, remaining_today: paid.remainingToday },
           { headers: noStore },
         ),
         ...billed,
@@ -180,6 +188,226 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
     case "bad_output":
       return { ...fail(502, "server_error", `Unusable answer (${outcome.reason}).`), ...billed };
   }
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/food-estimate
+
+async function handleEstimate(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("application/json")) {
+    return fail(400, "bad_request", "Content-Type must be application/json.");
+  }
+  const body = await readBody(request, MAX_ESTIMATE_BYTES);
+  if (body === "too_large") return fail(413, "too_large", "The body is larger than 2 KB.");
+  const query = readQuery(body);
+  if (query === null) {
+    return fail(
+      400,
+      "bad_request",
+      `The body must be {"query": "<${MIN_QUERY_LENGTH}–${MAX_QUERY_LENGTH} characters>"}.`,
+    );
+  }
+
+  const settings = serverSettings(env);
+  if ("response" in settings) return settings;
+  const language = languageOf(request.headers.get("Accept-Language"));
+  const now = options.now?.() ?? new Date();
+  const limiter = limiterOf(env);
+
+  // The same search (any case) in the same language: the earlier answer,
+  // free and without counting – also when today's limit is reached.
+  const cacheKey = `${language}:${query.toLowerCase()}`;
+  const cached = cachedFoods(await limiter.cachedEstimate(cacheKey, now.getTime()));
+  if (cached !== null) {
+    return {
+      response: Response.json({ foods: cached, cached: true }, { headers: noStore }),
+      cached: true,
+    };
+  }
+
+  const paid = await askClaude(
+    request,
+    env,
+    options,
+    {
+      installId,
+      settings,
+      now,
+      language,
+      quota: {
+        keyPrefix: "estimate-",
+        installLimit: settings.estimateInstallLimit,
+        ipLimit: settings.estimateIpLimit,
+        timeoutCostUsd: ESTIMATE_TIMEOUT_COST_USD,
+      },
+    },
+    (client, call) => estimateFood(client, query, call),
+  );
+  if (!paid.ok) return paid.handled;
+
+  // Claude answered: the estimate cost money and counts, also for "no food".
+  // Only a usable list of foods goes into the cache.
+  const { outcome, billed } = paid;
+  switch (outcome.type) {
+    case "foods":
+      await limiter.storeEstimate(cacheKey, JSON.stringify(outcome.foods), now.getTime());
+      return {
+        response: Response.json(
+          { foods: outcome.foods, cached: false, remaining_today: paid.remainingToday },
+          { headers: noStore },
+        ),
+        ...billed,
+      };
+    case "not_food":
+      return { ...fail(422, "not_food", "The search term is no food or drink."), ...billed };
+    case "refused":
+      return { ...fail(422, "refused", "Claude declined the search term."), ...billed };
+    case "bad_output":
+      return { ...fail(502, "server_error", `Unusable answer (${outcome.reason}).`), ...billed };
+  }
+}
+
+/**
+ * The search term of a body like `{"query": "Börekstange"}`, normalized;
+ * `null` when the body is not such JSON or the term is not allowed.
+ */
+export function readQuery(body: Uint8Array): string | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body));
+  } catch {
+    return null;
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  const query: unknown = (data as Record<string, unknown>).query;
+  return typeof query === "string" ? normalizeQuery(query) : null;
+}
+
+/**
+ * NFC, no whitespace at the ends, inner whitespace (also tabs and line
+ * breaks) as one space. `null` with control characters, broken Unicode or
+ * fewer than 2 / more than 60 characters.
+ */
+export function normalizeQuery(raw: string): string | null {
+  if (!raw.isWellFormed()) return null;
+  const query = raw.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (/\p{Cc}/u.test(query)) return null;
+  const length = [...query].length;
+  return length >= MIN_QUERY_LENGTH && length <= MAX_QUERY_LENGTH ? query : null;
+}
+
+/** The foods of a cache row; `null` for no row (or one that cannot be read). */
+function cachedFoods(json: string | null): EstimatedFood[] | null {
+  if (json === null) return null;
+  try {
+    const foods: unknown = JSON.parse(json);
+    return Array.isArray(foods) && foods.length > 0 ? (foods as EstimatedFood[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Limits, budget and the paid request (both addresses)
+
+/** Which counters and limits a request uses, and its cost on a timeout. */
+interface Quota {
+  /** Keeps the counters apart: "" for photos, "estimate-" for estimates. */
+  keyPrefix: string;
+  installLimit: number;
+  /** 0 = no limit per IP address. */
+  ipLimit: number;
+  /** Booked when Claude does not answer in time (see cost.ts). */
+  timeoutCostUsd: number;
+}
+
+type Billed = { usage: Anthropic.Beta.BetaUsage; costUsd: number };
+
+type Paid<T> =
+  | { ok: true; outcome: T; remainingToday: number; billed: Billed }
+  | { ok: false; handled: Handled };
+
+/**
+ * Takes a slot (daily limits, budget), asks Claude with [ask] and books
+ * the cost. Without an answer from Claude the slot is given back.
+ */
+async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  context: { installId: string; settings: Settings; now: Date; language: Language; quota: Quota },
+  ask: (client: Anthropic, call: CallOptions) => Promise<T>,
+): Promise<Paid<T>> {
+  const { settings, quota } = context;
+  const day = berlinDay(context.now);
+  const keys = {
+    day,
+    month: day.slice(0, 7),
+    installKey: await sha256(`${quota.keyPrefix}install:${context.installId.toLowerCase()}`),
+    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, quota.keyPrefix),
+  };
+  const limiter = limiterOf(env);
+  const reserved = await limiter.reserve({
+    ...keys,
+    installLimit: quota.installLimit,
+    ipLimit: quota.ipLimit,
+    budgetUsd: settings.budgetUsd,
+  });
+  if (!reserved.ok) {
+    switch (reserved.code) {
+      case "budget_exhausted":
+        return { ok: false, handled: fail(402, "budget_exhausted", "The monthly budget is used up.") };
+      case "daily_limit":
+        return {
+          ok: false,
+          handled: fail(429, "daily_limit", "Daily limit reached.", { limit: quota.installLimit }),
+        };
+      case "ip_limit":
+        return { ok: false, handled: fail(429, "ip_limit", "Daily limit for this network reached.") };
+    }
+  }
+
+  const client = new Anthropic({
+    apiKey: env.ANTHROPIC_API_KEY,
+    ...(options.anthropicFetch ? { fetch: options.anthropicFetch } : {}),
+  });
+  const timeoutMs = options.anthropicTimeoutMs ?? ANTHROPIC_TIMEOUT_MS;
+  let outcome: T;
+  try {
+    outcome = await ask(client, {
+      language: context.language,
+      effort: settings.effort,
+      thinking: settings.thinking,
+      signal: AbortSignal.timeout(timeoutMs),
+      timeoutMs,
+    });
+  } catch (error) {
+    // No answer from Claude: the request does not count for the user. Only
+    // a request cut off by the time limit may still have cost something.
+    const failure = anthropicFailure(error);
+    const cost = failure.code === "upstream_timeout" ? quota.timeoutCostUsd : 0;
+    await limiter.settle({ ...keys, counted: false, costUsd: cost });
+    return { ok: false, handled: { ...fail(failure.status, failure.code, failure.message), costUsd: cost } };
+  }
+
+  // Claude answered, so the request cost money and counts.
+  const cost = costUsd(outcome.usage);
+  await limiter.settle({ ...keys, counted: true, costUsd: cost });
+  return {
+    ok: true,
+    outcome,
+    remainingToday: reserved.remainingToday,
+    billed: { usage: outcome.usage, costUsd: cost },
+  };
+}
+
+function limiterOf(env: Env): DurableObjectStub<UsageLimiter> {
+  return (env.LIMITS as DurableObjectNamespace<UsageLimiter>).getByName("global");
 }
 
 /** The app's answer for an error of the Anthropic API or the network. */
@@ -234,6 +462,8 @@ interface Settings {
   thinking: Thinking;
   installLimit: number;
   ipLimit: number;
+  estimateInstallLimit: number;
+  estimateIpLimit: number;
   budgetUsd: number;
 }
 
@@ -243,13 +473,35 @@ export function readSettings(env: Env): Settings | null {
   const thinking = String(env.THINKING);
   const installLimit = Number(env.DAILY_LIMIT_PER_INSTALL);
   const ipLimit = Number(env.DAILY_LIMIT_PER_IP);
+  const estimateInstallLimit = Number(env.DAILY_ESTIMATES_PER_INSTALL);
+  const estimateIpLimit = Number(env.DAILY_ESTIMATES_PER_IP);
   const budgetUsd = Number(env.MONTHLY_BUDGET_USD);
   if (effort !== "low" && effort !== "medium" && effort !== "high") return null;
   if (thinking !== "adaptive" && thinking !== "between_tools") return null;
   if (!Number.isInteger(installLimit) || installLimit < 1) return null;
   if (!Number.isInteger(ipLimit) || ipLimit < 0) return null;
+  if (!Number.isInteger(estimateInstallLimit) || estimateInstallLimit < 1) return null;
+  if (!Number.isInteger(estimateIpLimit) || estimateIpLimit < 0) return null;
   if (!Number.isFinite(budgetUsd) || budgetUsd < 0) return null;
-  return { effort, thinking, installLimit, ipLimit, budgetUsd };
+  return {
+    effort,
+    thinking,
+    installLimit,
+    ipLimit,
+    estimateInstallLimit,
+    estimateIpLimit,
+    budgetUsd,
+  };
+}
+
+/** The settings, or the error when the API key is missing or a setting is wrong. */
+function serverSettings(env: Env): Settings | Handled {
+  if (!env.ANTHROPIC_API_KEY) {
+    return fail(500, "server_error", "ANTHROPIC_API_KEY is not set (wrangler secret put).");
+  }
+  const settings = readSettings(env);
+  if (settings === null) return fail(500, "server_error", "A setting in wrangler.jsonc is invalid.");
+  return settings;
 }
 
 // ---------------------------------------------------------------------------
@@ -276,12 +528,12 @@ function fail(
 }
 
 /**
- * The body, read piece by piece so a huge upload is stopped at 1 MB instead
- * of filling the memory.
+ * The body, read piece by piece so a huge upload is stopped at [maxBytes]
+ * instead of filling the memory.
  */
-async function readPhoto(request: Request): Promise<Uint8Array | "too_large"> {
+async function readBody(request: Request, maxBytes: number): Promise<Uint8Array | "too_large"> {
   const declared = Number(request.headers.get("Content-Length"));
-  if (declared > MAX_PHOTO_BYTES) return "too_large";
+  if (declared > maxBytes) return "too_large";
   if (!request.body) return new Uint8Array();
   const parts: Uint8Array[] = [];
   let size = 0;
@@ -290,19 +542,19 @@ async function readPhoto(request: Request): Promise<Uint8Array | "too_large"> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_PHOTO_BYTES) {
+    if (size > maxBytes) {
       await reader.cancel();
       return "too_large";
     }
     parts.push(value);
   }
-  const photo = new Uint8Array(size);
+  const body = new Uint8Array(size);
   let offset = 0;
   for (const part of parts) {
-    photo.set(part, offset);
+    body.set(part, offset);
     offset += part.byteLength;
   }
-  return photo;
+  return body;
 }
 
 /** Every JPEG starts with FF D8 FF. */
@@ -330,12 +582,13 @@ export function berlinDay(now: Date): string {
 /**
  * The IP address as a hash that changes every day. IPv6 counts per /64
  * network (one connection usually has a whole /64, so a phone could
- * otherwise get a new address for every photo).
+ * otherwise get a new address for every photo). [prefix] keeps the
+ * counters of photos and estimates apart.
  */
-async function ipKey(ip: string | null, day: string): Promise<string | null> {
+async function ipKey(ip: string | null, day: string, prefix: string): Promise<string | null> {
   if (!ip) return null;
   const network = ip.includes(":") ? ipv6Prefix64(ip) : ip;
-  return sha256(`ip:${day}:${network}`);
+  return sha256(`${prefix}ip:${day}:${network}`);
 }
 
 /** The first four groups of an IPv6 address, written out in full. */
@@ -361,13 +614,18 @@ function sameText(a: string, b: string): boolean {
   return crypto.subtle.timingSafeEqual(left, right);
 }
 
-/** One line per request: status, code, time and tokens – nothing personal. */
-function log(result: Handled, ms: number): void {
+/**
+ * One line per request: address, status, code, time and tokens – nothing
+ * personal, never the photo, the search term or an answer.
+ */
+function log(result: Handled, endpoint: Endpoint | null, ms: number): void {
   const usage = result.usage;
   console.log(
     JSON.stringify({
+      endpoint: endpoint ?? undefined,
       status: result.response.status,
       code: result.code,
+      cached: result.cached,
       ms,
       input_tokens: usage?.input_tokens,
       output_tokens: usage?.output_tokens,

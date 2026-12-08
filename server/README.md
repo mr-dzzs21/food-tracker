@@ -8,6 +8,12 @@ und der KI steht:
 3. Er fragt **Claude Sonnet 5.5** (Anthropic), was auf dem Foto ist und wie viel.
 4. Er schickt die Vorschläge an die App zurück. Dort prüft man sie, bevor etwas eingetragen wird.
 
+Dazu kommt **„Mit KI schätzen“**: Findet die Lebensmittelsuche der App zu wenig (Backwaren, lose Ware), schickt
+sie den Suchbegriff (z. B. „Börekstange“) an `POST /v1/food-estimate`. Claude schlägt typische Varianten mit
+geschätzten Nährwerten vor; die App zeigt sie als „KI-Schätzung“. Eigenes Tageslimit (20 pro Installation),
+dasselbe Monatsbudget. Gleiche Suchbegriffe beantwortet der Server 30 Tage lang aus einem Zwischenspeicher –
+kostenlos und ohne aufs Tageslimit zu zählen.
+
 Warum überhaupt ein Server? Der **API-Schlüssel** von Anthropic darf nie in die App: Jeder könnte ihn aus der
 App herausholen und auf deine Kosten Anfragen schicken. Der Schlüssel liegt deshalb nur hier, als geheimer Wert
 bei Cloudflare, und nie in einer Datei im Repo.
@@ -17,11 +23,15 @@ Der Vertrag zwischen App und Server (Anfrage, Antwort, Fehlercodes) steht in
 
 ## Was er speichert – und was nicht
 
-- **Nie gespeichert oder geloggt:** das Foto und die Antwort der KI.
-- **Gezählt** (in einer kleinen SQLite-Datenbank eines Durable Objects): pro Tag, wie viele Fotos eine
-  Installation und eine IP-Adresse geschickt haben – nur als Hash, nicht die ID oder Adresse selbst. Die Zahlen
-  vom Vortag werden gelöscht. Dazu pro Monat die ausgegebenen Dollar.
-- **Log-Zeile pro Anfrage:** Status, Dauer, Token-Anzahl, Kosten. Sonst nichts.
+- **Nie gespeichert oder geloggt:** das Foto und die Antwort der KI darauf.
+- **Gezählt** (in einer kleinen SQLite-Datenbank eines Durable Objects): pro Tag, wie viele Fotos und wie viele
+  KI-Schätzungen eine Installation und eine IP-Adresse geschickt haben – nur als Hash, nicht die ID oder Adresse
+  selbst. Die Zahlen vom Vortag werden gelöscht. Dazu pro Monat die ausgegebenen Dollar.
+- **Zwischenspeicher für KI-Schätzungen:** Suchbegriff (klein geschrieben, mit Sprache) und die Vorschläge der
+  KI, 30 Tage lang. Ohne Install-ID, ohne IP-Adresse – niemand kann sehen, wer etwas gesucht hat. Nur
+  erfolgreiche Antworten kommen hinein; ältere als 30 Tage werden beim nächsten Speichern gelöscht.
+- **Log-Zeile pro Anfrage:** Adresse (`photo`/`estimate`), Status, Dauer, Token-Anzahl, Kosten. Nie das Foto,
+  der Suchbegriff oder die Antwort.
 
 ## Kosten
 
@@ -29,6 +39,8 @@ Der Vertrag zwischen App und Server (Anfrage, Antwort, Fehlercodes) steht in
 - **Anthropic:** etwa 1–2 Cent pro Foto (2 $ / 10 $ pro Million Token Ein-/Ausgabe). Der Server zählt nach
   jedem Foto die echten Kosten und nimmt keine Fotos mehr an, wenn im Monat `MONTHLY_BUDGET_USD` erreicht ist
   (Standard 21 $ ≈ 20 €). Ab dem 1. des nächsten Monats geht es weiter.
+- **KI-Schätzung:** nur Text, deshalb billiger, etwa 0,5–1 Cent pro neuem Suchbegriff (höchstens gut 2 Cent).
+  Antworten aus dem Zwischenspeicher kosten nichts. Fotos und Schätzungen teilen sich dasselbe Monatsbudget.
 - **Zweites Sicherheitsnetz:** Im Anthropic-Konto unter
   [platform.claude.com/settings/spend-limits](https://platform.claude.com/settings/spend-limits) ebenfalls ein
   Monatslimit setzen. Wird es erreicht, meldet der Server der App „Budget aufgebraucht“.
@@ -41,7 +53,9 @@ In [`wrangler.jsonc`](wrangler.jsonc) unter `vars` (nach einer Änderung neu ver
 |---|---|---|
 | `DAILY_LIMIT_PER_INSTALL` | `5` | Fotos pro Installation und Tag (Tag nach deutscher Zeit) |
 | `DAILY_LIMIT_PER_IP` | `30` | Fotos pro IP-Adresse und Tag, gegen Apps, die ihre ID wechseln (`0` = aus) |
-| `MONTHLY_BUDGET_USD` | `21` | Höchstens so viele Dollar pro Monat für alle Nutzer zusammen |
+| `DAILY_ESTIMATES_PER_INSTALL` | `20` | KI-Schätzungen („Mit KI schätzen“) pro Installation und Tag, getrennt von den Fotos |
+| `DAILY_ESTIMATES_PER_IP` | `60` | KI-Schätzungen pro IP-Adresse und Tag (`0` = aus) |
+| `MONTHLY_BUDGET_USD` | `21` | Höchstens so viele Dollar pro Monat für alle Nutzer zusammen (Fotos und Schätzungen) |
 | `EFFORT` | `low` | Wie gründlich die KI nachdenkt: `low`, `medium` oder `high` (höher = teurer, langsamer) |
 | `THINKING` | `adaptive` | `adaptive` (die KI darf kurz nachdenken) oder `between_tools` (gar nicht) |
 
@@ -120,8 +134,8 @@ kommt nie ins Repo. Jede Anfrage an den lokalen Server kostet echtes Geld.
 
 | Datei | Aufgabe |
 |---|---|
-| `src/index.ts` | Anfrage prüfen (Adresse, App-Key, Header, JPEG ≤ 1 MB), Limits, Fehler → Antwort |
-| `src/claude.ts` | Anweisung an Claude, JSON-Schema (Structured Outputs), Antwort prüfen |
-| `src/limits.ts` | Tageslimits und Monatsbudget (ein Durable Object mit SQLite) |
+| `src/index.ts` | Anfrage prüfen (Adresse, App-Key, Header, JPEG ≤ 1 MB bzw. Suchbegriff), Zwischenspeicher, Limits, Fehler → Antwort |
+| `src/claude.ts` | Anweisungen an Claude (Foto und Schätzung), JSON-Schemas (Structured Outputs), Antwort prüfen |
+| `src/limits.ts` | Tageslimits, Monatsbudget und Zwischenspeicher der Schätzungen (ein Durable Object mit SQLite) |
 | `src/cost.ts` | Kosten einer Antwort aus den Token-Zahlen |
-| `test/` | Tests mit nachgeahmtem Anthropic |
+| `test/` | Tests mit nachgeahmtem Anthropic (`worker.test.ts` Foto, `estimate.test.ts` Schätzung) |

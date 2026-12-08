@@ -1508,7 +1508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productAiEstimateNote =>
-      'Diese Nährwerte hat die KI (Claude von Anthropic) nach einem Foto geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
+      'Diese Nährwerte hat die KI (Claude von Anthropic) geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
 
   @override
   String get ratingAiEstimate =>
@@ -1700,4 +1700,59 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveActivityStale => 'Öffne die App für heute';
+
+  @override
+  String get searchCheckedValues => 'geprüfte Werte';
+
+  @override
+  String get estimatePromptTitle => 'Nicht das Richtige dabei?';
+
+  @override
+  String get estimateButton => 'Mit KI schätzen';
+
+  @override
+  String get estimatePrivacyNote =>
+      'Dein Suchbegriff geht dafür an unseren Server und an Anthropic (Claude).';
+
+  @override
+  String get estimateSectionTitle => 'KI-Schätzung';
+
+  @override
+  String get estimateLoading => 'Die KI schätzt typische Varianten …';
+
+  @override
+  String get estimateResultNote =>
+      'Geschätzt von Claude (Anthropic) – die Werte können deutlich abweichen. Tippe auf eine Variante, um sie zu öffnen.';
+
+  @override
+  String get estimateFailureOffline =>
+      'Du bist offline. Für die KI-Schätzung brauchst du Internet.';
+
+  @override
+  String estimateFailureDailyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Für heute sind die KI-Schätzungen aufgebraucht ($count pro Tag). Morgen geht\'s weiter.',
+      one: 'Für heute sind die KI-Schätzungen aufgebraucht (1 pro Tag). Morgen geht\'s weiter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get estimateFailureNetworkLimit =>
+      'Über dieses Netzwerk kamen heute schon sehr viele KI-Schätzungen. Versuch es morgen wieder oder über ein anderes Netz, z. B. mobile Daten.';
+
+  @override
+  String get estimateFailureBudget =>
+      'Die KI-Schätzung ist diesen Monat nicht mehr verfügbar.';
+
+  @override
+  String get estimateFailureNotFood =>
+      'Dazu kann die KI nichts schätzen – ist das ein Lebensmittel oder Getränk?';
+
+  @override
+  String get estimateFailureServer =>
+      'Bei der KI-Schätzung ist etwas schiefgelaufen. Versuch es gleich noch mal.';
 }

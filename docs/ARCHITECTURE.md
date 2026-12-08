@@ -45,13 +45,27 @@ only repositories do.
 
 ## Search
 
-`features/products/widgets/food_search_results.dart` shows three sections:
+`features/products/widgets/food_search_results.dart` shows these sections:
 
 1. **Lebensmittel** – the curated simple-foods list (`simple_foods*.dart`, bundled TSV files), ranked by
    word-start matches, found while typing, offline.
 2. Foods on the device (own foods, recently used).
 3. **Markenprodukte (Deutschland)** – Open Food Facts search (`search.openfoodfacts.org`, filtered with
    `countries:"en:germany"`), loaded automatically after a short typing pause; stale requests are dropped.
+   When page 1 has fewer than 5 products (and no more pages), `OpenFoodFactsClient.search` runs **one**
+   broader query – every word of ≥ 4 letters as Lucene fuzzy + prefix, `(nutela~ OR nutela*)`, still with
+   the Germany filter – and appends its new products (deduped by barcode). Same spacing and cancellation as
+   any search; later pages never do this; a failed extra query is ignored.
+4. **Mit KI schätzen** (`widgets/ai_estimate_results.dart`) – only in builds with the AI server, once the
+   online search started: a card with a button; nothing is sent before the tap. The search term goes to the
+   KI-Foto server (`POST /v1/food-estimate`, `features/estimate/`), Claude answers 1–6 typical variants with
+   a portion and estimated nutrients, shown as **KI-Schätzung**. Results are kept per term and language
+   (`foodEstimateProvider`); tapping one stores it as `FoodSource.aiEstimate` (with its portion) and opens
+   the product page, so next time "Auf deinem Gerät" finds it without a new request.
+
+Rows (`FoodResultRow`) mark where values come from: a small check (`verified_rounded`, "geprüfte Werte")
+for the bundled lists (`FoodSource.isBundled`: BLS, simple foods, OFF averages), the "KI-Schätzung" pill for
+AI estimates, nothing for brand products and own foods.
 
 The technical BLS list (`basic_foods*.dart`, 7,140 foods) appears only when no simple food matches.
 Barcode lookups use the Open Food Facts product API v3.4 and work worldwide.
@@ -86,7 +100,8 @@ timeouts/network errors and pauses all requests to a server (search or product A
 has none (`NotConfiguredMealRecognizer`: the "Foto" button is hidden); `--dart-define=MEAL_AI=demo` uses a test
 AI with fixed answers; `MEAL_AI=server` + `MEAL_AI_URL` uses `ServerMealRecognizer`, which calls the app's own
 server (`server/`, a Cloudflare Worker that holds the Anthropic API key, counts the daily limit and the monthly
-budget in a Durable Object, and asks `claude-sonnet-5-5` with structured outputs). The AI suggests names,
+budget in a Durable Object, and asks `claude-sonnet-5-5` with structured outputs). Connection, headers and
+install id are shared with "Mit KI schätzen" (`photo/meal_ai_server.dart`, `mealAiServerProvider`). The AI suggests names,
 amounts and an estimate of the nutrients; the review screen matches single foods to simple/BLS foods and keeps
 the estimate only for dishes no list knows (stored as `FoodSource.aiEstimate`, never rated). The user confirms
 before anything is logged. Consent is stored with a version in the settings. Details and the server contract:

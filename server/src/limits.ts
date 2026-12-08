@@ -7,11 +7,21 @@
 //
 // Stored (in the object's own SQLite database):
 // - daily_counts: per day, a count per hashed installation id and per
-//   hashed IP address. Rows of earlier days are deleted.
-// - monthly_spend: US dollars spent per month.
-// Never stored: photos, AI answers, raw ids or IP addresses.
+//   hashed IP address – photos and estimates under different hashes, so
+//   their limits are independent. Rows of earlier days are deleted.
+// - monthly_spend: US dollars spent per month (photos and estimates).
+// - estimate_cache: Claude's foods for a search term (language + search
+//   term in lower case), kept 30 days so the same search costs only once.
+//   Nothing in it points to a user: no id, no IP address, no time of day
+//   beyond when the row was written.
+// Never stored: photos, answers to photos, raw ids or IP addresses.
 
 import { DurableObject } from "cloudflare:workers";
+
+/** How long an estimate for a search term is reused. */
+export const ESTIMATE_CACHE_DAYS = 30;
+
+const ESTIMATE_CACHE_MS = ESTIMATE_CACHE_DAYS * 24 * 60 * 60 * 1000;
 
 export interface ReserveRequest {
   /** Today in Europe/Berlin, `yyyy-mm-dd`. */
@@ -37,7 +47,7 @@ export interface SettleRequest {
   installKey: string;
   ipKey: string | null;
   /**
-   * True when Claude answered (the photo cost money): the reserved slot is
+   * True when Claude answered (the request cost money): the reserved slot is
    * kept. False gives it back – failed requests do not count.
    */
   counted: boolean;
@@ -66,11 +76,19 @@ export class UsageLimiter extends DurableObject<Env> {
       month TEXT PRIMARY KEY,
       usd REAL NOT NULL
     )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS estimate_cache (
+      key TEXT PRIMARY KEY,
+      foods TEXT NOT NULL,
+      created_ms INTEGER NOT NULL
+    )`);
+    // For deleting expired rows without reading the whole table.
+    sql.exec("CREATE INDEX IF NOT EXISTS estimate_cache_created ON estimate_cache (created_ms)");
   }
 
   /**
-   * Checks budget and limits and, if all is fine, takes one photo slot for
-   * the installation (and the IP address) right away.
+   * Checks budget and limits and, if all is fine, takes one slot for the
+   * installation (and the IP address) right away. Photos and estimates
+   * come with different keys, so each has its own counters.
    */
   reserve(request: ReserveRequest): ReserveResult {
     this.deleteOldDays(request.day);
@@ -91,7 +109,7 @@ export class UsageLimiter extends DurableObject<Env> {
     return { ok: true, remainingToday: request.installLimit - used - 1 };
   }
 
-  /** Books the cost and gives the slot back if the photo does not count. */
+  /** Books the cost and gives the slot back if the request does not count. */
   settle(request: SettleRequest): void {
     if (!request.counted) {
       this.add(request.day, `install:${request.installKey}`, -1);
@@ -105,6 +123,38 @@ export class UsageLimiter extends DurableObject<Env> {
         request.costUsd,
       );
     }
+  }
+
+  /**
+   * The cached foods (JSON) for [key], or `null` when there are none or
+   * they are older than 30 days. Reading never counts as a request.
+   */
+  cachedEstimate(key: string, nowMs: number): string | null {
+    const row = this.ctx.storage.sql
+      .exec<{ foods: string }>(
+        "SELECT foods FROM estimate_cache WHERE key = ? AND created_ms > ?",
+        key,
+        nowMs - ESTIMATE_CACHE_MS,
+      )
+      .toArray()[0];
+    return row?.foods ?? null;
+  }
+
+  /**
+   * Keeps a successful answer for 30 days. Expired rows are deleted here,
+   * so the table holds at most 30 days of answers – and every row was one
+   * paid request, so the monthly budget limits it too.
+   */
+  storeEstimate(key: string, foods: string, nowMs: number): void {
+    const sql = this.ctx.storage.sql;
+    sql.exec("DELETE FROM estimate_cache WHERE created_ms <= ?", nowMs - ESTIMATE_CACHE_MS);
+    sql.exec(
+      `INSERT INTO estimate_cache (key, foods, created_ms) VALUES (?, ?, ?)
+       ON CONFLICT (key) DO UPDATE SET foods = excluded.foods, created_ms = excluded.created_ms`,
+      key,
+      foods,
+      nowMs,
+    );
   }
 
   /** For tests and a quick look: what this month cost so far. */

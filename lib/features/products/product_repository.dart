@@ -464,25 +464,34 @@ class ProductRepository {
     return _upsertBundledFood(food.source, food.externalId, data);
   }
 
-  /// Stores a dish (or food) of a KI-Foto that no list of the app knows,
-  /// with the AI's estimate of the nutrients per 100 g (or 100 ml) – see
-  /// [FoodSource.aiEstimate] – and returns its id.
+  /// Stores a food that no list of the app knows, with the AI's estimate of
+  /// the nutrients per 100 g (or 100 ml) – see [FoodSource.aiEstimate] – and
+  /// returns its id. From a KI-Foto (a dish on the photo) or from "Mit KI
+  /// schätzen" in the search, which also knows a typical portion
+  /// ([servingLabel] "1 Stück", [servingSize] 90 g).
   ///
-  /// One row per name (ignoring case and spaces): a later photo of the same
-  /// dish updates the values instead of adding a second "Chickenburger" to
-  /// "Zuletzt". Diary entries keep their own copy, so past days stay as they
-  /// were.
+  /// One row per name (ignoring case and spaces): a later estimate of the
+  /// same food updates the values instead of adding a second "Chickenburger"
+  /// to "Zuletzt". A portion is only written when one is given, so a photo
+  /// keeps the portion a search estimate stored. Diary entries keep their own
+  /// copy, so past days stay as they were.
   Future<int> saveAiEstimateFood({
     required String name,
     required bool isLiquid,
     required Nutrients nutrients,
+    double? servingSize,
+    String? servingLabel,
   }) {
     final cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final label = _textOrNull(servingLabel);
+    final hasPortion = servingSize != null && servingSize > 0;
     final data = FoodsCompanion(
       source: const Value(FoodSource.aiEstimate),
       externalId: Value(cleanName.toLowerCase()),
       name: Value(cleanName),
       isLiquid: Value(isLiquid),
+      servingSize: hasPortion ? Value(servingSize) : const Value.absent(),
+      servingLabel: hasPortion ? Value(label) : const Value.absent(),
       kcal: Value(nutrients.kcal),
       fat: Value(nutrients.fat),
       saturatedFat: Value(nutrients.saturatedFat),

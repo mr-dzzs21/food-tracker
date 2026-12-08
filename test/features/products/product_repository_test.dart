@@ -597,6 +597,49 @@ void main() {
     );
   });
 
+  group('AI estimates', () {
+    test('a search estimate keeps its portion; a photo of the same food '
+        'does not remove it', () async {
+      final id = await repo.saveAiEstimateFood(
+        name: ' Börekstange  mit Käse ',
+        isLiquid: false,
+        nutrients: const Nutrients(kcal: 280, fat: 15),
+        servingSize: 90,
+        servingLabel: ' 1 Stück ',
+      );
+      var food = (await repo.getFood(id))!;
+      expect(food.source, FoodSource.aiEstimate);
+      expect(food.externalId, 'börekstange mit käse');
+      expect(food.name, 'Börekstange mit Käse');
+      expect(food.servingSize, 90);
+      expect(food.servingLabel, '1 Stück');
+
+      // KI-Foto knows no portion: new values, same row, portion stays.
+      final again = await repo.saveAiEstimateFood(
+        name: 'BÖREKSTANGE MIT KÄSE',
+        isLiquid: false,
+        nutrients: const Nutrients(kcal: 300),
+      );
+      expect(again, id);
+      food = (await repo.getFood(id))!;
+      expect(food.kcal, 300);
+      expect(food.fat, isNull);
+      expect((food.servingSize, food.servingLabel), (90, '1 Stück'));
+    });
+
+    test('the local search finds them (no new estimate needed)', () async {
+      await repo.saveAiEstimateFood(
+        name: 'Börekstange mit Käse',
+        isLiquid: false,
+        nutrients: const Nutrients(kcal: 280),
+      );
+      expect(
+        [for (final f in await repo.searchLocal('börekstange')) f.name],
+        ['Börekstange mit Käse'],
+      );
+    });
+  });
+
   group('lists', () {
     test('recently used: newest first, at most 20', () async {
       final ids = <int>[];

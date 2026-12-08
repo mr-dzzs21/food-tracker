@@ -2,7 +2,7 @@
 
 import type Anthropic from "@anthropic-ai/sdk";
 
-import { MAX_TOKENS } from "./claude";
+import { ESTIMATE_MAX_TOKENS, MAX_TOKENS } from "./claude";
 
 /**
  * Claude Sonnet 5.5 prices in US dollars per million tokens (Anthropic price
@@ -56,3 +56,12 @@ function attemptCost(tokens: TokenCounts): number {
  */
 export const TIMEOUT_COST_USD =
   (2_500 * PRICES_PER_MILLION.input + MAX_TOKENS * PRICES_PER_MILLION.output) / 1_000_000;
+
+/**
+ * The same for an estimate (POST /v1/food-estimate): a short text prompt
+ * (the fixed instructions, the schema and the search term – well under
+ * 1,500 input tokens) and the full ESTIMATE_MAX_TOKENS output – about
+ * 2.3 cents.
+ */
+export const ESTIMATE_TIMEOUT_COST_USD =
+  (1_500 * PRICES_PER_MILLION.input + ESTIMATE_MAX_TOKENS * PRICES_PER_MILLION.output) / 1_000_000;

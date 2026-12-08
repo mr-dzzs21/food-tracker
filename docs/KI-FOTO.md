@@ -217,6 +217,104 @@ Eingabe-Token, mit Anweisung etwa 1.500; die Antwort mit kurzem Denken einige hu
 0,8–1,8 Cent pro Foto, also grob 1.100–2.500 Fotos für 20 €. Die echten Kosten stehen nach jedem Foto im Log
 des Servers (`cost_usd`), und der Server zählt sie gegen das Monatsbudget.
 
+## KI-Schätzung per Suchbegriff („Mit KI schätzen“)
+
+Open Food Facts kennt kaum Backwaren und lose Ware („Börekstange“ findet 1 Produkt). Ist die Suche dünn, kann
+man „Mit KI schätzen“ tippen: Der Server fragt Claude nach typischen Varianten genau dieses Lebensmittels mit
+geschätzten Nährwerten. Die App markiert sie deutlich als **„KI-Schätzung“**. Gleiches Modell, gleiche
+Einstellungen (`EFFORT`, `THINKING`) und gleiches Monatsbudget wie KI-Foto, aber ein **eigenes Tageslimit**.
+
+### Anfrage
+
+```
+POST https://<worker>/v1/food-estimate
+Content-Type: application/json
+Accept-Language: de                 ← Sprache der Namen (de oder en)
+X-App-Version: 0.2.0+3
+X-Platform: ios | android
+X-Install-Id: <dieselbe UUID wie bei KI-Foto, Pflicht>
+X-App-Key: <optional, nur wenn auf dem Server APP_KEY gesetzt ist>
+
+{"query": "Börekstange"}
+```
+
+- Der Server normalisiert den Suchbegriff: Unicode NFC, Leerzeichen am Rand weg, mehrere Leerzeichen
+  (auch Tab, Zeilenumbruch) werden eins.
+- Erlaubt danach: **2–60 Zeichen** (gezählt als Unicode-Codepunkte, „ö“ = 1), keine Steuerzeichen. Sonst
+  400 `bad_request`. Ebenso 400: kein JSON, kein Objekt, `query` fehlt oder ist kein Text, falsches
+  `Content-Type`, kein gültiges UTF-8.
+- Body größer als **2 KB** → 413 `too_large`.
+
+### Antwort 200
+
+```json
+{
+  "foods": [
+    {
+      "name": "Börekstange mit Käse",
+      "portion_name": "1 Stück",
+      "grams": 90,
+      "is_liquid": false,
+      "per_100": { "kcal": 280, "protein": 9.0, "carbs": 27.0, "sugar": 2.0, "fat": 15.0, "salt": 1.1 }
+    }
+  ],
+  "cached": false,
+  "remaining_today": 19
+}
+```
+
+- `foods`: 1–6 Einträge. Der **erste** ist die einfache, typischste Form genau des Suchbegriffs; weitere nur
+  echte, übliche Varianten (Füllung, Größe, Zubereitung). Allgemeine Namen ohne Marken, in der Sprache aus
+  `Accept-Language`.
+- `portion_name`: übliche Portion („1 Stück“, „1 Portion“, „1 Glas“); `grams`: Gewicht dieser Portion als
+  ganze Zahl ≥ 1, bei Getränken ml (`is_liquid: true`). Hat Claude keine brauchbare Portionsgröße, kommt
+  `"100 g"` bzw. `"100 ml"` mit `grams: 100`; fehlt nur der Name der Portion, `"1 Portion"` bzw. `"1 serving"`.
+- `per_100`: dieselben sechs Felder wie bei KI-Foto, pro 100 g (bei Getränken 100 ml). Der Server begrenzt
+  die Zahlen (kcal 0–900, Rest 0–100 g, Zucker höchstens so viel wie Kohlenhydrate) und rundet (kcal ganz,
+  Salz 2 Stellen, sonst 1 Stelle).
+- `cached: true`: Antwort aus dem Zwischenspeicher. Dann fehlt `remaining_today` – sie kostet nichts und
+  zählt nicht aufs Tageslimit (funktioniert auch, wenn das Limit oder das Budget schon erreicht ist).
+
+**Zwischenspeicher:** Gleicher Suchbegriff (nach dem Normalisieren, Groß-/Kleinschreibung egal) in derselben
+Sprache → 30 Tage lang dieselbe Antwort. Gespeichert werden nur erfolgreiche Antworten (nicht `not_food`,
+nicht Fehler), ohne Install-ID und ohne IP-Adresse, im Durable Object des Servers (`server/src/limits.ts`).
+
+### Fehler
+
+Gleicher Body wie bei KI-Foto: `{"error": {"code": "<code>", "message": "<für Logs>"}}`.
+
+| HTTP | `code` | Bedeutung |
+|---|---|---|
+| 400 | `bad_request` | Suchbegriff fehlt/ungültig (siehe oben), Install-ID keine UUID |
+| 401 | `attestation_failed` | `X-App-Key` fehlt oder falsch |
+| 402 | `budget_exhausted` | Monatsbudget (gemeinsam mit KI-Foto) aufgebraucht, oder Ausgabenlimit bei Anthropic |
+| 404 / 405 | `not_found` / `method_not_allowed` | falsche Adresse / nicht POST |
+| 413 | `too_large` | Body größer als 2 KB |
+| 422 | `not_food` | Der Suchbegriff ist nichts zum Essen oder Trinken |
+| 422 | `refused` | Claude lehnt ab |
+| 429 | `daily_limit` (+ `"limit": 20`) | 20 KI-Schätzungen pro Installation und Tag erreicht |
+| 429 | `ip_limit` | zu viele Schätzungen aus einem Netz (Standard 60 am Tag) |
+| 503 | `unavailable` | Anthropic überlastet oder nicht erreichbar |
+| 504 | `upstream_timeout` | Claude hat nicht innerhalb von 25 s geantwortet |
+| 500 / 502 | `server_error` | Fehler auf dem Server; 502 „Unusable answer“, wenn Claudes Antwort nicht brauchbar war |
+
+**Was zählt:** Hat Claude geantwortet, zählt die Schätzung aufs Tageslimit und kostet Geld – auch bei
+`not_food`, `refused` und 502. Fehler davor (400, 413, 429, 402) und ohne Antwort (503, 504) zählen nicht.
+Fotos und Schätzungen haben getrennte Zähler: Fünf Fotos am Tag nehmen keine Schätzung weg und umgekehrt.
+
+### Was der Server mit Claude macht
+
+- Gleiches Modell (`claude-sonnet-5-5`), gleiche `effort`-/Denk-Einstellung und gleicher Fallback
+  (`fallbacks: "default"`) wie bei KI-Foto; `max_tokens` 2.048; Structured Outputs mit `is_food` + `foods`.
+- Feste Anweisung (System-Prompt, englisch, `ESTIMATE_SYSTEM_PROMPT` in `server/src/claude.ts`): Lebensmittel,
+  wie man sie in Deutschland kauft oder isst (Bäckerei, Supermarkt, Imbiss, selbst gekocht); allgemeine Namen
+  ohne Marken; erster Eintrag = einfache Form genau des Suchbegriffs; weitere nur echte Varianten; realistische
+  Portion; Nährwerte in sich stimmig (kcal ≈ 4 × Eiweiß + 4 × Kohlenhydrate + 9 × Fett, ± 15 %, Alkohol 7 kcal/g).
+- Der Suchbegriff steht nur in der Nutzer-Nachricht, als JSON-Text (`Search term: "Börekstange"`), damit er
+  nicht als Anweisung gelesen wird.
+- Kosten: ein neuer Suchbegriff etwa 0,5–1 Cent; bei Zeitüberschreitung bucht der Server den schlimmsten Fall
+  (gut 2 Cent) aufs Budget.
+
 ## Noch offen
 
 - Phase 2–4 (siehe oben); Datenschutzerklärung mit Firmensitz von Anthropic, Speicherdauer und Server-Standort.

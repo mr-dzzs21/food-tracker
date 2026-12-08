@@ -523,7 +523,7 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
                   ),
                   const SizedBox(height: Spacing.s),
                 ],
-                // Estimated by the AI from a photo (KI-Foto): say so.
+                // Estimated by the AI (KI-Foto or "Mit KI schätzen"): say so.
                 if (isEstimate) ...[
                   Text(
                     l10n.productAiEstimateNote,
@@ -705,7 +705,7 @@ class _ProductHeader extends ConsumerWidget {
                 // Basic and simple foods have no brand: say what the values
                 // are.
                 if (food.source.isBundled) _InfoChip(l10n.productAverageChip),
-                // Values the AI estimated from a photo, not checked data.
+                // Values the AI estimated, not checked data.
                 if (food.source == FoodSource.aiEstimate)
                   _InfoChip(l10n.aiEstimateLabel),
               ],
@@ -836,9 +836,13 @@ class _AmountChoices extends StatelessWidget {
     ).replaceAll(' ', ' ');
     final serving = food.servingSize;
     final last = lastAmount;
-    // Simple foods know what their portion is ("1 Banane (120 g)"); other
-    // labels (from Open Food Facts, often just "30 g") are not shown.
-    final servingName = food.source.isBundled ? food.servingLabel : null;
+    // Simple foods and AI estimates know what their portion is ("1 Banane
+    // (120 g)", "1 Stück (90 g)"); other labels (from Open Food Facts, often
+    // just "30 g") are not shown.
+    final servingName =
+        (food.source.isBundled || food.source == FoodSource.aiEstimate)
+        ? food.servingLabel
+        : null;
     return PillChoices<double>(
       segmented: true,
       choices: [

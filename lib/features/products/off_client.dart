@@ -77,6 +77,11 @@ class OpenFoodFactsClient {
   /// out a little.
   static const minSearchInterval = Duration(seconds: 2);
 
+  /// When the first page of a search has fewer products than this (and no
+  /// further pages), one broader search follows ([broadSearchQuery]): typos
+  /// ("nutela") and longer names ("Börekstange…") still find something.
+  static const fallbackBelow = 5;
+
   final http.Client _http;
 
   /// Tells OFF which app is asking, for example
@@ -148,6 +153,12 @@ class OpenFoodFactsClient {
   /// request. Only products sold in Germany are found
   /// ([searchCountryFilter]).
   ///
+  /// When page 1 has fewer than [fallbackBelow] products and no more pages,
+  /// one broader search runs ([broadSearchQuery], spaced out and cancelled
+  /// like any search) and its new products follow the normal ones
+  /// ([mergeSearchPages]). Later pages never do this. A failed broader
+  /// search is ignored: the normal results are shown.
+  ///
   /// When [cancel] completes (nobody needs the results any more, for example
   /// because the user typed on), a search still waiting for its turn is not
   /// sent and a running request is aborted; both throw [SearchCancelled].
@@ -168,13 +179,51 @@ class OpenFoodFactsClient {
 
     var cancelled = false;
     if (cancel != null) unawaited(cancel.then((_) => cancelled = true));
+    Future<OffSearchPage> send(String terms, {required bool retry}) =>
+        _searchOnce(
+          terms,
+          page: page,
+          pageSize: pageSize,
+          languageCode: languageCode,
+          retry: retry,
+          cancel: cancel,
+          isCancelled: () => cancelled,
+        );
+
+    final normal = await send(words, retry: true);
+    if (page != 1 ||
+        normal.hasMore ||
+        normal.products.length >= fallbackBelow) {
+      return normal;
+    }
+    final broad = broadSearchQuery(words);
+    if (broad == null) return normal;
+    try {
+      // No retry: the normal results are there already.
+      return mergeSearchPages(normal, await send(broad, retry: false));
+    } on AppFailure {
+      return normal;
+    }
+  }
+
+  /// One search request for [terms] (Lucene syntax of the search service),
+  /// combined with the country filter.
+  Future<OffSearchPage> _searchOnce(
+    String terms, {
+    required int page,
+    required int pageSize,
+    required String languageCode,
+    required bool retry,
+    required Future<void>? cancel,
+    required bool Function() isCancelled,
+  }) async {
     await _waitForSearchSlot();
     // Waiting for the slot can take two seconds – the user may have typed on.
-    if (cancelled) throw const SearchCancelled();
+    if (isCancelled()) throw const SearchCancelled();
     _lastSearchAt = _clock.now();
     final uri = Uri.https(searchHost, '/search', {
       // Words and filter are combined with AND.
-      'q': '$words $searchCountryFilter',
+      'q': '$terms $searchCountryFilter',
       // Names in the UI language are preferred.
       'langs': languageCode == 'en' ? 'en,de' : 'de,en',
       'page_size': '$pageSize',
@@ -183,9 +232,9 @@ class OpenFoodFactsClient {
     });
     final response = await _getJson(
       uri,
-      retry: true,
+      retry: retry,
       cancel: cancel,
-      isCancelled: () => cancelled,
+      isCancelled: isCancelled,
     );
     if (response.statusCode != 200) throw const ServerUnavailable();
     return parseOffSearchPage(response.body, languageCode: languageCode);
@@ -301,6 +350,47 @@ class OpenFoodFactsClient {
       if (waited < minSearchInterval) await _delay(minSearchInterval - waited);
     }
   }
+}
+
+/// The broader search for [text] (Lucene syntax of the search service), or
+/// `null` when it would not be broader.
+///
+/// Every word of at least 4 letters may have small typos (`~`: "nutela"
+/// finds "Nutella"; the service picks the distance from the word length,
+/// `börek~` and `börek~1` found the same products) or go on (`*`:
+/// "börekstange" also finds "Börekstangen"): `(börekstange~ OR
+/// börekstange*)`. Shorter words stay as they are. Words are split at everything that is not a
+/// letter or digit ("Coca-Cola" → `coca`, `cola`) and lower-cased, so no
+/// character of the user can break the syntax. `null` when no word has 4
+/// letters.
+String? broadSearchQuery(String text) {
+  final words = [
+    for (final match in _wordPattern.allMatches(text.toLowerCase())) match[0]!,
+  ];
+  bool isLong(String word) => _letterPattern.allMatches(word).length >= 4;
+  if (!words.any(isLong)) return null;
+  return [for (final word in words) isLong(word) ? '($word~ OR $word*)' : word]
+      .join(' ');
+}
+
+final _wordPattern = RegExp(r'[\p{L}\p{N}]+', unicode: true);
+final _letterPattern = RegExp(r'\p{L}', unicode: true);
+
+/// [first] followed by the products of [extra] it does not have yet (same
+/// barcode). Page and page count stay those of [first]: the broader search
+/// only adds to its first page, "Mehr laden" stays a normal search.
+OffSearchPage mergeSearchPages(OffSearchPage first, OffSearchPage extra) {
+  final barcodes = {for (final product in first.products) product.barcode};
+  final added = [
+    for (final product in extra.products)
+      if (barcodes.add(product.barcode)) product,
+  ];
+  return OffSearchPage(
+    products: [...first.products, ...added],
+    count: first.count + added.length,
+    page: first.page,
+    pageCount: first.pageCount,
+  );
 }
 
 /// Thrown by [OpenFoodFactsClient.search] when its `cancel` future completed

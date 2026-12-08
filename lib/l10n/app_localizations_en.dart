@@ -1472,7 +1472,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productAiEstimateNote =>
-      'The AI (Claude by Anthropic) estimated these nutrition values from a photo. They can be far off. If a food from the list fits, use that instead.';
+      'The AI (Claude by Anthropic) estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.';
 
   @override
   String get ratingAiEstimate =>
@@ -1653,4 +1653,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveActivityStale => 'Open the app for today';
+
+  @override
+  String get searchCheckedValues => 'checked values';
+
+  @override
+  String get estimatePromptTitle => 'Not what you\'re looking for?';
+
+  @override
+  String get estimateButton => 'Estimate with AI';
+
+  @override
+  String get estimatePrivacyNote =>
+      'For this, your search term is sent to our server and to Anthropic (Claude).';
+
+  @override
+  String get estimateSectionTitle => 'AI estimate';
+
+  @override
+  String get estimateLoading => 'The AI is estimating typical variants …';
+
+  @override
+  String get estimateResultNote =>
+      'Estimated by Claude (Anthropic) – the values can be far off. Tap a variant to open it.';
+
+  @override
+  String get estimateFailureOffline =>
+      'You\'re offline. The AI estimate needs internet.';
+
+  @override
+  String estimateFailureDailyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'ve used up today\'s AI estimates ($count per day). You can continue tomorrow.',
+      one: 'You\'ve used up today\'s AI estimates (1 per day). You can continue tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get estimateFailureNetworkLimit =>
+      'This network has already asked for a lot of AI estimates today. Try again tomorrow or over another network, for example mobile data.';
+
+  @override
+  String get estimateFailureBudget =>
+      'AI estimates are no longer available this month.';
+
+  @override
+  String get estimateFailureNotFood =>
+      'The AI can\'t estimate this – is it a food or a drink?';
+
+  @override
+  String get estimateFailureServer =>
+      'Something went wrong with the AI estimate. Try again in a moment.';
 }

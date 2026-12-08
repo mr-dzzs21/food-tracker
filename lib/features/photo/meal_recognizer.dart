@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_info.dart';
 import '../../data/settings_repository.dart';
 import '../products/nutrients.dart';
+import 'meal_ai_server.dart';
 import 'meal_recognition.dart';
 import 'server_meal_recognizer.dart';
 
@@ -182,23 +183,31 @@ final mealAiServerConfigProvider = Provider<MealAiServerConfig?>(
   ),
 );
 
+/// The connection to the app's AI server, or `null` when this build has none:
+/// only `MEAL_AI=server` with a valid `MEAL_AI_URL`. Shared by KI-Foto and
+/// "Mit KI schätzen" in the search (which has no test mode).
+final mealAiServerProvider = Provider<MealAiServer?>((ref) {
+  if (ref.watch(mealAiModeProvider) != MealAiMode.server) return null;
+  final config = ref.watch(mealAiServerConfigProvider);
+  if (config == null) return null;
+  return MealAiServer(
+    client: ref.watch(httpClientProvider),
+    config: config,
+    installId: ref.watch(mealAiInstallIdProvider),
+    appVersion: ref.watch(appVersionProvider),
+    platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+  );
+});
+
 /// The recognizer the app uses (see [MealRecognizer]). Tests override it
 /// with a fake. `MEAL_AI=server` without a valid `MEAL_AI_URL` means no AI.
 final mealRecognizerProvider = Provider<MealRecognizer>(
   (ref) => switch (ref.watch(mealAiModeProvider)) {
     MealAiMode.off => const NotConfiguredMealRecognizer(),
     MealAiMode.demo => const DemoMealRecognizer(),
-    MealAiMode.server => switch (ref.watch(mealAiServerConfigProvider)) {
+    MealAiMode.server => switch (ref.watch(mealAiServerProvider)) {
       null => const NotConfiguredMealRecognizer(),
-      final config => ServerMealRecognizer(
-        client: ref.watch(httpClientProvider),
-        config: config,
-        installId: ref.watch(mealAiInstallIdProvider),
-        appVersion: ref.watch(appVersionProvider),
-        platform: defaultTargetPlatform == TargetPlatform.iOS
-            ? 'ios'
-            : 'android',
-      ),
+      final server => ServerMealRecognizer(server),
     },
   },
 );

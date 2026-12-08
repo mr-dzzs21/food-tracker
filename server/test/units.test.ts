@@ -1,9 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanItem, readAnswer, toBase64 } from "../src/claude";
+import {
+  cleanFood,
+  cleanItem,
+  estimateUserText,
+  readAnswer,
+  readEstimate,
+  toBase64,
+} from "../src/claude";
 import { costUsd } from "../src/cost";
-import { berlinDay, ipv6Prefix64, languageOf, readSettings } from "../src/index";
-import { burgerMeal, claudeMessage, testEnv } from "./helpers";
+import {
+  berlinDay,
+  ipv6Prefix64,
+  languageOf,
+  normalizeQuery,
+  readQuery,
+  readSettings,
+} from "../src/index";
+import { boerekFoods, burgerMeal, claudeMessage, testEnv } from "./helpers";
 
 describe("cleanItem", () => {
   const burger = burgerMeal.items[0]!;
@@ -57,6 +71,121 @@ describe("readAnswer", () => {
   });
 });
 
+describe("cleanFood", () => {
+  const boerek = boerekFoods.foods[0]!;
+
+  it("keeps a valid food as it is", () => {
+    expect(cleanFood(boerek, "de")).toEqual(boerek);
+  });
+
+  it("drops foods without a name or without kcal", () => {
+    expect(cleanFood({ ...boerek, name: " \n " }, "de")).toBeNull();
+    expect(cleanFood({ ...boerek, per_100: { ...boerek.per_100, kcal: "280" } }, "de")).toBeNull();
+    expect(cleanFood({ ...boerek, per_100: { ...boerek.per_100, kcal: -1 } }, "de")).toBeNull();
+    expect(cleanFood({ ...boerek, per_100: { ...boerek.per_100, kcal: Number.NaN } }, "de")).toBeNull();
+    expect(cleanFood({ ...boerek, per_100: null }, "de")).toBeNull();
+    expect(cleanFood("Börekstange", "de")).toBeNull();
+  });
+
+  it("keeps 0 kcal, for water or tea", () => {
+    const water = { name: "Mineralwasser", portion_name: "1 Glas", grams: 250, is_liquid: true, per_100: { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0, salt: 0.01 } };
+    expect(cleanFood(water, "de")).toEqual(water);
+  });
+
+  it("puts numbers into sensible bounds, and the sugar into the carbs", () => {
+    const food = cleanFood(
+      {
+        ...boerek,
+        name: "  Börek-\n stange ",
+        portion_name: " 1\tStück ",
+        grams: 90.6,
+        per_100: { kcal: 1200.4, protein: -2, carbs: 20.04, sugar: 35, fat: 15.06, salt: 1.234 },
+      },
+      "de",
+    )!;
+    expect(food.name).toBe("Börek- stange");
+    expect(food.portion_name).toBe("1 Stück");
+    expect(food.grams).toBe(91);
+    expect(food.per_100).toEqual({ kcal: 900, protein: 0, carbs: 20, sugar: 20, fat: 15.1, salt: 1.23 });
+    expect(cleanFood({ ...boerek, grams: 0.2 }, "de")!.grams).toBe(1);
+    expect(cleanFood({ ...boerek, grams: 99_999 }, "de")!.grams).toBe(5000);
+  });
+
+  it("falls back to a default portion, or to 100 g / 100 ml without a size", () => {
+    expect(cleanFood({ ...boerek, portion_name: "  " }, "de")).toMatchObject({ portion_name: "1 Portion", grams: 90 });
+    expect(cleanFood({ ...boerek, portion_name: 3 }, "en")).toMatchObject({ portion_name: "1 serving", grams: 90 });
+    expect(cleanFood({ ...boerek, grams: 0 }, "de")).toMatchObject({ portion_name: "100 g", grams: 100 });
+    expect(cleanFood({ ...boerek, grams: null, is_liquid: true }, "de")).toMatchObject({
+      portion_name: "100 ml",
+      grams: 100,
+      is_liquid: true,
+    });
+  });
+});
+
+describe("readEstimate", () => {
+  const boerek = boerekFoods.foods[0]!;
+
+  it("keeps at most 6 foods and no name twice", () => {
+    const variants = Array.from({ length: 10 }, (_, i) => ({ ...boerek, name: `Variante ${i}` }));
+    const message = claudeMessage({ is_food: true, foods: [boerek, { ...boerek, name: "börekstange MIT käse" }, ...variants] });
+    const outcome = readEstimate(message as never, "de");
+    expect(outcome.type === "foods" && outcome.foods.map((food) => food.name)).toEqual([
+      "Börekstange mit Käse",
+      "Variante 0",
+      "Variante 1",
+      "Variante 2",
+      "Variante 3",
+      "Variante 4",
+    ]);
+  });
+
+  it("is unusable without a usable food, and not_food only when Claude says so", () => {
+    const empty = readEstimate(claudeMessage({ is_food: true, foods: [{ name: "" }] }) as never, "de");
+    expect(empty).toMatchObject({ type: "bad_output", reason: "no usable food" });
+    const notFood = readEstimate(claudeMessage({ is_food: false, foods: [boerek] }) as never, "de");
+    expect(notFood.type).toBe("not_food");
+  });
+
+  it("puts the search term into the user turn as one JSON string", () => {
+    expect(estimateUserText('Pizza" und \\', "de")).toBe(
+      'Search term: "Pizza\\" und \\\\"\n\nWrite the names and portion names in German.',
+    );
+  });
+});
+
+describe("search terms", () => {
+  it("are normalized: NFC, trimmed, one space", () => {
+    expect(normalizeQuery("  Bo\u0308rek \t\n  stange ")).toBe("B\u00f6rek stange");
+    expect(normalizeQuery("Ei")).toBe("Ei");
+  });
+
+  it("have 2 to 60 characters, counted as characters", () => {
+    expect(normalizeQuery("E")).toBeNull();
+    expect(normalizeQuery("  E  ")).toBeNull();
+    expect(normalizeQuery("a".repeat(60))).toBe("a".repeat(60));
+    expect(normalizeQuery("a".repeat(61))).toBeNull();
+    // 60 × "ö" written as o + combining diaeresis: 120 before NFC, 60 after.
+    expect(normalizeQuery("o\u0308".repeat(60))).toBe("\u00f6".repeat(60));
+  });
+
+  it("have no control characters and no broken Unicode", () => {
+    for (const bad of ["Börek\u0000", "Bö\u0007rek", "Börek\u007f", "Börek\u009b", "Börek\ud800"]) {
+      expect(normalizeQuery(bad)).toBeNull();
+    }
+  });
+
+  it("come only as {\"query\": \"…\"}", () => {
+    const utf8 = (text: string) => new TextEncoder().encode(text);
+    expect(readQuery(utf8('{"query": " Börekstange "}'))).toBe("Börekstange");
+    expect(readQuery(utf8('{"query": "Brezel", "other": 1}'))).toBe("Brezel");
+    for (const bad of ["", "Brezel", '"Brezel"', '["Brezel"]', "null", '{"query": 5}', '{"q": "Brezel"}']) {
+      expect(readQuery(utf8(bad))).toBeNull();
+    }
+    expect(readQuery(new Uint8Array([0x7b, 0x22, 0xff, 0x22, 0x7d]))).toBeNull();
+  });
+});
+
 describe("costUsd", () => {
   it("prices input, output and cache tokens", () => {
     const cost = costUsd({
@@ -105,6 +234,8 @@ describe("helpers", () => {
       thinking: "adaptive",
       installLimit: 5,
       ipLimit: 30,
+      estimateInstallLimit: 20,
+      estimateIpLimit: 60,
       budgetUsd: 21,
     });
     for (const wrong of [
@@ -112,6 +243,10 @@ describe("helpers", () => {
       { THINKING: "disabled" },
       { DAILY_LIMIT_PER_INSTALL: "0" },
       { DAILY_LIMIT_PER_IP: "-1" },
+      { DAILY_ESTIMATES_PER_INSTALL: "0" },
+      { DAILY_ESTIMATES_PER_INSTALL: "2.5" },
+      { DAILY_ESTIMATES_PER_IP: "-1" },
+      { DAILY_ESTIMATES_PER_IP: "many" },
       { MONTHLY_BUDGET_USD: "twenty" },
     ]) {
       expect(readSettings({ ...testEnv, ...wrong } as Env)).toBeNull();

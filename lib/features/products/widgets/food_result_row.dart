@@ -5,19 +5,24 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/card_list.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../estimate/food_estimate.dart';
 import '../basic_foods.dart';
 import '../food_source.dart';
 import '../nutrient_format.dart';
 import '../nutrients.dart';
 import '../off_product_mapper.dart';
 import '../simple_foods.dart';
+import 'ai_estimate_pill.dart';
 
 /// One hit of the food search, kept short so many fit on a screen: the
 /// name, one small line below (a typical portion or the brand) and the kcal
 /// per 100 g/ml on the right – "Skyr natur · 1 Portion (150 g) · 64 kcal".
 ///
-/// A [CardRow], so put several of them into a `CardGroup`. No photos and no
-/// icons: the owner wants the list simple.
+/// A [CardRow], so put several of them into a `CardGroup`. No photos: the
+/// owner wants the list simple. Only two small marks, like Yazio: a check
+/// after the name for checked values from the lists bundled with the app
+/// ([isChecked]) and the "KI-Schätzung" pill for the AI's estimates
+/// ([isEstimate]).
 class FoodResultRow extends StatelessWidget {
   const FoodResultRow({
     super.key,
@@ -26,6 +31,7 @@ class FoodResultRow extends StatelessWidget {
     required this.isLiquid,
     required this.onTap,
     this.subtitle,
+    this.isChecked = false,
     this.isEstimate = false,
   });
 
@@ -51,6 +57,7 @@ class FoodResultRow extends StatelessWidget {
             ),
       kcal: food.nutrients.kcal,
       isLiquid: food.isLiquid,
+      isChecked: food.source.isBundled,
       onTap: onTap,
     );
   }
@@ -66,6 +73,7 @@ class FoodResultRow extends StatelessWidget {
          name: food.nameFor(languageCode),
          kcal: food.nutrients.kcal,
          isLiquid: food.isLiquid,
+         isChecked: true,
          onTap: onTap,
        );
 
@@ -77,6 +85,7 @@ class FoodResultRow extends StatelessWidget {
         subtitle: food.brand,
         kcal: food.kcal,
         isLiquid: food.isLiquid,
+        isChecked: food.source.isBundled,
         isEstimate: food.source == FoodSource.aiEstimate,
         onTap: onTap,
       );
@@ -95,6 +104,35 @@ class FoodResultRow extends StatelessWidget {
          onTap: onTap,
        );
 
+  /// A food the AI estimated for the search term ("Mit KI schätzen"), with
+  /// its typical portion ("1 Stück (90 g)").
+  factory FoodResultRow.estimate(
+    EstimatedFood food, {
+    Key? key,
+    required AppLocalizations l10n,
+    required VoidCallback onTap,
+  }) {
+    final language = l10n.localeName;
+    final portion = food.portionName;
+    final grams = food.portionGrams;
+    final amount = grams == null
+        ? null
+        : formatAmount(grams, isLiquid: food.isLiquid, locale: language);
+    return FoodResultRow(
+      key: key,
+      name: food.name,
+      subtitle: amount == null
+          ? portion
+          : portion == null
+          ? amount
+          : l10n.foodPortionLabel(portion, amount),
+      kcal: food.per100.kcal,
+      isLiquid: food.isLiquid,
+      isEstimate: true,
+      onTap: onTap,
+    );
+  }
+
   /// Empty for products without a name ("Unbekanntes Produkt" is shown).
   final String name;
 
@@ -106,7 +144,12 @@ class FoodResultRow extends StatelessWidget {
   final bool isLiquid;
   final VoidCallback onTap;
 
-  /// The values are the AI's estimate from a photo: says "KI-Schätzung".
+  /// The values come from a list bundled with the app (BLS, Open Food Facts
+  /// averages): a small check after the name ("geprüfte Werte").
+  final bool isChecked;
+
+  /// The values are the AI's estimate (KI-Foto or "Mit KI schätzen"): the
+  /// "KI-Schätzung" pill.
   final bool isEstimate;
 
   @override
@@ -114,7 +157,6 @@ class FoodResultRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final kcal = this.kcal;
     final details = [
-      if (isEstimate) l10n.aiEstimateLabel,
       ?subtitle,
       // Without kcal the product cannot be logged before it is completed –
       // say so instead of showing a number.
@@ -123,12 +165,29 @@ class FoodResultRow extends StatelessWidget {
     return CardRow(
       title: name.isEmpty ? l10n.productUnknownName : name,
       subtitle: details.isEmpty ? null : details,
+      titleBadge: isChecked ? const _CheckedMark() : null,
+      subtitleBadge: isEstimate ? const AiEstimatePill() : null,
       trailing: kcal == null
           ? null
           : _KcalPer100(kcal: kcal, isLiquid: isLiquid),
       onTap: onTap,
     );
   }
+}
+
+/// The small check after the name of a food with checked values (BLS, Open
+/// Food Facts averages), in the brand green; screen readers say "geprüfte
+/// Werte".
+class _CheckedMark extends StatelessWidget {
+  const _CheckedMark();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.verified_rounded,
+    size: 16,
+    color: context.appColors.brand,
+    semanticLabel: AppLocalizations.of(context).searchCheckedValues,
+  );
 }
 
 /// "64 kcal" with "pro 100 g" below, right-aligned.

@@ -389,7 +389,7 @@
   "photoDemoReviewNote": "Test-KI: Sie schaut dein Foto nicht an und zeigt immer dasselbe Beispiel.",
   "aiEstimateLabel": "KI-Schätzung",
   "photoUseAiEstimate": "KI-Schätzung verwenden",
-  "productAiEstimateNote": "Diese Nährwerte hat die KI (Claude von Anthropic) nach einem Foto geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.",
+  "productAiEstimateNote": "Diese Nährwerte hat die KI (Claude von Anthropic) geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.",
   "ratingAiEstimate": "Für KI-Schätzungen gibt es keine Ampel-Bewertung – die Werte sind nur geschätzt.",
   "profileReminders": "Erinnerungen",
   "profileRemindersOn": "An",
@@ -439,5 +439,18 @@
   "liveActivityOver": "{kcal} kcal über dem Ziel",
   "liveActivityEaten": "{kcal} kcal gegessen",
   "liveActivityOfGoal": "{eaten} von {goal} kcal",
-  "liveActivityStale": "Öffne die App für heute"
+  "liveActivityStale": "Öffne die App für heute",
+  "searchCheckedValues": "geprüfte Werte",
+  "estimatePromptTitle": "Nicht das Richtige dabei?",
+  "estimateButton": "Mit KI schätzen",
+  "estimatePrivacyNote": "Dein Suchbegriff geht dafür an unseren Server und an Anthropic (Claude).",
+  "estimateSectionTitle": "KI-Schätzung",
+  "estimateLoading": "Die KI schätzt typische Varianten …",
+  "estimateResultNote": "Geschätzt von Claude (Anthropic) – die Werte können deutlich abweichen. Tippe auf eine Variante, um sie zu öffnen.",
+  "estimateFailureOffline": "Du bist offline. Für die KI-Schätzung brauchst du Internet.",
+  "estimateFailureDailyLimit": "{count, plural, =1{Für heute sind die KI-Schätzungen aufgebraucht (1 pro Tag). Morgen geht's weiter.} other{Für heute sind die KI-Schätzungen aufgebraucht ({count} pro Tag). Morgen geht's weiter.}}",
+  "estimateFailureNetworkLimit": "Über dieses Netzwerk kamen heute schon sehr viele KI-Schätzungen. Versuch es morgen wieder oder über ein anderes Netz, z. B. mobile Daten.",
+  "estimateFailureBudget": "Die KI-Schätzung ist diesen Monat nicht mehr verfügbar.",
+  "estimateFailureNotFood": "Dazu kann die KI nichts schätzen – ist das ein Lebensmittel oder Getränk?",
+  "estimateFailureServer": "Bei der KI-Schätzung ist etwas schiefgelaufen. Versuch es gleich noch mal."
 }

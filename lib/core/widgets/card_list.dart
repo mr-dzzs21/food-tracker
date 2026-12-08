@@ -32,6 +32,8 @@ class CardGroup extends StatelessWidget {
 /// One row inside a [CardGroup] (or alone in an `AppCard`): an optional
 /// [leading] icon square, a [title] (15/800), a [subtitle] (13/700 muted) and
 /// a [trailing] widget. With [onTap] and no [trailing] it shows a chevron.
+/// Small marks can follow the title ([titleBadge]) or come before the
+/// subtitle ([subtitleBadge]).
 ///
 /// The whole row is one button for screen readers.
 class CardRow extends StatelessWidget {
@@ -44,6 +46,8 @@ class CardRow extends StatelessWidget {
     this.onTap,
     this.titleColor,
     this.showChevron = true,
+    this.titleBadge,
+    this.subtitleBadge,
   });
 
   final String title;
@@ -59,12 +63,30 @@ class CardRow extends StatelessWidget {
   /// instead of a page).
   final bool showChevron;
 
+  /// A small mark right after the title, on its first line (e.g. the check
+  /// of checked values in the food search). Give it a semantic label.
+  final Widget? titleBadge;
+
+  /// A small mark before the subtitle, in the same line when both fit (e.g.
+  /// the "KI-Schätzung" pill).
+  final Widget? subtitleBadge;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final subtitle = this.subtitle;
     final leading = this.leading;
+    final titleBadge = this.titleBadge;
+    final subtitleBadge = this.subtitleBadge;
+    final subtitleStyle = theme.textTheme.bodySmall;
+    final titleText = Text(
+      title,
+      style: theme.textTheme.bodyLarge!.copyWith(
+        fontWeight: FontWeight.w800,
+        color: titleColor,
+      ),
+    );
     final onTap = this.onTap;
     final trailing =
         this.trailing ??
@@ -88,16 +110,35 @@ class CardRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyLarge!.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: titleColor,
+                  if (titleBadge == null)
+                    titleText
+                  else
+                    // On the baseline of the title's first line, also when
+                    // a long name wraps.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(child: titleText),
+                        const SizedBox(width: Spacing.xs),
+                        titleBadge,
+                      ],
                     ),
-                  ),
-                  if (subtitle != null) ...[
+                  if (subtitleBadge != null) ...[
+                    const SizedBox(height: Spacing.xs),
+                    Wrap(
+                      spacing: Spacing.s,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        subtitleBadge,
+                        if (subtitle != null)
+                          Text(subtitle, style: subtitleStyle),
+                      ],
+                    ),
+                  ] else if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle, style: theme.textTheme.bodySmall),
+                    Text(subtitle, style: subtitleStyle),
                   ],
                 ],
               ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/app_info.dart';
 import 'package:food_tracker/data/settings_repository.dart';
+import 'package:food_tracker/features/photo/meal_ai_server.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/photo/server_meal_recognizer.dart';
@@ -87,17 +88,19 @@ void main() {
     String? appKey,
     Duration timeout = ServerMealRecognizer.totalTimeout,
   }) => ServerMealRecognizer(
-    client: MockClient((request) async {
-      requests.add(request);
-      return answer(request);
-    }),
-    config: MealAiServerConfig.from(
-      url: 'https://meal-ai.example.workers.dev',
-      appKey: appKey ?? '',
-    )!,
-    installId: MealAiInstallId(preferences, random: Random(7)),
-    appVersion: '0.2.0',
-    platform: 'ios',
+    MealAiServer(
+      client: MockClient((request) async {
+        requests.add(request);
+        return answer(request);
+      }),
+      config: MealAiServerConfig.from(
+        url: 'https://meal-ai.example.workers.dev',
+        appKey: appKey ?? '',
+      )!,
+      installId: MealAiInstallId(preferences, random: Random(7)),
+      appVersion: '0.2.0',
+      platform: 'ios',
+    ),
     timeout: timeout,
   );
 
@@ -124,6 +127,13 @@ void main() {
       expect(
         MealAiServerConfig.from(url: 'https://a.example', appKey: ' ')!.appKey,
         isNull,
+      );
+      // "Mit KI schätzen" in the search uses the same server.
+      expect(
+        MealAiServerConfig.from(url: 'https://meal-ai.example:8443/x')!
+            .foodEstimateEndpoint
+            .toString(),
+        'https://meal-ai.example:8443/v1/food-estimate',
       );
     });
 

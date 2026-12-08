@@ -8,12 +8,14 @@ import '../../../core/widgets/card_list.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../estimate/food_estimator.dart';
 import '../basic_foods.dart';
 import '../basic_foods_repository.dart';
 import '../off_product_mapper.dart';
 import '../product_repository.dart';
 import '../simple_foods.dart';
 import '../simple_foods_repository.dart';
+import 'ai_estimate_results.dart';
 import 'food_result_row.dart';
 import 'online_search_results.dart';
 
@@ -28,6 +30,12 @@ import 'online_search_results.dart';
 ///    [maxLocal].
 /// 3. "Markenprodukte (Deutschland)": Open Food Facts results for
 ///    [onlineQuery], directly below.
+/// 4. "Nicht das Richtige dabei?" – "Mit KI schätzen" (AiEstimateResults):
+///    only in builds with the AI server, once the online search started.
+///    The AI's variants then show as "KI-Schätzung".
+///
+/// Foods with checked values from the bundled lists get a small check, AI
+/// estimates the "KI-Schätzung" pill (FoodResultRow).
 ///
 /// Parts 1 and 2 search on the device and follow [query] at once; the page
 /// decides when to search online ([onlineQuery], [onlinePending]). Each part
@@ -110,6 +118,12 @@ class _FoodSearchResultsState extends ConsumerState<FoodSearchResults> {
         .toList();
     final onlineQuery = widget.onlineQuery;
     final showBasicFoods = simpleFoods.isEmpty || _showBasicFoods;
+    // "Mit KI schätzen": never without a server (no test mode), and only for
+    // a term the online search already looked for.
+    final estimateQuery =
+        (onlineQuery == null || ref.watch(foodEstimatorProvider) == null)
+        ? null
+        : estimateQueryText(onlineQuery);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,6 +192,13 @@ class _FoodSearchResultsState extends ConsumerState<FoodSearchResults> {
             child: Center(child: CircularProgressIndicator()),
           ),
         ],
+        if (estimateQuery != null)
+          AiEstimateResults(
+            // A new term starts with the button again.
+            key: ValueKey(estimateQuery),
+            query: estimateQuery,
+            onOpenFood: widget.onOpenFood,
+          ),
       ],
     );
   }
