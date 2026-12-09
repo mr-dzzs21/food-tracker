@@ -78,6 +78,16 @@ class DiaryRepository {
     )..where((e) => e.day.isBetweenValues(first, last))).watch();
   }
 
+  /// Every day with at least one entry (`yyyy-MM-dd`), for the logging
+  /// streak on "Statistik".
+  Stream<Set<String>> watchLoggedDays() {
+    final query = _db.selectOnly(_db.diaryEntries, distinct: true)
+      ..addColumns([_db.diaryEntries.day]);
+    return query.watch().map(
+      (rows) => {for (final row in rows) row.read(_db.diaryEntries.day)!},
+    );
+  }
+
   /// All meals (also hidden ones), sorted by their position.
   Stream<List<MealSlot>> watchMealSlots() =>
       (_db.select(_db.mealSlots)..orderBy([

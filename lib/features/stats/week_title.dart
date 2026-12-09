@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/clock.dart';
 import '../../l10n/app_localizations.dart';
+import 'stats_period.dart';
 import 'week_stats.dart';
 
 /// The title of the week that starts on [monday]:
@@ -60,3 +61,71 @@ String _dayRange(String monday, AppLocalizations l10n) {
 /// as in a calendar header), which looks wrong after "10.–16.".
 String _shortMonth(DateTime date, String locale) =>
     DateFormat.MMM(locale).dateSymbols.SHORTMONTHS[date.month - 1];
+
+/// The title of [period] ([today] decides "this …"):
+///
+/// - week: as [weekTitle]
+/// - month: "Dieser Monat", otherwise "Oktober" (with the year when it is
+///   not this year: "Dezember 2025")
+/// - three months: "Letzte 3 Monate", otherwise the dates
+///   ("17. Aug. – 15. Nov.")
+String periodTitle(
+  StatsPeriod period, {
+  required String today,
+  required AppLocalizations l10n,
+}) {
+  final current = period.contains(today);
+  return switch (period.range) {
+    StatsRange.week => weekTitle(
+      period.first,
+      current: mondayOf(today),
+      l10n: l10n,
+    ),
+    StatsRange.month when current => l10n.statsThisMonth,
+    StatsRange.month => _monthName(period, today, l10n),
+    StatsRange.quarter when current => l10n.statsLastQuarter,
+    StatsRange.quarter => _dates(period, today, l10n),
+  };
+}
+
+/// The small line above the title of the current period: the week number
+/// and dates, the month with its year, or the dates of the three months.
+/// `null` for past periods (their title already says it).
+String? periodOverline(
+  StatsPeriod period, {
+  required String today,
+  required AppLocalizations l10n,
+}) {
+  if (!period.contains(today)) return null;
+  return switch (period.range) {
+    StatsRange.week => weekNumberTitle(
+      period.first,
+      current: mondayOf(today),
+      l10n: l10n,
+    ),
+    StatsRange.month => DateFormat.yMMMM(
+      l10n.localeName,
+    ).format(parseDayKey(period.first)),
+    StatsRange.quarter => _dates(period, today, l10n),
+  };
+}
+
+String _monthName(StatsPeriod period, String today, AppLocalizations l10n) {
+  final first = parseDayKey(period.first);
+  final sameYear = first.year == parseDayKey(today).year;
+  return (sameYear
+          ? DateFormat.MMMM(l10n.localeName)
+          : DateFormat.yMMMM(l10n.localeName))
+      .format(first);
+}
+
+/// "17. Aug. – 15. Nov." (with years when the period is not this year).
+String _dates(StatsPeriod period, String today, AppLocalizations l10n) {
+  final first = parseDayKey(period.first);
+  final last = parseDayKey(period.last);
+  final year = parseDayKey(today).year;
+  final format = first.year == year && last.year == year
+      ? DateFormat.MMMd(l10n.localeName)
+      : DateFormat.yMMMd(l10n.localeName);
+  return l10n.statsRangeTwoMonths(format.format(first), format.format(last));
+}

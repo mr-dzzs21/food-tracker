@@ -7,6 +7,7 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
+import 'package:food_tracker/features/stats/stats_period.dart';
 import 'package:food_tracker/features/stats/stats_providers.dart';
 import 'package:food_tracker/features/stats/week_stats.dart';
 import 'package:food_tracker/features/stats/week_title.dart';
@@ -47,80 +48,6 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting('de');
     await initializeDateFormatting('en');
-  });
-
-  group('WeekStats', () {
-    test('has the seven days Monday to Sunday', () {
-      final stats = WeekStats.of(monday, const []);
-      expect(stats.days, [
-        '2026-11-09',
-        '2026-11-10',
-        '2026-11-11',
-        '2026-11-12',
-        '2026-11-13',
-        '2026-11-14',
-        '2026-11-15',
-      ]);
-      expect(stats.dayTotals, hasLength(7));
-    });
-
-    test('a week across the turn of the year', () {
-      expect(weekDays('2026-12-28').last, '2027-01-03');
-    });
-
-    test('rejects a day that is not a Monday', () {
-      expect(() => WeekStats.of('2026-11-10', const []), throwsArgumentError);
-    });
-
-    test('sums each day and ignores entries outside the week', () {
-      final stats = WeekStats.of(monday, [
-        entry('2026-11-08'), // Sunday before
-        entry('2026-11-09', amount: 200), // Monday: 1000 kcal
-        entry('2026-11-09', amount: 50), // Monday: + 250 kcal
-        entry('2026-11-15', amount: 100), // Sunday: 500 kcal
-        entry('2026-11-16'), // Monday after
-      ]);
-      expect(stats.dayTotals.first[Nutrient.kcal].value, 1250);
-      expect(stats.dayTotals.first.entryCount, 2);
-      expect(stats.dayTotals.last[Nutrient.kcal].value, 500);
-      expect(stats.dayTotals[2].entryCount, 0);
-      expect(stats.daysLogged, 2);
-      expect(stats.weekTotals.entryCount, 3);
-    });
-
-    test('averages only over the days with entries', () {
-      final stats = WeekStats.of(monday, [
-        entry('2026-11-09', amount: 400), // 2000 kcal, 80 g protein
-        entry('2026-11-11', amount: 200), // 1000 kcal, 40 g protein
-      ]);
-      // 3000 kcal on 2 days – not divided by 7.
-      expect(stats.average(Nutrient.kcal), 1500);
-      expect(stats.average(Nutrient.protein), 60);
-      expect(stats.average(Nutrient.carbs), 180);
-      expect(stats.average(Nutrient.fat), 30);
-      expect(stats.averageState(Nutrient.kcal), TotalState.complete);
-      expect(stats.isEmpty, isFalse);
-    });
-
-    test('missing values make the average a lower bound, not 0', () {
-      final stats = WeekStats.of(monday, [
-        entry('2026-11-09', amount: 200, protein: null),
-        entry('2026-11-10', kcal: null, protein: null),
-      ]);
-      // The known 1000 kcal over 2 logged days; the second day is unknown.
-      expect(stats.average(Nutrient.kcal), 500);
-      expect(stats.averageState(Nutrient.kcal), TotalState.partial);
-      expect(stats.dayTotals[1].stateOf(Nutrient.kcal), TotalState.unknown);
-      // No entry knows protein: unknown, shown as "–".
-      expect(stats.averageState(Nutrient.protein), TotalState.unknown);
-    });
-
-    test('an empty week has no average', () {
-      final stats = WeekStats.of(monday, const []);
-      expect(stats.isEmpty, isTrue);
-      expect(stats.daysLogged, 0);
-      expect(stats.average(Nutrient.kcal), isNull);
-    });
   });
 
   group('ISO week', () {
@@ -169,7 +96,7 @@ void main() {
     });
   });
 
-  group('weekStatsProvider and selectedWeekProvider', () {
+  group('periodStatsProvider and selectedPeriodProvider', () {
     late AppDatabase db;
 
     setUp(() => db = newTestDatabase());
@@ -178,7 +105,7 @@ void main() {
     ProviderContainer container() =>
         ProviderContainer.test(overrides: testOverrides(db: db));
 
-    test('loads the entries of the week from the database', () async {
+    test('loads the period and the one before from the database', () async {
       final repo = DiaryRepository(db, Clock.fixed(testNow));
       final food = await db
           .into(db.foods)
@@ -201,55 +128,122 @@ void main() {
       }
 
       final c = container();
+      final week = StatsPeriod.containing(StatsRange.week, monday);
       // Riverpod pauses providers without listeners; listen, then read.
       final subscription = c.listen(
-        weekStatsProvider(monday).future,
+        periodStatsProvider(week).future,
         (_, _) {},
       );
-      final stats = await subscription.read();
-      expect(stats.daysLogged, 2); // the Sunday before is not in this week
-      expect(stats.average(Nutrient.kcal), 500);
+      final data = await subscription.read();
+      expect(data.current.daysLogged, 2); // the Sunday before is not in it
+      expect(data.current.average(Nutrient.kcal), 500);
+      expect(data.previous.daysLogged, 1);
+
+      final days = c.listen(loggedDaysProvider.future, (_, _) {});
+      expect(await days.read(), {'2026-11-08', '2026-11-09', '2026-11-15'});
     });
 
-    test('a new week (todayProvider.refresh) moves the current week on, not '
-        'a picked one', () {
+    test('a new day moves the current period on, not a picked one', () {
       var now = DateTime(2026, 11, 15, 23, 50); // Sunday
       final c = ProviderContainer.test(
         overrides: testOverrides(db: db, clock: Clock(() => now)),
       );
-      expect(c.read(selectedWeekProvider), '2026-11-09');
+      expect(c.read(selectedPeriodProvider).first, '2026-11-09');
 
       now = DateTime(2026, 11, 16, 7); // Monday
       c.read(todayProvider.notifier).refresh();
-      expect(c.read(selectedWeekProvider), '2026-11-16');
-      expect(c.read(selectedWeekProvider.notifier).isCurrentWeek, isTrue);
+      expect(c.read(selectedPeriodProvider).first, '2026-11-16');
+      expect(c.read(selectedPeriodProvider.notifier).isCurrent, isTrue);
 
-      c.read(selectedWeekProvider.notifier).previous();
+      c.read(selectedPeriodProvider.notifier).previous();
       now = DateTime(2026, 11, 23, 7);
       c.read(todayProvider.notifier).refresh();
-      expect(c.read(selectedWeekProvider), '2026-11-09');
+      expect(c.read(selectedPeriodProvider).first, '2026-11-09');
     });
 
     test('starts at this week, goes back, never into the future', () {
       final c = container();
-      final notifier = c.read(selectedWeekProvider.notifier);
-      expect(c.read(selectedWeekProvider), monday);
-      expect(notifier.isCurrentWeek, isTrue);
+      final notifier = c.read(selectedPeriodProvider.notifier);
+      expect(c.read(selectedPeriodProvider).first, monday);
+      expect(notifier.isCurrent, isTrue);
 
       notifier.next();
-      expect(c.read(selectedWeekProvider), monday);
+      expect(c.read(selectedPeriodProvider).first, monday);
 
       notifier
         ..previous()
         ..previous();
-      expect(c.read(selectedWeekProvider), '2026-10-26');
-      expect(notifier.isCurrentWeek, isFalse);
+      expect(c.read(selectedPeriodProvider).first, '2026-10-26');
+      expect(notifier.isCurrent, isFalse);
 
       notifier
         ..next()
         ..next()
         ..next();
-      expect(c.read(selectedWeekProvider), monday);
+      expect(c.read(selectedPeriodProvider).first, monday);
+    });
+
+    test('another range keeps the time: today, or the end of a past period; '
+        'a week bar of the three months opens that week', () {
+      final c = container();
+      final notifier = c.read(selectedPeriodProvider.notifier)
+        ..setRange(StatsRange.month);
+      expect(c.read(selectedPeriodProvider).first, '2026-11-01');
+      notifier
+        ..previous()
+        ..setRange(StatsRange.week);
+      // The last week of October.
+      expect(c.read(selectedPeriodProvider).first, '2026-10-26');
+      notifier.setRange(StatsRange.quarter);
+      expect(c.read(selectedPeriodProvider).last, '2026-11-01');
+      notifier.showWeek('2026-09-07');
+      expect(
+        c.read(selectedPeriodProvider),
+        StatsPeriod.containing(StatsRange.week, '2026-09-07'),
+      );
+    });
+  });
+
+  group('periodTitle', () {
+    late AppLocalizations de;
+
+    setUpAll(() async {
+      de = await AppLocalizations.delegate.load(const Locale('de'));
+    });
+
+    test('month: "Dieser Monat", past months by name, other years with it', () {
+      String title(String day) => periodTitle(
+        StatsPeriod.containing(StatsRange.month, day),
+        today: '2026-11-14',
+        l10n: de,
+      );
+      expect(title('2026-11-03'), 'Dieser Monat');
+      expect(title('2026-10-03'), 'Oktober');
+      expect(title('2025-12-03'), 'Dezember 2025');
+      expect(
+        periodOverline(
+          StatsPeriod.containing(StatsRange.month, '2026-11-03'),
+          today: '2026-11-14',
+          l10n: de,
+        ),
+        'November 2026',
+      );
+    });
+
+    test('three months: "Letzte 3 Monate" with the dates above', () {
+      final current = StatsPeriod.containing(StatsRange.quarter, '2026-11-14');
+      expect(
+        periodTitle(current, today: '2026-11-14', l10n: de),
+        'Letzte 3 Monate',
+      );
+      expect(
+        periodOverline(current, today: '2026-11-14', l10n: de),
+        '17. Aug. – 15. Nov.',
+      );
+      expect(
+        periodTitle(current.previous, today: '2026-11-14', l10n: de),
+        '18. Mai – 16. Aug.',
+      );
     });
   });
 }

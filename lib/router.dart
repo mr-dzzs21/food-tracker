@@ -38,6 +38,10 @@ abstract final class Routes {
   static const today = '/today';
   static const recipes = '/recipes';
   static const stats = '/stats';
+  static const statsGoal = '/stats/goal';
+
+  /// Every nutrient of a [day], opened from a bar on "Statistik".
+  static String statsDay(String day) => '/stats/day/$day';
   static const profile = '/profile';
   static const goal = '/profile/goal';
 
@@ -255,7 +259,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             observers: [CloseKeyboardOnPush()],
             routes: [
-              GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
+              GoRoute(
+                path: Routes.stats,
+                builder: (_, _) => const StatsPage(),
+                routes: [
+                  GoRoute(path: 'goal', builder: (_, _) => const GoalPage()),
+                  GoRoute(
+                    path: 'day/:day',
+                    builder: (_, state) =>
+                        DayNutrientsPage(day: state.pathParameters['day']!),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(

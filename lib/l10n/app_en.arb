@@ -1138,36 +1138,10 @@
       }
     }
   },
-  "statsPreviousWeek": "Previous week",
-  "@statsPreviousWeek": {
-    "description": "Tooltip of the left arrow on the statistics page"
-  },
-  "statsNextWeek": "Next week",
-  "@statsNextWeek": {
-    "description": "Tooltip of the right arrow on the statistics page"
-  },
   "statsChartTitle": "Calories per day",
   "statsGoalLine": "Line: your daily goal ({goal} kcal)",
   "@statsGoalLine": {
     "description": "Legend under the week chart",
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "statsChartSemantics": "Calories per day: {days}.",
-  "@statsChartSemantics": {
-    "description": "Screen reader text of the week chart; days = comma-separated list of statsDay* texts",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "statsChartSemanticsGoal": "Daily goal: {goal} kcal.",
-  "@statsChartSemanticsGoal": {
-    "description": "Added to the screen reader text of the week chart when a goal is set",
     "placeholders": {
       "goal": {
         "type": "String"
@@ -1217,15 +1191,6 @@
     }
   },
   "statsDaysLoggedTitle": "Days with entries",
-  "statsDaysLoggedValue": "{count} of 7",
-  "@statsDaysLoggedValue": {
-    "description": "Number of days in the week with at least one entry",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "statsAverageMacrosTitle": "Ø per day",
   "@statsAverageMacrosTitle": {
     "description": "Title of the card with average protein, carbs and fat"
@@ -1242,8 +1207,328 @@
     }
   },
   "statsAverageNote": "Averages only count the days with entries.",
-  "statsEmptyTitle": "No entries this week",
-  "statsEmptyText": "As soon as you log something, you'll see your week here.",
+  "statsRangeWeek": "Week",
+  "@statsRangeWeek": {
+    "description": "Range choice on Statistik."
+  },
+  "statsRangeMonth": "Month",
+  "@statsRangeMonth": {
+    "description": "Range choice on Statistik."
+  },
+  "statsRangeQuarter": "3 months",
+  "@statsRangeQuarter": {
+    "description": "Range choice on Statistik: 13 weeks."
+  },
+  "statsThisMonth": "This month",
+  "@statsThisMonth": {
+    "description": "Title of the current month."
+  },
+  "statsLastQuarter": "Last 3 months",
+  "@statsLastQuarter": {
+    "description": "Title of the 13 weeks up to now."
+  },
+  "statsPreviousPeriod": "Earlier",
+  "@statsPreviousPeriod": {
+    "description": "Tooltip of ‹ on Statistik."
+  },
+  "statsNextPeriod": "Later",
+  "@statsNextPeriod": {
+    "description": "Tooltip of › on Statistik."
+  },
+  "statsOnTrackTitle": "Are you on track?",
+  "@statsOnTrackTitle": {
+    "description": "Title of the first card on Statistik."
+  },
+  "statsAveragePerDay": "Ø {kcal} kcal a day",
+  "@statsAveragePerDay": {
+    "description": "Average kcal per day with entries.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBelowGoal": "{kcal} kcal below your goal",
+  "@statsBelowGoal": {
+    "description": "Average below the goal.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAboveGoal": "{kcal} kcal above your goal",
+  "@statsAboveGoal": {
+    "description": "Average above the goal.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAtGoal": "Right at your goal",
+  "@statsAtGoal": {
+    "description": "Average within ±2 % of the goal."
+  },
+  "statsNoGoal": "Reference {kcal} kcal. With a goal of your own you see here whether you are on track.",
+  "@statsNoGoal": {
+    "description": "On-track card without a goal.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSetGoal": "Set a goal",
+  "@statsSetGoal": {
+    "description": "Button on the on-track card without a goal."
+  },
+  "statsWeightLess": "≈ {kg} kg less (estimate)",
+  "@statsWeightLess": {
+    "description": "Estimated weight change from the kcal balance.",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWeightMore": "≈ {kg} kg more (estimate)",
+  "@statsWeightMore": {
+    "description": "Estimated weight change from the kcal balance.",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWeightSame": "Weight about the same (estimate)",
+  "@statsWeightSame": {
+    "description": "Estimated weight change near zero."
+  },
+  "statsEstimateNote": "Estimate: 7,700 kcal ≈ 1 kg body weight, days with entries only.",
+  "@statsEstimateNote": {
+    "description": "Footnote of the weight estimate."
+  },
+  "statsHealthTitle": "How healthy do you eat?",
+  "@statsHealthTitle": {
+    "description": "Title of the nutrition check card."
+  },
+  "statsHealthAllGood": "Everything in the green – keep it up!",
+  "@statsHealthAllGood": {
+    "description": "Nutrition check: all known topics fine."
+  },
+  "statsHealthSummary": "{good} of {total} points in the green",
+  "@statsHealthSummary": {
+    "description": "Nutrition check summary.",
+    "placeholders": {
+      "good": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHealthTopicSugars": "Sugars",
+  "@statsHealthTopicSugars": {
+    "description": "Check topic."
+  },
+  "statsHealthTopicSalt": "Salt",
+  "@statsHealthTopicSalt": {
+    "description": "Check topic."
+  },
+  "statsHealthTopicSaturatedFat": "Saturated fat",
+  "@statsHealthTopicSaturatedFat": {
+    "description": "Check topic."
+  },
+  "statsHealthTopicFibre": "Fibre",
+  "@statsHealthTopicFibre": {
+    "description": "Check topic."
+  },
+  "statsHealthTopicProtein": "Protein",
+  "@statsHealthTopicProtein": {
+    "description": "Check topic."
+  },
+  "statsHealthTopicMeals": "Regular meals",
+  "@statsHealthTopicMeals": {
+    "description": "Check topic: meals with entries per day."
+  },
+  "statsHealthGood": "good",
+  "@statsHealthGood": {
+    "description": "Check level."
+  },
+  "statsHealthABitHigh": "a bit high",
+  "@statsHealthABitHigh": {
+    "description": "Check level."
+  },
+  "statsHealthHigh": "high",
+  "@statsHealthHigh": {
+    "description": "Check level."
+  },
+  "statsHealthABitLow": "a bit low",
+  "@statsHealthABitLow": {
+    "description": "Check level."
+  },
+  "statsHealthLow": "low",
+  "@statsHealthLow": {
+    "description": "Check level."
+  },
+  "statsHealthUnknown": "unknown",
+  "@statsHealthUnknown": {
+    "description": "Check level: no values."
+  },
+  "statsAverageValue": "Ø {value}",
+  "@statsAverageValue": {
+    "description": "Average per day, e.g. \"Ø 48 g\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMealsPerDay": "Ø {value} a day",
+  "@statsMealsPerDay": {
+    "description": "Meals with entries per day.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMealsTarget": "Reference {count} meals",
+  "@statsMealsTarget": {
+    "description": "Compared value for regular meals.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTipSugars": "Tip: sweet drinks and sweets are often the biggest sources of sugar.",
+  "@statsTipSugars": {
+    "description": "Tip of the check."
+  },
+  "statsTipSalt": "Tip: bread, cold cuts, cheese and ready meals bring the most salt.",
+  "@statsTipSalt": {
+    "description": "Tip of the check."
+  },
+  "statsTipSaturatedFat": "Tip: swap butter, cold cuts, cheese and pastries for plant oil, nuts or fish more often.",
+  "@statsTipSaturatedFat": {
+    "description": "Tip of the check."
+  },
+  "statsTipFibre": "Tip: whole grains, pulses, vegetables and fruit bring fibre.",
+  "@statsTipFibre": {
+    "description": "Tip of the check."
+  },
+  "statsTipProtein": "Tip: quark, skyr, eggs, pulses, fish or lean meat bring protein.",
+  "@statsTipProtein": {
+    "description": "Tip of the check."
+  },
+  "statsTipMeals": "Tip: regular meals help against cravings.",
+  "@statsTipMeals": {
+    "description": "Tip of the check."
+  },
+  "statsTipTopSource": "Most {nutrient}: {food}",
+  "@statsTipTopSource": {
+    "description": "The food that gave the most, e.g. \"Am meisten Zucker: Cola\".",
+    "placeholders": {
+      "nutrient": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHealthNote": "A rough orientation for adults based on EU reference intakes and German Nutrition Society advice, not a medical assessment.",
+  "@statsHealthNote": {
+    "description": "Footnote of the nutrition check."
+  },
+  "statsChartTitleWeeks": "Ø calories a day, per week",
+  "@statsChartTitleWeeks": {
+    "description": "Chart title of the 3 months."
+  },
+  "statsTapDayHint": "Tap a day for all its nutrients.",
+  "@statsTapDayHint": {
+    "description": "Hint below the day bars."
+  },
+  "statsTapWeekHint": "Tap a week to open it.",
+  "@statsTapWeekHint": {
+    "description": "Hint below the week bars."
+  },
+  "statsWeekBar": "Week {week}: Ø {kcal} kcal",
+  "@statsWeekBar": {
+    "description": "Screen reader label of a week bar.",
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWeekBarEmpty": "Week {week}: no entries",
+  "@statsWeekBarEmpty": {
+    "description": "Screen reader label of a week bar.",
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMealsTitle": "When you eat your calories",
+  "@statsMealsTitle": {
+    "description": "Title of the meal distribution card."
+  },
+  "statsPercent": "{value}%",
+  "@statsPercent": {
+    "description": "A percentage.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTopFoodsTitle": "Your top 5",
+  "@statsTopFoodsTitle": {
+    "description": "Title of the top foods card."
+  },
+  "statsTopFrequent": "Most often",
+  "@statsTopFrequent": {
+    "description": "Top foods by count."
+  },
+  "statsTopKcal": "Most calories",
+  "@statsTopKcal": {
+    "description": "Top foods by kcal."
+  },
+  "statsTimes": "{count}×",
+  "@statsTimes": {
+    "description": "How often a food was logged.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakTitle": "Streak",
+  "@statsStreakTitle": {
+    "description": "Tile: days in a row with entries."
+  },
+  "statsDaysLoggedOf": "{count} of {total}",
+  "@statsDaysLoggedOf": {
+    "description": "Days with entries of the days so far.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyTitle": "No entries in this period",
+  "statsEmptyText": "As soon as you log something, your statistics show up here.",
   "photoTitle": "AI photo",
   "@photoTitle": {
     "description": "Name of the feature that recognises food on a photo with an AI"
@@ -1926,5 +2211,56 @@
   "estimateFailureServer": "Something went wrong with the AI estimate. Try again in a moment.",
   "@estimateFailureServer": {
     "description": "AI estimate in the search: any other problem (server error, timeout, unreadable answer)"
+  },
+  "statsVsPrevious": "{difference, select, less{{kcal} kcal less a day than } more{{kcal} kcal more a day than } other{The same as }}{range, select, week{last week} month{last month} other{the 3 months before}}",
+  "@statsVsPrevious": {
+    "description": "Comparison of the average with the period before.",
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakValue": "{count, plural, =1{1 day} other{{count} days}}",
+  "@statsStreakValue": {
+    "description": "Days in a row with entries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDaysNearGoal": "{count} of {total} days within your goal (±10%)",
+  "@statsDaysNearGoal": {
+    "description": "Days near the kcal goal.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsProteinDays": "{count} of {total} days with at least {grams} g protein",
+  "@statsProteinDays": {
+    "description": "Days with enough protein.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
   }
 }

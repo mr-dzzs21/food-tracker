@@ -357,6 +357,20 @@ void main() {
 
     app.go(Routes.stats);
     await shot(tester, '07-stats');
+    await scrollDown(tester, 900);
+    await shot(tester, '07b-stats-health');
+    await scrollDown(tester, 1100);
+    await shot(tester, '07c-stats-meals');
+    await scrollDown(tester, 1100);
+    await shot(tester, '07d-stats-top');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monat'));
+    await shot(tester, '07e-stats-month');
+    await tester.tap(find.text('3 Monate'));
+    await shot(tester, '07f-stats-quarter');
+    await tester.tap(find.text('Woche'));
+    await tester.pumpAndSettle();
 
     app.go(Routes.profile);
     await shot(tester, '08-profile');

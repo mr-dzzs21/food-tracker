@@ -211,7 +211,7 @@ class ProfilePage extends ConsumerWidget {
       ..invalidate(reminderCardDismissedProvider)
       ..invalidate(liveActivitySettingProvider)
       ..invalidate(selectedDayProvider)
-      ..invalidate(selectedWeekProvider);
+      ..invalidate(selectedPeriodProvider);
     messenger.showSnackBar(SnackBar(content: Text(done)));
   }
 }

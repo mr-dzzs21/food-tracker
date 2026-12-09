@@ -2060,18 +2060,6 @@ abstract class AppLocalizations {
   /// **'{first} – {last}'**
   String statsRangeTwoMonths(String first, String last);
 
-  /// Tooltip of the left arrow on the statistics page
-  ///
-  /// In en, this message translates to:
-  /// **'Previous week'**
-  String get statsPreviousWeek;
-
-  /// Tooltip of the right arrow on the statistics page
-  ///
-  /// In en, this message translates to:
-  /// **'Next week'**
-  String get statsNextWeek;
-
   /// No description provided for @statsChartTitle.
   ///
   /// In en, this message translates to:
@@ -2083,18 +2071,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line: your daily goal ({goal} kcal)'**
   String statsGoalLine(String goal);
-
-  /// Screen reader text of the week chart; days = comma-separated list of statsDay* texts
-  ///
-  /// In en, this message translates to:
-  /// **'Calories per day: {days}.'**
-  String statsChartSemantics(String days);
-
-  /// Added to the screen reader text of the week chart when a goal is set
-  ///
-  /// In en, this message translates to:
-  /// **'Daily goal: {goal} kcal.'**
-  String statsChartSemanticsGoal(String goal);
 
   /// One day in the screen reader text of the week chart, e.g. 'Montag 1.850 kcal'
   ///
@@ -2132,12 +2108,6 @@ abstract class AppLocalizations {
   /// **'Days with entries'**
   String get statsDaysLoggedTitle;
 
-  /// Number of days in the week with at least one entry
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of 7'**
-  String statsDaysLoggedValue(String count);
-
   /// Title of the card with average protein, carbs and fat
   ///
   /// In en, this message translates to:
@@ -2156,16 +2126,358 @@ abstract class AppLocalizations {
   /// **'Averages only count the days with entries.'**
   String get statsAverageNote;
 
+  /// Range choice on Statistik.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get statsRangeWeek;
+
+  /// Range choice on Statistik.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get statsRangeMonth;
+
+  /// Range choice on Statistik: 13 weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get statsRangeQuarter;
+
+  /// Title of the current month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get statsThisMonth;
+
+  /// Title of the 13 weeks up to now.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get statsLastQuarter;
+
+  /// Tooltip of ‹ on Statistik.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get statsPreviousPeriod;
+
+  /// Tooltip of › on Statistik.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get statsNextPeriod;
+
+  /// Title of the first card on Statistik.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you on track?'**
+  String get statsOnTrackTitle;
+
+  /// Average kcal per day with entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Ø {kcal} kcal a day'**
+  String statsAveragePerDay(String kcal);
+
+  /// Average below the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal below your goal'**
+  String statsBelowGoal(String kcal);
+
+  /// Average above the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal above your goal'**
+  String statsAboveGoal(String kcal);
+
+  /// Average within ±2 % of the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Right at your goal'**
+  String get statsAtGoal;
+
+  /// On-track card without a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {kcal} kcal. With a goal of your own you see here whether you are on track.'**
+  String statsNoGoal(String kcal);
+
+  /// Button on the on-track card without a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal'**
+  String get statsSetGoal;
+
+  /// Estimated weight change from the kcal balance.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {kg} kg less (estimate)'**
+  String statsWeightLess(String kg);
+
+  /// Estimated weight change from the kcal balance.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {kg} kg more (estimate)'**
+  String statsWeightMore(String kg);
+
+  /// Estimated weight change near zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight about the same (estimate)'**
+  String get statsWeightSame;
+
+  /// Footnote of the weight estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate: 7,700 kcal ≈ 1 kg body weight, days with entries only.'**
+  String get statsEstimateNote;
+
+  /// Title of the nutrition check card.
+  ///
+  /// In en, this message translates to:
+  /// **'How healthy do you eat?'**
+  String get statsHealthTitle;
+
+  /// Nutrition check: all known topics fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in the green – keep it up!'**
+  String get statsHealthAllGood;
+
+  /// Nutrition check summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{good} of {total} points in the green'**
+  String statsHealthSummary(String good, String total);
+
+  /// Check topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugars'**
+  String get statsHealthTopicSugars;
+
+  /// Check topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Salt'**
+  String get statsHealthTopicSalt;
+
+  /// Check topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated fat'**
+  String get statsHealthTopicSaturatedFat;
+
+  /// Check topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibre'**
+  String get statsHealthTopicFibre;
+
+  /// Check topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get statsHealthTopicProtein;
+
+  /// Check topic: meals with entries per day.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular meals'**
+  String get statsHealthTopicMeals;
+
+  /// Check level.
+  ///
+  /// In en, this message translates to:
+  /// **'good'**
+  String get statsHealthGood;
+
+  /// Check level.
+  ///
+  /// In en, this message translates to:
+  /// **'a bit high'**
+  String get statsHealthABitHigh;
+
+  /// Check level.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get statsHealthHigh;
+
+  /// Check level.
+  ///
+  /// In en, this message translates to:
+  /// **'a bit low'**
+  String get statsHealthABitLow;
+
+  /// Check level.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get statsHealthLow;
+
+  /// Check level: no values.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get statsHealthUnknown;
+
+  /// Average per day, e.g. "Ø 48 g".
+  ///
+  /// In en, this message translates to:
+  /// **'Ø {value}'**
+  String statsAverageValue(String value);
+
+  /// Meals with entries per day.
+  ///
+  /// In en, this message translates to:
+  /// **'Ø {value} a day'**
+  String statsMealsPerDay(String value);
+
+  /// Compared value for regular meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {count} meals'**
+  String statsMealsTarget(String count);
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: sweet drinks and sweets are often the biggest sources of sugar.'**
+  String get statsTipSugars;
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: bread, cold cuts, cheese and ready meals bring the most salt.'**
+  String get statsTipSalt;
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: swap butter, cold cuts, cheese and pastries for plant oil, nuts or fish more often.'**
+  String get statsTipSaturatedFat;
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: whole grains, pulses, vegetables and fruit bring fibre.'**
+  String get statsTipFibre;
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: quark, skyr, eggs, pulses, fish or lean meat bring protein.'**
+  String get statsTipProtein;
+
+  /// Tip of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: regular meals help against cravings.'**
+  String get statsTipMeals;
+
+  /// The food that gave the most, e.g. "Am meisten Zucker: Cola".
+  ///
+  /// In en, this message translates to:
+  /// **'Most {nutrient}: {food}'**
+  String statsTipTopSource(String nutrient, String food);
+
+  /// Footnote of the nutrition check.
+  ///
+  /// In en, this message translates to:
+  /// **'A rough orientation for adults based on EU reference intakes and German Nutrition Society advice, not a medical assessment.'**
+  String get statsHealthNote;
+
+  /// Chart title of the 3 months.
+  ///
+  /// In en, this message translates to:
+  /// **'Ø calories a day, per week'**
+  String get statsChartTitleWeeks;
+
+  /// Hint below the day bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day for all its nutrients.'**
+  String get statsTapDayHint;
+
+  /// Hint below the week bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a week to open it.'**
+  String get statsTapWeekHint;
+
+  /// Screen reader label of a week bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}: Ø {kcal} kcal'**
+  String statsWeekBar(String week, String kcal);
+
+  /// Screen reader label of a week bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}: no entries'**
+  String statsWeekBarEmpty(String week);
+
+  /// Title of the meal distribution card.
+  ///
+  /// In en, this message translates to:
+  /// **'When you eat your calories'**
+  String get statsMealsTitle;
+
+  /// A percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String statsPercent(String value);
+
+  /// Title of the top foods card.
+  ///
+  /// In en, this message translates to:
+  /// **'Your top 5'**
+  String get statsTopFoodsTitle;
+
+  /// Top foods by count.
+  ///
+  /// In en, this message translates to:
+  /// **'Most often'**
+  String get statsTopFrequent;
+
+  /// Top foods by kcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Most calories'**
+  String get statsTopKcal;
+
+  /// How often a food was logged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String statsTimes(String count);
+
+  /// Tile: days in a row with entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get statsStreakTitle;
+
+  /// Days with entries of the days so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String statsDaysLoggedOf(String count, String total);
+
   /// No description provided for @statsEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No entries this week'**
+  /// **'No entries in this period'**
   String get statsEmptyTitle;
 
   /// No description provided for @statsEmptyText.
   ///
   /// In en, this message translates to:
-  /// **'As soon as you log something, you\'ll see your week here.'**
+  /// **'As soon as you log something, your statistics show up here.'**
   String get statsEmptyText;
 
   /// Name of the feature that recognises food on a photo with an AI
@@ -3241,6 +3553,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong with the AI estimate. Try again in a moment.'**
   String get estimateFailureServer;
+
+  /// Comparison of the average with the period before.
+  ///
+  /// In en, this message translates to:
+  /// **'{difference, select, less{{kcal} kcal less a day than } more{{kcal} kcal more a day than } other{The same as }}{range, select, week{last week} month{last month} other{the 3 months before}}'**
+  String statsVsPrevious(String difference, String kcal, String range);
+
+  /// Days in a row with entries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String statsStreakValue(int count);
+
+  /// Days near the kcal goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} days within your goal (±10%)'**
+  String statsDaysNearGoal(String count, String total);
+
+  /// Days with enough protein.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} days with at least {grams} g protein'**
+  String statsProteinDays(String count, String total, String grams);
 }
 
 class _AppLocalizationsDelegate

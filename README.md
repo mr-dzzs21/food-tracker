@@ -13,7 +13,7 @@ calculator. No account, no ads, no tracking.
   <img src="docs/screenshots/01-today.png" width="24%" alt="Today: calorie ring, macro bars and meals">
   <img src="docs/screenshots/05b-search-skyr.png" width="24%" alt="Search for skyr shows simple foods first">
   <img src="docs/screenshots/03-product.png" width="24%" alt="Product page with the traffic-light rating">
-  <img src="docs/screenshots/07-stats.png" width="24%" alt="Week statistics">
+  <img src="docs/screenshots/07-stats.png" width="24%" alt="Statistics">
 </p>
 
 ## Features
@@ -38,7 +38,11 @@ calculator. No account, no ads, no tracking.
 - **All nutrients of a day:** below the macros, "Alle Nährwerte" opens energy, protein, carbohydrates (of
   which sugars), fat (of which saturates), fibre and salt – each compared with your goal or the EU reference
   intake (fibre: the DGE recommendation of 30 g) and with the foods that gave the most of it.
-- **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
+- **Statistics for a week, a month or three months:** "Bist du auf Kurs?" (average against your goal and the
+  period before, a rough weight estimate, days near your goal and with enough protein), kcal bars to tap (a
+  day opens its nutrients), a nutrition check of six topics (sugars, salt, saturates, fibre, protein, regular
+  meals) with icon + word and one tip, when you eat your calories, your top 5 foods and your logging streak.
+- **Your own meals** (rename, add, hide, reorder), German and English, light and dark.
 - **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
   entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your
   calorie or protein goal. Planned on the phone only – no server, no push service.
@@ -131,7 +135,7 @@ lib/
     scan/       scanner, text search page
     recipes/    "Rezepte" tab: AI recipe ideas, targets, saved recipes
     goals/      calculator, goal screen, reference intakes
-    stats/      week statistics
+    stats/      statistics: periods, averages, nutrition check, charts
     photo/      AI meal photo: consent, photo without metadata, recognizer seam, review
     reminders/  local notifications: planning (pure), settings page, the notification system seam
     live_activity/  iOS Live Activity: content and rules (pure), coordinator, method channel seam

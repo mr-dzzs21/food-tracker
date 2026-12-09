@@ -37,12 +37,15 @@ void main() {
   group('topSources', () {
     test('the foods with the most, largest first; the same food twice is '
         'added up', () {
-      final sources = topSources([
-        entry('Müsli', amount: 80, sugars: 10), // 8 g
-        entry('Cola', amount: 330, sugars: 10.6), // 35 g
-        entry('Apfel', amount: 150, sugars: 2), // 3 g
-        entry('Müsli', amount: 40, sugars: 10), // + 4 g → 12 g
-      ], Nutrient.sugars);
+      final sources = topSources(
+        [
+          entry('Müsli', amount: 80, sugars: 10), // 8 g
+          entry('Cola', amount: 330, sugars: 10.6), // 35 g
+          entry('Apfel', amount: 150, sugars: 2), // 3 g
+          entry('Müsli', amount: 40, sugars: 10), // + 4 g → 12 g
+        ].map((item) => item.entry),
+        Nutrient.sugars,
+      );
       expect(sources.map((s) => s.name), ['Cola', 'Müsli']);
       expect(sources.first.value, closeTo(34.98, 0.001));
       expect(sources.last.value, closeTo(12, 0.001));
@@ -54,12 +57,12 @@ void main() {
           entry('Wasser', amount: 500, sugars: 0),
           entry('Brötchen'),
           entry('Honig', amount: 20, sugars: 80),
-        ],
+        ].map((item) => item.entry),
         Nutrient.sugars,
         limit: 3,
       );
       expect(sources.map((s) => s.name), ['Honig']);
-      expect(topSources([], Nutrient.sugars), isEmpty);
+      expect(topSources(const [], Nutrient.sugars), isEmpty);
     });
   });
 

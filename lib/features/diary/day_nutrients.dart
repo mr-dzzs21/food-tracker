@@ -1,9 +1,8 @@
 import '../../data/database.dart';
 import '../goals/reference_intake.dart';
 import '../products/nutrients.dart';
-import 'diary_repository.dart';
 
-/// One food's share of a nutrient on a day.
+/// One food's share of a nutrient (on a day, or in a period).
 typedef NutrientSource = ({String name, double value});
 
 /// The foods that gave the most of [nutrient] in [entries], largest first,
@@ -11,15 +10,15 @@ typedef NutrientSource = ({String name, double value});
 /// added up (Müsli in the morning and in the evening is one food); entries
 /// without the value or with none of it are left out.
 List<NutrientSource> topSources(
-  List<DayEntry> entries,
+  Iterable<DiaryEntry> entries,
   Nutrient nutrient, {
   int limit = 2,
 }) {
   final byName = <String, double>{};
-  for (final item in entries) {
-    final value = item.entry.nutrients[nutrient];
+  for (final entry in entries) {
+    final value = entry.nutrients[nutrient];
     if (value == null || value <= 0) continue;
-    byName.update(item.entry.name, (sum) => sum + value, ifAbsent: () => value);
+    byName.update(entry.name, (sum) => sum + value, ifAbsent: () => value);
   }
   final sources = [
     for (final MapEntry(:key, :value) in byName.entries)

@@ -105,7 +105,10 @@ class DayNutrientsPage extends ConsumerWidget {
                     nutrient: nutrient,
                     totals: totals,
                     target: nutrientTarget(nutrient, goal.value),
-                    sources: topSources(list, nutrient),
+                    sources: topSources(
+                      list.map((item) => item.entry),
+                      nutrient,
+                    ),
                   ),
                 ],
               ],

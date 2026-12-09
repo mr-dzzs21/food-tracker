@@ -1209,27 +1209,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statsPreviousWeek => 'Previous week';
-
-  @override
-  String get statsNextWeek => 'Next week';
-
-  @override
   String get statsChartTitle => 'Calories per day';
 
   @override
   String statsGoalLine(String goal) {
     return 'Line: your daily goal ($goal kcal)';
-  }
-
-  @override
-  String statsChartSemantics(String days) {
-    return 'Calories per day: $days.';
-  }
-
-  @override
-  String statsChartSemanticsGoal(String goal) {
-    return 'Daily goal: $goal kcal.';
   }
 
   @override
@@ -1259,11 +1243,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsDaysLoggedTitle => 'Days with entries';
 
   @override
-  String statsDaysLoggedValue(String count) {
-    return '$count of 7';
-  }
-
-  @override
   String get statsAverageMacrosTitle => 'Ø per day';
 
   @override
@@ -1275,11 +1254,221 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsAverageNote => 'Averages only count the days with entries.';
 
   @override
-  String get statsEmptyTitle => 'No entries this week';
+  String get statsRangeWeek => 'Week';
+
+  @override
+  String get statsRangeMonth => 'Month';
+
+  @override
+  String get statsRangeQuarter => '3 months';
+
+  @override
+  String get statsThisMonth => 'This month';
+
+  @override
+  String get statsLastQuarter => 'Last 3 months';
+
+  @override
+  String get statsPreviousPeriod => 'Earlier';
+
+  @override
+  String get statsNextPeriod => 'Later';
+
+  @override
+  String get statsOnTrackTitle => 'Are you on track?';
+
+  @override
+  String statsAveragePerDay(String kcal) {
+    return 'Ø $kcal kcal a day';
+  }
+
+  @override
+  String statsBelowGoal(String kcal) {
+    return '$kcal kcal below your goal';
+  }
+
+  @override
+  String statsAboveGoal(String kcal) {
+    return '$kcal kcal above your goal';
+  }
+
+  @override
+  String get statsAtGoal => 'Right at your goal';
+
+  @override
+  String statsNoGoal(String kcal) {
+    return 'Reference $kcal kcal. With a goal of your own you see here whether you are on track.';
+  }
+
+  @override
+  String get statsSetGoal => 'Set a goal';
+
+  @override
+  String statsWeightLess(String kg) {
+    return '≈ $kg kg less (estimate)';
+  }
+
+  @override
+  String statsWeightMore(String kg) {
+    return '≈ $kg kg more (estimate)';
+  }
+
+  @override
+  String get statsWeightSame => 'Weight about the same (estimate)';
+
+  @override
+  String get statsEstimateNote =>
+      'Estimate: 7,700 kcal ≈ 1 kg body weight, days with entries only.';
+
+  @override
+  String get statsHealthTitle => 'How healthy do you eat?';
+
+  @override
+  String get statsHealthAllGood => 'Everything in the green – keep it up!';
+
+  @override
+  String statsHealthSummary(String good, String total) {
+    return '$good of $total points in the green';
+  }
+
+  @override
+  String get statsHealthTopicSugars => 'Sugars';
+
+  @override
+  String get statsHealthTopicSalt => 'Salt';
+
+  @override
+  String get statsHealthTopicSaturatedFat => 'Saturated fat';
+
+  @override
+  String get statsHealthTopicFibre => 'Fibre';
+
+  @override
+  String get statsHealthTopicProtein => 'Protein';
+
+  @override
+  String get statsHealthTopicMeals => 'Regular meals';
+
+  @override
+  String get statsHealthGood => 'good';
+
+  @override
+  String get statsHealthABitHigh => 'a bit high';
+
+  @override
+  String get statsHealthHigh => 'high';
+
+  @override
+  String get statsHealthABitLow => 'a bit low';
+
+  @override
+  String get statsHealthLow => 'low';
+
+  @override
+  String get statsHealthUnknown => 'unknown';
+
+  @override
+  String statsAverageValue(String value) {
+    return 'Ø $value';
+  }
+
+  @override
+  String statsMealsPerDay(String value) {
+    return 'Ø $value a day';
+  }
+
+  @override
+  String statsMealsTarget(String count) {
+    return 'Reference $count meals';
+  }
+
+  @override
+  String get statsTipSugars =>
+      'Tip: sweet drinks and sweets are often the biggest sources of sugar.';
+
+  @override
+  String get statsTipSalt =>
+      'Tip: bread, cold cuts, cheese and ready meals bring the most salt.';
+
+  @override
+  String get statsTipSaturatedFat =>
+      'Tip: swap butter, cold cuts, cheese and pastries for plant oil, nuts or fish more often.';
+
+  @override
+  String get statsTipFibre =>
+      'Tip: whole grains, pulses, vegetables and fruit bring fibre.';
+
+  @override
+  String get statsTipProtein =>
+      'Tip: quark, skyr, eggs, pulses, fish or lean meat bring protein.';
+
+  @override
+  String get statsTipMeals => 'Tip: regular meals help against cravings.';
+
+  @override
+  String statsTipTopSource(String nutrient, String food) {
+    return 'Most $nutrient: $food';
+  }
+
+  @override
+  String get statsHealthNote =>
+      'A rough orientation for adults based on EU reference intakes and German Nutrition Society advice, not a medical assessment.';
+
+  @override
+  String get statsChartTitleWeeks => 'Ø calories a day, per week';
+
+  @override
+  String get statsTapDayHint => 'Tap a day for all its nutrients.';
+
+  @override
+  String get statsTapWeekHint => 'Tap a week to open it.';
+
+  @override
+  String statsWeekBar(String week, String kcal) {
+    return 'Week $week: Ø $kcal kcal';
+  }
+
+  @override
+  String statsWeekBarEmpty(String week) {
+    return 'Week $week: no entries';
+  }
+
+  @override
+  String get statsMealsTitle => 'When you eat your calories';
+
+  @override
+  String statsPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get statsTopFoodsTitle => 'Your top 5';
+
+  @override
+  String get statsTopFrequent => 'Most often';
+
+  @override
+  String get statsTopKcal => 'Most calories';
+
+  @override
+  String statsTimes(String count) {
+    return '$count×';
+  }
+
+  @override
+  String get statsStreakTitle => 'Streak';
+
+  @override
+  String statsDaysLoggedOf(String count, String total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get statsEmptyTitle => 'No entries in this period';
 
   @override
   String get statsEmptyText =>
-      'As soon as you log something, you\'ll see your week here.';
+      'As soon as you log something, your statistics show up here.';
 
   @override
   String get photoTitle => 'AI photo';
@@ -1980,4 +2169,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get estimateFailureServer =>
       'Something went wrong with the AI estimate. Try again in a moment.';
+
+  @override
+  String statsVsPrevious(String difference, String kcal, String range) {
+    String _temp0 = intl.Intl.selectLogic(difference, {
+      'less': '$kcal kcal less a day than ',
+      'more': '$kcal kcal more a day than ',
+      'other': 'The same as ',
+    });
+    String _temp1 = intl.Intl.selectLogic(range, {
+      'week': 'last week',
+      'month': 'last month',
+      'other': 'the 3 months before',
+    });
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String statsStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsDaysNearGoal(String count, String total) {
+    return '$count of $total days within your goal (±10%)';
+  }
+
+  @override
+  String statsProteinDays(String count, String total, String grams) {
+    return '$count of $total days with at least $grams g protein';
+  }
 }
