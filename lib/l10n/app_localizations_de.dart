@@ -217,6 +217,56 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne Ziel zeigen Ring und Balken die EU-Richtwerte für Erwachsene.';
 
   @override
+  String get todayAllNutrients => 'Alle Nährwerte';
+
+  @override
+  String get nutrientsTitle => 'Nährwerte';
+
+  @override
+  String nutrientsTargetGoal(String value) {
+    return 'Ziel $value';
+  }
+
+  @override
+  String nutrientsTargetReference(String value) {
+    return 'Richtwert $value';
+  }
+
+  @override
+  String nutrientsTargetRecommendation(String value) {
+    return 'Empfehlung $value';
+  }
+
+  @override
+  String nutrientsTopSources(String sources) {
+    return 'Am meisten: $sources';
+  }
+
+  @override
+  String get nutrientsSugarsPart => 'davon Zucker';
+
+  @override
+  String get nutrientsSaturatedFatPart => 'davon gesättigte Fettsäuren';
+
+  @override
+  String nutrientsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge ohne Angabe',
+      one: '1 Eintrag ohne Angabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nutrientsEmpty => 'Für diesen Tag ist noch nichts eingetragen.';
+
+  @override
+  String get nutrientsNote =>
+      'Richtwerte: EU-Referenzmengen für Erwachsene. Ballaststoffe: mindestens 30 g am Tag laut Deutscher Gesellschaft für Ernährung. Eine Orientierung, kein persönliches Ziel.';
+
+  @override
   String todayMissingValues(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

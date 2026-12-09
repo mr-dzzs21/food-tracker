@@ -8,6 +8,7 @@ import 'core/clock.dart';
 import 'core/keyboard.dart';
 import 'core/widgets/app_nav_bar.dart';
 import 'features/diary/add_food_page.dart';
+import 'features/diary/day_nutrients_page.dart';
 import 'features/diary/diary_repository.dart';
 import 'features/diary/today_page.dart';
 import 'features/goals/goal_page.dart';
@@ -59,6 +60,9 @@ abstract final class Routes {
   static const photoConsent = '/profile/photo-consent';
 
   static String addFood(String day, int mealId) => '/today/add/$day/$mealId';
+
+  /// Every nutrient of a [day] (`yyyy-MM-dd`).
+  static String dayNutrients(String day) => '/today/nutrients/$day';
 
   static String addFoodScan(String day, int mealId) =>
       '${addFood(day, mealId)}/scan';
@@ -158,6 +162,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const TodayPage(),
                 routes: [
                   GoRoute(path: 'goal', builder: (_, _) => const GoalPage()),
+                  GoRoute(
+                    path: 'nutrients/:day',
+                    builder: (_, state) =>
+                        DayNutrientsPage(day: state.pathParameters['day']!),
+                  ),
                   GoRoute(
                     path: 'now',
                     redirect: (_, _) {

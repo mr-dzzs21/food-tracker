@@ -17,6 +17,7 @@ import '../goals/goals_repository.dart';
 import '../products/nutrients.dart';
 import '../reminders/enable_reminders.dart';
 import '../reminders/reminder_settings.dart';
+import 'day_nutrients_page.dart';
 import 'diary_repository.dart';
 import 'widgets/day_ring.dart';
 import 'widgets/goal_prompt.dart';
@@ -28,7 +29,8 @@ import 'widgets/reminder_prompt.dart';
 
 /// Tab "Heute": weekday and date with ‹ ›, the summary card (the day ring
 /// with the kcal in the middle and the kcal bar), the three macro cards,
-/// below them one card per meal. Tapping a card opens its entries in a
+/// once something is logged a row "Alle Nährwerte" (sugars, salt, fibre;
+/// opens every nutrient of the day), below them one card per meal. Tapping a card opens its entries in a
 /// sheet.
 class TodayPage extends ConsumerWidget {
   const TodayPage({super.key});
@@ -272,6 +274,19 @@ class _TodayContent extends ConsumerWidget {
           ),
           child: MacroBars(totals: totals.all, goal: goal),
         ),
+        if (entries.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.l,
+              Spacing.s,
+              Spacing.l,
+              0,
+            ),
+            child: _AllNutrientsRow(
+              totals: totals.all,
+              onTap: () => context.push(Routes.dayNutrients(day)),
+            ),
+          ),
         if (goal == null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -447,6 +462,69 @@ class _DaySummary extends ConsumerWidget {
         const SizedBox(height: Spacing.s),
         bar,
       ],
+    );
+  }
+}
+
+/// "Alle Nährwerte" with sugars, salt and fibre of the day; opens the page
+/// with every nutrient.
+class _AllNutrientsRow extends StatelessWidget {
+  const _AllNutrientsRow({required this.totals, required this.onTap});
+
+  final NutrientTotals totals;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final summary = [
+      for (final nutrient in const [
+        Nutrient.sugars,
+        Nutrient.salt,
+        Nutrient.fibre,
+      ])
+        nutrientTotalWithName(totals, nutrient, l10n),
+    ].join(' · ');
+    return Semantics(
+      button: true,
+      container: true,
+      label: '${l10n.todayAllNutrients}: $summary',
+      excludeSemantics: true,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.l,
+          Spacing.m,
+          Spacing.m,
+          Spacing.m,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.todayAllNutrients,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    summary,
+                    style: theme.textTheme.bodySmall!.copyWith(
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Spacing.s),
+            Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+          ],
+        ),
+      ),
     );
   }
 }

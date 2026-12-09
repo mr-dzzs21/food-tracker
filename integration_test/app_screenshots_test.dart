@@ -315,6 +315,12 @@ void main() {
     await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
     await tester.pumpAndSettle();
 
+    // Every nutrient of the day (from "Alle Nährwerte" below the macros).
+    app.go(Routes.dayNutrients('2026-11-14'));
+    await shot(tester, '02c-nutrients');
+    await scrollDown(tester, 700);
+    await shot(tester, '02d-nutrients-end');
+
     app.go(Routes.food(crispsId));
     await shot(tester, '03-product');
     await scrollDown(tester, 600);
@@ -369,6 +375,8 @@ void main() {
     final app = await startApp(tester, db: db, theme: 'dark');
 
     await shot(tester, '11-today-dark');
+    app.go(Routes.dayNutrients('2026-11-14'));
+    await shot(tester, '11b-nutrients-dark');
     app.go(Routes.food(crispsId));
     await shot(tester, '12-product-dark');
     app.go(Routes.addFood('2026-11-14', 3));

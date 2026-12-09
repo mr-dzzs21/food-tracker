@@ -35,6 +35,9 @@ calculator. No account, no ads, no tracking.
 - **Recipes (with the AI server):** three recipe ideas that fit what is still open today – kcal, protein,
   the meal and your wishes (vegetarian, quick, high-protein, "I still have rice and eggs"). Save the ones
   you like; "Gekocht – eintragen" logs a portion. 5 requests a day.
+- **All nutrients of a day:** below the macros, "Alle Nährwerte" opens energy, protein, carbohydrates (of
+  which sugars), fat (of which saturates), fibre and salt – each compared with your goal or the EU reference
+  intake (fibre: the DGE recommendation of 30 g) and with the foods that gave the most of it.
 - **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
 - **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
   entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your

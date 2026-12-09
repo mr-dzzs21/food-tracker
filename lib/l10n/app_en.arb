@@ -216,6 +216,75 @@
   "@todayReferenceNote": {
     "description": "Line under the summary card on Today when no goal is set"
   },
+  "todayAllNutrients": "All nutrients",
+  "@todayAllNutrients": {
+    "description": "Row on Today below the macro cards; opens the nutrients page."
+  },
+  "nutrientsTitle": "Nutrients",
+  "@nutrientsTitle": {
+    "description": "Title of the page with all nutrients of a day."
+  },
+  "nutrientsTargetGoal": "Goal {value}",
+  "@nutrientsTargetGoal": {
+    "description": "Compared value: the user's own goal, e.g. \"Ziel 120 g\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientsTargetReference": "Reference {value}",
+  "@nutrientsTargetReference": {
+    "description": "Compared value: an EU reference intake, e.g. \"Richtwert 90 g\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientsTargetRecommendation": "Recommended {value}",
+  "@nutrientsTargetRecommendation": {
+    "description": "Compared value: a recommended minimum (fibre), e.g. \"Empfehlung 30 g\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientsTopSources": "Most from: {sources}",
+  "@nutrientsTopSources": {
+    "description": "The foods that gave the most of a nutrient, e.g. \"Am meisten: Cola 35 g · Müsli 12 g\".",
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientsSugarsPart": "of which sugars",
+  "@nutrientsSugarsPart": {
+    "description": "Sugars as part of the carbohydrates."
+  },
+  "nutrientsSaturatedFatPart": "of which saturates",
+  "@nutrientsSaturatedFatPart": {
+    "description": "Saturates as part of the fat."
+  },
+  "nutrientsMissing": "{count, plural, =1{1 entry without a value} other{{count} entries without a value}}",
+  "@nutrientsMissing": {
+    "description": "Entries of the day without a value for this nutrient.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientsEmpty": "Nothing logged for this day yet.",
+  "@nutrientsEmpty": {
+    "description": "Nutrients page of a day without entries."
+  },
+  "nutrientsNote": "Reference values: EU reference intakes for adults. Fibre: at least 30 g a day, as recommended by the German Nutrition Society. A general orientation, not a personal goal.",
+  "@nutrientsNote": {
+    "description": "Note at the end of the nutrients page."
+  },
   "todayMissingValues": "{count, plural, =1{Values are missing for 1 entry} other{Values are missing for {count} entries}}",
   "@todayMissingValues": {
     "description": "Hint when some entries have no value for a nutrient, so totals are 'at least'",

@@ -210,6 +210,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without a goal, the ring and bars show the EU reference intakes for adults.';
 
   @override
+  String get todayAllNutrients => 'All nutrients';
+
+  @override
+  String get nutrientsTitle => 'Nutrients';
+
+  @override
+  String nutrientsTargetGoal(String value) {
+    return 'Goal $value';
+  }
+
+  @override
+  String nutrientsTargetReference(String value) {
+    return 'Reference $value';
+  }
+
+  @override
+  String nutrientsTargetRecommendation(String value) {
+    return 'Recommended $value';
+  }
+
+  @override
+  String nutrientsTopSources(String sources) {
+    return 'Most from: $sources';
+  }
+
+  @override
+  String get nutrientsSugarsPart => 'of which sugars';
+
+  @override
+  String get nutrientsSaturatedFatPart => 'of which saturates';
+
+  @override
+  String nutrientsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries without a value',
+      one: '1 entry without a value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nutrientsEmpty => 'Nothing logged for this day yet.';
+
+  @override
+  String get nutrientsNote =>
+      'Reference values: EU reference intakes for adults. Fibre: at least 30 g a day, as recommended by the German Nutrition Society. A general orientation, not a personal goal.';
+
+  @override
   String todayMissingValues(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

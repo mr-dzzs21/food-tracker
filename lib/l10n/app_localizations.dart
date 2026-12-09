@@ -440,6 +440,72 @@ abstract class AppLocalizations {
   /// **'Without a goal, the ring and bars show the EU reference intakes for adults.'**
   String get todayReferenceNote;
 
+  /// Row on Today below the macro cards; opens the nutrients page.
+  ///
+  /// In en, this message translates to:
+  /// **'All nutrients'**
+  String get todayAllNutrients;
+
+  /// Title of the page with all nutrients of a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrients'**
+  String get nutrientsTitle;
+
+  /// Compared value: the user's own goal, e.g. "Ziel 120 g".
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {value}'**
+  String nutrientsTargetGoal(String value);
+
+  /// Compared value: an EU reference intake, e.g. "Richtwert 90 g".
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {value}'**
+  String nutrientsTargetReference(String value);
+
+  /// Compared value: a recommended minimum (fibre), e.g. "Empfehlung 30 g".
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended {value}'**
+  String nutrientsTargetRecommendation(String value);
+
+  /// The foods that gave the most of a nutrient, e.g. "Am meisten: Cola 35 g · Müsli 12 g".
+  ///
+  /// In en, this message translates to:
+  /// **'Most from: {sources}'**
+  String nutrientsTopSources(String sources);
+
+  /// Sugars as part of the carbohydrates.
+  ///
+  /// In en, this message translates to:
+  /// **'of which sugars'**
+  String get nutrientsSugarsPart;
+
+  /// Saturates as part of the fat.
+  ///
+  /// In en, this message translates to:
+  /// **'of which saturates'**
+  String get nutrientsSaturatedFatPart;
+
+  /// Entries of the day without a value for this nutrient.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry without a value} other{{count} entries without a value}}'**
+  String nutrientsMissing(int count);
+
+  /// Nutrients page of a day without entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged for this day yet.'**
+  String get nutrientsEmpty;
+
+  /// Note at the end of the nutrients page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference values: EU reference intakes for adults. Fibre: at least 30 g a day, as recommended by the German Nutrition Society. A general orientation, not a personal goal.'**
+  String get nutrientsNote;
+
   /// Hint when some entries have no value for a nutrient, so totals are 'at least'
   ///
   /// In en, this message translates to:

@@ -19,4 +19,18 @@ abstract final class ReferenceIntake {
 
   /// Total fat in g.
   static const double fat = 70;
+
+  /// Saturates in g.
+  static const double saturatedFat = 20;
+
+  /// Sugars in g (all sugars, as on the label – not only added sugar).
+  static const double sugars = 90;
+
+  /// Salt in g.
+  static const double salt = 6;
+
+  /// Fibre in g. Not part of the EU reference intakes: this is the
+  /// recommendation of the Deutsche Gesellschaft für Ernährung (DGE) for
+  /// adults, at least 30 g a day – a minimum, not a limit.
+  static const double fibreRecommendation = 30;
 }
