@@ -189,6 +189,18 @@ class SavedRecipes extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// The user's weight, at most one value per day (`yyyy-MM-dd`): entering
+/// a weight again on the same day replaces it.
+@DataClassName('WeightEntry')
+class WeightEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get day => text().unique()();
+
+  /// Body weight in kg.
+  RealColumn get kg => real()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// The four meals every new installation starts with.
 const defaultMealSlots = [
   (builtIn: 'breakfast', position: 0, startMinute: 4 * 60),
@@ -197,7 +209,16 @@ const defaultMealSlots = [
   (builtIn: 'snacks', position: 3, startMinute: 15 * 60),
 ];
 
-@DriftDatabase(tables: [Foods, MealSlots, DiaryEntries, UserGoal, SavedRecipes])
+@DriftDatabase(
+  tables: [
+    Foods,
+    MealSlots,
+    DiaryEntries,
+    UserGoal,
+    SavedRecipes,
+    WeightEntries,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   /// Opens the database file on the device. Tests pass
   /// `NativeDatabase.memory()` instead.
@@ -205,9 +226,10 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'food_tracker'));
 
   /// 1: first release. 2: basic foods from the BLS (`Foods.externalId` and
-  /// its unique index). 3: saved recipes ([SavedRecipes]).
+  /// its unique index). 3: saved recipes ([SavedRecipes]). 4: the weight
+  /// ([WeightEntries]).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -225,6 +247,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.createTable(savedRecipes);
+      }
+      if (from < 4) {
+        await m.createTable(weightEntries);
       }
     },
     beforeOpen: (details) async {
@@ -252,6 +277,7 @@ class AppDatabase extends _$AppDatabase {
     return transaction(() async {
       await delete(diaryEntries).go();
       await delete(savedRecipes).go();
+      await delete(weightEntries).go();
       await delete(foods).go();
       await delete(userGoal).go();
       await delete(mealSlots).go();

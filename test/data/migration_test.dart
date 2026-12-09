@@ -62,7 +62,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 3 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 4 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -75,7 +75,32 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 3);
+    expect(await userVersion(db), 4);
+  });
+
+  test('version 4 adds the empty weight table, one weight per day', () async {
+    expect(await db.select(db.weightEntries).get(), isEmpty);
+    await db
+        .into(db.weightEntries)
+        .insert(
+          WeightEntriesCompanion.insert(
+            day: '2026-11-14',
+            kg: 78.4,
+            createdAt: testNow,
+          ),
+        );
+    await expectLater(
+      db
+          .into(db.weightEntries)
+          .insert(
+            WeightEntriesCompanion.insert(
+              day: '2026-11-14',
+              kg: 78,
+              createdAt: testNow,
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
   });
 
   test('version 3 adds the empty table of saved recipes', () async {
@@ -130,6 +155,7 @@ void main() {
       'diary_entries',
       'user_goal',
       'saved_recipes',
+      'weight_entries',
     ]) {
       expect(
         await columns(db, table),
@@ -139,7 +165,7 @@ void main() {
     }
     expect(await indexes(db), await indexes(fresh));
     expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 3);
+    expect(await userVersion(fresh), 4);
   });
 
   test('after the upgrade a basic food can be stored once', () async {
@@ -191,8 +217,18 @@ void main() {
             createdAt: testNow,
           ),
         );
+    await db
+        .into(db.weightEntries)
+        .insert(
+          WeightEntriesCompanion.insert(
+            day: '2026-11-14',
+            kg: 78.4,
+            createdAt: testNow,
+          ),
+        );
     await db.deleteAllData();
     expect(await db.select(db.savedRecipes).get(), isEmpty);
+    expect(await db.select(db.weightEntries).get(), isEmpty);
     expect(await db.select(db.foods).get(), isEmpty);
     expect(await db.select(db.diaryEntries).get(), isEmpty);
     expect(await db.select(db.mealSlots).get(), hasLength(4));

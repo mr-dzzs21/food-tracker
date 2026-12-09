@@ -82,19 +82,6 @@ void main() {
     });
   });
 
-  test(
-    'loggingStreak: today counts once logged, otherwise up to yesterday',
-    () {
-      final days = {'2026-11-11', '2026-11-12', '2026-11-13'};
-      expect(loggingStreak(days, '2026-11-13'), 3);
-      // Nothing logged today yet: the streak is not broken.
-      expect(loggingStreak(days, '2026-11-14'), 3);
-      // A day missed.
-      expect(loggingStreak(days, '2026-11-15'), 0);
-      expect(loggingStreak({...days, '2026-11-14'}, '2026-11-14'), 4);
-    },
-  );
-
   group('PeriodStats', () {
     final week = StatsPeriod.containing(StatsRange.week, '2026-11-14');
 

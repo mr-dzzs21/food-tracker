@@ -26,6 +26,7 @@ import '../products/nutrients.dart';
 import '../reminders/reminder_settings.dart';
 import '../reminders/reminders.dart';
 import '../stats/stats_providers.dart';
+import '../weight/weight_sheet.dart';
 
 /// Tab "Profil": daily goal and all settings.
 class ProfilePage extends ConsumerWidget {
@@ -74,6 +75,15 @@ class ProfilePage extends ConsumerWidget {
                 leading: icon(Icons.kitchen_rounded, palettes[1]),
                 title: l10n.myFoodsTitle,
                 onTap: () => context.push(Routes.myFoods),
+              ),
+              CardRow(
+                leading: icon(Icons.monitor_weight_outlined, palettes[2]),
+                title: l10n.weightTargetTitle,
+                subtitle: switch (ref.watch(targetWeightProvider).value) {
+                  final kg? => l10n.weightKg(formatKg(kg, l10n.localeName)),
+                  null => l10n.profileTargetWeightNone,
+                },
+                onTap: () => showTargetWeightSheet(context),
               ),
               CardRow(
                 leading: icon(Icons.notifications_rounded, palettes[3]),

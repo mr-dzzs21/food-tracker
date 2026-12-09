@@ -13,24 +13,30 @@ import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
 import '../../core/widgets/status_view.dart';
 import '../../data/database.dart';
+import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
+import '../diary/streak.dart';
 import '../goals/goals_repository.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
+import '../weight/weight_repository.dart';
+import '../weight/weight_sheet.dart';
 import 'period_stats.dart';
 import 'stats_period.dart';
 import 'stats_providers.dart';
 import 'week_title.dart';
 import 'widgets/stats_bars.dart';
 import 'widgets/stats_cards.dart';
+import 'widgets/weight_card.dart';
 
 /// Tab "Statistik": a week, a month or the last three months.
 ///
 /// From top to bottom: "Bist du auf Kurs?" (average against the goal and
-/// the period before, estimated weight change), the kcal bars (tap a day
-/// for its nutrients, a week to open it), "Wie gesund isst du?" (six topics
+/// the period before, real or estimated weight change), the kcal bars (tap
+/// a day for its nutrients, a week to open it), the weight with its line and
+/// "+ Gewicht eintragen", "Wie gesund isst du?" (six topics
 /// with a tip), the macros per day, when the calories are eaten, the top 5
 /// foods, the logging streak and the days with entries. ‹ › switch periods;
 /// there are no future periods.
@@ -152,6 +158,17 @@ class _StatsContent extends ConsumerWidget {
       ref.watch(loggedDaysProvider).value ?? const {},
       today,
     );
+    final weights =
+        ref
+            .watch(
+              weightsBetweenProvider((
+                first: stats.period.first,
+                last: stats.period.last,
+              )),
+            )
+            .value ??
+        const <WeightEntry>[];
+    final latestWeight = ref.watch(latestWeightsProvider).value?.firstOrNull;
     const gap = SizedBox(height: Spacing.m);
 
     return ListView(
@@ -172,10 +189,19 @@ class _StatsContent extends ConsumerWidget {
                 stats: stats,
                 previous: data.previous,
                 goal: goal,
+                weights: weights,
                 onSetGoal: () => unawaited(context.push(Routes.statsGoal)),
               ),
               gap,
               _BarsCard(stats: stats, goalKcal: goal?.kcal, today: today),
+              gap,
+              WeightCard(
+                period: stats.period,
+                weights: weights,
+                latest: latestWeight,
+                target: ref.watch(targetWeightProvider).value,
+                onAdd: () => unawaited(showWeightSheet(context)),
+              ),
               gap,
               HealthCard(stats: stats, goal: goal),
               gap,

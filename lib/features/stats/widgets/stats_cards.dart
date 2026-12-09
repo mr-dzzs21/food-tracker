@@ -17,6 +17,7 @@ import '../../products/nutrients.dart';
 import '../health_check.dart';
 import '../period_stats.dart';
 import '../stats_period.dart';
+import 'weight_card.dart';
 
 /// kcal per kg of body weight, for the rough weight estimate.
 const kcalPerKg = 7700;
@@ -71,12 +72,17 @@ class OnTrackCard extends StatelessWidget {
     required this.previous,
     required this.goal,
     required this.onSetGoal,
+    this.weights = const [],
   });
 
   final PeriodStats stats;
   final PeriodStats previous;
   final UserGoalRow? goal;
   final VoidCallback onSetGoal;
+
+  /// The weights entered in the period, oldest first. With two or more the
+  /// card shows the real change instead of the estimate.
+  final List<WeightEntry> weights;
 
   @override
   Widget build(BuildContext context) {
@@ -115,24 +121,35 @@ class OnTrackCard extends StatelessWidget {
         ),
       ));
     }
+    final realWeight = weights.length >= 2;
+    if (realWeight) {
+      lines.add((
+        Icons.monitor_weight_outlined,
+        l10n.statsWeightReal(
+          signedKg(weights.last.kg - weights.first.kg, locale),
+          formatKg(weights.last.kg, locale),
+        ),
+      ));
+    }
     if (goalKcal != null) {
       final kg = stats.kcalBalance(goalKcal) / kcalPerKg;
-      lines
-        ..add((
+      if (!realWeight) {
+        lines.add((
           Icons.monitor_weight_outlined,
           kg.abs() < 0.05
               ? l10n.statsWeightSame
               : kg < 0
               ? l10n.statsWeightLess(formatGrams(-kg, locale))
               : l10n.statsWeightMore(formatGrams(kg, locale)),
-        ))
-        ..add((
-          Icons.track_changes_rounded,
-          l10n.statsDaysNearGoal(
-            '${stats.daysNearGoal(goalKcal)}',
-            '${stats.daysLogged}',
-          ),
         ));
+      }
+      lines.add((
+        Icons.track_changes_rounded,
+        l10n.statsDaysNearGoal(
+          '${stats.daysNearGoal(goalKcal)}',
+          '${stats.daysLogged}',
+        ),
+      ));
     }
     final ownProtein = goal?.protein;
     final protein = ownProtein != null && ownProtein > 0
@@ -197,7 +214,7 @@ class OnTrackCard extends StatelessWidget {
                 onPressed: onSetGoal,
               ),
             ),
-          ] else ...[
+          ] else if (!realWeight) ...[
             const SizedBox(height: Spacing.s),
             Text(l10n.statsEstimateNote, style: muted),
           ],

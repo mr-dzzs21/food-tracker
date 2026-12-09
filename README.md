@@ -42,6 +42,11 @@ calculator. No account, no ads, no tracking.
   period before, a rough weight estimate, days near your goal and with enough protein), kcal bars to tap (a
   day opens its nutrients), a nutrition check of six topics (sugars, salt, saturates, fibre, protein, regular
   meals) with icon + word and one tip, when you eat your calories, your top 5 foods and your logging streak.
+- **Weight:** log it in a few taps; the weight card shows the line of the period, the change and the way to
+  an optional target weight (set in Profile). With two weights "Bist du auf Kurs?" shows the real change.
+- **Streak:** a flame on "Heute" counts the days in a row with entries (logging only, never how little you
+  eat); its sheet shows the last seven days and your record, milestones (3, 7, 14, 30 … days) get a short
+  congratulation.
 - **Your own meals** (rename, add, hide, reorder), German and English, light and dark.
 - **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
   entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your
@@ -136,6 +141,7 @@ lib/
     recipes/    "Rezepte" tab: AI recipe ideas, targets, saved recipes
     goals/      calculator, goal screen, reference intakes
     stats/      statistics: periods, averages, nutrition check, charts
+    weight/     weight entries and target weight
     photo/      AI meal photo: consent, photo without metadata, recognizer seam, review
     reminders/  local notifications: planning (pure), settings page, the notification system seam
     live_activity/  iOS Live Activity: content and rules (pure), coordinator, method channel seam

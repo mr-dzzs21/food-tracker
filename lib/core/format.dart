@@ -41,6 +41,10 @@ String _number(double value, int maxDecimals, String locale) {
 /// `1240.4` → `1.240` (de) / `1,240` (en).
 String formatKcal(double kcal, String locale) => _number(kcal, 0, locale);
 
+/// A body weight without unit, at most one decimal: `78.4` → `78,4`,
+/// `80` → `80`.
+String formatKg(double kg, String locale) => _number(kg, 1, locale);
+
 /// Grams of a nutrient: `4.46` → `4,5`, `12.4` → `12`, `0.04` → `0`.
 String formatGrams(double grams, String locale) =>
     _number(grams, grams.abs() >= 10 ? 0 : 1, locale);

@@ -23,11 +23,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
+import 'package:food_tracker/features/diary/widgets/streak.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/photo/label_reader.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/products/food_source.dart';
+import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:food_tracker/router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -239,6 +241,17 @@ Future<int> _seed(AppDatabase db) async {
     activity: ActivityLevel.light,
     goalType: GoalType.maintain,
   );
+  // A few weights for the weight card, falling a little.
+  final weights = WeightRepository(db, Clock.fixed(testNow));
+  for (final (day, kg) in [
+    ('2026-11-02', 80.1),
+    ('2026-11-05', 79.6),
+    ('2026-11-09', 79.3),
+    ('2026-11-11', 78.9),
+    ('2026-11-14', 78.4),
+  ]) {
+    await weights.save(day, kg);
+  }
   return crisps.id;
 }
 
@@ -304,6 +317,11 @@ void main() {
     final app = await startApp(tester, db: db);
 
     await shot(tester, '01-today');
+    // The streak behind the flame.
+    await tester.tap(find.byType(StreakChip));
+    await shot(tester, '01b-streak');
+    await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
+    await tester.pumpAndSettle();
     await scrollDown(tester, 500);
     await shot(tester, '02-today-meals');
 
@@ -358,6 +376,8 @@ void main() {
     app.go(Routes.stats);
     await shot(tester, '07-stats');
     await scrollDown(tester, 900);
+    await shot(tester, '07a-stats-weight');
+    await scrollDown(tester, 500);
     await shot(tester, '07b-stats-health');
     await scrollDown(tester, 1100);
     await shot(tester, '07c-stats-meals');

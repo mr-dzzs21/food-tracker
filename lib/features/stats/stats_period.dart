@@ -87,15 +87,3 @@ class StatsPeriod {
   @override
   String toString() => 'StatsPeriod($range, $first – $last)';
 }
-
-/// How many days in a row up to [today] have entries: from today back, or
-/// from yesterday when nothing is logged today yet (the day is not over).
-int loggingStreak(Set<String> loggedDays, String today) {
-  var day = loggedDays.contains(today) ? today : addDays(today, -1);
-  var streak = 0;
-  while (loggedDays.contains(day)) {
-    streak++;
-    day = addDays(day, -1);
-  }
-  return streak;
-}

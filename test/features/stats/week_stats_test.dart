@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
+import 'package:food_tracker/features/diary/streak.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/stats/stats_period.dart';

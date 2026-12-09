@@ -1527,6 +1527,172 @@
       }
     }
   },
+  "weightTitle": "Weight",
+  "@weightTitle": {
+    "description": "Title of the weight card."
+  },
+  "weightAdd": "Log weight",
+  "@weightAdd": {
+    "description": "Button to enter a weight."
+  },
+  "weightAddTitle": "Log your weight",
+  "@weightAddTitle": {
+    "description": "Title of the weight sheet."
+  },
+  "weightToday": "Your weight today",
+  "@weightToday": {
+    "description": "Field label."
+  },
+  "weightUnit": "kg",
+  "@weightUnit": {
+    "description": "Unit after the field."
+  },
+  "weightKg": "{value} kg",
+  "@weightKg": {
+    "description": "A weight.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "weightInvalid": "Please enter a weight between 20 and 400 kg.",
+  "@weightInvalid": {
+    "description": "Field error."
+  },
+  "weightSaved": "Weight saved",
+  "@weightSaved": {
+    "description": "Snackbar."
+  },
+  "weightLatest": "Latest entries",
+  "@weightLatest": {
+    "description": "List in the weight sheet."
+  },
+  "weightDelete": "Delete the entry of {day}",
+  "@weightDelete": {
+    "description": "Tooltip of the delete button.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weightEmpty": "Log your weight to see how it changes here.",
+  "@weightEmpty": {
+    "description": "Weight card without any weight."
+  },
+  "weightLatestOn": "last on {date}",
+  "@weightLatestOn": {
+    "description": "When the latest weight was entered.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weightChangeSince": "{change} kg since {date}",
+  "@weightChangeSince": {
+    "description": "Change in the period, e.g. \"−0,8 kg seit 1. Nov.\".",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weightToTarget": "{diff} kg to go to your target ({target} kg)",
+  "@weightToTarget": {
+    "description": "Distance to the target weight.",
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "weightTargetReached": "Target weight {kg} kg reached",
+  "@weightTargetReached": {
+    "description": "Within 0.1 kg of the target.",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "weightNoneInPeriod": "No weight logged in this period.",
+  "@weightNoneInPeriod": {
+    "description": "Weight card of a period without weights."
+  },
+  "weightChartSemantics": "Weight: {values}",
+  "@weightChartSemantics": {
+    "description": "Screen reader label of the weight line.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "weightTargetTitle": "Target weight",
+  "@weightTargetTitle": {
+    "description": "Profile row and sheet title."
+  },
+  "weightTargetText": "Optional: your target shows as a line in the weight chart on \"Statistics\".",
+  "@weightTargetText": {
+    "description": "Text of the target sheet."
+  },
+  "weightTargetRemove": "Remove target weight",
+  "@weightTargetRemove": {
+    "description": "Button."
+  },
+  "profileTargetWeightNone": "Not set",
+  "@profileTargetWeightNone": {
+    "description": "Profile row subtitle."
+  },
+  "statsWeightReal": "Weight {change} kg (now {kg} kg)",
+  "@statsWeightReal": {
+    "description": "Real weight change in the period.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "streakNone": "Log something today to start a streak.",
+  "@streakNone": {
+    "description": "Streak sheet without a streak."
+  },
+  "streakNewStarted": "New streak started – keep going!",
+  "@streakNewStarted": {
+    "description": "Streak of 1 after an earlier one."
+  },
+  "streakTodayDone": "Logged today – great!",
+  "@streakTodayDone": {
+    "description": "Streak sheet."
+  },
+  "streakKeepGoing": "Log something today to keep your streak going.",
+  "@streakKeepGoing": {
+    "description": "Streak sheet when today is not logged yet."
+  },
+  "streakWeekSemantics": "Logged on {count} of the last 7 days",
+  "@streakWeekSemantics": {
+    "description": "Screen reader label of the week dots.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "streakNote": "The streak counts the days in a row you log something – not how much or little you eat.",
+  "@streakNote": {
+    "description": "Streak sheet footnote."
+  },
   "statsEmptyTitle": "No entries in this period",
   "statsEmptyText": "As soon as you log something, your statistics show up here.",
   "photoTitle": "AI photo",
@@ -2260,6 +2426,51 @@
       },
       "grams": {
         "type": "String"
+      }
+    }
+  },
+  "streakSemantics": "{count, plural, =1{Streak: 1 day in a row} other{Streak: {count} days in a row}}",
+  "@streakSemantics": {
+    "description": "Screen reader label of the flame.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakDays": "{count, plural, =0{No streak yet} =1{1 day in a row} other{{count} days in a row}}",
+  "@streakDays": {
+    "description": "Title of the streak sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakRecord": "{count, plural, =0{Record: none yet} =1{Record: 1 day} other{Record: {count} days}}",
+  "@streakRecord": {
+    "description": "Longest streak.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMilestoneTitle": "{count} days in a row – great!",
+  "@streakMilestoneTitle": {
+    "description": "Milestone card title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMilestoneText": "You logged {count} days in a row.",
+  "@streakMilestoneText": {
+    "description": "Milestone card text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

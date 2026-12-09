@@ -2468,6 +2468,174 @@ abstract class AppLocalizations {
   /// **'{count} of {total}'**
   String statsDaysLoggedOf(String count, String total);
 
+  /// Title of the weight card.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weightTitle;
+
+  /// Button to enter a weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Log weight'**
+  String get weightAdd;
+
+  /// Title of the weight sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your weight'**
+  String get weightAddTitle;
+
+  /// Field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight today'**
+  String get weightToday;
+
+  /// Unit after the field.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get weightUnit;
+
+  /// A weight.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String weightKg(String value);
+
+  /// Field error.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a weight between 20 and 400 kg.'**
+  String get weightInvalid;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight saved'**
+  String get weightSaved;
+
+  /// List in the weight sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest entries'**
+  String get weightLatest;
+
+  /// Tooltip of the delete button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the entry of {day}'**
+  String weightDelete(String day);
+
+  /// Weight card without any weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your weight to see how it changes here.'**
+  String get weightEmpty;
+
+  /// When the latest weight was entered.
+  ///
+  /// In en, this message translates to:
+  /// **'last on {date}'**
+  String weightLatestOn(String date);
+
+  /// Change in the period, e.g. "−0,8 kg seit 1. Nov.".
+  ///
+  /// In en, this message translates to:
+  /// **'{change} kg since {date}'**
+  String weightChangeSince(String change, String date);
+
+  /// Distance to the target weight.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} kg to go to your target ({target} kg)'**
+  String weightToTarget(String diff, String target);
+
+  /// Within 0.1 kg of the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight {kg} kg reached'**
+  String weightTargetReached(String kg);
+
+  /// Weight card of a period without weights.
+  ///
+  /// In en, this message translates to:
+  /// **'No weight logged in this period.'**
+  String get weightNoneInPeriod;
+
+  /// Screen reader label of the weight line.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {values}'**
+  String weightChartSemantics(String values);
+
+  /// Profile row and sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight'**
+  String get weightTargetTitle;
+
+  /// Text of the target sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: your target shows as a line in the weight chart on \"Statistics\".'**
+  String get weightTargetText;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove target weight'**
+  String get weightTargetRemove;
+
+  /// Profile row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get profileTargetWeightNone;
+
+  /// Real weight change in the period.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight {change} kg (now {kg} kg)'**
+  String statsWeightReal(String change, String kg);
+
+  /// Streak sheet without a streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Log something today to start a streak.'**
+  String get streakNone;
+
+  /// Streak of 1 after an earlier one.
+  ///
+  /// In en, this message translates to:
+  /// **'New streak started – keep going!'**
+  String get streakNewStarted;
+
+  /// Streak sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged today – great!'**
+  String get streakTodayDone;
+
+  /// Streak sheet when today is not logged yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Log something today to keep your streak going.'**
+  String get streakKeepGoing;
+
+  /// Screen reader label of the week dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged on {count} of the last 7 days'**
+  String streakWeekSemantics(String count);
+
+  /// Streak sheet footnote.
+  ///
+  /// In en, this message translates to:
+  /// **'The streak counts the days in a row you log something – not how much or little you eat.'**
+  String get streakNote;
+
   /// No description provided for @statsEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -3577,6 +3745,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} of {total} days with at least {grams} g protein'**
   String statsProteinDays(String count, String total, String grams);
+
+  /// Screen reader label of the flame.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Streak: 1 day in a row} other{Streak: {count} days in a row}}'**
+  String streakSemantics(int count);
+
+  /// Title of the streak sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No streak yet} =1{1 day in a row} other{{count} days in a row}}'**
+  String streakDays(int count);
+
+  /// Longest streak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Record: none yet} =1{Record: 1 day} other{Record: {count} days}}'**
+  String streakRecord(int count);
+
+  /// Milestone card title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days in a row – great!'**
+  String streakMilestoneTitle(int count);
+
+  /// Milestone card text.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged {count} days in a row.'**
+  String streakMilestoneText(int count);
 }
 
 class _AppLocalizationsDelegate

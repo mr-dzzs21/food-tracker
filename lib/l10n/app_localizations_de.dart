@@ -1492,6 +1492,114 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get weightTitle => 'Gewicht';
+
+  @override
+  String get weightAdd => 'Gewicht eintragen';
+
+  @override
+  String get weightAddTitle => 'Gewicht eintragen';
+
+  @override
+  String get weightToday => 'Dein Gewicht heute';
+
+  @override
+  String get weightUnit => 'kg';
+
+  @override
+  String weightKg(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get weightInvalid =>
+      'Bitte ein Gewicht zwischen 20 und 400 kg eingeben.';
+
+  @override
+  String get weightSaved => 'Gewicht gespeichert';
+
+  @override
+  String get weightLatest => 'Letzte Einträge';
+
+  @override
+  String weightDelete(String day) {
+    return 'Eintrag vom $day löschen';
+  }
+
+  @override
+  String get weightEmpty =>
+      'Trag dein Gewicht ein, dann siehst du hier deinen Verlauf.';
+
+  @override
+  String weightLatestOn(String date) {
+    return 'zuletzt am $date';
+  }
+
+  @override
+  String weightChangeSince(String change, String date) {
+    return '$change kg seit $date';
+  }
+
+  @override
+  String weightToTarget(String diff, String target) {
+    return 'Noch $diff kg bis zu deinem Ziel ($target kg)';
+  }
+
+  @override
+  String weightTargetReached(String kg) {
+    return 'Zielgewicht $kg kg erreicht';
+  }
+
+  @override
+  String get weightNoneInPeriod =>
+      'In diesem Zeitraum hast du kein Gewicht eingetragen.';
+
+  @override
+  String weightChartSemantics(String values) {
+    return 'Gewichtsverlauf: $values';
+  }
+
+  @override
+  String get weightTargetTitle => 'Zielgewicht';
+
+  @override
+  String get weightTargetText =>
+      'Optional: Dein Zielgewicht erscheint als Linie im Gewichtsverlauf auf „Statistik“.';
+
+  @override
+  String get weightTargetRemove => 'Zielgewicht entfernen';
+
+  @override
+  String get profileTargetWeightNone => 'Nicht festgelegt';
+
+  @override
+  String statsWeightReal(String change, String kg) {
+    return 'Gewicht $change kg (jetzt $kg kg)';
+  }
+
+  @override
+  String get streakNone => 'Trag heute etwas ein, um eine Serie zu starten.';
+
+  @override
+  String get streakNewStarted => 'Neue Serie gestartet – weiter so!';
+
+  @override
+  String get streakTodayDone => 'Heute schon eingetragen – stark!';
+
+  @override
+  String get streakKeepGoing =>
+      'Trag heute etwas ein, damit die Serie weiterläuft.';
+
+  @override
+  String streakWeekSemantics(String count) {
+    return 'In den letzten 7 Tagen an $count Tagen eingetragen';
+  }
+
+  @override
+  String get streakNote =>
+      'Die Serie zählt, an wie vielen Tagen hintereinander du etwas einträgst – nicht, wie viel oder wenig du isst.';
+
+  @override
   String get statsEmptyTitle => 'Keine Einträge in diesem Zeitraum';
 
   @override
@@ -2251,5 +2359,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String statsProteinDays(String count, String total, String grams) {
     return '$count von $total Tagen mit mind. $grams g Eiweiß';
+  }
+
+  @override
+  String streakSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serie: $count Tage am Stück',
+      one: 'Serie: 1 Tag am Stück',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage am Stück',
+      one: '1 Tag am Stück',
+      zero: 'Noch keine Serie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRecord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rekord: $count Tage',
+      one: 'Rekord: 1 Tag',
+      zero: 'Rekord: noch keiner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakMilestoneTitle(int count) {
+    return '$count Tage am Stück – stark!';
+  }
+
+  @override
+  String streakMilestoneText(int count) {
+    return 'Du hast $count Tage hintereinander eingetragen.';
   }
 }

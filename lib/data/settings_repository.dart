@@ -84,6 +84,51 @@ class GoalCardDismissed extends AsyncNotifier<bool> {
 final goalCardDismissedProvider =
     AsyncNotifierProvider<GoalCardDismissed, bool>(GoalCardDismissed.new);
 
+/// The weight the user wants to reach, in kg; `null` when none is set.
+/// Optional: shown as a line in the weight chart on "Statistik".
+class TargetWeightSetting extends AsyncNotifier<double?> {
+  static const _key = 'target_weight_kg';
+
+  @override
+  Future<double?> build() =>
+      ref.read(sharedPreferencesProvider).getDouble(_key);
+
+  /// Sets the target, or removes it with `null`.
+  Future<void> set(double? kg) async {
+    state = AsyncData(kg);
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (kg == null) {
+      await prefs.remove(_key);
+    } else {
+      await prefs.setDouble(_key, kg);
+    }
+  }
+}
+
+final targetWeightProvider =
+    AsyncNotifierProvider<TargetWeightSetting, double?>(
+      TargetWeightSetting.new,
+    );
+
+/// The streak milestone the user was last congratulated on, as
+/// `<first day of the streak>:<days>` – so a new streak congratulates
+/// again at 3 days without any reset.
+class StreakCelebrated extends AsyncNotifier<String?> {
+  static const _key = 'streak_celebrated';
+
+  @override
+  Future<String?> build() =>
+      ref.read(sharedPreferencesProvider).getString(_key);
+
+  Future<void> set(String milestone) async {
+    state = AsyncData(milestone);
+    await ref.read(sharedPreferencesProvider).setString(_key, milestone);
+  }
+}
+
+final streakCelebratedProvider =
+    AsyncNotifierProvider<StreakCelebrated, String?>(StreakCelebrated.new);
+
 /// Version of the KI-Foto consent text. Raise it when the text changes in a
 /// way people must agree to again (for example another AI company): then
 /// everyone sees the consent page once more before the next photo.
@@ -176,5 +221,7 @@ Future<void> clearAllSettings(WidgetRef ref) async {
     ..invalidate(themeModeProvider)
     ..invalidate(localeProvider)
     ..invalidate(goalCardDismissedProvider)
-    ..invalidate(mealAiConsentProvider);
+    ..invalidate(mealAiConsentProvider)
+    ..invalidate(targetWeightProvider)
+    ..invalidate(streakCelebratedProvider);
 }

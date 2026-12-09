@@ -26,11 +26,6 @@ final periodStatsProvider = StreamProvider.autoDispose
           );
     });
 
-/// Every day with entries, for the logging streak.
-final loggedDaysProvider = StreamProvider.autoDispose<Set<String>>(
-  (ref) => ref.watch(diaryRepositoryProvider).watchLoggedDays(),
-);
-
 /// The period shown on the "Statistik" tab. Starts at the current week;
 /// periods in the future cannot be chosen (they are always empty).
 class SelectedPeriod extends Notifier<StatsPeriod> {

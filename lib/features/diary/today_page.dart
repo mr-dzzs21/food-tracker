@@ -26,6 +26,7 @@ import 'widgets/macro_bars.dart';
 import 'widgets/meal_card.dart';
 import 'widgets/meal_sheet.dart';
 import 'widgets/reminder_prompt.dart';
+import 'widgets/streak.dart';
 
 /// Tab "Heute": weekday and date with ‹ ›, the summary card (the day ring
 /// with the kcal in the middle and the kcal bar), the three macro cards,
@@ -176,6 +177,7 @@ class _DayHeader extends ConsumerWidget {
         ],
       ),
       actions: [
+        const StreakChip(),
         // Disabled at the first and last day the date picker offers.
         RoundIconButton(
           icon: Icons.chevron_left_rounded,
@@ -321,6 +323,12 @@ class _TodayContent extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        if (day == ref.watch(todayProvider) &&
+            StreakMilestoneCard.pending(ref) != null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.m, Spacing.l, 0),
+            child: StreakMilestoneCard(),
           ),
         if (showGoalPrompt)
           Padding(

@@ -1464,6 +1464,111 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get weightTitle => 'Weight';
+
+  @override
+  String get weightAdd => 'Log weight';
+
+  @override
+  String get weightAddTitle => 'Log your weight';
+
+  @override
+  String get weightToday => 'Your weight today';
+
+  @override
+  String get weightUnit => 'kg';
+
+  @override
+  String weightKg(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get weightInvalid => 'Please enter a weight between 20 and 400 kg.';
+
+  @override
+  String get weightSaved => 'Weight saved';
+
+  @override
+  String get weightLatest => 'Latest entries';
+
+  @override
+  String weightDelete(String day) {
+    return 'Delete the entry of $day';
+  }
+
+  @override
+  String get weightEmpty => 'Log your weight to see how it changes here.';
+
+  @override
+  String weightLatestOn(String date) {
+    return 'last on $date';
+  }
+
+  @override
+  String weightChangeSince(String change, String date) {
+    return '$change kg since $date';
+  }
+
+  @override
+  String weightToTarget(String diff, String target) {
+    return '$diff kg to go to your target ($target kg)';
+  }
+
+  @override
+  String weightTargetReached(String kg) {
+    return 'Target weight $kg kg reached';
+  }
+
+  @override
+  String get weightNoneInPeriod => 'No weight logged in this period.';
+
+  @override
+  String weightChartSemantics(String values) {
+    return 'Weight: $values';
+  }
+
+  @override
+  String get weightTargetTitle => 'Target weight';
+
+  @override
+  String get weightTargetText =>
+      'Optional: your target shows as a line in the weight chart on \"Statistics\".';
+
+  @override
+  String get weightTargetRemove => 'Remove target weight';
+
+  @override
+  String get profileTargetWeightNone => 'Not set';
+
+  @override
+  String statsWeightReal(String change, String kg) {
+    return 'Weight $change kg (now $kg kg)';
+  }
+
+  @override
+  String get streakNone => 'Log something today to start a streak.';
+
+  @override
+  String get streakNewStarted => 'New streak started – keep going!';
+
+  @override
+  String get streakTodayDone => 'Logged today – great!';
+
+  @override
+  String get streakKeepGoing =>
+      'Log something today to keep your streak going.';
+
+  @override
+  String streakWeekSemantics(String count) {
+    return 'Logged on $count of the last 7 days';
+  }
+
+  @override
+  String get streakNote =>
+      'The streak counts the days in a row you log something – not how much or little you eat.';
+
+  @override
   String get statsEmptyTitle => 'No entries in this period';
 
   @override
@@ -2204,5 +2309,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String statsProteinDays(String count, String total, String grams) {
     return '$count of $total days with at least $grams g protein';
+  }
+
+  @override
+  String streakSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Streak: $count days in a row',
+      one: 'Streak: 1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+      zero: 'No streak yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRecord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Record: $count days',
+      one: 'Record: 1 day',
+      zero: 'Record: none yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakMilestoneTitle(int count) {
+    return '$count days in a row – great!';
+  }
+
+  @override
+  String streakMilestoneText(int count) {
+    return 'You logged $count days in a row.';
   }
 }
