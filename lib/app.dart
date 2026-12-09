@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/clock.dart';
+import 'core/keyboard.dart';
 import 'core/theme/app_theme.dart';
 import 'data/settings_repository.dart';
 import 'features/live_activity/live_activities.dart';
@@ -79,6 +80,9 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
+      // A tap outside a text field closes the keyboard (see keyboard.dart).
+      builder: (context, child) =>
+          CloseKeyboardOnTapOutside(child: child ?? const SizedBox.shrink()),
     );
   }
 }
