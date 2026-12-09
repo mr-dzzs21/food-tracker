@@ -2,7 +2,7 @@
 
 import type Anthropic from "@anthropic-ai/sdk";
 
-import { ESTIMATE_MAX_TOKENS, MAX_TOKENS } from "./claude";
+import { ESTIMATE_MAX_TOKENS, MAX_TOKENS, RECIPE_MAX_TOKENS } from "./claude";
 
 /**
  * Claude Sonnet 5.5 prices in US dollars per million tokens (Anthropic price
@@ -65,3 +65,12 @@ export const TIMEOUT_COST_USD =
  */
 export const ESTIMATE_TIMEOUT_COST_USD =
   (1_500 * PRICES_PER_MILLION.input + ESTIMATE_MAX_TOKENS * PRICES_PER_MILLION.output) / 1_000_000;
+
+/**
+ * The same for recipes (POST /v1/recipe-ideas), cut off after 55 s: a short
+ * text prompt (the fixed instructions, the schema and the request – well
+ * under 2,000 input tokens) and the full RECIPE_MAX_TOKENS output – about
+ * 6.5 cents.
+ */
+export const RECIPE_TIMEOUT_COST_USD =
+  (2_000 * PRICES_PER_MILLION.input + RECIPE_MAX_TOKENS * PRICES_PER_MILLION.output) / 1_000_000;

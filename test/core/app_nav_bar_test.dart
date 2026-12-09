@@ -33,13 +33,13 @@ void main() {
         extraOverrides: [FakeScanner().override],
       );
 
-  testWidgets('three tabs and the "+" as buttons; the open tab is selected', (
+  testWidgets('four tabs and the "+" as buttons; the open tab is selected', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
 
-    for (final label in ['Heute', 'Statistik', 'Profil']) {
+    for (final label in ['Heute', 'Rezepte', 'Statistik', 'Profil']) {
       expect(
         tester.getSemantics(tab(label)),
         isSemantics(
@@ -70,12 +70,17 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('order: Heute, Statistik, Profil, then the "+" on its own', (
-    tester,
-  ) async {
+  testWidgets('order: Heute, Rezepte, Statistik, Profil, then the "+" on '
+      'its own', (tester) async {
     await pumpApp(tester);
     final xs = [
-      for (final label in ['Heute', 'Statistik', 'Profil', 'Essen hinzufügen'])
+      for (final label in [
+        'Heute',
+        'Rezepte',
+        'Statistik',
+        'Profil',
+        'Essen hinzufügen',
+      ])
         tester.getCenter(tab(label)).dx,
     ];
     for (var i = 1; i < xs.length; i++) {
@@ -127,6 +132,19 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('Statistik'), findsOneWidget);
+  });
+
+  testWidgets('four tabs fit a small phone at text scale 2.0', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    expect(tester.takeException(), isNull);
+    for (final label in ['Heute', 'Rezepte', 'Statistik', 'Profil']) {
+      expect(tester.getSize(tab(label)).width, greaterThanOrEqualTo(48));
+    }
   });
 
   testWidgets('the floating bar covers no page content', (tester) async {

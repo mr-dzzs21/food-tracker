@@ -62,7 +62,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 2 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 3 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -75,7 +75,21 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 2);
+    expect(await userVersion(db), 3);
+  });
+
+  test('version 3 adds the empty table of saved recipes', () async {
+    expect(await db.select(db.savedRecipes).get(), isEmpty);
+    await db
+        .into(db.savedRecipes)
+        .insert(
+          SavedRecipesCompanion.insert(
+            name: 'Linsen-Bowl',
+            json: '{}',
+            createdAt: testNow,
+          ),
+        );
+    expect(await db.select(db.savedRecipes).get(), hasLength(1));
   });
 
   test('the upgraded schema is the same as a new installation', () async {
@@ -110,7 +124,13 @@ void main() {
       };
     }
 
-    for (final table in ['foods', 'meal_slots', 'diary_entries', 'user_goal']) {
+    for (final table in [
+      'foods',
+      'meal_slots',
+      'diary_entries',
+      'user_goal',
+      'saved_recipes',
+    ]) {
       expect(
         await columns(db, table),
         await columns(fresh, table),
@@ -119,7 +139,7 @@ void main() {
     }
     expect(await indexes(db), await indexes(fresh));
     expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 2);
+    expect(await userVersion(fresh), 3);
   });
 
   test('after the upgrade a basic food can be stored once', () async {
@@ -162,7 +182,17 @@ void main() {
   });
 
   test('"Alle Daten löschen" still works on an upgraded database', () async {
+    await db
+        .into(db.savedRecipes)
+        .insert(
+          SavedRecipesCompanion.insert(
+            name: 'Linsen-Bowl',
+            json: '{}',
+            createdAt: testNow,
+          ),
+        );
     await db.deleteAllData();
+    expect(await db.select(db.savedRecipes).get(), isEmpty);
     expect(await db.select(db.foods).get(), isEmpty);
     expect(await db.select(db.diaryEntries).get(), isEmpty);
     expect(await db.select(db.mealSlots).get(), hasLength(4));

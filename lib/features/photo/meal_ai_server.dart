@@ -36,6 +36,7 @@ class MealAiServerConfig {
   static const path = '/v1/meal-recognition';
   static const foodEstimatePath = '/v1/food-estimate';
   static const labelPath = '/v1/label-reading';
+  static const recipePath = '/v1/recipe-ideas';
 
   /// Scheme, host and port of the server; any path of the define is ignored.
   final Uri origin;
@@ -52,6 +53,9 @@ class MealAiServerConfig {
 
   /// "Foto vom Etikett": the photo of a nutrition table goes here.
   Uri get labelEndpoint => origin.replace(path: labelPath);
+
+  /// "Rezepte": the meal, the targets and the wishes go here.
+  Uri get recipeEndpoint => origin.replace(path: recipePath);
 }
 
 /// The connection to the app's AI server, shared by KI-Foto and "Mit KI

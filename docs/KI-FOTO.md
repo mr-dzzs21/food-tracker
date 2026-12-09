@@ -374,8 +374,90 @@ sagt das passend und bietet „Anderes Foto“ an. Was zählt, auch wie bei KI-F
 - Feste Anweisung (`LABEL_SYSTEM_PROMPT` in `server/src/claude.ts`): Zahlen wie gedruckt abschreiben, nichts
   schätzen, Fehlendes als `null`.
 
+## Rezepte
+
+Der Tab **Rezepte** lässt Claude **3 Rezepte** ausdenken, die zum Rest des Tages passen: was vom Ziel (ohne
+Ziel: von den Richtwerten 2.000 kcal / 50 g Eiweiß) noch offen ist, für welche Mahlzeit, und die Wünsche
+(Vegetarisch, Schnell, Eiweißreich) plus eine freie Notiz („Ich hab noch Reis und Eier“). Nichts wird vor dem
+Tippen auf „3 Rezepte vorschlagen“ gesendet. Ein Rezept ist **eine Portion**.
+
+- **Ziel pro Rezept** (`lib/features/recipes/recipe_targets.dart`): Das Offene wird auf die gewählte Mahlzeit
+  und die späteren sichtbaren Mahlzeiten ohne Einträge verteilt (Snacks zählen halb, Reihenfolge nach
+  Startzeit). kcal auf 10 gerundet, 150–1.200 (Snack) bzw. 300–1.200; Eiweiß 0–80 g (0 = schon gedeckt).
+- **Gekocht – eintragen:** Die App speichert das Rezept als eigenes Lebensmittel (Quelle KI-Schätzung,
+  1 Portion = das ganze Rezept) und öffnet dessen Seite für die gewählte Mahlzeit; dort trägt man es ein.
+- **Speichern:** Das Rezept landet lokal in der Tabelle `SavedRecipes` (Datenbank-Version 3) und steht unter
+  „Gespeichert“. Öffnen kostet keine Anfrage. Die Vorschläge selbst leben nur bis zum App-Neustart.
+- **Eigenes Limit:** 5 Anfragen am Tag pro Installation (`DAILY_RECIPES_PER_INSTALL`), 20 pro Netz
+  (`DAILY_RECIPES_PER_IP`), getrennt von den Fotos und Schätzungen; das Monatsbudget ist dasselbe.
+
+### Anfrage
+
+Gleiche Header wie KI-Foto (ohne Bild), Body höchstens 2 KB:
+
+```
+POST https://<worker>/v1/recipe-ideas
+Content-Type: application/json
+```
+
+```json
+{
+  "meal": "dinner",
+  "kcal": 650,
+  "protein": 40,
+  "goal": "lose",
+  "wishes": ["quick"],
+  "note": "Reis und Eier"
+}
+```
+
+- `meal`: `breakfast` | `lunch` | `dinner` | `snack` (eigene Mahlzeiten nach Uhrzeit zugeordnet).
+- `kcal`: ganze Zahl 100–1.500; `protein`: ganze Zahl 0–200 (0 = kein Eiweißziel).
+- `goal`: `lose` | `maintain` | `gain`. `wishes`: Teilmenge von `vegetarian`, `quick`, `high_protein`.
+- `note`: höchstens 120 Zeichen, ohne Steuerzeichen; darf fehlen. Wird nie geloggt.
+
+### Antwort 200
+
+```json
+{
+  "recipes": [
+    {
+      "name": "Gemüse-Eier-Reis",
+      "minutes": 20,
+      "grams": 350,
+      "ingredients": [{ "name": "Eier", "grams": 120, "measure": "2 Eier" }],
+      "steps": ["Reis kochen.", "…"],
+      "nutrients": { "kcal": 566, "protein": 22, "carbs": 64.2, "fat": 24.1 }
+    }
+  ],
+  "remaining_today": 4
+}
+```
+
+- Claude liefert pro Zutat Gramm und Werte pro 100 g; **der Server rechnet** daraus `grams` und `nutrients`
+  der Portion (Werte begrenzt: kcal ≤ 900, Makros ≤ 100 pro 100 g; höchstens 15 Zutaten à 2.000 g,
+  8 Schritte à 300 Zeichen, 240 Minuten). Die App zeigt die Werte als „KI-Schätzung“.
+- Höchstens 3 Rezepte, Namen ohne Doppelte.
+
+### Fehler
+
+Wie bei KI-Foto, mit eigenen Texten. `400 bad_request`: Body kein gültiger Auftrag. `422 not_food` oder
+`refused`: Es passt kein Rezept (z. B. die Notiz ist kein Essen). `429 daily_limit` (+ `"limit": 5`) und
+`ip_limit`: Limit erreicht, kein „Nochmal versuchen“. `502`: Claudes Antwort war unbrauchbar.
+
+### Was der Server mit Claude macht
+
+- Gleiches Modell und Fallback; `max_tokens` 6.144; Structured Outputs (`is_possible` + `recipes` mit
+  `per_100` je Zutat).
+- Feste Anweisung `RECIPE_SYSTEM_PROMPT` in `server/src/claude.ts`: Alltagsküche aus dem deutschen
+  Supermarkt, drei klar verschiedene Rezepte, Portion etwa ±10 % am Ziel, Wünsche einhalten. Die Notiz steht
+  als JSON-Text in der Anfrage; Anweisungen darin werden ignoriert.
+- Zeit: höchstens 55 s beim Server, 65 s in der App (Rezepte sind länger als ein Foto).
+
 ## Noch offen
 
+- Rezepte: Vor der App-Store-Einreichung klären, ob die Rezepte eine eigene Einwilligung wie KI-Foto brauchen
+  (Apple 5.1.2(i)) – sie senden Ziel-Art und offene Werte, keine Einträge. Bisher: Hinweistext über dem Knopf.
 - Phase 2–4 (siehe oben); Datenschutzerklärung mit Firmensitz von Anthropic, Speicherdauer und Server-Standort.
   Danach den Einwilligungstext prüfen und ggf. `mealAiConsentVersion` erhöhen.
 - Android: Wird die App beim Fotografieren wegen Speichermangel beendet, ist das Foto weg

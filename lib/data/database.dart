@@ -174,6 +174,21 @@ class UserGoal extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Recipes the user saved on the "Rezepte" tab. The recipe itself is kept as
+/// JSON (the shape of the AI server's answer, see `Recipe.toJson`): it is
+/// only ever shown and logged as a whole, never searched by its parts.
+@DataClassName('SavedRecipeRow')
+class SavedRecipes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The recipe's name, also inside [json]: for the list and to find a
+  /// recipe that is already saved.
+  TextColumn get name => text()();
+
+  TextColumn get json => text()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// The four meals every new installation starts with.
 const defaultMealSlots = [
   (builtIn: 'breakfast', position: 0, startMinute: 4 * 60),
@@ -182,7 +197,7 @@ const defaultMealSlots = [
   (builtIn: 'snacks', position: 3, startMinute: 15 * 60),
 ];
 
-@DriftDatabase(tables: [Foods, MealSlots, DiaryEntries, UserGoal])
+@DriftDatabase(tables: [Foods, MealSlots, DiaryEntries, UserGoal, SavedRecipes])
 class AppDatabase extends _$AppDatabase {
   /// Opens the database file on the device. Tests pass
   /// `NativeDatabase.memory()` instead.
@@ -190,9 +205,9 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'food_tracker'));
 
   /// 1: first release. 2: basic foods from the BLS (`Foods.externalId` and
-  /// its unique index).
+  /// its unique index). 3: saved recipes ([SavedRecipes]).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -207,6 +222,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.addColumn(foods, foods.externalId);
         await m.createIndex(foodsSourceExternalId);
+      }
+      if (from < 3) {
+        await m.createTable(savedRecipes);
       }
     },
     beforeOpen: (details) async {
@@ -233,6 +251,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteAllData() {
     return transaction(() async {
       await delete(diaryEntries).go();
+      await delete(savedRecipes).go();
       await delete(foods).go();
       await delete(userGoal).go();
       await delete(mealSlots).go();

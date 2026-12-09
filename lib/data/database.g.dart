@@ -3665,6 +3665,305 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
   }
 }
 
+class $SavedRecipesTable extends SavedRecipes
+    with TableInfo<$SavedRecipesTable, SavedRecipeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedRecipesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, json, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_recipes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedRecipeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedRecipeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedRecipeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedRecipesTable createAlias(String alias) {
+    return $SavedRecipesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedRecipeRow extends DataClass implements Insertable<SavedRecipeRow> {
+  final int id;
+
+  /// The recipe's name, also inside [json]: for the list and to find a
+  /// recipe that is already saved.
+  final String name;
+  final String json;
+  final DateTime createdAt;
+  const SavedRecipeRow({
+    required this.id,
+    required this.name,
+    required this.json,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['json'] = Variable<String>(json);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SavedRecipesCompanion toCompanion(bool nullToAbsent) {
+    return SavedRecipesCompanion(
+      id: Value(id),
+      name: Value(name),
+      json: Value(json),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedRecipeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedRecipeRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      json: serializer.fromJson<String>(json['json']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'json': serializer.toJson<String>(json),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SavedRecipeRow copyWith({
+    int? id,
+    String? name,
+    String? json,
+    DateTime? createdAt,
+  }) => SavedRecipeRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    json: json ?? this.json,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SavedRecipeRow copyWithCompanion(SavedRecipesCompanion data) {
+    return SavedRecipeRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      json: data.json.present ? data.json.value : this.json,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedRecipeRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('json: $json, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, json, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedRecipeRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.json == this.json &&
+          other.createdAt == this.createdAt);
+}
+
+class SavedRecipesCompanion extends UpdateCompanion<SavedRecipeRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> json;
+  final Value<DateTime> createdAt;
+  const SavedRecipesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.json = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SavedRecipesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String json,
+    required DateTime createdAt,
+  }) : name = Value(name),
+       json = Value(json),
+       createdAt = Value(createdAt);
+  static Insertable<SavedRecipeRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? json,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (json != null) 'json': json,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SavedRecipesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? json,
+    Value<DateTime>? createdAt,
+  }) {
+    return SavedRecipesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      json: json ?? this.json,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedRecipesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('json: $json, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3672,6 +3971,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MealSlotsTable mealSlots = $MealSlotsTable(this);
   late final $DiaryEntriesTable diaryEntries = $DiaryEntriesTable(this);
   late final $UserGoalTable userGoal = $UserGoalTable(this);
+  late final $SavedRecipesTable savedRecipes = $SavedRecipesTable(this);
   late final Index foodsSourceExternalId = Index(
     'foods_source_external_id',
     'CREATE UNIQUE INDEX foods_source_external_id ON foods (source, external_id)',
@@ -3685,6 +3985,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealSlots,
     diaryEntries,
     userGoal,
+    savedRecipes,
     foodsSourceExternalId,
   ];
   @override
@@ -5745,6 +6046,190 @@ typedef $$UserGoalTableProcessedTableManager =
       UserGoalRow,
       PrefetchHooks Function()
     >;
+typedef $$SavedRecipesTableCreateCompanionBuilder =
+    SavedRecipesCompanion Function({
+      Value<int> id,
+      required String name,
+      required String json,
+      required DateTime createdAt,
+    });
+typedef $$SavedRecipesTableUpdateCompanionBuilder =
+    SavedRecipesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> json,
+      Value<DateTime> createdAt,
+    });
+
+class $$SavedRecipesTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedRecipesTable> {
+  $$SavedRecipesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavedRecipesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedRecipesTable> {
+  $$SavedRecipesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedRecipesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedRecipesTable> {
+  $$SavedRecipesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SavedRecipesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedRecipesTable,
+          SavedRecipeRow,
+          $$SavedRecipesTableFilterComposer,
+          $$SavedRecipesTableOrderingComposer,
+          $$SavedRecipesTableAnnotationComposer,
+          $$SavedRecipesTableCreateCompanionBuilder,
+          $$SavedRecipesTableUpdateCompanionBuilder,
+          (
+            SavedRecipeRow,
+            BaseReferences<_$AppDatabase, $SavedRecipesTable, SavedRecipeRow>,
+          ),
+          SavedRecipeRow,
+          PrefetchHooks Function()
+        > {
+  $$SavedRecipesTableTableManager(_$AppDatabase db, $SavedRecipesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedRecipesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedRecipesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedRecipesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SavedRecipesCompanion(
+                id: id,
+                name: name,
+                json: json,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String json,
+                required DateTime createdAt,
+              }) => SavedRecipesCompanion.insert(
+                id: id,
+                name: name,
+                json: json,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedRecipesTable, SavedRecipeRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SavedRecipesTable,
+                    SavedRecipeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavedRecipesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedRecipesTable,
+      SavedRecipeRow,
+      $$SavedRecipesTableFilterComposer,
+      $$SavedRecipesTableOrderingComposer,
+      $$SavedRecipesTableAnnotationComposer,
+      $$SavedRecipesTableCreateCompanionBuilder,
+      $$SavedRecipesTableUpdateCompanionBuilder,
+      (
+        SavedRecipeRow,
+        BaseReferences<_$AppDatabase, $SavedRecipesTable, SavedRecipeRow>,
+      ),
+      SavedRecipeRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5757,4 +6242,6 @@ class $AppDatabaseManager {
       $$DiaryEntriesTableTableManager(_db, _db.diaryEntries);
   $$UserGoalTableTableManager get userGoal =>
       $$UserGoalTableTableManager(_db, _db.userGoal);
+  $$SavedRecipesTableTableManager get savedRecipes =>
+      $$SavedRecipesTableTableManager(_db, _db.savedRecipes);
 }

@@ -8,7 +8,7 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 |---|---|---|
 | UI | Flutter 3.47 with `material_ui` (the Material library that moved out of the SDK in 3.47) | iOS + Android from one code base |
 | State | Riverpod 3 without code generation | testable (overrides), no build step for state |
-| Navigation | go_router, `StatefulShellRoute.indexedStack` for the 3 tabs (Heute, Statistik, Profil; "Essen hinzufügen" opens above them) | every screen has an address (`Routes` helpers in `lib/router.dart`) |
+| Navigation | go_router, `StatefulShellRoute.indexedStack` for the 4 tabs (Heute, Rezepte, Statistik, Profil; "Essen hinzufügen" and recipe pages open above them) | every screen has an address (`Routes` helpers in `lib/router.dart`) |
 | Database | drift (SQLite) | typed queries, watched streams, migrations, in-memory tests |
 | Small settings | shared_preferences (`SharedPreferencesAsync`) | theme, language, a dismissed hint |
 | Texts | gen-l10n, ARB files for German (du) and English | |

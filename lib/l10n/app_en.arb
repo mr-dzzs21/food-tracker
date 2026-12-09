@@ -5,6 +5,10 @@
     "description": "App name shown in the task switcher"
   },
   "tabToday": "Today",
+  "tabRecipes": "Recipes",
+  "@tabRecipes": {
+    "description": "Bottom bar tab with recipe ideas from the AI."
+  },
   "tabStats": "Statistics",
   "tabProfile": "Profile",
   "navAddFood": "Add food",
@@ -1231,6 +1235,245 @@
   "labelUnavailableTitle": "Photo of the label is not in this version yet.",
   "@labelUnavailableTitle": {
     "description": "\"Foto vom Etikett\" in a build without AI"
+  },
+  "recipesLeftTitle": "Still open today",
+  "@recipesLeftTitle": {
+    "description": "Recipes tab: heading of what is left of today's goal."
+  },
+  "recipesLeftValues": "{kcal} kcal · {protein} g protein",
+  "@recipesLeftValues": {
+    "description": "Recipes tab: kcal and protein left today (numbers already formatted).",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesLeftKcalOnly": "{kcal} kcal",
+  "@recipesLeftKcalOnly": {
+    "description": "Recipes tab: kcal left today when the protein goal is reached.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesGoalReached": "You have reached today's calorie goal. The recipes are still proper meals.",
+  "@recipesGoalReached": {
+    "description": "Recipes tab: shown instead of the values left when the day goal is reached."
+  },
+  "recipesReferenceNote": "Based on the reference intake (2,000 kcal) until you set your own goal.",
+  "@recipesReferenceNote": {
+    "description": "Recipes tab: the values are based on the reference intake."
+  },
+  "recipesMealLabel": "For",
+  "@recipesMealLabel": {
+    "description": "Recipes tab: label before the meal choice."
+  },
+  "recipesTarget": "A recipe with about {kcal} kcal and at least {protein} g protein.",
+  "@recipesTarget": {
+    "description": "Recipes tab: the target of one recipe.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesTargetKcalOnly": "A recipe with about {kcal} kcal.",
+  "@recipesTargetKcalOnly": {
+    "description": "Recipes tab: the target when no protein is missing.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesWishesLabel": "Wishes",
+  "@recipesWishesLabel": {
+    "description": "Recipes tab: label of the wish chips."
+  },
+  "recipesWishVegetarian": "Vegetarian",
+  "@recipesWishVegetarian": {
+    "description": "Recipes tab: wish chip."
+  },
+  "recipesWishQuick": "Quick",
+  "@recipesWishQuick": {
+    "description": "Recipes tab: wish chip (at most 20 minutes)."
+  },
+  "recipesWishHighProtein": "High protein",
+  "@recipesWishHighProtein": {
+    "description": "Recipes tab: wish chip."
+  },
+  "recipesNoteLabel": "What do you have at home? (optional)",
+  "@recipesNoteLabel": {
+    "description": "Recipes tab: label of the free text field."
+  },
+  "recipesNoteHint": "e.g. rice, eggs, peppers",
+  "@recipesNoteHint": {
+    "description": "Recipes tab: hint inside the free text field."
+  },
+  "recipesSuggest": "Suggest 3 recipes",
+  "@recipesSuggest": {
+    "description": "Recipes tab: button that asks the AI."
+  },
+  "recipesSuggestAgain": "Suggest 3 new recipes",
+  "@recipesSuggestAgain": {
+    "description": "Recipes tab: button after suggestions were shown."
+  },
+  "recipesRemaining": "{count} of {limit} left today",
+  "@recipesRemaining": {
+    "description": "Recipes tab: requests left today.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesPerDay": "{limit} requests per day",
+  "@recipesPerDay": {
+    "description": "Recipes tab: daily limit before the first request.",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesPrivacy": "For the suggestions, your goal, the open values, the meal and your wishes go to the AI (Anthropic). None of it is stored.",
+  "@recipesPrivacy": {
+    "description": "Recipes tab: what is sent to the AI."
+  },
+  "recipesLoading": "The AI is coming up with recipes …",
+  "@recipesLoading": {
+    "description": "Recipes tab: while waiting for the AI."
+  },
+  "recipesLoadingHint": "This takes up to a minute.",
+  "@recipesLoadingHint": {
+    "description": "Recipes tab: below the loading text."
+  },
+  "recipesIdeasTitle": "Suggestions",
+  "@recipesIdeasTitle": {
+    "description": "Recipes tab: heading of the AI suggestions."
+  },
+  "recipesSavedTitle": "Saved",
+  "@recipesSavedTitle": {
+    "description": "Recipes tab: heading of the saved recipes."
+  },
+  "recipesSavedEmpty": "No saved recipes yet. Open a suggestion and tap “Save”.",
+  "@recipesSavedEmpty": {
+    "description": "Recipes tab: empty list of saved recipes."
+  },
+  "recipesErrorOffline": "You are offline. Check your connection and try again.",
+  "@recipesErrorOffline": {
+    "description": "Recipes tab: error."
+  },
+  "recipesErrorServer": "That did not work just now. Please try again in a moment.",
+  "@recipesErrorServer": {
+    "description": "Recipes tab: error."
+  },
+  "recipesErrorDailyLimit": "All {limit} requests for today are used up. More tomorrow – your saved recipes always open.",
+  "@recipesErrorDailyLimit": {
+    "description": "Recipes tab: daily limit reached.",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesErrorNetworkLimit": "All requests from this network are used up for today. Try again tomorrow or on another Wi-Fi.",
+  "@recipesErrorNetworkLimit": {
+    "description": "Recipes tab: limit per network reached."
+  },
+  "recipesErrorBudget": "The AI is taking a break. Please try again later.",
+  "@recipesErrorBudget": {
+    "description": "Recipes tab: monthly budget spent."
+  },
+  "recipesErrorNotPossible": "The AI could not find recipes for this. Change your wishes or the text.",
+  "@recipesErrorNotPossible": {
+    "description": "Recipes tab: the AI found nothing that fits."
+  },
+  "recipesUnavailableTitle": "Recipes are not available in this version yet.",
+  "@recipesUnavailableTitle": {
+    "description": "Recipes tab in a build without AI."
+  },
+  "recipesNoMeal": "All meals are hidden. Show at least one under Profile → Meals.",
+  "@recipesNoMeal": {
+    "description": "Recipes tab when no meal is visible."
+  },
+  "recipesDemoNote": "Test AI: the recipes are fixed examples, not made for your day.",
+  "@recipesDemoNote": {
+    "description": "Recipes tab: shown with the test AI."
+  },
+  "recipeMinutes": "{minutes} min",
+  "@recipeMinutes": {
+    "description": "A recipe's total time.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeProtein": "{value} g protein",
+  "@recipeProtein": {
+    "description": "A recipe's protein.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "recipePortion": "1 serving · {grams} g",
+  "@recipePortion": {
+    "description": "Recipe page: the portion and its weight.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "recipePortionLabel": "1 serving",
+  "@recipePortionLabel": {
+    "description": "Serving name of a logged recipe."
+  },
+  "recipeEstimateNote": "The AI estimated the nutrients from the ingredients.",
+  "@recipeEstimateNote": {
+    "description": "Recipe page: note above the nutrients."
+  },
+  "recipeIngredientsTitle": "Ingredients",
+  "@recipeIngredientsTitle": {
+    "description": "Recipe page: heading."
+  },
+  "recipeStepsTitle": "Method",
+  "@recipeStepsTitle": {
+    "description": "Recipe page: heading of the steps."
+  },
+  "recipeCooked": "Cooked – log it",
+  "@recipeCooked": {
+    "description": "Recipe page: main button; opens the food to log it."
+  },
+  "recipeSave": "Save",
+  "@recipeSave": {
+    "description": "Recipe page: save the recipe."
+  },
+  "recipeSaved": "Saved",
+  "@recipeSaved": {
+    "description": "Recipe page: the recipe is saved (tap removes it)."
+  },
+  "recipeUnsaved": "Removed from saved",
+  "@recipeUnsaved": {
+    "description": "Snack bar after removing a saved recipe."
+  },
+  "recipeGone": "This recipe is gone.",
+  "@recipeGone": {
+    "description": "Recipe page when the recipe no longer exists."
   },
   "photoThumbnail": "Your photo",
   "@photoThumbnail": {

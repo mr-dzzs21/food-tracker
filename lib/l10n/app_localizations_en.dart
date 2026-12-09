@@ -16,6 +16,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabToday => 'Today';
 
   @override
+  String get tabRecipes => 'Recipes';
+
+  @override
   String get tabStats => 'Statistics';
 
   @override
@@ -1287,6 +1290,174 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get labelUnavailableTitle =>
       'Photo of the label is not in this version yet.';
+
+  @override
+  String get recipesLeftTitle => 'Still open today';
+
+  @override
+  String recipesLeftValues(String kcal, String protein) {
+    return '$kcal kcal · $protein g protein';
+  }
+
+  @override
+  String recipesLeftKcalOnly(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get recipesGoalReached =>
+      'You have reached today\'s calorie goal. The recipes are still proper meals.';
+
+  @override
+  String get recipesReferenceNote =>
+      'Based on the reference intake (2,000 kcal) until you set your own goal.';
+
+  @override
+  String get recipesMealLabel => 'For';
+
+  @override
+  String recipesTarget(String kcal, String protein) {
+    return 'A recipe with about $kcal kcal and at least $protein g protein.';
+  }
+
+  @override
+  String recipesTargetKcalOnly(String kcal) {
+    return 'A recipe with about $kcal kcal.';
+  }
+
+  @override
+  String get recipesWishesLabel => 'Wishes';
+
+  @override
+  String get recipesWishVegetarian => 'Vegetarian';
+
+  @override
+  String get recipesWishQuick => 'Quick';
+
+  @override
+  String get recipesWishHighProtein => 'High protein';
+
+  @override
+  String get recipesNoteLabel => 'What do you have at home? (optional)';
+
+  @override
+  String get recipesNoteHint => 'e.g. rice, eggs, peppers';
+
+  @override
+  String get recipesSuggest => 'Suggest 3 recipes';
+
+  @override
+  String get recipesSuggestAgain => 'Suggest 3 new recipes';
+
+  @override
+  String recipesRemaining(String count, String limit) {
+    return '$count of $limit left today';
+  }
+
+  @override
+  String recipesPerDay(String limit) {
+    return '$limit requests per day';
+  }
+
+  @override
+  String get recipesPrivacy =>
+      'For the suggestions, your goal, the open values, the meal and your wishes go to the AI (Anthropic). None of it is stored.';
+
+  @override
+  String get recipesLoading => 'The AI is coming up with recipes …';
+
+  @override
+  String get recipesLoadingHint => 'This takes up to a minute.';
+
+  @override
+  String get recipesIdeasTitle => 'Suggestions';
+
+  @override
+  String get recipesSavedTitle => 'Saved';
+
+  @override
+  String get recipesSavedEmpty =>
+      'No saved recipes yet. Open a suggestion and tap “Save”.';
+
+  @override
+  String get recipesErrorOffline =>
+      'You are offline. Check your connection and try again.';
+
+  @override
+  String get recipesErrorServer =>
+      'That did not work just now. Please try again in a moment.';
+
+  @override
+  String recipesErrorDailyLimit(String limit) {
+    return 'All $limit requests for today are used up. More tomorrow – your saved recipes always open.';
+  }
+
+  @override
+  String get recipesErrorNetworkLimit =>
+      'All requests from this network are used up for today. Try again tomorrow or on another Wi-Fi.';
+
+  @override
+  String get recipesErrorBudget =>
+      'The AI is taking a break. Please try again later.';
+
+  @override
+  String get recipesErrorNotPossible =>
+      'The AI could not find recipes for this. Change your wishes or the text.';
+
+  @override
+  String get recipesUnavailableTitle =>
+      'Recipes are not available in this version yet.';
+
+  @override
+  String get recipesNoMeal =>
+      'All meals are hidden. Show at least one under Profile → Meals.';
+
+  @override
+  String get recipesDemoNote =>
+      'Test AI: the recipes are fixed examples, not made for your day.';
+
+  @override
+  String recipeMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String recipeProtein(String value) {
+    return '$value g protein';
+  }
+
+  @override
+  String recipePortion(String grams) {
+    return '1 serving · $grams g';
+  }
+
+  @override
+  String get recipePortionLabel => '1 serving';
+
+  @override
+  String get recipeEstimateNote =>
+      'The AI estimated the nutrients from the ingredients.';
+
+  @override
+  String get recipeIngredientsTitle => 'Ingredients';
+
+  @override
+  String get recipeStepsTitle => 'Method';
+
+  @override
+  String get recipeCooked => 'Cooked – log it';
+
+  @override
+  String get recipeSave => 'Save';
+
+  @override
+  String get recipeSaved => 'Saved';
+
+  @override
+  String get recipeUnsaved => 'Removed from saved';
+
+  @override
+  String get recipeGone => 'This recipe is gone.';
 
   @override
   String get photoThumbnail => 'Your photo';

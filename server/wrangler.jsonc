@@ -25,7 +25,11 @@
     // from the photos. Answers from the cache do not count.
     "DAILY_ESTIMATES_PER_INSTALL": "20",
     "DAILY_ESTIMATES_PER_IP": "60",
-    // Photos and estimates of all users together may cost at most this
+    // "Rezepte" (/v1/recipe-ideas): three recipes per request, counted apart
+    // from photos and estimates.
+    "DAILY_RECIPES_PER_INSTALL": "5",
+    "DAILY_RECIPES_PER_IP": "20",
+    // Photos, estimates and recipes of all users together may cost at most this
     // much per month (in US dollars, what Anthropic bills; 21 $ ≈ 20 €).
     "MONTHLY_BUDGET_USD": "21"
   },

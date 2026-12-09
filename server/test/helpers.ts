@@ -10,6 +10,7 @@ import {
   ENDPOINT,
   ESTIMATE_ENDPOINT,
   LABEL_ENDPOINT,
+  RECIPE_ENDPOINT,
   type WorkerOptions,
 } from "../src/index";
 
@@ -79,6 +80,39 @@ export function estimateRequest(
     headers,
     body,
   });
+}
+
+/** What the app's "Rezepte" sends by default: dinner, 650 kcal, 40 g protein. */
+export const dinnerRequest = {
+  meal: "dinner",
+  kcal: 650,
+  protein: 40,
+  goal: "lose",
+  wishes: ["quick"],
+  note: "Reis und Eier",
+};
+
+/**
+ * A request as the app's "Rezepte" sends it (docs/KI-FOTO.md). [fields]
+ * replace fields of [dinnerRequest]; [body] is the raw body instead.
+ */
+export function recipeRequest(
+  options: {
+    fields?: Record<string, unknown>;
+    body?: BodyInit | null;
+    headers?: Record<string, string>;
+    method?: string;
+  } = {},
+): Request {
+  const estimate = estimateRequest({
+    body:
+      options.body !== undefined
+        ? options.body
+        : JSON.stringify({ ...dinnerRequest, ...options.fields }),
+    headers: options.headers,
+    method: options.method,
+  });
+  return new Request(`https://meal-ai.example${RECIPE_ENDPOINT}`, estimate);
 }
 
 /**
@@ -275,3 +309,38 @@ export function neverAnswers(init: RequestInit | undefined): Promise<Response> {
     signal.addEventListener("abort", () => reject(signal.reason));
   });
 }
+
+/** Claude's answer for [dinnerRequest], as the model would give it. */
+export const dinnerRecipes = {
+  is_possible: true,
+  recipes: [
+    {
+      name: "Gemüse-Eier-Reis",
+      minutes: 20,
+      ingredients: [
+        { name: "Reis", grams: 70, measure: "", per_100: { kcal: 350, protein: 7, carbs: 77, fat: 0.6 } },
+        { name: "Eier", grams: 120, measure: "2 Eier", per_100: { kcal: 155, protein: 13, carbs: 1.1, fat: 11 } },
+        { name: "Paprika", grams: 150, measure: "1 Paprika", per_100: { kcal: 31, protein: 1, carbs: 6, fat: 0.3 } },
+        { name: "Rapsöl", grams: 10, measure: "1 EL", per_100: { kcal: 884, protein: 0, carbs: 0, fat: 100 } },
+      ],
+      steps: ["Reis kochen.", "Paprika würfeln und im Öl anbraten.", "Eier dazugeben, stocken lassen, mit dem Reis mischen."],
+    },
+    {
+      name: "Hähnchen-Gemüse-Pfanne",
+      minutes: 25,
+      ingredients: [
+        { name: "Hähnchenbrust", grams: 150, measure: "", per_100: { kcal: 110, protein: 23, carbs: 0, fat: 1.5 } },
+        { name: "Brokkoli", grams: 200, measure: "", per_100: { kcal: 35, protein: 3, carbs: 4, fat: 0.4 } },
+      ],
+      steps: ["Hähnchen anbraten.", "Brokkoli dazugeben und garen."],
+    },
+    {
+      name: "Linsen-Bowl",
+      minutes: 15,
+      ingredients: [
+        { name: "Rote Linsen", grams: 80, measure: "", per_100: { kcal: 340, protein: 24, carbs: 50, fat: 1.5 } },
+      ],
+      steps: ["Linsen kochen."],
+    },
+  ],
+};

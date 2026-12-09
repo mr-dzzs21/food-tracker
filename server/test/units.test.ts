@@ -236,6 +236,8 @@ describe("helpers", () => {
       ipLimit: 30,
       estimateInstallLimit: 20,
       estimateIpLimit: 60,
+      recipeInstallLimit: 5,
+      recipeIpLimit: 20,
       budgetUsd: 21,
     });
     for (const wrong of [
@@ -247,6 +249,8 @@ describe("helpers", () => {
       { DAILY_ESTIMATES_PER_INSTALL: "2.5" },
       { DAILY_ESTIMATES_PER_IP: "-1" },
       { DAILY_ESTIMATES_PER_IP: "many" },
+      { DAILY_RECIPES_PER_INSTALL: "0" },
+      { DAILY_RECIPES_PER_IP: "-1" },
       { MONTHLY_BUDGET_USD: "twenty" },
     ]) {
       expect(readSettings({ ...testEnv, ...wrong } as Env)).toBeNull();

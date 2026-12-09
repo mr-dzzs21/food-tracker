@@ -32,6 +32,9 @@ calculator. No account, no ads, no tracking.
 - **Own foods, favourites and recently eaten** for logging in a few taps.
 - **Goals:** estimate your daily need (Mifflin-St Jeor × activity level) or enter a goal yourself. The
   calculator never suggests less than max(1,200 kcal, your basal metabolic rate).
+- **Recipes (with the AI server):** three recipe ideas that fit what is still open today – kcal, protein,
+  the meal and your wishes (vegetarian, quick, high-protein, "I still have rice and eggs"). Save the ones
+  you like; "Gekocht – eintragen" logs a portion. 5 requests a day.
 - **Week statistics**, **your own meals** (rename, add, hide, reorder), German and English, light and dark.
 - **Reminders (optional, off until you turn them on):** "breakfast logged yet?" only when a meal has no
   entry yet (a time per meal), an evening reminder, a weekly review on Sunday and a note when you reach your
@@ -50,7 +53,9 @@ calculator. No account, no ads, no tracking.
 Everything you enter stays in a database on your device. The app has no account, no analytics, no ads and
 no tracking. The only network requests are product look-ups and searches at Open Food Facts, sent with the
 app name and version – and, in a future version and only if you allow it, the AI meal photo (downscaled, no
-location data, no diary data). Deleting all data is one button in the profile.
+location data, no diary data). Recipe ideas send only what the page names before you tap: your goal type,
+the kcal and protein still open, the meal, your wishes and your note – no diary entries. Deleting all data
+is one button in the profile.
 
 ## Health note
 
@@ -121,6 +126,7 @@ lib/
                 product page, own foods
     diary/      diary data, Today screen, add-food flow
     scan/       scanner, text search page
+    recipes/    "Rezepte" tab: AI recipe ideas, targets, saved recipes
     goals/      calculator, goal screen, reference intakes
     stats/      week statistics
     photo/      AI meal photo: consent, photo without metadata, recognizer seam, review

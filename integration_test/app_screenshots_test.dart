@@ -334,6 +334,21 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
+    // Rezepte: what is open, then the test AI's three ideas and one recipe.
+    app.go(Routes.recipes);
+    await shot(tester, '06-recipes');
+    await tester.tap(find.text('Eiweißreich'));
+    await tester.ensureVisible(find.text('3 Rezepte vorschlagen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 Rezepte vorschlagen'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rote-Linsen-Bowl'));
+    await shot(tester, '06b-recipes-ideas');
+    await tester.tap(find.text('Hähnchen-Brokkoli-Pfanne'));
+    await shot(tester, '06c-recipe');
+    await scrollDown(tester, 600);
+    await shot(tester, '06d-recipe-steps');
+
     app.go(Routes.stats);
     await shot(tester, '07-stats');
 
@@ -365,6 +380,8 @@ void main() {
     await shot(tester, '12c-label-form-dark');
     app.go(Routes.stats);
     await shot(tester, '13-stats-dark');
+    app.go(Routes.recipes);
+    await shot(tester, '13b-recipes-dark');
 
     final appEn = await startApp(tester, db: db, locale: 'en');
     appEn.go(Routes.today);

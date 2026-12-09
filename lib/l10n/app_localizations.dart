@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get tabToday;
 
+  /// Bottom bar tab with recipe ideas from the AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get tabRecipes;
+
   /// No description provided for @tabStats.
   ///
   /// In en, this message translates to:
@@ -2197,6 +2203,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo of the label is not in this version yet.'**
   String get labelUnavailableTitle;
+
+  /// Recipes tab: heading of what is left of today's goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open today'**
+  String get recipesLeftTitle;
+
+  /// Recipes tab: kcal and protein left today (numbers already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal · {protein} g protein'**
+  String recipesLeftValues(String kcal, String protein);
+
+  /// Recipes tab: kcal left today when the protein goal is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String recipesLeftKcalOnly(String kcal);
+
+  /// Recipes tab: shown instead of the values left when the day goal is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached today\'s calorie goal. The recipes are still proper meals.'**
+  String get recipesGoalReached;
+
+  /// Recipes tab: the values are based on the reference intake.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the reference intake (2,000 kcal) until you set your own goal.'**
+  String get recipesReferenceNote;
+
+  /// Recipes tab: label before the meal choice.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get recipesMealLabel;
+
+  /// Recipes tab: the target of one recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'A recipe with about {kcal} kcal and at least {protein} g protein.'**
+  String recipesTarget(String kcal, String protein);
+
+  /// Recipes tab: the target when no protein is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'A recipe with about {kcal} kcal.'**
+  String recipesTargetKcalOnly(String kcal);
+
+  /// Recipes tab: label of the wish chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishes'**
+  String get recipesWishesLabel;
+
+  /// Recipes tab: wish chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get recipesWishVegetarian;
+
+  /// Recipes tab: wish chip (at most 20 minutes).
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get recipesWishQuick;
+
+  /// Recipes tab: wish chip.
+  ///
+  /// In en, this message translates to:
+  /// **'High protein'**
+  String get recipesWishHighProtein;
+
+  /// Recipes tab: label of the free text field.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you have at home? (optional)'**
+  String get recipesNoteLabel;
+
+  /// Recipes tab: hint inside the free text field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. rice, eggs, peppers'**
+  String get recipesNoteHint;
+
+  /// Recipes tab: button that asks the AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest 3 recipes'**
+  String get recipesSuggest;
+
+  /// Recipes tab: button after suggestions were shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest 3 new recipes'**
+  String get recipesSuggestAgain;
+
+  /// Recipes tab: requests left today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} left today'**
+  String recipesRemaining(String count, String limit);
+
+  /// Recipes tab: daily limit before the first request.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit} requests per day'**
+  String recipesPerDay(String limit);
+
+  /// Recipes tab: what is sent to the AI.
+  ///
+  /// In en, this message translates to:
+  /// **'For the suggestions, your goal, the open values, the meal and your wishes go to the AI (Anthropic). None of it is stored.'**
+  String get recipesPrivacy;
+
+  /// Recipes tab: while waiting for the AI.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is coming up with recipes …'**
+  String get recipesLoading;
+
+  /// Recipes tab: below the loading text.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes up to a minute.'**
+  String get recipesLoadingHint;
+
+  /// Recipes tab: heading of the AI suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get recipesIdeasTitle;
+
+  /// Recipes tab: heading of the saved recipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get recipesSavedTitle;
+
+  /// Recipes tab: empty list of saved recipes.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved recipes yet. Open a suggestion and tap “Save”.'**
+  String get recipesSavedEmpty;
+
+  /// Recipes tab: error.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Check your connection and try again.'**
+  String get recipesErrorOffline;
+
+  /// Recipes tab: error.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work just now. Please try again in a moment.'**
+  String get recipesErrorServer;
+
+  /// Recipes tab: daily limit reached.
+  ///
+  /// In en, this message translates to:
+  /// **'All {limit} requests for today are used up. More tomorrow – your saved recipes always open.'**
+  String recipesErrorDailyLimit(String limit);
+
+  /// Recipes tab: limit per network reached.
+  ///
+  /// In en, this message translates to:
+  /// **'All requests from this network are used up for today. Try again tomorrow or on another Wi-Fi.'**
+  String get recipesErrorNetworkLimit;
+
+  /// Recipes tab: monthly budget spent.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is taking a break. Please try again later.'**
+  String get recipesErrorBudget;
+
+  /// Recipes tab: the AI found nothing that fits.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI could not find recipes for this. Change your wishes or the text.'**
+  String get recipesErrorNotPossible;
+
+  /// Recipes tab in a build without AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes are not available in this version yet.'**
+  String get recipesUnavailableTitle;
+
+  /// Recipes tab when no meal is visible.
+  ///
+  /// In en, this message translates to:
+  /// **'All meals are hidden. Show at least one under Profile → Meals.'**
+  String get recipesNoMeal;
+
+  /// Recipes tab: shown with the test AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: the recipes are fixed examples, not made for your day.'**
+  String get recipesDemoNote;
+
+  /// A recipe's total time.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String recipeMinutes(String minutes);
+
+  /// A recipe's protein.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g protein'**
+  String recipeProtein(String value);
+
+  /// Recipe page: the portion and its weight.
+  ///
+  /// In en, this message translates to:
+  /// **'1 serving · {grams} g'**
+  String recipePortion(String grams);
+
+  /// Serving name of a logged recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'1 serving'**
+  String get recipePortionLabel;
+
+  /// Recipe page: note above the nutrients.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI estimated the nutrients from the ingredients.'**
+  String get recipeEstimateNote;
+
+  /// Recipe page: heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get recipeIngredientsTitle;
+
+  /// Recipe page: heading of the steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get recipeStepsTitle;
+
+  /// Recipe page: main button; opens the food to log it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked – log it'**
+  String get recipeCooked;
+
+  /// Recipe page: save the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get recipeSave;
+
+  /// Recipe page: the recipe is saved (tap removes it).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get recipeSaved;
+
+  /// Snack bar after removing a saved recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from saved'**
+  String get recipeUnsaved;
+
+  /// Recipe page when the recipe no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe is gone.'**
+  String get recipeGone;
 
   /// Screen-reader label of the photo thumbnail
   ///

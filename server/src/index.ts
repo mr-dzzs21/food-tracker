@@ -1,9 +1,11 @@
-// The KI server of the app. Three addresses, all asking Claude:
+// The KI server of the app. Four addresses, all asking Claude:
 // - POST /v1/meal-recognition with a JPEG: what is on the meal photo.
 // - POST /v1/food-estimate with a search term: typical foods with estimated
 //   nutrients ("Mit KI schätzen" when the food search finds too little).
 // - POST /v1/label-reading with a JPEG: the nutrition table of a package
 //   ("Foto vom Etikett"). It counts like a meal photo (the same limits).
+// - POST /v1/recipe-ideas with a meal, targets and wishes: three recipes
+//   that fit the rest of the user's day ("Rezepte"), with own limits.
 // The contract with the app is in docs/KI-FOTO.md.
 //
 // Order of the checks: cheap ones first (address, app key, headers, body),
@@ -13,8 +15,9 @@
 // Privacy: a photo is only held in memory for its request. Neither the
 // photo nor Claude's answer to it is stored or logged. Estimates are cached
 // for 30 days under the search term (no id, no IP address; see limits.ts).
-// The log line has the status, the time and token counts only – never the
-// search term.
+// Recipe requests and recipes are never stored. The log line has the
+// status, the time and token counts only – never the search term, the
+// note of a recipe request or an answer.
 
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -22,14 +25,25 @@ import {
   ANTHROPIC_TIMEOUT_MS,
   estimateFood,
   readLabel,
+  RECIPE_TIMEOUT_MS,
   recognizeMeal,
+  suggestRecipes,
   type CallOptions,
   type EstimatedFood,
   type Effort,
   type Language,
+  type RecipeGoal,
+  type RecipeMeal,
+  type RecipeRequest,
+  type RecipeWish,
   type Thinking,
 } from "./claude";
-import { costUsd, ESTIMATE_TIMEOUT_COST_USD, TIMEOUT_COST_USD } from "./cost";
+import {
+  costUsd,
+  ESTIMATE_TIMEOUT_COST_USD,
+  RECIPE_TIMEOUT_COST_USD,
+  TIMEOUT_COST_USD,
+} from "./cost";
 import type { UsageLimiter } from "./limits";
 
 export { UsageLimiter } from "./limits";
@@ -43,6 +57,9 @@ export const ESTIMATE_ENDPOINT = "/v1/food-estimate";
 /** "Foto vom Etikett": the nutrition table on a photo of a package. */
 export const LABEL_ENDPOINT = "/v1/label-reading";
 
+/** "Rezepte": three recipes for a meal, targets and wishes. */
+export const RECIPE_ENDPOINT = "/v1/recipe-ideas";
+
 /** The app sends at most 1024 px at JPEG quality 80 – far below this. */
 export const MAX_PHOTO_BYTES = 1024 * 1024;
 
@@ -52,6 +69,17 @@ export const MAX_ESTIMATE_BYTES = 2 * 1024;
 /** Allowed length of a search term, in characters (Unicode code points). */
 export const MIN_QUERY_LENGTH = 2;
 export const MAX_QUERY_LENGTH = 60;
+
+/** A recipe request with the longest note needs far less than this. */
+export const MAX_RECIPE_BYTES = 2 * 1024;
+
+/** The note of a recipe request ("Ich hab noch Reis und Eier"), in characters. */
+export const MAX_NOTE_LENGTH = 120;
+
+/** Allowed targets for one portion. */
+export const MIN_RECIPE_KCAL = 100;
+export const MAX_RECIPE_KCAL = 1500;
+export const MAX_RECIPE_PROTEIN = 200;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -76,7 +104,7 @@ export interface WorkerOptions {
   anthropicFetch?: typeof fetch;
   /** Replaces the clock (tests). */
   now?: () => Date;
-  /** Replaces the 25 s limit for Claude (tests). */
+  /** Replaces the time limits for Claude (25 s; 55 s for recipes) in tests. */
   anthropicTimeoutMs?: number;
 }
 
@@ -94,12 +122,13 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
 
 export default createWorker();
 
-type Endpoint = "photo" | "estimate" | "label";
+type Endpoint = "photo" | "estimate" | "label" | "recipe";
 
 function endpointOf(pathname: string): Endpoint | null {
   if (pathname === ENDPOINT) return "photo";
   if (pathname === ESTIMATE_ENDPOINT) return "estimate";
   if (pathname === LABEL_ENDPOINT) return "label";
+  if (pathname === RECIPE_ENDPOINT) return "recipe";
   return null;
 }
 
@@ -140,6 +169,8 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
       return handleEstimate(request, env, options, installId);
     case "label":
       return handleLabel(request, env, options, installId);
+    case "recipe":
+      return handleRecipes(request, env, options, installId);
   }
 }
 
@@ -213,6 +244,7 @@ function photoContext(
       keyPrefix: "",
       installLimit: settings.installLimit,
       ipLimit: settings.ipLimit,
+      timeoutMs: ANTHROPIC_TIMEOUT_MS,
       timeoutCostUsd: TIMEOUT_COST_USD,
     },
   };
@@ -313,6 +345,7 @@ async function handleEstimate(
         keyPrefix: "estimate-",
         installLimit: settings.estimateInstallLimit,
         ipLimit: settings.estimateIpLimit,
+        timeoutMs: ANTHROPIC_TIMEOUT_MS,
         timeoutCostUsd: ESTIMATE_TIMEOUT_COST_USD,
       },
     },
@@ -383,15 +416,129 @@ function cachedFoods(json: string | null): EstimatedFood[] | null {
 }
 
 // ---------------------------------------------------------------------------
-// Limits, budget and the paid request (both addresses)
+// POST /v1/recipe-ideas
+
+async function handleRecipes(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("application/json")) {
+    return fail(400, "bad_request", "Content-Type must be application/json.");
+  }
+  const body = await readBody(request, MAX_RECIPE_BYTES);
+  if (body === "too_large") return fail(413, "too_large", "The body is larger than 2 KB.");
+  const recipeRequest = readRecipeRequest(body);
+  if (recipeRequest === null) {
+    return fail(
+      400,
+      "bad_request",
+      `The body must be {"meal", "kcal" (${MIN_RECIPE_KCAL}–${MAX_RECIPE_KCAL}), "protein" (0–${MAX_RECIPE_PROTEIN}), "goal", "wishes", "note" (at most ${MAX_NOTE_LENGTH} characters)}.`,
+    );
+  }
+
+  const settings = serverSettings(env);
+  if ("response" in settings) return settings;
+  const paid = await askClaude(
+    request,
+    env,
+    options,
+    {
+      installId,
+      settings,
+      now: options.now?.() ?? new Date(),
+      language: languageOf(request.headers.get("Accept-Language")),
+      quota: {
+        keyPrefix: "recipe-",
+        installLimit: settings.recipeInstallLimit,
+        ipLimit: settings.recipeIpLimit,
+        timeoutMs: RECIPE_TIMEOUT_MS,
+        timeoutCostUsd: RECIPE_TIMEOUT_COST_USD,
+      },
+    },
+    (client, call) => suggestRecipes(client, recipeRequest, call),
+  );
+  if (!paid.ok) return paid.handled;
+
+  // Claude answered: the request cost money and counts, also without recipes.
+  const { outcome, billed } = paid;
+  switch (outcome.type) {
+    case "recipes":
+      return {
+        response: Response.json(
+          { recipes: outcome.recipes, remaining_today: paid.remainingToday },
+          { headers: noStore },
+        ),
+        ...billed,
+      };
+    case "not_possible":
+      return { ...fail(422, "not_food", "No recipe fits the request."), ...billed };
+    case "refused":
+      return { ...fail(422, "refused", "Claude declined the request."), ...billed };
+    case "bad_output":
+      return { ...fail(502, "server_error", `Unusable answer (${outcome.reason}).`), ...billed };
+  }
+}
+
+const RECIPE_MEALS: readonly RecipeMeal[] = ["breakfast", "lunch", "dinner", "snack"];
+const RECIPE_GOALS: readonly RecipeGoal[] = ["lose", "maintain", "gain"];
+const RECIPE_WISHES: readonly RecipeWish[] = ["vegetarian", "quick", "high_protein"];
+
+/**
+ * A recipe request like `{"meal": "dinner", "kcal": 650, "protein": 40,
+ * "goal": "lose", "wishes": ["quick"], "note": "Reis und Eier"}`, checked
+ * and normalized; `null` when anything is missing or not allowed. "note"
+ * may be left out; the note is normalized like a search term (no control
+ * characters, inner whitespace as one space). Wishes are kept once each,
+ * in the order of the app's chips.
+ */
+export function readRecipeRequest(body: Uint8Array): RecipeRequest | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body));
+  } catch {
+    return null;
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  const fields = data as Record<string, unknown>;
+  const { meal, kcal, protein, goal, wishes } = fields;
+  if (!RECIPE_MEALS.includes(meal as RecipeMeal)) return null;
+  if (!RECIPE_GOALS.includes(goal as RecipeGoal)) return null;
+  if (typeof kcal !== "number" || !Number.isInteger(kcal)) return null;
+  if (kcal < MIN_RECIPE_KCAL || kcal > MAX_RECIPE_KCAL) return null;
+  if (typeof protein !== "number" || !Number.isInteger(protein)) return null;
+  if (protein < 0 || protein > MAX_RECIPE_PROTEIN) return null;
+  if (!Array.isArray(wishes) || !wishes.every((wish) => RECIPE_WISHES.includes(wish))) return null;
+  const rawNote = fields.note ?? "";
+  if (typeof rawNote !== "string" || !rawNote.isWellFormed()) return null;
+  const note = rawNote.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (/\p{Cc}/u.test(note) || [...note].length > MAX_NOTE_LENGTH) return null;
+  return {
+    meal: meal as RecipeMeal,
+    kcal,
+    protein,
+    goal: goal as RecipeGoal,
+    wishes: RECIPE_WISHES.filter((wish) => wishes.includes(wish)),
+    note,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Limits, budget and the paid request (all addresses)
 
 /** Which counters and limits a request uses, and its cost on a timeout. */
 interface Quota {
-  /** Keeps the counters apart: "" for photos, "estimate-" for estimates. */
+  /**
+   * Keeps the counters apart: "" for photos, "estimate-" for estimates,
+   * "recipe-" for recipes.
+   */
   keyPrefix: string;
   installLimit: number;
   /** 0 = no limit per IP address. */
   ipLimit: number;
+  /** How long Claude may take, over both tries (tests may set less). */
+  timeoutMs: number;
   /** Booked when Claude does not answer in time (see cost.ts). */
   timeoutCostUsd: number;
 }
@@ -446,7 +593,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     apiKey: env.ANTHROPIC_API_KEY,
     ...(options.anthropicFetch ? { fetch: options.anthropicFetch } : {}),
   });
-  const timeoutMs = options.anthropicTimeoutMs ?? ANTHROPIC_TIMEOUT_MS;
+  const timeoutMs = options.anthropicTimeoutMs ?? quota.timeoutMs;
   let outcome: T;
   try {
     outcome = await ask(client, {
@@ -534,6 +681,8 @@ interface Settings {
   ipLimit: number;
   estimateInstallLimit: number;
   estimateIpLimit: number;
+  recipeInstallLimit: number;
+  recipeIpLimit: number;
   budgetUsd: number;
 }
 
@@ -545,6 +694,8 @@ export function readSettings(env: Env): Settings | null {
   const ipLimit = Number(env.DAILY_LIMIT_PER_IP);
   const estimateInstallLimit = Number(env.DAILY_ESTIMATES_PER_INSTALL);
   const estimateIpLimit = Number(env.DAILY_ESTIMATES_PER_IP);
+  const recipeInstallLimit = Number(env.DAILY_RECIPES_PER_INSTALL);
+  const recipeIpLimit = Number(env.DAILY_RECIPES_PER_IP);
   const budgetUsd = Number(env.MONTHLY_BUDGET_USD);
   if (effort !== "low" && effort !== "medium" && effort !== "high") return null;
   if (thinking !== "adaptive" && thinking !== "between_tools") return null;
@@ -552,6 +703,8 @@ export function readSettings(env: Env): Settings | null {
   if (!Number.isInteger(ipLimit) || ipLimit < 0) return null;
   if (!Number.isInteger(estimateInstallLimit) || estimateInstallLimit < 1) return null;
   if (!Number.isInteger(estimateIpLimit) || estimateIpLimit < 0) return null;
+  if (!Number.isInteger(recipeInstallLimit) || recipeInstallLimit < 1) return null;
+  if (!Number.isInteger(recipeIpLimit) || recipeIpLimit < 0) return null;
   if (!Number.isFinite(budgetUsd) || budgetUsd < 0) return null;
   return {
     effort,
@@ -560,6 +713,8 @@ export function readSettings(env: Env): Settings | null {
     ipLimit,
     estimateInstallLimit,
     estimateIpLimit,
+    recipeInstallLimit,
+    recipeIpLimit,
     budgetUsd,
   };
 }
@@ -653,7 +808,7 @@ export function berlinDay(now: Date): string {
  * The IP address as a hash that changes every day. IPv6 counts per /64
  * network (one connection usually has a whole /64, so a phone could
  * otherwise get a new address for every photo). [prefix] keeps the
- * counters of photos and estimates apart.
+ * counters of photos, estimates and recipes apart.
  */
 async function ipKey(ip: string | null, day: string, prefix: string): Promise<string | null> {
   if (!ip) return null;
@@ -686,7 +841,7 @@ function sameText(a: string, b: string): boolean {
 
 /**
  * One line per request: address, status, code, time and tokens – nothing
- * personal, never the photo, the search term or an answer.
+ * personal, never the photo, the search term, a recipe request or an answer.
  */
 function log(result: Handled, endpoint: Endpoint | null, ms: number): void {
   const usage = result.usage;

@@ -16,6 +16,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabToday => 'Heute';
 
   @override
+  String get tabRecipes => 'Rezepte';
+
+  @override
   String get tabStats => 'Statistik';
 
   @override
@@ -1314,6 +1317,174 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get labelUnavailableTitle =>
       'Foto vom Etikett gibt es in dieser Version noch nicht.';
+
+  @override
+  String get recipesLeftTitle => 'Heute noch offen';
+
+  @override
+  String recipesLeftValues(String kcal, String protein) {
+    return '$kcal kcal · $protein g Eiweiß';
+  }
+
+  @override
+  String recipesLeftKcalOnly(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get recipesGoalReached =>
+      'Dein Kalorienziel für heute ist erreicht. Die Rezepte bleiben trotzdem richtige Mahlzeiten.';
+
+  @override
+  String get recipesReferenceNote =>
+      'Gerechnet mit dem Richtwert (2.000 kcal), bis du ein eigenes Ziel hast.';
+
+  @override
+  String get recipesMealLabel => 'Für';
+
+  @override
+  String recipesTarget(String kcal, String protein) {
+    return 'Ein Rezept mit etwa $kcal kcal und mindestens $protein g Eiweiß.';
+  }
+
+  @override
+  String recipesTargetKcalOnly(String kcal) {
+    return 'Ein Rezept mit etwa $kcal kcal.';
+  }
+
+  @override
+  String get recipesWishesLabel => 'Wünsche';
+
+  @override
+  String get recipesWishVegetarian => 'Vegetarisch';
+
+  @override
+  String get recipesWishQuick => 'Schnell';
+
+  @override
+  String get recipesWishHighProtein => 'Eiweißreich';
+
+  @override
+  String get recipesNoteLabel => 'Was hast du noch da? (optional)';
+
+  @override
+  String get recipesNoteHint => 'z. B. Reis, Eier, Paprika';
+
+  @override
+  String get recipesSuggest => '3 Rezepte vorschlagen';
+
+  @override
+  String get recipesSuggestAgain => '3 neue Rezepte vorschlagen';
+
+  @override
+  String recipesRemaining(String count, String limit) {
+    return 'Noch $count von $limit heute';
+  }
+
+  @override
+  String recipesPerDay(String limit) {
+    return '$limit Vorschläge pro Tag';
+  }
+
+  @override
+  String get recipesPrivacy =>
+      'Für die Vorschläge gehen dein Ziel, die offenen Werte, die Mahlzeit und deine Wünsche an die KI (Anthropic). Es wird nichts davon gespeichert.';
+
+  @override
+  String get recipesLoading => 'Die KI denkt sich Rezepte aus …';
+
+  @override
+  String get recipesLoadingHint => 'Das dauert bis zu einer Minute.';
+
+  @override
+  String get recipesIdeasTitle => 'Vorschläge';
+
+  @override
+  String get recipesSavedTitle => 'Gespeichert';
+
+  @override
+  String get recipesSavedEmpty =>
+      'Noch keine Rezepte gespeichert. Öffne einen Vorschlag und tipp auf „Speichern“.';
+
+  @override
+  String get recipesErrorOffline =>
+      'Du bist offline. Prüf deine Verbindung und versuch es nochmal.';
+
+  @override
+  String get recipesErrorServer =>
+      'Das hat gerade nicht geklappt. Versuch es gleich nochmal.';
+
+  @override
+  String recipesErrorDailyLimit(String limit) {
+    return 'Für heute sind alle $limit Vorschläge verbraucht. Morgen geht es weiter – deine gespeicherten Rezepte kannst du immer öffnen.';
+  }
+
+  @override
+  String get recipesErrorNetworkLimit =>
+      'In diesem Netzwerk sind für heute alle Vorschläge verbraucht. Versuch es morgen oder in einem anderen WLAN.';
+
+  @override
+  String get recipesErrorBudget =>
+      'Die KI macht gerade Pause. Versuch es später nochmal.';
+
+  @override
+  String get recipesErrorNotPossible =>
+      'Dazu fallen der KI keine Rezepte ein. Ändere deine Wünsche oder den Text.';
+
+  @override
+  String get recipesUnavailableTitle =>
+      'Rezepte gibt es in dieser Version noch nicht.';
+
+  @override
+  String get recipesNoMeal =>
+      'Alle Mahlzeiten sind ausgeblendet. Blende unter Profil → Mahlzeiten mindestens eine ein.';
+
+  @override
+  String get recipesDemoNote =>
+      'Test-KI: Die Rezepte sind feste Beispiele, nicht für deinen Tag ausgedacht.';
+
+  @override
+  String recipeMinutes(String minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String recipeProtein(String value) {
+    return '$value g Eiweiß';
+  }
+
+  @override
+  String recipePortion(String grams) {
+    return '1 Portion · $grams g';
+  }
+
+  @override
+  String get recipePortionLabel => '1 Portion';
+
+  @override
+  String get recipeEstimateNote =>
+      'Die Nährwerte hat die KI aus den Zutaten geschätzt.';
+
+  @override
+  String get recipeIngredientsTitle => 'Zutaten';
+
+  @override
+  String get recipeStepsTitle => 'Zubereitung';
+
+  @override
+  String get recipeCooked => 'Gekocht – eintragen';
+
+  @override
+  String get recipeSave => 'Speichern';
+
+  @override
+  String get recipeSaved => 'Gespeichert';
+
+  @override
+  String get recipeUnsaved => 'Nicht mehr gespeichert';
+
+  @override
+  String get recipeGone => 'Dieses Rezept ist nicht mehr da.';
 
   @override
   String get photoThumbnail => 'Dein Foto';

@@ -21,6 +21,8 @@ import 'features/profile/about_page.dart';
 import 'features/profile/meals_settings_page.dart';
 import 'features/profile/my_foods_page.dart';
 import 'features/profile/profile_page.dart';
+import 'features/recipes/recipe_page.dart';
+import 'features/recipes/recipes_page.dart';
 import 'features/reminders/reminders_page.dart';
 import 'features/scan/scanner_page.dart';
 import 'features/stats/stats_page.dart';
@@ -33,6 +35,7 @@ import 'l10n/app_localizations.dart';
 /// `context.push(Routes.product('4001686301265'))`.
 abstract final class Routes {
   static const today = '/today';
+  static const recipes = '/recipes';
   static const stats = '/stats';
   static const profile = '/profile';
   static const goal = '/profile/goal';
@@ -71,6 +74,17 @@ abstract final class Routes {
   /// The product page of a barcode. [fromSearch]: the code is from an Open
   /// Food Facts search hit, so it is not checked like a scanned code
   /// (`?from=search`, see ProductRepository.lookupBarcode).
+  /// One of the AI's latest recipe suggestions (by its place in the list);
+  /// [mealId] is the meal "Gekocht – eintragen" adds to.
+  static String recipeIdea(int index, {int? mealId}) => _withQuery(
+    '/recipes/idea/$index',
+    {if (mealId != null) 'meal': '$mealId'},
+  );
+
+  /// A saved recipe (by its row id).
+  static String savedRecipe(int id, {int? mealId}) =>
+      _withQuery('/recipes/saved/$id', {if (mealId != null) 'meal': '$mealId'});
+
   static String product(
     String barcode, {
     String? day,
@@ -203,6 +217,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             observers: [CloseKeyboardOnPush()],
             routes: [
+              GoRoute(
+                path: Routes.recipes,
+                builder: (_, _) => const RecipesPage(),
+                routes: [
+                  // Over the tabs, like a product page: the buttons at the
+                  // bottom need the room of the bar.
+                  GoRoute(
+                    path: 'idea/:index',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => RecipePage.idea(
+                      index: int.parse(state.pathParameters['index']!),
+                      mealId: _mealParam(state),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'saved/:id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => RecipePage.saved(
+                      id: int.parse(state.pathParameters['id']!),
+                      mealId: _mealParam(state),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            observers: [CloseKeyboardOnPush()],
+            routes: [
               GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
             ],
           ),
@@ -289,12 +332,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// The frame around the three tabs: the page of the current tab plus the
+/// The frame around the four tabs: the page of the current tab plus the
 /// app's own floating navigation bar at the bottom. The page ends above the
 /// bar, so the bar never covers text or buttons.
 ///
-/// The bar shows Heute, Statistik and Profil, and the green "+" next to
-/// them. The "+" adds food to the day shown on "Heute", in the meal that
+/// The bar shows Heute, Rezepte, Statistik and Profil, and the green "+"
+/// next to them. The "+" adds food to the day shown on "Heute", in the meal that
 /// fits the time of day (Profil → Mahlzeiten). Scanning a barcode is part
 /// of adding food ("+" → "Barcode scannen"), so it has no tab of its own.
 class HomeShell extends ConsumerWidget {
@@ -320,6 +363,10 @@ class HomeShell extends ConsumerWidget {
         },
         destinations: [
           AppNavDestination(icon: Icons.home_rounded, label: l10n.tabToday),
+          AppNavDestination(
+            icon: Icons.restaurant_menu_rounded,
+            label: l10n.tabRecipes,
+          ),
           AppNavDestination(
             icon: Icons.bar_chart_rounded,
             label: l10n.tabStats,
