@@ -12,13 +12,14 @@ class AppNavDestination {
 }
 
 /// The app's own bottom navigation bar (replaces Material's NavigationBar):
-/// a pill with the tabs that floats 18 px above the bottom edge (and the
-/// safe area), and the round green "+" ([onAdd]) on its own to the right.
+/// a pill that floats 18 px above the bottom edge (and the safe area).
 ///
 /// Every tab shows its icon with its name below; the open tab in the full
-/// text colour, the others muted. Adding food is the most frequent action,
-/// so the "+" is one tap away on every tab. It is not a tab, so it sits
-/// apart from them (like the separate button of the iOS tab bar).
+/// text colour, the others muted. In the middle sits the round green "+"
+/// ([onAdd]): adding food is the most frequent action, so it is one tap
+/// away on every tab, right under the thumb (the owner wanted it in the
+/// middle). The first half of [destinations] goes left of it, the rest
+/// right of it.
 ///
 /// Use it as `Scaffold.bottomNavigationBar`: the page then ends above it.
 class AppNavBar extends StatelessWidget {
@@ -45,15 +46,20 @@ class AppNavBar extends StatelessWidget {
   /// Space between the bar and the screen edges.
   static const double margin = 18;
 
-  /// Diameter of the green "+": as tall as the bar.
-  static const double addSize = height;
-
-  /// Space between the pill and the "+".
-  static const double gap = 10;
+  /// Diameter of the green "+".
+  static const double addSize = 50;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final half = (destinations.length + 1) ~/ 2;
+    Widget tab(int index) => Expanded(
+      child: _NavItem(
+        destination: destinations[index],
+        selected: index == selectedIndex,
+        onTap: () => onSelected(index),
+      ),
+    );
     // The labels grow with the text size, but only up to 1.4×: the bar
     // keeps its height (iOS does not scale tab labels at all).
     return MediaQuery.withClampedTextScaling(
@@ -63,35 +69,26 @@ class AppNavBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: margin),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: margin),
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: height,
-                  padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-                  decoration: BoxDecoration(
-                    color: colors.navBar,
-                    borderRadius: BorderRadius.circular(height / 2),
-                    boxShadow: colors.navShadow,
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < destinations.length; i++)
-                        Expanded(
-                          child: _NavItem(
-                            destination: destinations[i],
-                            selected: i == selectedIndex,
-                            onTap: () => onSelected(i),
-                          ),
-                        ),
-                    ],
+          child: Container(
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+            decoration: BoxDecoration(
+              color: colors.navBar,
+              borderRadius: BorderRadius.circular(height / 2),
+              boxShadow: colors.navShadow,
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < half; i++) tab(i),
+                Expanded(
+                  child: Center(
+                    child: _AddButton(label: addLabel, onTap: onAdd),
                   ),
                 ),
-              ),
-              const SizedBox(width: gap),
-              _AddButton(label: addLabel, onTap: onAdd),
-            ],
+                for (var i = half; i < destinations.length; i++) tab(i),
+              ],
+            ),
           ),
         ),
       ),
@@ -149,7 +146,7 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The round green "+" to the right of the tabs.
+/// The round green "+" in the middle of the bar.
 class _AddButton extends StatelessWidget {
   const _AddButton({required this.label, required this.onTap});
 
@@ -168,23 +165,16 @@ class _AddButton extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        // The same floating shadow as the pill next to it.
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: colors.navShadow,
-          ),
-          child: Material(
-            color: colors.cta,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              excludeFromSemantics: true,
-              onTap: onTap,
-              child: SizedBox.square(
-                dimension: AppNavBar.addSize,
-                child: Icon(Icons.add_rounded, color: colors.onCta, size: 32),
-              ),
+        child: Material(
+          color: colors.cta,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            excludeFromSemantics: true,
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: AppNavBar.addSize,
+              child: Icon(Icons.add_rounded, color: colors.onCta, size: 30),
             ),
           ),
         ),

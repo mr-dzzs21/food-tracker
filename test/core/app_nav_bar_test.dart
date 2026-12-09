@@ -70,22 +70,35 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('order: Heute, Rezepte, Statistik, Profil, then the "+" on '
-      'its own', (tester) async {
+  testWidgets('order: Heute, Rezepte, "+" in the middle, Statistik, Profil', (
+    tester,
+  ) async {
     await pumpApp(tester);
     final xs = [
       for (final label in [
         'Heute',
         'Rezepte',
+        'Essen hinzufügen',
         'Statistik',
         'Profil',
-        'Essen hinzufügen',
       ])
         tester.getCenter(tab(label)).dx,
     ];
     for (var i = 1; i < xs.length; i++) {
       expect(xs[i], greaterThan(xs[i - 1]));
     }
+    // The "+" sits in the middle of the screen, inside the bar.
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(xs[2], moreOrLessEquals(screen.width / 2, epsilon: 1));
+    final bar = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(AppNavBar),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(bar.contains(tester.getCenter(tab('Essen hinzufügen'))), isTrue);
     // No "Scannen" tab: scanning is part of adding food.
     expect(tab('Scannen'), findsNothing);
   });
