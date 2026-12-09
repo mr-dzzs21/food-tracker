@@ -397,6 +397,29 @@ void main() {
 
     app.go(Routes.goal);
     await shot(tester, '09-goal');
+    // 60 → 55 kg, keeping muscle with strength training.
+    await tester.enterText(find.widgetWithText(TextFormField, 'Gewicht'), '60');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Zielgewicht (optional)'),
+      '55',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ja, mit Krafttraining'));
+    await tester.tap(find.text('Ja, mit Krafttraining'));
+    await tester.pumpAndSettle();
+    Future<void> scrollToTop(String text) async {
+      await Scrollable.ensureVisible(
+        tester.element(find.text(text)),
+        alignment: 0.02,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await scrollToTop('Dein Ziel');
+    await shot(tester, '09b-goal-target');
+    await scrollToTop('Dein Ergebnis');
+    await shot(tester, '09c-goal-result');
 
     app.go(Routes.meals);
     await shot(tester, '10-meals');

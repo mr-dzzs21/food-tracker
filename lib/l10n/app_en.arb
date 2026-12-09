@@ -850,6 +850,184 @@
   "goalTypeLoseSlow": "Lose slowly (0.25 kg/week)",
   "goalTypeLose": "Lose weight (0.5 kg/week)",
   "goalTypeGainSlow": "Gain slowly (0.25 kg/week)",
+  "goalTargetWeightLabel": "Target weight (optional)",
+  "@goalTargetWeightLabel": {
+    "description": "Optional target weight field in the goal calculator"
+  },
+  "goalTargetEta": "{kg} to go – at this pace about {weeks, plural, =1{1 week} other{{weeks} weeks}}, so until around {when}.",
+  "@goalTargetEta": {
+    "description": "How long reaching the target weight takes",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      },
+      "weeks": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "goalEtaEarly": "early {month}",
+  "@goalEtaEarly": {
+    "description": "Early in a month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goalEtaMid": "mid-{month}",
+  "@goalEtaMid": {
+    "description": "Middle of a month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goalEtaLate": "late {month}",
+  "@goalEtaLate": {
+    "description": "End of a month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goalTargetNeedsLose": "To reach {target}, pick a pace for losing weight above.",
+  "@goalTargetNeedsLose": {
+    "description": "Target is lower but goal does not lose weight",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalTargetNeedsGain": "To reach {target}, pick “Gain slowly” above.",
+  "@goalTargetNeedsGain": {
+    "description": "Target is higher but goal does not gain weight",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalTargetLowTitle": "This target is very low",
+  "@goalTargetLowTitle": {
+    "description": "Target weight below a healthy BMI"
+  },
+  "goalTargetLowText": "At {height}, {target} would be a BMI of {bmi}. A healthy BMI starts at 18.5 – at your height from about {min}.",
+  "@goalTargetLowText": {
+    "description": "Explains the low target BMI",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "bmi": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "goalUnderweightTitle": "Losing weight is not recommended for you",
+  "@goalUnderweightTitle": {
+    "description": "Current weight already below a healthy BMI"
+  },
+  "goalUnderweightText": "At {height} and {weight} your BMI is {bmi} – already below 18.5, the healthy range.",
+  "@goalUnderweightText": {
+    "description": "Explains the low current BMI",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "bmi": {
+        "type": "String"
+      }
+    }
+  },
+  "goalMuscleLabelLose": "Keep your muscles while losing weight?",
+  "@goalMuscleLabelLose": {
+    "description": "Muscle question when losing weight"
+  },
+  "goalMuscleLabelMaintain": "Keep your muscles?",
+  "@goalMuscleLabelMaintain": {
+    "description": "Muscle question when keeping the weight"
+  },
+  "goalMuscleLabelGain": "Build muscle?",
+  "@goalMuscleLabelGain": {
+    "description": "Muscle question when gaining weight"
+  },
+  "goalMuscleTrain": "Yes, with strength training",
+  "@goalMuscleTrain": {
+    "description": "Muscle option"
+  },
+  "goalMuscleTrainText": "Training with weights or your body weight, twice a week or more. This gets the most protein.",
+  "@goalMuscleTrainText": {
+    "description": "Muscle option text"
+  },
+  "goalMuscleKeep": "Yes, without strength training",
+  "@goalMuscleKeep": {
+    "description": "Muscle option"
+  },
+  "goalMuscleKeepText": "A bit more protein helps your body spare muscle.",
+  "@goalMuscleKeepText": {
+    "description": "Muscle option text"
+  },
+  "goalMuscleStandard": "Not that important",
+  "@goalMuscleStandard": {
+    "description": "Muscle option"
+  },
+  "goalMuscleStandardText": "Protein by the general guideline of the DGE.",
+  "@goalMuscleStandardText": {
+    "description": "Muscle option text"
+  },
+  "goalProteinWhy": "{perKg} g per kg of body weight",
+  "@goalProteinWhy": {
+    "description": "Why the protein goal has this value",
+    "placeholders": {
+      "perKg": {
+        "type": "String"
+      }
+    }
+  },
+  "goalProteinWhyCapped": "{perKg} g per kg, based on {kg} (normal weight)",
+  "@goalProteinWhyCapped": {
+    "description": "Protein from the weight at BMI 25",
+    "placeholders": {
+      "perKg": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "goalFatWhy": "30 % of your calories",
+  "@goalFatWhy": {
+    "description": "Why the fat goal has this value"
+  },
+  "goalCarbsWhy": "The rest of your calories",
+  "@goalCarbsWhy": {
+    "description": "Why the carbs goal has this value"
+  },
+  "goalMuscleTipKeep": "Tip: with strength training (twice a week) you keep even more muscle.",
+  "@goalMuscleTipKeep": {
+    "description": "Tip under the result"
+  },
+  "goalMuscleTipSlow": "Tip: losing slowly (0.25 kg a week) spares your muscles even more.",
+  "@goalMuscleTipSlow": {
+    "description": "Tip under the result"
+  },
   "goalResultTitle": "Your result",
   "goalResultMissing": "Fill in age, height and weight to see your result here.",
   "goalResultBmr": "Basal metabolic rate",

@@ -279,4 +279,73 @@ void main() {
     expect(roundToTen(1785), 1790);
     expect(roundToTen(2848), 2850);
   });
+
+  group('muscle goal, BMI and target weight', () {
+    test('protein per kg: the table of proteinPerKg', () {
+      double perKg(MuscleGoal muscle, GoalType type, {int age = 30}) =>
+          proteinPerKg(muscle: muscle, goalType: type, age: age);
+      expect(perKg(MuscleGoal.standard, GoalType.lose), 0.8);
+      expect(perKg(MuscleGoal.standard, GoalType.maintain), 0.8);
+      expect(perKg(MuscleGoal.keep, GoalType.loseSlow), 1.4);
+      expect(perKg(MuscleGoal.keep, GoalType.gainSlow), 1.2);
+      expect(perKg(MuscleGoal.train, GoalType.lose), 2.0);
+      expect(perKg(MuscleGoal.train, GoalType.maintain), 1.6);
+      // From 65: at least 1.0 g, higher values stay.
+      expect(perKg(MuscleGoal.standard, GoalType.lose, age: 65), 1.0);
+      expect(perKg(MuscleGoal.train, GoalType.lose, age: 70), 2.0);
+    });
+
+    test('60 kg, 178 cm, strength training, losing → 120 g protein', () {
+      final result = calculateGoal(
+        const CalculatorInput(
+          sex: Sex.male,
+          age: 25,
+          heightCm: 178,
+          weightKg: 60,
+          activity: ActivityLevel.light,
+          goalType: GoalType.lose,
+          muscle: MuscleGoal.train,
+        ),
+      );
+      expect(result.kcal, closeTo(1998, 1e-9)); // 1592.5 × 1.6 − 550
+      expect(result.macros.protein, closeTo(120, 1e-9));
+      expect(result.macros.fat, closeTo(1998 * 0.3 / 9, 1e-9));
+      expect(result.macros.carbs, closeTo((1998 - 480 - 1998 * 0.3) / 4, 1e-9));
+    });
+
+    test('above BMI 25 protein uses the weight at BMI 25', () {
+      expect(proteinReferenceWeight(100, 170), closeTo(72.25, 1e-9));
+      expect(proteinReferenceWeight(60, 178), 60);
+      expect(proteinReferenceWeight(100, null), 100);
+      final m = defaultMacros(
+        kcal: 2000,
+        weightKg: 100,
+        age: 40,
+        heightCm: 170,
+        muscle: MuscleGoal.train,
+        goalType: GoalType.lose,
+      );
+      expect(m.protein, closeTo(144.5, 1e-9));
+    });
+
+    test('BMI and the weight at a BMI', () {
+      expect(bodyMassIndex(55, 178), closeTo(17.359, 0.001));
+      expect(weightAtBmi(18.5, 178), closeTo(58.615, 0.001));
+      expect(bodyMassIndex(weightAtBmi(22, 165), 165), closeTo(22, 1e-9));
+    });
+
+    test('weeks to the target: rounded up, null when not moving there', () {
+      int? weeks(double from, double to, GoalType type) =>
+          weeksToTarget(weightKg: from, targetKg: to, goalType: type);
+      expect(weeks(60, 55, GoalType.loseSlow), 20);
+      expect(weeks(60, 55, GoalType.lose), 10);
+      expect(weeks(60, 55.2, GoalType.lose), 10); // 9.6 → 10
+      expect(weeks(60, 59.9, GoalType.lose), 1);
+      expect(weeks(60, 62, GoalType.gainSlow), 8);
+      expect(weeks(60, 55, GoalType.maintain), isNull);
+      expect(weeks(60, 55, GoalType.gainSlow), isNull);
+      expect(weeks(60, 62, GoalType.lose), isNull);
+      expect(weeks(60, 60, GoalType.lose), isNull);
+    });
+  });
 }

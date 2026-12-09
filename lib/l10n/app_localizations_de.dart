@@ -907,6 +907,120 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalTypeGainSlow => 'Langsam zunehmen (0,25 kg/Woche)';
 
   @override
+  String get goalTargetWeightLabel => 'Zielgewicht (optional)';
+
+  @override
+  String goalTargetEta(String kg, int weeks, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks Wochen',
+      one: '1 Woche',
+    );
+    return 'Noch $kg – bei diesem Tempo ca. $_temp0, also bis etwa $when.';
+  }
+
+  @override
+  String goalEtaEarly(String month) {
+    return 'Anfang $month';
+  }
+
+  @override
+  String goalEtaMid(String month) {
+    return 'Mitte $month';
+  }
+
+  @override
+  String goalEtaLate(String month) {
+    return 'Ende $month';
+  }
+
+  @override
+  String goalTargetNeedsLose(String target) {
+    return 'Um $target zu erreichen, wähle oben ein Tempo zum Abnehmen.';
+  }
+
+  @override
+  String goalTargetNeedsGain(String target) {
+    return 'Um $target zu erreichen, wähle oben „Langsam zunehmen“.';
+  }
+
+  @override
+  String get goalTargetLowTitle => 'Dieses Ziel ist sehr niedrig';
+
+  @override
+  String goalTargetLowText(
+    String height,
+    String target,
+    String bmi,
+    String min,
+  ) {
+    return 'Bei $height wären $target ein BMI von $bmi. Als gesund gilt ein BMI ab 18,5 – bei deiner Größe ab ca. $min.';
+  }
+
+  @override
+  String get goalUnderweightTitle => 'Abnehmen ist für dich nicht empfohlen';
+
+  @override
+  String goalUnderweightText(String height, String weight, String bmi) {
+    return 'Bei $height und $weight liegt dein BMI bei $bmi – schon unter 18,5, dem gesunden Bereich.';
+  }
+
+  @override
+  String get goalMuscleLabelLose => 'Muskeln beim Abnehmen behalten?';
+
+  @override
+  String get goalMuscleLabelMaintain => 'Muskeln behalten?';
+
+  @override
+  String get goalMuscleLabelGain => 'Muskeln aufbauen?';
+
+  @override
+  String get goalMuscleTrain => 'Ja, mit Krafttraining';
+
+  @override
+  String get goalMuscleTrainText =>
+      'Training mit Gewichten oder dem eigenen Körper, 2× pro Woche oder mehr. Dafür gibt es am meisten Eiweiß.';
+
+  @override
+  String get goalMuscleKeep => 'Ja, ohne Krafttraining';
+
+  @override
+  String get goalMuscleKeepText =>
+      'Etwas mehr Eiweiß hilft deinem Körper, Muskeln zu schonen.';
+
+  @override
+  String get goalMuscleStandard => 'Nicht so wichtig';
+
+  @override
+  String get goalMuscleStandardText =>
+      'Eiweiß nach dem allgemeinen Richtwert der DGE.';
+
+  @override
+  String goalProteinWhy(String perKg) {
+    return '$perKg g pro kg Körpergewicht';
+  }
+
+  @override
+  String goalProteinWhyCapped(String perKg, String kg) {
+    return '$perKg g pro kg, gerechnet mit $kg (Normalgewicht)';
+  }
+
+  @override
+  String get goalFatWhy => '30 % deiner Kalorien';
+
+  @override
+  String get goalCarbsWhy => 'Der Rest deiner Kalorien';
+
+  @override
+  String get goalMuscleTipKeep =>
+      'Tipp: Mit Krafttraining (2× pro Woche) behältst du noch mehr Muskeln.';
+
+  @override
+  String get goalMuscleTipSlow =>
+      'Tipp: Langsam abnehmen (0,25 kg pro Woche) schont deine Muskeln noch mehr.';
+
+  @override
   String get goalResultTitle => 'Dein Ergebnis';
 
   @override

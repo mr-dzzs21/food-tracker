@@ -168,6 +168,10 @@ class UserGoal extends Table {
   IntColumn get activity => intEnum<ActivityLevel>().nullable()();
   IntColumn get goalType => intEnum<GoalType>().nullable()();
 
+  /// Added in version 5. NULL for goals saved before (they used the
+  /// standard protein value) and for goals typed in by hand.
+  IntColumn get muscleGoal => intEnum<MuscleGoal>().nullable()();
+
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
@@ -227,9 +231,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// 1: first release. 2: basic foods from the BLS (`Foods.externalId` and
   /// its unique index). 3: saved recipes ([SavedRecipes]). 4: the weight
-  /// ([WeightEntries]).
+  /// ([WeightEntries]). 5: the muscle goal (`UserGoal.muscleGoal`).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -250,6 +254,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.createTable(weightEntries);
+      }
+      if (from < 5) {
+        await m.addColumn(userGoal, userGoal.muscleGoal);
       }
     },
     beforeOpen: (details) async {

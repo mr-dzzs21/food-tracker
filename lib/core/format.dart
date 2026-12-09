@@ -45,6 +45,13 @@ String formatKcal(double kcal, String locale) => _number(kcal, 0, locale);
 /// `80` → `80`.
 String formatKg(double kg, String locale) => _number(kg, 1, locale);
 
+/// A body mass index, always one decimal: `17.43` → `17,4`, `20` → `20,0`.
+String formatBmi(double bmi, String locale) =>
+    (NumberFormat.decimalPattern(locale)
+          ..minimumFractionDigits = 1
+          ..maximumFractionDigits = 1)
+        .format(roundHalfUp(bmi, 1));
+
 /// Grams of a nutrient: `4.46` → `4,5`, `12.4` → `12`, `0.04` → `0`.
 String formatGrams(double grams, String locale) =>
     _number(grams, grams.abs() >= 10 ? 0 : 1, locale);

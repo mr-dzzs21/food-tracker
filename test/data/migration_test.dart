@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -18,7 +19,8 @@ import '../helpers/pump_app.dart';
 // opening it with the current app upgrades it without losing data.
 
 /// An in-memory database as a phone with schema version 1 has it: the four
-/// tables, one meal, one cached product (a favourite) and one diary entry.
+/// tables, one meal, one cached product (a favourite), one diary entry and
+/// a calculated goal.
 AppDatabase _openVersion1Database() => AppDatabase(
   NativeDatabase.memory(
     // Runs before drift looks at the version, like an old file on a phone.
@@ -38,6 +40,11 @@ AppDatabase _openVersion1Database() => AppDatabase(
           'INSERT INTO diary_entries (day, meal_slot_id, food_id, name, '
           "amount, is_liquid, kcal, created_at) VALUES ('2026-11-14', 1, 1, "
           "'chipsfrisch ungarisch', 30, 0, 533, 1763118000)",
+        )
+        ..execute(
+          'INSERT INTO user_goal (id, kcal, protein, carbs, fat, sex, age, '
+          'height_cm, weight_kg, activity, goal_type, updated_at) VALUES '
+          '(1, 2298, 64, 338, 76.6, 0, 30, 180, 80, 1, 2, 1763118000)',
         )
         ..execute('PRAGMA user_version = 1');
     },
@@ -62,7 +69,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 4 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 5 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -75,7 +82,7 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 4);
+    expect(await userVersion(db), 5);
   });
 
   test('version 4 adds the empty weight table, one weight per day', () async {
@@ -100,6 +107,23 @@ void main() {
             ),
           ),
       throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('version 5 keeps the goal and adds an empty muscle goal', () async {
+    final goal = (await db.select(db.userGoal).get()).single;
+    expect(goal.kcal, 2298);
+    expect(goal.protein, 64);
+    expect(goal.weightKg, 80);
+    expect(goal.goalType, GoalType.lose);
+    expect(goal.muscleGoal, isNull);
+
+    await (db.update(db.userGoal)..where((g) => g.id.equals(1))).write(
+      const UserGoalCompanion(muscleGoal: Value(MuscleGoal.train)),
+    );
+    expect(
+      (await db.select(db.userGoal).getSingle()).muscleGoal,
+      MuscleGoal.train,
     );
   });
 
@@ -165,7 +189,7 @@ void main() {
     }
     expect(await indexes(db), await indexes(fresh));
     expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 4);
+    expect(await userVersion(fresh), 5);
   });
 
   test('after the upgrade a basic food can be stored once', () async {

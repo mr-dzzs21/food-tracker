@@ -27,7 +27,7 @@ class GoalsRepository {
 
   /// Saves the goal and replaces any previous one.
   ///
-  /// Macro goals are grams per day. The calculator inputs ([sex] … [goalType])
+  /// Macro goals are grams per day. The calculator inputs ([sex] … [muscleGoal])
   /// are kept so the calculator can show them again; leave them `null` for a
   /// goal typed in by hand (old inputs are then removed).
   Future<void> saveGoal({
@@ -41,6 +41,7 @@ class GoalsRepository {
     double? weightKg,
     ActivityLevel? activity,
     GoalType? goalType,
+    MuscleGoal? muscleGoal,
   }) {
     if (kcal <= 0) throw ArgumentError.value(kcal, 'kcal', 'must be > 0');
     // Every column is written explicitly (also with null). Otherwise an
@@ -60,6 +61,7 @@ class GoalsRepository {
             weightKg: Value(weightKg),
             activity: Value(activity),
             goalType: Value(goalType),
+            muscleGoal: Value(muscleGoal),
             updatedAt: Value(_clock.now()),
           ),
         );

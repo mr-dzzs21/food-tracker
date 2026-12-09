@@ -3074,6 +3074,15 @@ class $UserGoalTable extends UserGoal
         type: DriftSqlType.int,
         requiredDuringInsert: false,
       ).withConverter<GoalType?>($UserGoalTable.$convertergoalTypen);
+  @override
+  late final GeneratedColumnWithTypeConverter<MuscleGoal?, int> muscleGoal =
+      GeneratedColumn<int>(
+        'muscle_goal',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<MuscleGoal?>($UserGoalTable.$convertermuscleGoaln);
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -3098,6 +3107,7 @@ class $UserGoalTable extends UserGoal
     weightKg,
     activity,
     goalType,
+    muscleGoal,
     updatedAt,
   ];
   @override
@@ -3226,6 +3236,12 @@ class $UserGoalTable extends UserGoal
           data['${effectivePrefix}goal_type'],
         ),
       ),
+      muscleGoal: $UserGoalTable.$convertermuscleGoaln.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}muscle_goal'],
+        ),
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -3250,6 +3266,10 @@ class $UserGoalTable extends UserGoal
       const EnumIndexConverter<GoalType>(GoalType.values);
   static JsonTypeConverter2<GoalType?, int?, int?> $convertergoalTypen =
       JsonTypeConverter2.asNullable($convertergoalType);
+  static JsonTypeConverter2<MuscleGoal, int, int> $convertermuscleGoal =
+      const EnumIndexConverter<MuscleGoal>(MuscleGoal.values);
+  static JsonTypeConverter2<MuscleGoal?, int?, int?> $convertermuscleGoaln =
+      JsonTypeConverter2.asNullable($convertermuscleGoal);
 }
 
 class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
@@ -3266,6 +3286,10 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
   final double? weightKg;
   final ActivityLevel? activity;
   final GoalType? goalType;
+
+  /// Added in version 5. NULL for goals saved before (they used the
+  /// standard protein value) and for goals typed in by hand.
+  final MuscleGoal? muscleGoal;
   final DateTime updatedAt;
   const UserGoalRow({
     required this.id,
@@ -3279,6 +3303,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     this.weightKg,
     this.activity,
     this.goalType,
+    this.muscleGoal,
     required this.updatedAt,
   });
   @override
@@ -3317,6 +3342,11 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
         $UserGoalTable.$convertergoalTypen.toSql(goalType),
       );
     }
+    if (!nullToAbsent || muscleGoal != null) {
+      map['muscle_goal'] = Variable<int>(
+        $UserGoalTable.$convertermuscleGoaln.toSql(muscleGoal),
+      );
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -3346,6 +3376,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       goalType: goalType == null && nullToAbsent
           ? const Value.absent()
           : Value(goalType),
+      muscleGoal: muscleGoal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(muscleGoal),
       updatedAt: Value(updatedAt),
     );
   }
@@ -3373,6 +3406,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       goalType: $UserGoalTable.$convertergoalTypen.fromJson(
         serializer.fromJson<int?>(json['goalType']),
       ),
+      muscleGoal: $UserGoalTable.$convertermuscleGoaln.fromJson(
+        serializer.fromJson<int?>(json['muscleGoal']),
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -3395,6 +3431,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       'goalType': serializer.toJson<int?>(
         $UserGoalTable.$convertergoalTypen.toJson(goalType),
       ),
+      'muscleGoal': serializer.toJson<int?>(
+        $UserGoalTable.$convertermuscleGoaln.toJson(muscleGoal),
+      ),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -3411,6 +3450,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     Value<double?> weightKg = const Value.absent(),
     Value<ActivityLevel?> activity = const Value.absent(),
     Value<GoalType?> goalType = const Value.absent(),
+    Value<MuscleGoal?> muscleGoal = const Value.absent(),
     DateTime? updatedAt,
   }) => UserGoalRow(
     id: id ?? this.id,
@@ -3424,6 +3464,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     weightKg: weightKg.present ? weightKg.value : this.weightKg,
     activity: activity.present ? activity.value : this.activity,
     goalType: goalType.present ? goalType.value : this.goalType,
+    muscleGoal: muscleGoal.present ? muscleGoal.value : this.muscleGoal,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   UserGoalRow copyWithCompanion(UserGoalCompanion data) {
@@ -3439,6 +3480,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
       activity: data.activity.present ? data.activity.value : this.activity,
       goalType: data.goalType.present ? data.goalType.value : this.goalType,
+      muscleGoal: data.muscleGoal.present
+          ? data.muscleGoal.value
+          : this.muscleGoal,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3457,6 +3501,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           ..write('weightKg: $weightKg, ')
           ..write('activity: $activity, ')
           ..write('goalType: $goalType, ')
+          ..write('muscleGoal: $muscleGoal, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3475,6 +3520,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     weightKg,
     activity,
     goalType,
+    muscleGoal,
     updatedAt,
   );
   @override
@@ -3492,6 +3538,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           other.weightKg == this.weightKg &&
           other.activity == this.activity &&
           other.goalType == this.goalType &&
+          other.muscleGoal == this.muscleGoal &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3507,6 +3554,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
   final Value<double?> weightKg;
   final Value<ActivityLevel?> activity;
   final Value<GoalType?> goalType;
+  final Value<MuscleGoal?> muscleGoal;
   final Value<DateTime> updatedAt;
   const UserGoalCompanion({
     this.id = const Value.absent(),
@@ -3520,6 +3568,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
     this.weightKg = const Value.absent(),
     this.activity = const Value.absent(),
     this.goalType = const Value.absent(),
+    this.muscleGoal = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   UserGoalCompanion.insert({
@@ -3534,6 +3583,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
     this.weightKg = const Value.absent(),
     this.activity = const Value.absent(),
     this.goalType = const Value.absent(),
+    this.muscleGoal = const Value.absent(),
     required DateTime updatedAt,
   }) : kcal = Value(kcal),
        updatedAt = Value(updatedAt);
@@ -3549,6 +3599,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
     Expression<double>? weightKg,
     Expression<int>? activity,
     Expression<int>? goalType,
+    Expression<int>? muscleGoal,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -3563,6 +3614,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
       if (weightKg != null) 'weight_kg': weightKg,
       if (activity != null) 'activity': activity,
       if (goalType != null) 'goal_type': goalType,
+      if (muscleGoal != null) 'muscle_goal': muscleGoal,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -3579,6 +3631,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
     Value<double?>? weightKg,
     Value<ActivityLevel?>? activity,
     Value<GoalType?>? goalType,
+    Value<MuscleGoal?>? muscleGoal,
     Value<DateTime>? updatedAt,
   }) {
     return UserGoalCompanion(
@@ -3593,6 +3646,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
       weightKg: weightKg ?? this.weightKg,
       activity: activity ?? this.activity,
       goalType: goalType ?? this.goalType,
+      muscleGoal: muscleGoal ?? this.muscleGoal,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -3639,6 +3693,11 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
         $UserGoalTable.$convertergoalTypen.toSql(goalType.value),
       );
     }
+    if (muscleGoal.present) {
+      map['muscle_goal'] = Variable<int>(
+        $UserGoalTable.$convertermuscleGoaln.toSql(muscleGoal.value),
+      );
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3659,6 +3718,7 @@ class UserGoalCompanion extends UpdateCompanion<UserGoalRow> {
           ..write('weightKg: $weightKg, ')
           ..write('activity: $activity, ')
           ..write('goalType: $goalType, ')
+          ..write('muscleGoal: $muscleGoal, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -6023,6 +6083,7 @@ typedef $$UserGoalTableCreateCompanionBuilder = UserGoalCompanion Function({
   Value<double?> weightKg,
   Value<ActivityLevel?> activity,
   Value<GoalType?> goalType,
+  Value<MuscleGoal?> muscleGoal,
   required DateTime updatedAt,
 });
 typedef $$UserGoalTableUpdateCompanionBuilder = UserGoalCompanion Function({
@@ -6037,6 +6098,7 @@ typedef $$UserGoalTableUpdateCompanionBuilder = UserGoalCompanion Function({
   Value<double?> weightKg,
   Value<ActivityLevel?> activity,
   Value<GoalType?> goalType,
+  Value<MuscleGoal?> muscleGoal,
   Value<DateTime> updatedAt,
 });
 
@@ -6103,6 +6165,12 @@ class $$UserGoalTableFilterComposer
   ColumnWithTypeConverterFilters<GoalType?, GoalType, int> get goalType =>
       $composableBuilder(
         column: $table.goalType,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<MuscleGoal?, MuscleGoal, int> get muscleGoal =>
+      $composableBuilder(
+        column: $table.muscleGoal,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -6176,6 +6244,11 @@ class $$UserGoalTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get muscleGoal => $composableBuilder(
+    column: $table.muscleGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6224,6 +6297,12 @@ class $$UserGoalTableAnnotationComposer
   GeneratedColumnWithTypeConverter<GoalType?, int> get goalType =>
       $composableBuilder(column: $table.goalType, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<MuscleGoal?, int> get muscleGoal =>
+      $composableBuilder(
+        column: $table.muscleGoal,
+        builder: (column) => column,
+      );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -6270,6 +6349,7 @@ class $$UserGoalTableTableManager
                 Value<double?> weightKg = const Value.absent(),
                 Value<ActivityLevel?> activity = const Value.absent(),
                 Value<GoalType?> goalType = const Value.absent(),
+                Value<MuscleGoal?> muscleGoal = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserGoalCompanion(
                 id: id,
@@ -6283,6 +6363,7 @@ class $$UserGoalTableTableManager
                 weightKg: weightKg,
                 activity: activity,
                 goalType: goalType,
+                muscleGoal: muscleGoal,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -6298,6 +6379,7 @@ class $$UserGoalTableTableManager
                 Value<double?> weightKg = const Value.absent(),
                 Value<ActivityLevel?> activity = const Value.absent(),
                 Value<GoalType?> goalType = const Value.absent(),
+                Value<MuscleGoal?> muscleGoal = const Value.absent(),
                 required DateTime updatedAt,
               }) => UserGoalCompanion.insert(
                 id: id,
@@ -6311,6 +6393,7 @@ class $$UserGoalTableTableManager
                 weightKg: weightKg,
                 activity: activity,
                 goalType: goalType,
+                muscleGoal: muscleGoal,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

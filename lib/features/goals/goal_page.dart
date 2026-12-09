@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/clock.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
@@ -15,6 +17,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selectable_card.dart';
 import '../../core/widgets/status_view.dart';
 import '../../data/database.dart';
+import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../products/nutrient_format.dart';
@@ -35,17 +38,21 @@ class GoalPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final goal = ref.watch(goalProvider);
+    final target = ref.watch(targetWeightProvider);
     return Scaffold(
       appBar: PageHeader(title: l10n.goalTitle),
-      body: switch (goal) {
-        // The form reads the saved goal only once, when it is created, so
+      body: switch ((goal, target)) {
+        // The form reads the saved values only once, when it is created, so
         // the user's typing is not overwritten by later updates.
-        AsyncData(:final value) => _GoalForm(saved: value),
-        AsyncError() => StatusView(
+        (AsyncData(value: final saved), AsyncData(value: final savedTarget)) =>
+          _GoalForm(saved: saved, savedTarget: savedTarget),
+        (AsyncError(), _) || (_, AsyncError()) => StatusView(
           icon: Icons.error_outline_rounded,
           title: l10n.errorGeneric,
           actionLabel: l10n.actionRetry,
-          onAction: () => ref.invalidate(goalProvider),
+          onAction: () => ref
+            ..invalidate(goalProvider)
+            ..invalidate(targetWeightProvider),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -62,9 +69,12 @@ const _maxManualKcal = 10000;
 const _maxMacroGrams = 1000.0;
 
 class _GoalForm extends ConsumerStatefulWidget {
-  const _GoalForm({required this.saved});
+  const _GoalForm({required this.saved, required this.savedTarget});
 
   final UserGoalRow? saved;
+
+  /// The target weight from "Profil" (shared with the weight chart).
+  final double? savedTarget;
 
   @override
   ConsumerState<_GoalForm> createState() => _GoalFormState();
@@ -75,6 +85,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   final _age = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
+  final _target = TextEditingController();
   final _manualKcal = TextEditingController();
   final _macros = {
     Nutrient.protein: TextEditingController(),
@@ -86,6 +97,10 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   Sex _sex = Sex.unspecified;
   ActivityLevel _activity = ActivityLevel.low;
   GoalType _goalType = GoalType.maintain;
+
+  /// Without a saved goal the app suggests keeping muscle (more protein is
+  /// safe for healthy adults and helps when losing weight).
+  MuscleGoal _muscle = MuscleGoal.keep;
   bool _saving = false;
 
   /// The saved goal is put into the fields only once.
@@ -101,9 +116,13 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   }
 
   void _prefill(UserGoalRow? saved) {
-    if (saved == null) return;
     final locale = AppLocalizations.of(context).localeName;
     String text(double value) => formatInputNumber(value, locale);
+    final target = widget.savedTarget;
+    if (target != null) _target.text = text(target);
+    if (saved == null) return;
+    // Goals saved before the muscle question used the standard protein.
+    _muscle = saved.muscleGoal ?? MuscleGoal.standard;
 
     _manualKcal.text = '${saved.kcal}';
     final sex = saved.sex;
@@ -148,6 +167,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       _age,
       _height,
       _weight,
+      _target,
       _manualKcal,
       ..._macros.values,
     ]) {
@@ -177,8 +197,32 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       weightKg: weight,
       activity: _activity,
       goalType: _goalType,
+      muscle: _muscle,
     );
     return input.isValid ? input : null;
+  }
+
+  /// The target weight, or `null` while the field is empty or invalid.
+  double? get _targetValue {
+    final kg = parseUserNumber(_target.text, _locale);
+    return kg != null && isValidWeightKg(kg) ? kg : null;
+  }
+
+  /// A typed target weight picks a matching goal: lower → lose slowly,
+  /// higher → gain slowly. A goal that already fits is kept.
+  void _onTargetChanged() {
+    final target = _targetValue;
+    final weight = parseUserNumber(_weight.text, _locale);
+    setState(() {
+      if (target == null || weight == null || !isValidWeightKg(weight)) {
+        return;
+      }
+      final change = target - weight;
+      if (change.abs() < 0.05) return;
+      final pace = _goalType.kgPerWeek;
+      if (change < 0 && pace >= 0) _goalType = GoalType.loseSlow;
+      if (change > 0 && pace <= 0) _goalType = GoalType.gainSlow;
+    });
   }
 
   /// Lowest goal without the confirm dialog: from the calculator fields if
@@ -206,8 +250,14 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   // Saving
 
   Future<void> _saveCalculated(GoalResult result, CalculatorInput input) {
-    return _save(
-      () => ref
+    // An invalid target weight is shown as a field error, not saved.
+    final target = _targetValue;
+    if (_target.text.trim().isNotEmpty && target == null) {
+      _formKey.currentState?.validate();
+      return Future.value();
+    }
+    return _save(() async {
+      await ref
           .read(goalsRepositoryProvider)
           .saveGoal(
             kcal: result.kcal.round(),
@@ -220,8 +270,10 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             weightKg: input.weightKg,
             activity: input.activity,
             goalType: input.goalType,
-          ),
-    );
+            muscleGoal: input.muscle,
+          );
+      await ref.read(targetWeightProvider.notifier).set(target);
+    });
   }
 
   Future<void> _saveManual() async {
@@ -468,30 +520,150 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       ),
       CardSection(
         title: l10n.goalTypeLabel,
-        child: PillChoices<GoalType>(
-          segmented: true,
-          choices: [
-            for (final type in GoalType.values)
-              PillChoice(_goalTypeLabel(type, l10n), type),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PillChoices<GoalType>(
+              segmented: true,
+              choices: [
+                for (final type in GoalType.values)
+                  PillChoice(_goalTypeLabel(type, l10n), type),
+              ],
+              selected: _goalType,
+              onSelected: (type) => setState(() => _goalType = type),
+            ),
+            gap,
+            _NumberField(
+              controller: _target,
+              label: l10n.goalTargetWeightLabel,
+              suffix: 'kg',
+              validator: _numberValidator((text) {
+                final value = parseUserNumber(text, l10n.localeName);
+                return value != null && isValidWeightKg(value);
+              }, l10n.goalWeightInvalid),
+              onChanged: _onTargetChanged,
+            ),
+            ?_targetNote(l10n),
           ],
-          selected: _goalType,
-          onSelected: (type) => setState(() => _goalType = type),
+        ),
+      ),
+      ?_weightHint(l10n),
+      SectionHeader(switch (_goalType.kgPerWeek) {
+        < 0 => l10n.goalMuscleLabelLose,
+        > 0 => l10n.goalMuscleLabelGain,
+        _ => l10n.goalMuscleLabelMaintain,
+      }),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final muscle in _muscleOrder)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.s),
+                child: SelectableCard(
+                  title: _muscleLabel(muscle, l10n),
+                  subtitle: _muscleText(muscle, l10n),
+                  selected: _muscle == muscle,
+                  onTap: () => setState(() => _muscle = muscle),
+                ),
+              ),
+          ],
         ),
       ),
       const SizedBox(height: Spacing.l),
       // Shown as soon as the age is known, even before the result.
       if (age != null && isValidAge(age) && isMinor(age)) ...[
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: Spacing.l),
-          child: _MinorHintCard(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.l),
+          child: _InfoCard(
+            title: l10n.goalMinorTitle,
+            text: l10n.goalMinorText,
+          ),
         ),
         gap,
       ],
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.l),
-        child: _ResultCard(result: result),
+        child: _ResultCard(result: result, input: _input),
       ),
     ];
+  }
+
+  /// Under the target weight: how long it takes, or which goal fits.
+  Widget? _targetNote(AppLocalizations l10n) {
+    final target = _targetValue;
+    final weight = parseUserNumber(_weight.text, _locale);
+    if (target == null || weight == null || !isValidWeightKg(weight)) {
+      return null;
+    }
+    final locale = l10n.localeName;
+    String kg(double value) => l10n.weightKg(formatKg(value, locale));
+    final change = target - weight;
+    if (change.abs() < 0.05) return null;
+    final weeks = weeksToTarget(
+      weightKg: weight,
+      targetKg: target,
+      goalType: _goalType,
+    );
+    final String text;
+    if (weeks != null) {
+      final today = parseDayKey(ref.watch(todayProvider));
+      text = l10n.goalTargetEta(
+        kg(change.abs()),
+        weeks,
+        _roughDate(today.add(Duration(days: weeks * 7)), today, l10n),
+      );
+    } else if (change < 0) {
+      text = l10n.goalTargetNeedsLose(kg(target));
+    } else {
+      text = l10n.goalTargetNeedsGain(kg(target));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.s),
+      child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+    );
+  }
+
+  /// A hint when the target or the current weight is below a healthy BMI.
+  Widget? _weightHint(AppLocalizations l10n) {
+    final height = parseUserNumber(_height.text, _locale);
+    final weight = parseUserNumber(_weight.text, _locale);
+    if (height == null ||
+        !isValidHeightCm(height) ||
+        weight == null ||
+        !isValidWeightKg(weight)) {
+      return null;
+    }
+    final locale = l10n.localeName;
+    String kg(double value) => l10n.weightKg(formatKg(value, locale));
+    String bmi(double value) => formatBmi(value, locale);
+    final heightText = '${formatKg(height, locale)} cm';
+    final currentBmi = bodyMassIndex(weight, height);
+    final target = _targetValue;
+    final String title;
+    final String text;
+    if (_goalType.kgPerWeek < 0 && currentBmi < healthyBmiMin) {
+      title = l10n.goalUnderweightTitle;
+      text = l10n.goalUnderweightText(heightText, kg(weight), bmi(currentBmi));
+    } else if (target != null &&
+        target < weight &&
+        bodyMassIndex(target, height) < healthyBmiMin) {
+      title = l10n.goalTargetLowTitle;
+      text = l10n.goalTargetLowText(
+        heightText,
+        kg(target),
+        bmi(bodyMassIndex(target, height)),
+        // Rounded up to half a kilo, so the suggestion is not below 18.5.
+        kg((weightAtBmi(healthyBmiMin, height) * 2).ceil() / 2),
+      );
+    } else {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.m, Spacing.l, 0),
+      child: _InfoCard(title: title, text: text),
+    );
   }
 
   List<Widget> _manualFields(AppLocalizations l10n) {
@@ -576,6 +748,35 @@ String _goalTypeLabel(GoalType type, AppLocalizations l10n) => switch (type) {
   GoalType.gainSlow => l10n.goalTypeGainSlow,
 };
 
+/// Most muscle first, like the activity levels.
+const _muscleOrder = [MuscleGoal.train, MuscleGoal.keep, MuscleGoal.standard];
+
+String _muscleLabel(MuscleGoal muscle, AppLocalizations l10n) =>
+    switch (muscle) {
+      MuscleGoal.train => l10n.goalMuscleTrain,
+      MuscleGoal.keep => l10n.goalMuscleKeep,
+      MuscleGoal.standard => l10n.goalMuscleStandard,
+    };
+
+String _muscleText(MuscleGoal muscle, AppLocalizations l10n) =>
+    switch (muscle) {
+      MuscleGoal.train => l10n.goalMuscleTrainText,
+      MuscleGoal.keep => l10n.goalMuscleKeepText,
+      MuscleGoal.standard => l10n.goalMuscleStandardText,
+    };
+
+/// "Anfang Mai", "Mitte Februar 2028": a date as rough as the estimate. The
+/// year is only named when it is not the current one.
+String _roughDate(DateTime date, DateTime today, AppLocalizations l10n) {
+  final pattern = date.year == today.year ? 'MMMM' : 'MMMM y';
+  final month = DateFormat(pattern, l10n.localeName).format(date);
+  return switch (date.day) {
+    <= 10 => l10n.goalEtaEarly(month),
+    <= 20 => l10n.goalEtaMid(month),
+    _ => l10n.goalEtaLate(month),
+  };
+}
+
 // -----------------------------------------------------------------------------
 // Small widgets
 
@@ -629,14 +830,17 @@ class _NumberField extends StatelessWidget {
   }
 }
 
-/// The extra hint for people younger than 18 (owner's decision: the
-/// calculator still works, but says it was made for adults).
-class _MinorHintCard extends StatelessWidget {
-  const _MinorHintCard();
+/// A soft info card with a title (no red, no warning colour): the hint for
+/// people younger than 18 (owner's decision: the calculator still works) and
+/// the hints about a low BMI.
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, required this.text});
+
+  final String title;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
     return AppCard(
@@ -651,14 +855,14 @@ class _MinorHintCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.goalMinorTitle,
+                  title,
                   style: theme.textTheme.titleSmall!.copyWith(
                     color: colors.onTonal,
                   ),
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  l10n.goalMinorText,
+                  text,
                   style: theme.textTheme.bodyMedium!.copyWith(
                     color: colors.onTonal,
                   ),
@@ -674,9 +878,10 @@ class _MinorHintCard extends StatelessWidget {
 
 /// The live result of the calculator, or a hint while fields are missing.
 class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.result});
+  const _ResultCard({required this.result, required this.input});
 
   final GoalResult? result;
+  final CalculatorInput? input;
 
   @override
   Widget build(BuildContext context) {
@@ -685,6 +890,7 @@ class _ResultCard extends StatelessWidget {
     final colors = context.appColors;
     final locale = l10n.localeName;
     final result = this.result;
+    final input = this.input;
 
     String grams(double value) => l10n.unitGrams(formatGrams(value, locale));
     String approx(double kcal) =>
@@ -702,7 +908,7 @@ class _ResultCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.m),
-          if (result == null)
+          if (result == null || input == null)
             Text(l10n.goalResultMissing, style: theme.textTheme.bodySmall)
           else ...[
             _ValueRow(l10n.goalResultBmr, approx(result.bmr)),
@@ -739,21 +945,28 @@ class _ResultCard extends StatelessWidget {
               nutrientName(Nutrient.protein, l10n),
               l10n.totalAtLeast(grams(result.macros.protein)),
               dot: colors.protein,
+              note: _proteinNote(input, l10n),
             ),
             _ValueRow(
               nutrientName(Nutrient.carbs, l10n),
               grams(result.macros.carbs),
               dot: colors.carbs,
+              note: l10n.goalCarbsWhy,
             ),
             _ValueRow(
               nutrientName(Nutrient.fat, l10n),
               grams(result.macros.fat),
               dot: colors.fat,
+              note: l10n.goalFatWhy,
             ),
             _ValueRow(
               nutrientName(Nutrient.fibre, l10n),
               l10n.totalAtLeast(grams(result.macros.fibre)),
             ),
+            if (_muscleTip(input, l10n) case final tip?) ...[
+              const SizedBox(height: Spacing.m),
+              Text(tip, style: theme.textTheme.bodyMedium),
+            ],
             const SizedBox(height: Spacing.m),
             Text(l10n.goalEstimateNote, style: theme.textTheme.bodySmall),
           ],
@@ -761,16 +974,56 @@ class _ResultCard extends StatelessWidget {
       ),
     );
   }
+
+  /// "2 g pro kg Körpergewicht", or the normal weight it was calculated
+  /// from (above BMI 25).
+  static String _proteinNote(CalculatorInput input, AppLocalizations l10n) {
+    final locale = l10n.localeName;
+    final perKg = formatKg(
+      proteinPerKg(
+        muscle: input.muscle,
+        goalType: input.goalType,
+        age: input.age,
+      ),
+      locale,
+    );
+    final reference = proteinReferenceWeight(input.weightKg, input.heightCm);
+    if (reference < input.weightKg) {
+      return l10n.goalProteinWhyCapped(
+        perKg,
+        l10n.weightKg(formatKg(reference, locale)),
+      );
+    }
+    return l10n.goalProteinWhy(perKg);
+  }
+
+  /// One tip that keeps even more muscle, or none.
+  static String? _muscleTip(CalculatorInput input, AppLocalizations l10n) =>
+      switch (input.muscle) {
+        MuscleGoal.keep => l10n.goalMuscleTipKeep,
+        MuscleGoal.train when input.goalType == GoalType.lose =>
+          l10n.goalMuscleTipSlow,
+        _ => null,
+      };
 }
 
 /// "Grundumsatz ........ ca. 1.780 kcal". Both sides may wrap, so large
 /// text does not overflow.
 class _ValueRow extends StatelessWidget {
-  const _ValueRow(this.label, this.value, {this.emphasised = false, this.dot});
+  const _ValueRow(
+    this.label,
+    this.value, {
+    this.emphasised = false,
+    this.dot,
+    this.note,
+  });
 
   final String label;
   final String value;
   final bool emphasised;
+
+  /// A small line under the label: where the value comes from.
+  final String? note;
 
   /// The macro colour (same as in the statistics), or none.
   final Color? dot;
@@ -792,6 +1045,7 @@ class _ValueRow extends StatelessWidget {
             fontFeatures: tabularFigures,
           );
     final dot = this.dot;
+    final note = this.note;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
       child: Row(
@@ -806,7 +1060,17 @@ class _ValueRow extends StatelessWidget {
             ),
             const SizedBox(width: Spacing.s),
           ],
-          Expanded(child: Text(label, style: style)),
+          Expanded(
+            child: note == null
+                ? Text(label, style: style)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: style),
+                      Text(note, style: textTheme.bodySmall),
+                    ],
+                  ),
+          ),
           const SizedBox(width: Spacing.m),
           Flexible(
             child: Text(value, style: valueStyle, textAlign: TextAlign.end),

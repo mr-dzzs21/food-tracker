@@ -36,6 +36,7 @@ void main() {
       weightKg: 62,
       activity: ActivityLevel.active,
       goalType: GoalType.maintain,
+      muscleGoal: MuscleGoal.train,
     );
 
     final goal = await repo.getGoal();
@@ -45,6 +46,7 @@ void main() {
     expect(goal.protein, 60);
     expect(goal.sex, Sex.female);
     expect(goal.activity, ActivityLevel.active);
+    expect(goal.muscleGoal, MuscleGoal.train);
     expect(goal.updatedAt, testNow);
   });
 
@@ -59,6 +61,7 @@ void main() {
         weightKg: 80,
         activity: ActivityLevel.low,
         goalType: GoalType.lose,
+        muscleGoal: MuscleGoal.keep,
       );
       await repo.saveGoal(kcal: 1800, protein: 70);
 
@@ -71,6 +74,7 @@ void main() {
       expect(goal.sex, isNull);
       expect(goal.age, isNull);
       expect(goal.goalType, isNull);
+      expect(goal.muscleGoal, isNull);
     },
   );
 

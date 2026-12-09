@@ -31,7 +31,11 @@ calculator. No account, no ads, no tracking.
   deliberately **no single overall score**.
 - **Own foods, favourites and recently eaten** for logging in a few taps.
 - **Goals:** estimate your daily need (Mifflin-St Jeor × activity level) or enter a goal yourself. The
-  calculator never suggests less than max(1,200 kcal, your basal metabolic rate).
+  calculator never suggests less than max(1,200 kcal, your basal metabolic rate). It asks whether you want
+  to keep (or build) muscle: protein is 0.8 g per kg (DGE) without, 1.2–1.4 g with and 1.6–2.0 g with
+  strength training (the higher value when losing weight; above BMI 25 from the weight at BMI 25). An
+  optional target weight shows how many weeks it takes at the chosen pace, and a soft hint appears when the
+  target (or the current weight, when losing) is below a BMI of 18.5. Each macro says where it comes from.
 - **Recipes (with the AI server):** three recipe ideas that fit what is still open today – kcal, protein,
   the meal and your wishes (vegetarian, quick, high-protein, "I still have rice and eggs"). Save the ones
   you like; "Gekocht – eintragen" logs a portion. 5 requests a day.

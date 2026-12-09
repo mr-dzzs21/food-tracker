@@ -882,6 +882,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalTypeGainSlow => 'Gain slowly (0.25 kg/week)';
 
   @override
+  String get goalTargetWeightLabel => 'Target weight (optional)';
+
+  @override
+  String goalTargetEta(String kg, int weeks, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    return '$kg to go – at this pace about $_temp0, so until around $when.';
+  }
+
+  @override
+  String goalEtaEarly(String month) {
+    return 'early $month';
+  }
+
+  @override
+  String goalEtaMid(String month) {
+    return 'mid-$month';
+  }
+
+  @override
+  String goalEtaLate(String month) {
+    return 'late $month';
+  }
+
+  @override
+  String goalTargetNeedsLose(String target) {
+    return 'To reach $target, pick a pace for losing weight above.';
+  }
+
+  @override
+  String goalTargetNeedsGain(String target) {
+    return 'To reach $target, pick “Gain slowly” above.';
+  }
+
+  @override
+  String get goalTargetLowTitle => 'This target is very low';
+
+  @override
+  String goalTargetLowText(
+    String height,
+    String target,
+    String bmi,
+    String min,
+  ) {
+    return 'At $height, $target would be a BMI of $bmi. A healthy BMI starts at 18.5 – at your height from about $min.';
+  }
+
+  @override
+  String get goalUnderweightTitle => 'Losing weight is not recommended for you';
+
+  @override
+  String goalUnderweightText(String height, String weight, String bmi) {
+    return 'At $height and $weight your BMI is $bmi – already below 18.5, the healthy range.';
+  }
+
+  @override
+  String get goalMuscleLabelLose => 'Keep your muscles while losing weight?';
+
+  @override
+  String get goalMuscleLabelMaintain => 'Keep your muscles?';
+
+  @override
+  String get goalMuscleLabelGain => 'Build muscle?';
+
+  @override
+  String get goalMuscleTrain => 'Yes, with strength training';
+
+  @override
+  String get goalMuscleTrainText =>
+      'Training with weights or your body weight, twice a week or more. This gets the most protein.';
+
+  @override
+  String get goalMuscleKeep => 'Yes, without strength training';
+
+  @override
+  String get goalMuscleKeepText =>
+      'A bit more protein helps your body spare muscle.';
+
+  @override
+  String get goalMuscleStandard => 'Not that important';
+
+  @override
+  String get goalMuscleStandardText =>
+      'Protein by the general guideline of the DGE.';
+
+  @override
+  String goalProteinWhy(String perKg) {
+    return '$perKg g per kg of body weight';
+  }
+
+  @override
+  String goalProteinWhyCapped(String perKg, String kg) {
+    return '$perKg g per kg, based on $kg (normal weight)';
+  }
+
+  @override
+  String get goalFatWhy => '30 % of your calories';
+
+  @override
+  String get goalCarbsWhy => 'The rest of your calories';
+
+  @override
+  String get goalMuscleTipKeep =>
+      'Tip: with strength training (twice a week) you keep even more muscle.';
+
+  @override
+  String get goalMuscleTipSlow =>
+      'Tip: losing slowly (0.25 kg a week) spares your muscles even more.';
+
+  @override
   String get goalResultTitle => 'Your result';
 
   @override

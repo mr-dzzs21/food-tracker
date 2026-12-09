@@ -29,3 +29,16 @@ enum GoalType {
   const GoalType(this.kgPerWeek);
   final double kgPerWeek;
 }
+
+/// How much the user cares about keeping (or building) muscle. Decides the
+/// protein goal, see `proteinPerKg`.
+enum MuscleGoal {
+  /// "Nicht so wichtig": the DGE reference value.
+  standard,
+
+  /// "Ja, ohne Krafttraining".
+  keep,
+
+  /// "Ja, mit Krafttraining" (2× a week or more).
+  train,
+}

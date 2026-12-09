@@ -1514,6 +1514,167 @@ abstract class AppLocalizations {
   /// **'Gain slowly (0.25 kg/week)'**
   String get goalTypeGainSlow;
 
+  /// Optional target weight field in the goal calculator
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight (optional)'**
+  String get goalTargetWeightLabel;
+
+  /// How long reaching the target weight takes
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} to go – at this pace about {weeks, plural, =1{1 week} other{{weeks} weeks}}, so until around {when}.'**
+  String goalTargetEta(String kg, int weeks, String when);
+
+  /// Early in a month
+  ///
+  /// In en, this message translates to:
+  /// **'early {month}'**
+  String goalEtaEarly(String month);
+
+  /// Middle of a month
+  ///
+  /// In en, this message translates to:
+  /// **'mid-{month}'**
+  String goalEtaMid(String month);
+
+  /// End of a month
+  ///
+  /// In en, this message translates to:
+  /// **'late {month}'**
+  String goalEtaLate(String month);
+
+  /// Target is lower but goal does not lose weight
+  ///
+  /// In en, this message translates to:
+  /// **'To reach {target}, pick a pace for losing weight above.'**
+  String goalTargetNeedsLose(String target);
+
+  /// Target is higher but goal does not gain weight
+  ///
+  /// In en, this message translates to:
+  /// **'To reach {target}, pick “Gain slowly” above.'**
+  String goalTargetNeedsGain(String target);
+
+  /// Target weight below a healthy BMI
+  ///
+  /// In en, this message translates to:
+  /// **'This target is very low'**
+  String get goalTargetLowTitle;
+
+  /// Explains the low target BMI
+  ///
+  /// In en, this message translates to:
+  /// **'At {height}, {target} would be a BMI of {bmi}. A healthy BMI starts at 18.5 – at your height from about {min}.'**
+  String goalTargetLowText(
+    String height,
+    String target,
+    String bmi,
+    String min,
+  );
+
+  /// Current weight already below a healthy BMI
+  ///
+  /// In en, this message translates to:
+  /// **'Losing weight is not recommended for you'**
+  String get goalUnderweightTitle;
+
+  /// Explains the low current BMI
+  ///
+  /// In en, this message translates to:
+  /// **'At {height} and {weight} your BMI is {bmi} – already below 18.5, the healthy range.'**
+  String goalUnderweightText(String height, String weight, String bmi);
+
+  /// Muscle question when losing weight
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your muscles while losing weight?'**
+  String get goalMuscleLabelLose;
+
+  /// Muscle question when keeping the weight
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your muscles?'**
+  String get goalMuscleLabelMaintain;
+
+  /// Muscle question when gaining weight
+  ///
+  /// In en, this message translates to:
+  /// **'Build muscle?'**
+  String get goalMuscleLabelGain;
+
+  /// Muscle option
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, with strength training'**
+  String get goalMuscleTrain;
+
+  /// Muscle option text
+  ///
+  /// In en, this message translates to:
+  /// **'Training with weights or your body weight, twice a week or more. This gets the most protein.'**
+  String get goalMuscleTrainText;
+
+  /// Muscle option
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, without strength training'**
+  String get goalMuscleKeep;
+
+  /// Muscle option text
+  ///
+  /// In en, this message translates to:
+  /// **'A bit more protein helps your body spare muscle.'**
+  String get goalMuscleKeepText;
+
+  /// Muscle option
+  ///
+  /// In en, this message translates to:
+  /// **'Not that important'**
+  String get goalMuscleStandard;
+
+  /// Muscle option text
+  ///
+  /// In en, this message translates to:
+  /// **'Protein by the general guideline of the DGE.'**
+  String get goalMuscleStandardText;
+
+  /// Why the protein goal has this value
+  ///
+  /// In en, this message translates to:
+  /// **'{perKg} g per kg of body weight'**
+  String goalProteinWhy(String perKg);
+
+  /// Protein from the weight at BMI 25
+  ///
+  /// In en, this message translates to:
+  /// **'{perKg} g per kg, based on {kg} (normal weight)'**
+  String goalProteinWhyCapped(String perKg, String kg);
+
+  /// Why the fat goal has this value
+  ///
+  /// In en, this message translates to:
+  /// **'30 % of your calories'**
+  String get goalFatWhy;
+
+  /// Why the carbs goal has this value
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of your calories'**
+  String get goalCarbsWhy;
+
+  /// Tip under the result
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: with strength training (twice a week) you keep even more muscle.'**
+  String get goalMuscleTipKeep;
+
+  /// Tip under the result
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: losing slowly (0.25 kg a week) spares your muscles even more.'**
+  String get goalMuscleTipSlow;
+
   /// No description provided for @goalResultTitle.
   ///
   /// In en, this message translates to:

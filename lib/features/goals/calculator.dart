@@ -10,8 +10,20 @@ import 'goal_enums.dart';
 // - Basal metabolic rate: Mifflin-St Jeor (1990).
 // - Total need = basal rate × activity factor (PAL, EFSA 2013).
 // - 1 kg body weight ≈ 7700 kcal (a rough rule; the body adapts over time).
-// - Macros: protein 0.8 g per kg (1.0 g from 65 years, DGE), fat 30 % of
-//   the energy, carbohydrates the rest, fibre at least 30 g (DGE).
+// - Macros: protein from body weight (below), fat 30 % of the energy (DGE),
+//   carbohydrates the rest, fibre at least 30 g (DGE).
+// - Protein: 0.8 g per kg (1.0 g from 65 years) is the DGE reference value
+//   for everyone. To keep muscle, more helps: about 1.6 g per kg with
+//   strength training (Morton et al. 2018, Br J Sports Med 52:376), more in
+//   an energy deficit (2.3–3.1 g per kg of fat-free mass, Helms et al. 2014,
+//   Int J Sport Nutr Exerc Metab 24:127; ISSN position stand, Jäger et al.
+//   2017: 1.4–2.0 g per kg body weight),
+//   and above 1.3 g per kg also without training when losing weight
+//   (meta-analysis 2024, PubMed 39002131). The app uses round values in
+//   these ranges, see [proteinPerKg].
+// - Weight goal: a BMI from 18.5 counts as healthy (WHO). Slower losing
+//   keeps more muscle (Garthe et al. 2011: 0.7 % instead of 1.4 % of the
+//   body weight per week).
 //
 // All results are estimates for healthy adults. The app shows them with
 // "ca." and a disclaimer.
@@ -31,6 +43,13 @@ const adultAge = 18;
 
 /// From this age on, the protein default rises to 1.0 g per kg (DGE).
 const seniorAge = 65;
+
+/// Lowest BMI that counts as a healthy weight (WHO).
+const healthyBmiMin = 18.5;
+
+/// Above this BMI, extra kilos are mostly fat, so protein is calculated from
+/// the weight at this BMI (DGE reference values are for normal weight).
+const proteinReferenceBmi = 25.0;
 
 /// Energy in one kilogram of body weight (approximation of 3500 kcal/lb).
 const kcalPerKg = 7700.0;
@@ -101,21 +120,86 @@ class MacroGoals {
   double carbsPercentOf(double kcal) => carbs * 4 / kcal * 100;
 }
 
+/// Protein in grams per kg of body weight for [muscle] and [goalType].
+///
+/// | Muscle goal                | losing weight | otherwise |
+/// |----------------------------|---------------|-----------|
+/// | standard ("Nicht wichtig") | 0.8           | 0.8       |
+/// | keep (no training)         | 1.4           | 1.2       |
+/// | train (strength training)  | 2.0           | 1.6       |
+///
+/// From 65 years it is at least 1.0 g (DGE).
+double proteinPerKg({
+  required MuscleGoal muscle,
+  required GoalType goalType,
+  required int age,
+}) {
+  final losing = goalType.kgPerWeek < 0;
+  final perKg = switch (muscle) {
+    MuscleGoal.standard => 0.8,
+    MuscleGoal.keep => losing ? 1.4 : 1.2,
+    MuscleGoal.train => losing ? 2.0 : 1.6,
+  };
+  return age >= seniorAge ? math.max(perKg, 1.0) : perKg;
+}
+
+/// Body mass index: kg / m².
+double bodyMassIndex(double weightKg, double heightCm) {
+  final m = heightCm / 100;
+  return weightKg / (m * m);
+}
+
+/// The weight that gives [bmi] at [heightCm].
+double weightAtBmi(double bmi, double heightCm) {
+  final m = heightCm / 100;
+  return bmi * m * m;
+}
+
+/// The weight protein is calculated from: the body weight, but at most the
+/// weight at BMI 25 (see [proteinReferenceBmi]). Without a height, the body
+/// weight.
+double proteinReferenceWeight(double weightKg, double? heightCm) {
+  if (heightCm == null) return weightKg;
+  return math.min(weightKg, weightAtBmi(proteinReferenceBmi, heightCm));
+}
+
 /// Macro goals for a calculated goal of [kcal]: protein from body weight
-/// (0.8 g per kg, 1.0 g from 65 years), fat 30 % of the energy and the rest
-/// as carbohydrates.
+/// (see [proteinPerKg] and [proteinReferenceWeight]), fat 30 % of the energy
+/// and the rest as carbohydrates.
 MacroGoals defaultMacros({
   required double kcal,
   required double weightKg,
   required int age,
+  double? heightCm,
+  MuscleGoal muscle = MuscleGoal.standard,
+  GoalType goalType = GoalType.maintain,
 }) {
-  final protein = (age >= seniorAge ? 1.0 : 0.8) * weightKg;
+  final protein =
+      proteinPerKg(muscle: muscle, goalType: goalType, age: age) *
+      proteinReferenceWeight(weightKg, heightCm);
   final fat = kcal * 0.30 / 9;
   return MacroGoals(
     protein: protein,
     fat: fat,
     carbs: _restAsCarbs(kcal, protein: protein, fat: fat),
   );
+}
+
+/// How long reaching [targetKg] from [weightKg] takes at the pace of
+/// [goalType], in whole weeks (rounded up, at least 1). `null` when the goal
+/// does not move towards the target (keeping the weight, or the wrong
+/// direction) or the target is already reached.
+int? weeksToTarget({
+  required double weightKg,
+  required double targetKg,
+  required GoalType goalType,
+}) {
+  final change = targetKg - weightKg;
+  final pace = goalType.kgPerWeek;
+  if (change.abs() < 0.05 || pace == 0 || change.sign != pace.sign) {
+    return null;
+  }
+  return math.max(1, (change / pace - 1e-9).ceil());
 }
 
 /// Macro goals for a goal typed in by hand. Without a body weight the app
@@ -155,6 +239,7 @@ class CalculatorInput {
     required this.weightKg,
     required this.activity,
     required this.goalType,
+    this.muscle = MuscleGoal.standard,
   });
 
   final Sex sex;
@@ -163,6 +248,7 @@ class CalculatorInput {
   final double weightKg;
   final ActivityLevel activity;
   final GoalType goalType;
+  final MuscleGoal muscle;
 
   /// All numbers are inside the accepted ranges.
   bool get isValid =>
@@ -231,6 +317,9 @@ GoalResult calculateGoal(CalculatorInput input) {
       kcal: math.max(rawKcal, floor),
       weightKg: input.weightKg,
       age: input.age,
+      heightCm: input.heightCm,
+      muscle: input.muscle,
+      goalType: input.goalType,
     ),
     isMinor: isMinor(input.age),
   );
