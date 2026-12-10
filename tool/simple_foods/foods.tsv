@@ -34,12 +34,39 @@ naan	Naan	Naan bread	Naanbrot|Naan-Brot|Nan|Butter Naan|Knoblauch Naan	naan	usda
 pita	Pita	Pita bread	Pitabrot|Pita-Brot|Pitatasche	pita	usda:51109100	60	1 Pita	1 pita	
 bagel	Bagel	Bagel	Bagels	bagels	usda:51180010	100	1 Bagel	1 bagel	
 focaccia	Focaccia	Focaccia	Foccacia	focaccia	usda:51108010	80	1 Stück	1 piece	
+laugenbroetchen	Laugenbrötchen	Pretzel roll	Laugenstange|Laugenecke|Laugenweckle|Laugengebäck|Laugenzopf|Brezelbrötchen	pretzel bun	bls:B723100	70	1 Stück	1 piece	
+mehrkornbrot	Mehrkornbrot	Multigrain bread	Körnerbrot|Sonnenblumenkernbrot|Kürbiskernbrot|Fitnessbrot|Saatenbrot|Brot	seeded bread	bls:B291000	50	1 Scheibe	1 slice	
+brioche	Brioche	Brioche	Briochebrötchen|Brioche-Bun	brioche bun	bls:D461602	50	1 Stück	1 piece	
+rosinenbroetchen	Rosinenbrötchen	Raisin roll	Rosinenweck|Rosinensemmel|Stuten	raisin bun	bls:D7A5500	70	1 Brötchen	1 roll	
+grissini	Grissini	Breadsticks	Knabberstangen|Brotstangen	grissini	bls:X9A3050	20	4 Stück	4 pieces	
+butterbrot	Butterbrot	Bread and butter	Brot mit Butter|Stulle|Bemme|Schnitte	bread and butter	recipe:butterbrot	60	1 Scheibe	1 slice	
+kaesebrot	Käsebrot	Cheese sandwich	Käsestulle|Käse-Brot	cheese on bread	recipe:kaesebrot	85	1 Scheibe	1 slice	
+salamibrot	Salamibrot	Salami on bread	Salami-Brot|Wurstbrot|Wurststulle	salami on bread	recipe:salamibrot	80	1 Scheibe	1 slice	
+schinkenbrot	Schinkenbrot	Ham on bread	Schinken-Brot|Wurstbrot	ham on bread	recipe:schinkenbrot	85	1 Scheibe	1 slice	
+nutellabrot	Nutellabrot	Bread with chocolate spread	Nutella-Brot|Nuss-Nougat-Brot|Schokobrot	nutella on bread	recipe:nutellabrot	70	1 Scheibe	1 slice	
+marmeladenbroetchen	Marmeladenbrötchen	Roll with butter and jam	Marmeladenbrot|Marmelade-Brötchen|Konfitürenbrötchen	jam roll	recipe:marmeladenbroetchen	95	1 Brötchen	1 roll	
+kaesebroetchen	Käsebrötchen	Cheese roll	Käsesemmel|Käse-Brötchen	cheese roll	recipe:kaesebroetchen	100	1 Brötchen	1 roll	
+salamibroetchen	Salamibrötchen	Salami roll	Salami-Brötchen|Wurstbrötchen|Wurstsemmel	salami roll	recipe:salamibroetchen	95	1 Brötchen	1 roll	
+schinkenbroetchen	Schinkenbrötchen	Ham roll	Schinkensemmel|Schinken-Brötchen	ham roll	recipe:schinkenbroetchen	100	1 Brötchen	1 roll	
+mettbroetchen	Mettbrötchen	Raw pork roll	Mett|Hackepeter|Zwiebelmett	mett roll	recipe:mettbroetchen	120	1 Brötchen	1 roll	
+leberkaesebroetchen	Leberkäsebrötchen	Leberkäse roll	Leberkässemmel|Leberkäsweck|Fleischkäsebrötchen|Leberkäse im Brötchen	leberkase roll	recipe:leberkaesebroetchen	165	1 Brötchen	1 roll	
+frischkaesebroetchen	Frischkäsebrötchen	Roll with cream cheese	Frischkäse-Brötchen	cream cheese roll	recipe:frischkaesebroetchen	90	1 Brötchen	1 roll	
+nutellabroetchen	Nutellabrötchen	Roll with chocolate spread	Nutella-Brötchen|Schokobrötchen	nutella roll	recipe:nutellabroetchen	85	1 Brötchen	1 roll	
+erdnussbutter-toast	Erdnussbuttertoast	Peanut butter toast	Erdnussbutter-Toast|Toast mit Erdnussbutter|Erdnussbutterbrot	peanut butter toast	recipe:erdnussbutter-toast	40	1 Scheibe	1 slice	
+avocado-toast	Avocadotoast	Avocado toast	Avocado-Toast|Avocado Toast|Avocadobrot|Brot mit Avocado	avocado toast	recipe:avocado-toast	115	1 Scheibe	1 slice	
+simit	Simit	Simit	Sesamring|Gevrek|türkischer Sesamkringel	sesame bagel	recipe:simit	100	1 Simit	1 simit	
 # Getreide, Beilagen
 haferflocken	Haferflocken	Oat flakes	Hafer|Haferflocken zart|Haferflocken kernig	oats|rolled oats	bls:C133000	40	4 EL	4 tbsp	
 porridge	Porridge (mit Wasser)	Porridge (with water)	Haferbrei|Haferschleim	oatmeal	bls:C133032	250	1 Schüssel	1 bowl	
 muesli	Müsli	Muesli	Früchtemüsli|Müslimischung|Müesli		bls:C512300	50	1 Portion	1 serving	
 knuspermuesli	Knuspermüsli	Crunchy muesli	Granola|Crunchy|Schokomüsli|Müsli	granola	bls:C514200	50	1 Portion	1 serving	
 cornflakes	Cornflakes	Cornflakes	Cerealien|Frühstücksflocken	corn flakes|cereal	bls:C515000	30	1 Portion	1 serving	
+muesli-milch	Müsli mit Milch	Muesli with milk	Müsli|Müsli Milch	muesli	recipe:muesli-milch	210	1 Schüssel	1 bowl	
+cornflakes-milch	Cornflakes mit Milch	Cornflakes with milk	Cornflakes|Cerealien mit Milch	cereal with milk	recipe:cornflakes-milch	190	1 Schüssel	1 bowl	
+porridge-milch	Porridge mit Milch	Porridge with milk	Porridge|Haferbrei|Oatmeal|Haferflocken mit Milch	oatmeal	recipe:porridge-milch	300	1 Schüssel	1 bowl	
+overnight-oats	Overnight Oats	Overnight oats	Overnight-Oats|Haferflocken über Nacht|Bircher Müsli|Birchermüesli	overnight oats|bircher muesli	recipe:overnight-oats	320	1 Glas	1 jar	
+joghurt-muesli	Müsli mit Joghurt und Obst	Yoghurt with muesli and fruit	Joghurt mit Müsli|Joghurt mit Obst|Joghurtbowl|Müslibecher	yogurt with granola	recipe:joghurt-muesli	300	1 Schüssel	1 bowl	
+smoothie-bowl	Smoothie Bowl	Smoothie bowl	Acai Bowl|Açaí Bowl|Smoothiebowl|Frühstücksbowl	acai bowl	recipe:smoothie-bowl	340	1 Bowl	1 bowl	
 reis-gekocht	Reis gekocht	Rice, cooked	Reis|Basmatireis|Jasminreis|Langkornreis|weißer Reis	rice|white rice|basmati	bls:C352032	150	1 Portion	1 serving	
 reis-roh	Reis roh	Rice, uncooked	Reis|Basmatireis|Jasminreis|Langkornreis|Reis trocken	rice|dry rice	bls:C352000	60	1 Portion	1 serving	
 vollkornreis-gekocht	Vollkornreis gekocht	Brown rice, cooked	Naturreis|brauner Reis		bls:C351032	150	1 Portion	1 serving	
@@ -69,6 +96,16 @@ kartoffelpuffer	Kartoffelpuffer	Potato pancakes	Reibekuchen|Reibeplätzchen|Reib
 suesskartoffel	Süßkartoffel	Sweet potato	Süßkartoffeln|Batate		bls:K420100	200	1 Portion	1 serving	
 semmelknoedel	Semmelknödel	Bread dumpling	Knödel|Serviettenknödel	dumpling	bls:E606032	100	1 Knödel	1 dumpling	
 kartoffelknoedel	Kartoffelknödel	Potato dumpling	Knödel|Klöße|Kloß|Kartoffelklöße	dumpling	bls:K241232	100	1 Knödel	1 dumpling	
+wildreis	Wildreis gekocht	Wild rice, cooked	Wildreis	wild rice	bls:C353132	150	1 Portion	1 serving	
+reisnudeln	Reisnudeln gekocht	Rice noodles, cooked	Reisnudeln|Glasnudeln Reis|Rice Noodles	rice noodles	bls:C559032	200	1 Portion	1 serving	
+glasnudeln	Glasnudeln gekocht	Glass noodles, cooked	Glasnudeln|Mungbohnennudeln	glass noodles	bls:H030432	200	1 Portion	1 serving	
+polenta	Polenta	Polenta	Maisgrieß|Maisbrei	cornmeal	bls:C526000	200	1 Portion	1 serving	
+hirse	Hirse roh	Millet, raw	Hirse|Goldhirse	millet	bls:C332000	60	1 Portion	1 serving	
+buchweizen	Buchweizen gekocht	Buckwheat, cooked	Buchweizen|Kascha	buckwheat|kasha	bls:C320032	150	1 Portion	1 serving	
+amaranth	Amaranth gekocht	Amaranth, cooked	Amaranth	amaranth	bls:C335032	150	1 Portion	1 serving	
+paniermehl	Paniermehl	Breadcrumbs	Semmelbrösel|Semmelmehl|Panko	breadcrumbs|panko	bls:B821000	20	2 EL	2 tbsp	
+salzkartoffeln	Salzkartoffeln	Boiled potatoes	Kartoffeln|Pellkartoffeln|Petersilienkartoffeln	boiled potatoes	bls:X610042	200	1 Portion	1 serving	
+herzoginkartoffeln	Herzoginkartoffeln	Duchess potatoes	Kartoffelrosetten	duchess potatoes	bls:X641000	150	1 Portion	1 serving	
 mehl	Weizenmehl	Wheat flour	Mehl|Mehl Type 405	flour	bls:C214100	30	2 EL	2 tbsp	
 # Milch und Milchprodukte
 milch-15	Milch 1,5 %	Milk 1.5 %	Milch|fettarme Milch|H-Milch|Frischmilch|Kuhmilch	milk|semi-skimmed milk|low-fat milk	bls:M111200	200	1 Glas	1 glass	
@@ -95,6 +132,11 @@ schokopudding	Schokopudding	Chocolate pudding	Schokoladenpudding|Pudding	pudding
 proteinpudding	Proteinpudding	Protein pudding	High-Protein-Pudding|Eiweißpudding|Pudding	pudding	off:proteinpudding	200	1 Becher	1 pot	
 milchreis	Milchreis	Rice pudding			bls:X810033	200	1 Portion	1 serving	
 griessbrei	Grießbrei	Semolina pudding	Grießpudding		bls:X951113	200	1 Portion	1 serving	
+sahnejoghurt	Sahnejoghurt	Cream yoghurt	Joghurt 10 %|Rahmjoghurt|Joghurt griechischer Art 10 %	cream yogurt	bls:M141500	150	1 Portion	1 serving	
+trinkjoghurt	Trinkjoghurt	Drinking yoghurt	Joghurtdrink|Fruchtjoghurtdrink|Joghurt zum Trinken	drinking yogurt	bls:M2L2200	250	1 Flasche	1 bottle	
+dickmilch	Dickmilch	Soured milk	Sauermilch|Stichfeste Milch	soured milk	bls:M121200	150	1 Portion	1 serving	
+kondensmilch	Kondensmilch	Evaporated milk	Kaffeemilch|Dosenmilch|Bärenmarke	evaporated milk	bls:M182400	10	1 Portion	1 serving	
+sojajoghurt	Sojajoghurt	Soy yoghurt	Soja-Joghurt|Joghurtalternative|veganer Joghurt|Pflanzenjoghurt	soy yogurt|vegan yogurt	bls:H844000	150	1 Portion	1 serving	
 # Käse
 gouda	Gouda	Gouda	Käse|Schnittkäse	cheese	bls:M402600	25	1 Scheibe	1 slice	
 emmentaler	Emmentaler	Emmental	Käse|Schweizer Käse|Reibekäse	Swiss cheese|cheese	bls:M304600	25	1 Scheibe	1 slice	
@@ -116,6 +158,12 @@ frischkaese-light	Frischkäse light	Cream cheese, light	Frischkäse leicht		bls:
 kraeuterfrischkaese	Kräuterfrischkäse	Herb cream cheese	Frischkäse mit Kräutern		bls:M827700	30	1 Portion	1 serving	
 ricotta	Ricotta	Ricotta			bls:M741600	50	1 Portion	1 serving	
 mascarpone	Mascarpone	Mascarpone			bls:M7A6800	50	1 Portion	1 serving	
+gorgonzola	Gorgonzola	Gorgonzola	Blauschimmelkäse|Blue Cheese|Roquefort|Bergader	blue cheese	bls:M5B1600	30	1 Portion	1 serving	
+cheddar	Cheddar	Cheddar	Chester|Cheddarkäse	cheddar cheese	bls:M303600	30	1 Scheibe	1 slice	
+raclette	Raclettekäse	Raclette cheese	Raclette	raclette	bls:M307700	60	1 Portion	1 serving	
+appenzeller	Appenzeller	Appenzeller	Bergkäse würzig|Schweizer Käse	swiss cheese	bls:M301700	30	1 Scheibe	1 slice	
+obatzda	Obatzda	Obatzda	Obazda|Obatzter|Käsecreme bayerisch	obatzda	bls:M863000	50	1 Portion	1 serving	
+hirtenkaese	Hirtenkäse	White brine cheese	Salzlakenkäse|Weißkäse|Hirtenkäse Kuhmilch	white cheese	bls:M052000	50	1 Portion	1 serving	
 # Butter, Sahne, Eier
 butter	Butter	Butter	Süßrahmbutter|Sauerrahmbutter|Markenbutter		bls:Q630000	10	1 Portion	1 serving	
 margarine	Margarine	Margarine	Pflanzenmargarine		bls:Q400000	10	1 Portion	1 serving	
@@ -128,6 +176,9 @@ ei	Ei	Egg	Eier|Hühnerei	eggs	bls:E111100	60	1 Ei	1 egg
 ei-gekocht	Ei gekocht	Boiled egg	Eier|Frühstücksei|hart gekochtes Ei	eggs	bls:E111132	60	1 Ei	1 egg	
 spiegelei	Spiegelei	Fried egg	Spiegeleier|Ei	eggs	bls:Y710142	60	1 Spiegelei	1 fried egg	
 ruehrei	Rührei	Scrambled eggs	Rühreier|Ei	eggs	bls:Y720143	120	1 Portion	1 serving	
+eiklar	Eiweiß (Eiklar)	Egg white	Eiklar|Hühnereiweiß|Eischnee	egg white	bls:E113100	35	1 Eiweiß	1 egg white	
+eigelb	Eigelb	Egg yolk	Eidotter|Dotter	egg yolk	bls:E112100	18	1 Eigelb	1 egg yolk	
+wachteleier	Wachteleier gekocht	Quail eggs, boiled	Wachtelei|Wachteleier	quail egg	bls:E101132	30	3 Eier	3 eggs	
 # Fleisch und Wurst
 haehnchenbrust	Hähnchenbrust roh	Chicken breast, raw	Hähnchen|Hühnchen|Huhn|Hähnchenbrustfilet|Hühnerbrust|Hähnchenfilet|Chicken	chicken	bls:V416100	150	1 Filet	1 fillet	
 haehnchenbrust-gebraten	Hähnchenbrust gebraten	Chicken breast, fried	Hähnchen|Hühnchen|Huhn|Hähnchenbrustfilet|Hühnerbrust|Hähnchenfilet|Chicken	chicken	bls:V416182	120	1 Filet	1 fillet	
@@ -161,6 +212,38 @@ leberkaese	Leberkäse	Leberkäse (meat loaf)	Fleischkäse|Leberkäs	meatloaf	bls
 fleischwurst	Fleischwurst	Fleischwurst (bologna)	Lyoner|Ringwurst|Wurst|Aufschnitt	bologna	bls:W234000	30	1 Portion	1 serving	
 mortadella	Mortadella	Mortadella	Aufschnitt|Wurst		bls:W231200	20	1 Portion	1 serving	
 teewurst	Teewurst	Teewurst	Streichwurst|Wurst		bls:W121100	20	1 Portion	1 serving	
+schweinefilet	Schweinefilet roh	Pork tenderloin, raw	Schweinefilet|Schweinemedaillons|Filet vom Schwein|Schweinelende	pork tenderloin	bls:U511100	150	1 Portion	1 serving	
+schweinebauch	Schweinebauch roh	Pork belly, raw	Schweinebauch|Bauchfleisch|Pork Belly	pork belly	bls:U603100	150	1 Portion	1 serving	
+schweinekotelett	Schweinekotelett roh	Pork chop, raw	Kotelett|Schweinekotelett|Karree	pork chop	bls:U622100	200	1 Kotelett	1 chop	
+nackensteak	Nackensteak gebraten	Pork neck steak, fried	Nackensteak|Schweinenacken|Kammsteak|Grillsteak|Halssteak	pork neck steak	bls:U532182	150	1 Steak	1 steak	
+rinderfilet	Rinderfilet roh	Beef tenderloin, raw	Rinderfilet|Filetsteak|Rinderlende|Filet Mignon	beef tenderloin|fillet steak	bls:U211100	180	1 Steak	1 steak	
+roastbeef	Roastbeef	Roast beef	Roastbeef Aufschnitt	roast beef	bls:U221162	100	1 Portion	1 serving	
+rinderbraten	Rinderbraten	Roast beef joint	Schmorbraten|Rinderschmorbraten|Braten	pot roast	bls:Y161212	150	1 Portion	1 serving	
+kalbsschnitzel	Kalbsschnitzel gebraten	Veal escalope, fried	Kalbsschnitzel|Kalbfleisch|Schnitzel natur	veal escalope	bls:U342182	150	1 Schnitzel	1 escalope	
+lammkotelett	Lammkotelett gebraten	Lamb chop, fried	Lammkotelett|Lammkoteletts|Lammfleisch|Lammkarree	lamb chop|lamb	bls:U727162	150	1 Portion	1 serving	
+lammkeule	Lammkeule	Leg of lamb	Lammbraten|Lammfleisch	leg of lamb|roast lamb	bls:Y497113	200	1 Portion	1 serving	
+entenbrust	Entenbrust gebraten	Duck breast, roasted	Entenbrust|Ente|Knusprige Ente|Entenfleisch	duck breast|duck	bls:V466162	200	1 Portion	1 serving	
+gaensebraten	Gänsebraten	Roast goose	Gans|Martinsgans|Gänsekeule|Weihnachtsgans	roast goose|goose	bls:V474162	200	1 Portion	1 serving	
+putenschnitzel	Putenschnitzel gebraten	Turkey escalope, fried	Putenschnitzel|Putenschnitzel natur|Truthahnschnitzel	turkey escalope	bls:Y583212	150	1 Schnitzel	1 escalope	
+putenschnitzel-paniert	Putenschnitzel paniert	Breaded turkey escalope	Putenschnitzel|Schnitzel paniert Pute	breaded turkey	bls:Y583312	160	1 Schnitzel	1 escalope	
+rindergeschnetzeltes	Geschnetzeltes	Sliced beef in sauce	Rindergeschnetzeltes|Geschnetzeltes Zürcher Art|Rahmgeschnetzeltes|Gyros-Geschnetzeltes	stroganoff|sliced meat	bls:Y144512	250	1 Portion	1 serving	
+kalbsleber	Leber gebraten	Liver, fried	Kalbsleber|Leber Berliner Art|Rinderleber|Schweineleber	liver	bls:V532182	150	1 Portion	1 serving	
+schweinehack	Schweinehackfleisch	Minced pork	Hackfleisch Schwein|Schweinemett|Mett|Hackepeter	minced pork|ground pork	bls:U020100	125	1 Portion	1 serving	
+spareribs	Spareribs	Spare ribs	Rippchen|Schweinerippchen|Ribs|Schälrippchen	ribs|spare ribs	bls:Y395222	250	1 Portion	1 serving	
+pulled-pork	Pulled Pork	Pulled pork	Pulled-Pork|gezupftes Schweinefleisch	pulled pork	bls:U950200	150	1 Portion	1 serving	
+hirsch	Hirschfleisch roh	Venison, raw	Hirsch|Wild|Wildfleisch|Hirschgulasch	venison|deer	bls:V212100	150	1 Portion	1 serving	
+reh	Rehfleisch roh	Roe deer, raw	Reh|Rehkeule|Wild|Rehrücken	venison	bls:V221100	150	1 Portion	1 serving	
+kaninchen	Kaninchen roh	Rabbit, raw	Kaninchenfleisch|Hase	rabbit	bls:V132100	150	1 Portion	1 serving	
+bierschinken	Bierschinken	Beer ham sausage	Bierwurst	ham sausage	bls:W271000	30	2 Scheiben	2 slices	
+lyoner	Lyoner	Lyoner sausage	Lyoner Wurst|Jagdwurst|Schinkenwurst	bologna	bls:W231100	30	2 Scheiben	2 slices	
+gelbwurst	Gelbwurst	Gelbwurst	Hirnwurst|Kalbfleischwurst	veal sausage	bls:W241000	30	2 Scheiben	2 slices	
+weisswurst	Weißwurst	White sausage	Weißwürste|Münchner Weißwurst	weisswurst	bls:W224032	80	1 Wurst	1 sausage	
+landjaeger	Landjäger	Landjäger	Pfefferbeißer|Mettenden|Rauchwurst	smoked sausage	bls:W191000	50	1 Stück	1 piece	
+kabanossi	Kabanossi	Kabanos	Cabanossi|Peperoniwurst|Kabanos|Salamisticks	kabanos	bls:W193000	50	1 Stück	1 piece	
+corned-beef	Corned Beef	Corned beef	Cornedbeef	corned beef	bls:W520000	50	1 Portion	1 serving	
+mettwurst	Mettwurst	Spreadable sausage	Streichmettwurst|Zwiebelmettwurst|Braunschweiger	spreadable sausage	bls:W112200	30	1 Portion	1 serving	
+debreziner	Debreziner	Debrecener sausage	Debreziner Würstchen|Paprikawürstchen	debrecener	bls:W219100	80	1 Paar	1 pair	
+gefluegelsalami	Geflügelsalami	Poultry salami	Putensalami|Hähnchensalami|Salami	turkey salami	bls:W147000	30	3 Scheiben	3 slices	
 # Fisch
 lachs	Lachs roh	Salmon, raw	Lachsfilet|Fisch	salmon|fish	bls:T410100	125	1 Filet	1 fillet	
 lachs-gebraten	Lachs gebraten	Salmon, fried	Lachsfilet|Fisch	salmon|fish	bls:T410082	110	1 Filet	1 fillet	
@@ -174,6 +257,19 @@ garnelen	Garnelen	Prawns	Shrimps|Krabben|Scampi|Gambas|Krevetten	shrimp	bls:T753
 matjes	Matjes	Matjes herring	Matjesfilet|Hering|Heringsfilet|Fisch	herring|fish	bls:T811100	100	1 Portion	1 serving	
 makrele	Makrele geräuchert	Smoked mackerel	Makrele|Räuchermakrele|Fisch	mackerel|fish	bls:T107600	100	1 Portion	1 serving	
 sardinen	Sardinen in Öl	Sardines in oil	Ölsardinen|Sardinen|Fisch	sardines|fish	bls:T105702	90	1 Dose abgetropft	1 can drained	
+thunfisch-roh	Thunfisch roh	Tuna, raw	Thunfischsteak|Thunfischfilet|Tuna	tuna steak	bls:T121100	150	1 Portion	1 serving	
+forelle	Forelle	Trout	Forelle Müllerin|Regenbogenforelle|Forellenfilet	trout	bls:T420152	150	1 Portion	1 serving	
+zander	Zander roh	Pike-perch, raw	Zanderfilet|Zander	zander|pike-perch	bls:T603100	150	1 Portion	1 serving	
+scholle	Scholle roh	Plaice, raw	Scholle|Goldbutt|Finkenwerder Scholle	plaice	bls:T305100	200	1 Portion	1 serving	
+rollmops	Rollmops	Rollmops	Rollmöpse|Hering eingelegt	pickled herring	bls:Y612110	75	1 Rollmops	1 rollmops	
+bismarckhering	Bismarckhering	Bismarck herring	Hering|Heringsfilet|Bismarck	pickled herring	bls:T820802	75	1 Portion	1 serving	
+heringssalat	Heringssalat	Herring salad	Heringsstipp|Fischsalat	herring salad	bls:X1A8020	100	1 Portion	1 serving	
+tintenfisch	Tintenfisch gekocht	Squid, cooked	Tintenfisch|Oktopus|Pulpo|Kalmar|Sepia	squid|octopus	bls:T020132	150	1 Portion	1 serving	
+calamari	Calamari fritti	Fried calamari	Calamari|Tintenfischringe|Tintenfischringe frittiert|Kalamari	calamari|squid rings	bls:Y686132	150	1 Portion	1 serving	
+miesmuscheln	Miesmuscheln	Mussels	Muscheln|Moules	mussels	bls:T792132	200	1 Portion	1 serving	
+schlemmerfilet	Schlemmerfilet	Baked fish fillet	Schlemmerfilet Bordelaise|Fischfilet überbacken|Ofenfisch	baked fish	bls:T935262	200	½ Packung	½ pack	
+surimi	Surimi	Surimi	Krebsfleischimitat|Crab Sticks|Krabbensticks	crab sticks	bls:T890100	50	1 Portion	1 serving	
+fischfrikadelle	Fischfrikadelle	Fish cake	Fischbulette|Fischküchle	fish cake	bls:T930862	80	1 Stück	1 piece	
 # Vegetarisch, Hülsenfrüchte
 tofu	Tofu	Tofu	Tofu natur	bean curd	bls:H861000	100	1 Portion	1 serving	
 linsen-gekocht	Linsen gekocht	Lentils, cooked	Linse|Tellerlinsen|Berglinsen|Linsen Dose	lentils	bls:H730132	150	1 Portion	1 serving	
@@ -235,6 +331,21 @@ gewuerzgurke	Gewürzgurke	Pickled gherkin	Essiggurke|saure Gurke|Cornichons|Gurk
 tomaten-dose	Tomaten (Dose)	Canned tomatoes	gehackte Tomaten|Dosentomaten|Pizzatomaten|geschälte Tomaten|Tomaten stückig	tomatoes	bls:G560900	100	1 Portion	1 serving	
 passierte-tomaten	Passierte Tomaten	Passata	Tomaten passiert|Passata	tomatoes	bls:R161200	100	1 Portion	1 serving	
 tomatenmark	Tomatenmark	Tomato paste		tomato purée	bls:R160000	15	1 EL	1 tbsp	
+seidentofu	Seidentofu	Silken tofu	Tofu weich|Silken Tofu	silken tofu	bls:H861100	100	1 Portion	1 serving	
+pastinake	Pastinake	Parsnip	Pastinaken	parsnip	bls:G640100	150	1 Portion	1 serving	
+schalotte	Schalotte	Shallot	Schalotten	shallot	bls:G485100	25	1 Schalotte	1 shallot	
+ingwer	Ingwer	Ginger	Ingwerwurzel|frischer Ingwer	ginger	bls:R211200	10	1 Stück	1 piece	
+okra	Okra	Okra	Okraschoten|Bamya	okra	bls:G530100	100	1 Portion	1 serving	
+artischocke	Artischocke	Artichoke	Artischocken|Artischockenherzen	artichoke	bls:G410132	100	1 Portion	1 serving	
+mangold	Mangold	Chard	Stielmangold	chard|swiss chard	bls:G230100	150	1 Portion	1 serving	
+wirsing	Wirsing	Savoy cabbage	Wirsingkohl	savoy cabbage	bls:G343132	150	1 Portion	1 serving	
+rettich	Rettich	Radish (white)	weißer Rettich|Radi|Daikon	daikon	bls:G680100	100	1 Portion	1 serving	
+topinambur	Topinambur	Jerusalem artichoke	Erdartischocke	sunchoke	bls:K430100	150	1 Portion	1 serving	
+bambussprossen	Bambussprossen	Bamboo shoots	Bambus	bamboo shoots	bls:H610100	100	1 Portion	1 serving	
+sojasprossen	Sojasprossen	Bean sprouts	Sprossen|Keimlinge|Mungbohnensprossen|Sojabohnenkeimlinge	bean sprouts	bls:H620100	50	1 Portion	1 serving	
+romanesco	Romanesco	Romanesco	Romanesco-Kohl	romanesco	bls:G350132	150	1 Portion	1 serving	
+steckruebe	Steckrübe	Swede	Kohlrübe|Wruke	swede|rutabaga	bls:G611132	150	1 Portion	1 serving	
+schwarzwurzel	Schwarzwurzeln	Salsify	Schwarzwurzel|Winterspargel	salsify	bls:G650132	150	1 Portion	1 serving	
 # Obst
 apfel	Apfel	Apple	Äpfel	apples	bls:F110100	150	1 Apfel	1 apple	
 banane	Banane	Banana	Bananen	bananas	bls:F503100	120	1 Banane	1 banana	
@@ -268,6 +379,26 @@ rosinen	Rosinen	Raisins	Sultaninen	sultanas	bls:F840100	30	1 Portion	1 serving
 cranberries	Cranberries (getrocknet)	Dried cranberries	Cranberries		bls:F414400	30	1 Portion	1 serving	
 apfelmus	Apfelmus	Apple sauce	Apfelkompott	applesauce	bls:F921900	100	1 Portion	1 serving	
 apfelmark	Apfelmark (ungesüßt)	Apple purée (unsweetened)	Apfelmus ungesüßt|Apfelmus ohne Zucker		bls:F923900	100	1 Portion	1 serving	
+stachelbeeren	Stachelbeeren	Gooseberries	Stachelbeere	gooseberry	bls:F305100	125	1 Portion	1 serving	
+quitte	Quitte	Quince	Quitten	quince	bls:F140100	150	1 Quitte	1 quince	
+litschi	Litschi	Lychee	Litschis|Lychee	lychee|litchi	bls:F515100	100	10 Stück	10 pieces	
+maracuja	Maracuja	Passion fruit	Passionsfrucht|Passionfruit	passion fruit	bls:F508100	30	1 Frucht	1 fruit	
+physalis	Physalis	Physalis	Kapstachelbeere|Andenbeere	cape gooseberry	bls:F552100	50	1 Portion	1 serving	
+kaki	Kaki	Persimmon	Kakifrucht|Sharon|Sharonfrucht|Persimone	persimmon|sharon fruit	bls:F507100	200	1 Kaki	1 persimmon	
+sternfrucht	Sternfrucht	Star fruit	Karambole	carambola	bls:F553100	100	1 Frucht	1 fruit	
+limette	Limette	Lime	Limetten|Limone	lime	bls:F602100	60	1 Limette	1 lime	
+mirabellen	Mirabellen	Mirabelle plums	Mirabelle	mirabelle	bls:F224100	100	1 Portion	1 serving	
+rhabarber	Rhabarber	Rhubarb	Rhabarberstange	rhubarb	bls:F081100	150	1 Portion	1 serving	
+pomelo	Pomelo	Pomelo	Pampelmuse	pomelo	bls:F605100	200	1 Portion	1 serving	
+trockenpflaumen	Trockenpflaumen	Prunes	Backpflaumen|Pflaumen getrocknet|Dörrpflaumen	prunes	bls:F220400	30	1 Portion	1 serving	
+aprikosen-getrocknet	Aprikosen getrocknet	Dried apricots	Trockenaprikosen|getrocknete Aprikosen	dried apricots	bls:F201400	30	1 Portion	1 serving	
+feigen-getrocknet	Feigen getrocknet	Dried figs	Trockenfeigen|getrocknete Feigen	dried figs	bls:F505400	30	2 Feigen	2 figs	
+mango-getrocknet	Mango getrocknet	Dried mango	Trockenmango|getrocknete Mango	dried mango	bls:F516400	30	1 Portion	1 serving	
+bananenchips	Bananenchips	Banana chips	Bananen-Chips	banana chips	bls:F850100	30	1 Portion	1 serving	
+kirschen-glas	Kirschen (Glas)	Cherries, jarred	Sauerkirschen Glas|Kirschen Konserve|Schattenmorellen	jarred cherries	bls:F211902	100	1 Portion	1 serving	
+pfirsiche-dose	Pfirsiche (Dose)	Peaches, canned	Pfirsich Konserve|Dosenpfirsiche	canned peaches	bls:F203902	100	1 Portion	1 serving	
+ananas-dose	Ananas (Dose)	Pineapple, canned	Ananas Konserve|Ananasringe|Dosenananas	canned pineapple	bls:F501902	100	1 Portion	1 serving	
+mandarinen-dose	Mandarinen (Dose)	Mandarins, canned	Mandarinen Konserve|Mandarinorangen	canned mandarins	bls:F606902	100	1 Portion	1 serving	
 # Nüsse, Samen, Öle, Aufstriche
 mandeln	Mandeln	Almonds	Mandel|Nüsse	almond|nuts	bls:H210100	25	1 Handvoll	1 handful	
 walnuesse	Walnüsse	Walnuts	Walnuss|Walnusskerne|Nüsse	walnut|nuts	bls:H120100	25	1 Handvoll	1 handful	
@@ -296,6 +427,21 @@ marmelade	Marmelade	Jam	Konfitüre|Erdbeermarmelade|Kirschmarmelade|Gelee|Frucht
 nuss-nougat-creme	Nuss-Nougat-Creme	Chocolate hazelnut spread	Nutella|Nougatcreme|Schokocreme|Schokoaufstrich|Nusscreme	Nutella	bls:S145000	15	1 Portion	1 serving	
 zucker	Zucker	Sugar	Haushaltszucker|weißer Zucker		bls:S111000	5	1 TL	1 tsp	
 ahornsirup	Ahornsirup	Maple syrup	Sirup	syrup	bls:S151100	20	1 EL	1 tbsp	
+paranuesse	Paranüsse	Brazil nuts	Paranuss	brazil nut	bls:H180100	25	1 Portion	1 serving	
+macadamia	Macadamianüsse	Macadamia nuts	Macadamia|Macadamianuss	macadamia	bls:H190100	25	1 Portion	1 serving	
+pekannuesse	Pekannüsse	Pecans	Pekannuss|Pecannüsse	pecan	bls:H160100	25	1 Portion	1 serving	
+mohn	Mohn	Poppy seeds	Mohnsamen|Blaumohn	poppy seeds	bls:H450400	10	1 EL	1 tbsp	
+haselnussmus	Haselnussmus	Hazelnut butter	Haselnussmark|Nussmus	hazelnut butter	bls:H130800	15	1 EL	1 tbsp	
+tahin	Tahin	Tahini	Tahini|Sesammus|Sesampaste	tahini|sesame paste	bls:Q901000	15	1 EL	1 tbsp	
+schmalz	Schmalz	Lard	Schweineschmalz|Griebenschmalz	lard	bls:Q860000	10	1 EL	1 tbsp	
+halbfettmargarine	Halbfettmargarine	Low-fat margarine	Halbfettbutter|Margarine light|Lätta	light margarine	bls:Q440000	10	1 Portion	1 serving	
+sesamoel	Sesamöl	Sesame oil	Sesam-Öl	sesame oil	bls:Q230000	10	1 EL	1 tbsp	
+walnussoel	Walnussöl	Walnut oil	Walnuss-Öl	walnut oil	bls:Q310000	10	1 EL	1 tbsp	
+kuerbiskernoel	Kürbiskernöl	Pumpkin seed oil	Kernöl	pumpkin seed oil	bls:Q250000	10	1 EL	1 tbsp	
+puderzucker	Puderzucker	Icing sugar	Staubzucker	powdered sugar	bls:S111100	10	1 EL	1 tbsp	
+vanillezucker	Vanillezucker	Vanilla sugar	Vanillinzucker	vanilla sugar	bls:S114000	8	1 Päckchen	1 sachet	
+kakaopulver	Kakaopulver	Cocoa powder	Backkakao|Kakao ungesüßt	cocoa powder	bls:S711000	10	1 EL	1 tbsp	
+fruchtsirup	Sirup	Fruit syrup	Fruchtsirup|Himbeersirup|Holundersirup|Waldmeistersirup	syrup|cordial	bls:S154000	20	1 Portion	1 serving	
 # Süßes und Snacks
 vollmilchschokolade	Vollmilchschokolade	Milk chocolate	Schokolade|Milchschokolade|Schoki	chocolate	bls:S539900	25	¼ Tafel	¼ bar	
 zartbitterschokolade	Zartbitterschokolade	Dark chocolate	Schokolade|Halbbitter|dunkle Schokolade	chocolate	bls:S560000	25	¼ Tafel	¼ bar	
@@ -342,6 +488,49 @@ crepe	Crêpe	Crêpe	Crepe|Crêpes|Crepes	crepe|crepes	usda:55401000	100	1 Crêpe
 crepe-schoko	Crêpe mit Schokolade	Chocolate crêpe	Crêpe Nutella|Crêpe mit Nutella|Schoko-Crêpe|Nutella Crêpe|Crepe|Crêpes	nutella crepe|crepe	usda:53430100	150	1 Crêpe	1 crêpe	
 pancakes	Pancakes	Pancakes	Pancake|amerikanische Pfannkuchen|American Pancakes	pancake|american pancakes	usda:55100005	120	3 Pancakes	3 pancakes	
 arme-ritter	Arme Ritter	French toast	French Toast|Armer Ritter|Pain perdu|Fotzelschnitten	french toast	usda:55301000	130	2 Scheiben	2 slices	
+quarkbaellchen	Quarkbällchen	Quark balls	Quarkbällchen frittiert|Quarkkugeln	quark doughnut balls	bls:D7A6600	25	1 Stück	1 piece	
+nussecke	Nussecke	Nut corner	Nussecken	nut bar	bls:D733600	80	1 Stück	1 piece	
+streuselkuchen	Streuselkuchen	Crumble cake	Apfel-Streuselkuchen|Streusel|Streuselschnecke	crumb cake	bls:D1A1000	100	1 Stück	1 piece	
+bienenstich	Bienenstich	Bee sting cake		bee sting cake	bls:D461300	100	1 Stück	1 piece	
+donauwelle	Donauwelle	Danube wave cake	Donauwellen|Schneewittchenkuchen	danube wave	bls:D431400	100	1 Stück	1 piece	
+schwarzwaelder	Schwarzwälder Kirschtorte	Black Forest gâteau	Schwarzwälder|Kirschtorte|Sahnetorte|Torte	black forest cake|cake	bls:D300600	120	1 Stück	1 piece	
+erdbeerkuchen	Erdbeerkuchen	Strawberry tart	Erdbeertorte|Obstkuchen|Obsttorte|Tortenboden mit Obst	fruit tart|strawberry cake	bls:D200300	120	1 Stück	1 piece	
+zwetschgenkuchen	Zwetschgenkuchen	Plum cake	Pflaumenkuchen|Quetschekuchen|Zwetschgendatschi	plum cake	bls:D482200	120	1 Stück	1 piece	
+hefezopf	Hefezopf	Sweet braided bread	Hefekranz|Striezel|Zopf	sweet bread	bls:D4A6100	60	1 Scheibe	1 slice	
+stollen	Stollen	Stollen	Christstollen|Weihnachtsstollen|Dresdner Stollen	stollen|christmas bread	bls:D463100	50	1 Scheibe	1 slice	
+lebkuchen	Lebkuchen	Gingerbread	Elisenlebkuchen|Nürnberger Lebkuchen|Lebkuchenherz|Pfefferkuchen	gingerbread	bls:D650400	40	1 Stück	1 piece	
+spekulatius	Spekulatius	Speculoos	Spekulatius-Kekse|Spekulatiuskekse	speculoos|biscoff	bls:D730600	25	3 Stück	3 pieces	
+butterkuchen	Butterkuchen	Butter cake	Zuckerkuchen|Blechkuchen	butter cake	bls:D461700	100	1 Stück	1 piece	
+mohnkuchen	Mohnkuchen	Poppy seed cake	Mohnschnecke|Mohnstrudel	poppy seed cake	bls:D4A6300	100	1 Stück	1 piece	
+amerikaner	Amerikaner	Amerikaner (iced bun)	Ammerländer	iced cookie	bls:D750100	80	1 Stück	1 piece	
+windbeutel	Windbeutel	Cream puff	Profiteroles|Eclair|Liebesknochen	cream puff|eclair	bls:D720200	80	1 Stück	1 piece	
+apfeltasche	Apfeltasche	Apple turnover	Apfeltaschen|Apfelstrudel Plunder|Plunderteilchen|Puddingteilchen|Puddingbrezel|Teilchen	apple turnover|danish pastry	bls:D7A7800	100	1 Stück	1 piece	
+ruehrkuchen	Rührkuchen	Pound cake	Sandkuchen|Kuchen|Napfkuchen|Gugelhupf|Zitronenkuchen	pound cake|cake	bls:D422600	70	1 Stück	1 piece	
+sachertorte	Sachertorte	Sacher torte	Schokoladentorte|Schokotorte	chocolate cake	bls:D300200	100	1 Stück	1 piece	
+frankfurter-kranz	Frankfurter Kranz	Frankfurt crown cake	Buttercremetorte	buttercream cake	bls:D441300	100	1 Stück	1 piece	
+kokosmakronen	Kokosmakronen	Coconut macaroons	Makronen|Kokosmakrone	macaroons	bls:D660300	20	1 Stück	1 piece	
+russisch-brot	Buchstabenkekse (Russisch Brot)	Russian bread biscuits	Russisch Brot|Russischbrot	alphabet biscuits	bls:D610100	25	1 Portion	1 serving	
+schokoriegel	Schokoriegel	Chocolate bar	Schokoriegel mit Erdnüssen|Karamellriegel|Erdnussriegel	candy bar|chocolate bar	bls:S581100	50	1 Riegel	1 bar	
+bonbons	Bonbons	Hard candy	Bonbon|Lutscher|Hustenbonbon|Karamellbonbon	candy|sweets	bls:S311000	10	2 Stück	2 pieces	
+gebrannte-mandeln	Gebrannte Mandeln	Candied almonds	Mandeln gebrannt|Gebrannte Nüsse	candied almonds	bls:S465000	50	1 Tüte	1 bag	
+waffelschnitte	Waffelschnitte	Wafer bar	Waffelriegel|Schokowaffel|Waffeln gefüllt|Manner	wafer	bls:S582100	30	1 Stück	1 piece	
+loeffelbiskuit	Löffelbiskuit	Ladyfingers	Löffelbiskuits|Biskotten	ladyfingers|savoiardi	bls:D710200	20	3 Stück	3 pieces	
+doppelkekse	Doppelkekse	Sandwich cookies	Doppelkeks|Kekse mit Creme|Schokokekse gefüllt	sandwich cookies	bls:D630600	30	3 Kekse	3 cookies	
+dominosteine	Dominosteine	Dominosteine	Dominostein	chocolate layered sweets	bls:D650100	30	3 Stück	3 pieces	
+printen	Printen	Printen	Aachener Printen	printen	bls:D651300	30	1 Stück	1 piece	
+zimtsterne	Zimtsterne	Cinnamon stars	Zimtstern|Plätzchen|Weihnachtsplätzchen	cinnamon stars|christmas cookies	bls:D610500	20	2 Stück	2 pieces	
+vanillekipferl	Vanillekipferl	Vanilla crescents	Vanillehörnchen|Plätzchen|Kekse	vanilla crescents|cookies	bls:D753500	20	3 Stück	3 pieces	
+baumkuchen	Baumkuchen	Baumkuchen	Baumkuchenspitzen|Schichtkuchen	tree cake	bls:D431500	50	1 Stück	1 piece	
+florentiner	Florentiner	Florentines	Florentiner Kekse	florentines	bls:D6A4000	25	1 Stück	1 piece	
+frozen-yogurt	Frozen Yogurt	Frozen yoghurt	Joghurteis|FroYo	frozen yogurt	bls:S221700	150	1 Becher	1 cup	
+eis-am-stiel	Eis am Stiel mit Schokolade	Ice cream bar with chocolate	Eis am Stiel|Stieleis|Schokoeis am Stiel|Eisriegel	ice cream bar	bls:S211000	80	1 Stück	1 piece	
+sorbet	Sorbet	Sorbet	Zitronensorbet|Fruchtsorbet	sorbet	bls:Y996440	100	2 Kugeln	2 scoops	
+eisbecher	Eisbecher mit Sahne	Sundae with cream	Eisbecher|Spaghettieis|Bananensplit|Eis mit Sahne|Coupe	sundae	bls:Y991060	250	1 Becher	1 sundae	
+mousse-au-chocolat	Mousse au Chocolat	Chocolate mousse	Schokomousse|Schokoladenmousse	chocolate mousse	bls:M861000	100	1 Portion	1 serving	
+creme-brulee	Crème brûlée	Crème brûlée	Creme brulee	creme brulee	bls:Y8A5000	120	1 Portion	1 serving	
+rote-gruetze	Rote Grütze	Red berry pudding	Grütze|Beerengrütze	red berry compote	bls:F900900	150	1 Portion	1 serving	
+quarkspeise	Quarkspeise mit Früchten	Quark dessert with fruit	Quarkspeise|Fruchtquark|Erdbeerquark|Quark mit Obst	fruit quark	bls:Y880050	150	1 Portion	1 serving	
+dampfnudeln	Dampfnudeln	Steamed yeast dumplings	Dampfnudel|Rohrnudeln|Buchteln	yeast dumplings	bls:Y813442	150	1 Stück	1 piece	
 # Getränke
 wasser	Wasser	Water	Mineralwasser|Leitungswasser|Sprudel|Sprudelwasser|stilles Wasser|Trinkwasser	mineral water|sparkling water	bls:N110000	250	1 Glas	1 glass	
 cola	Cola	Cola	Coca-Cola|Colagetränk	coke	bls:N330000	330	1 Dose	1 can	
@@ -402,6 +591,42 @@ pina-colada	Piña Colada	Piña colada	Pina Colada	pina colada	bls:P9A7000	250	1 
 cuba-libre	Cuba Libre	Cuba libre	Rum Cola|Rum-Cola	rum and coke	bls:P9A7100	250	1 Glas	1 glass	
 margarita	Margarita	Margarita			usda:93301100	200	1 Glas	1 glass	1
 sangria	Sangria	Sangria	Sangría		usda:93404550	250	1 Glas	1 glass	1
+ginger-ale	Ginger Ale	Ginger ale	Ginger Beer|Bitter Lemon	ginger beer	bls:N315000	200	1 Glas	1 glass	
+kirschsaft	Kirschsaft	Cherry juice	Kirschnektar|Sauerkirschsaft	cherry juice	bls:F212600	200	1 Glas	1 glass	
+bananensaft	Bananensaft	Banana nectar	Bananennektar|KiBa	banana juice	bls:F503700	200	1 Glas	1 glass	
+ananassaft	Ananassaft	Pineapple juice	Ananasnektar	pineapple juice	bls:F501600	200	1 Glas	1 glass	
+maracujasaft	Maracujasaft	Passion fruit juice	Maracujanektar|Passionsfruchtsaft	passion fruit juice	bls:F508600	200	1 Glas	1 glass	
+grapefruitsaft	Grapefruitsaft	Grapefruit juice	Pampelmusensaft	grapefruit juice	bls:F604600	200	1 Glas	1 glass	
+gemuesesaft	Gemüsesaft	Vegetable juice	Tomatensaft|Karottensaft|Möhrensaft|Gemüsecocktail	vegetable juice|tomato juice	bls:G090600	200	1 Glas	1 glass	
+kokoswasser	Kokoswasser	Coconut water	Kokosnusswasser	coconut water	bls:H151000	330	1 Packung	1 carton	1
+isotonisch	Isotonisches Getränk	Sports drink	Sportgetränk|Iso-Drink|Elektrolytgetränk	sports drink|isotonic drink	bls:N259000	500	1 Flasche	1 bottle	
+gruener-tee	Grüner Tee	Green tea	Grüntee|Matcha|Jasmintee	green tea	bls:N610100	250	1 Tasse	1 cup	
+fruechtetee	Früchtetee	Fruit tea	Kräutertee|Pfefferminztee|Kamillentee|Rooibos|Hagebuttentee	herbal tea|fruit tea	bls:N710000	250	1 Tasse	1 cup	
+export	Export	Export beer	Exportbier|Helles|Lager|Bier	lager|beer	bls:P162000	500	1 Flasche	1 bottle	
+bockbier	Bockbier	Bock beer	Bock|Starkbier|Doppelbock	bock beer	bls:P172000	500	1 Flasche	1 bottle	
+schwarzbier	Schwarzbier	Dark beer	Dunkles Bier|Dunkel|Stout	dark beer|stout	bls:P167000	500	1 Flasche	1 bottle	
+koelsch	Kölsch	Kölsch	Kölsch Bier	kolsch	bls:P154000	200	1 Glas	1 glass	
+altbier	Altbier	Altbier	Alt|Düsseldorfer Alt	altbier	bls:P153000	250	1 Glas	1 glass	
+apfelwein	Apfelwein	Cider	Cidre|Cider|Ebbelwoi|Äppler|Most	cider	bls:P353100	250	1 Glas	1 glass	
+prosecco	Prosecco	Prosecco	Perlwein|Frizzante|Secco	prosecco	bls:P330000	100	1 Glas	1 glass	
+federweisser	Federweißer	Federweißer	Neuer Wein|Sauser|Federweiße	new wine	bls:P289000	200	1 Glas	1 glass	
+portwein	Portwein	Port wine	Port	port	bls:P431000	50	1 Glas	1 glass	
+sherry	Sherry	Sherry	Sherry dry	sherry	bls:P461000	50	1 Glas	1 glass	
+kraeuterlikoer	Kräuterlikör	Herbal liqueur	Kräuterschnaps|Likör|Magenbitter|Halbbitter|Jägermeister	herbal liqueur|liqueur	bls:P560000	20	1 Shot	1 shot	
+whisky	Whisky	Whisky	Whiskey|Bourbon|Scotch	whiskey|bourbon	bls:P733000	40	1 Glas (4 cl)	1 glass (40 ml)	
+rum	Rum	Rum	Brauner Rum|Weißer Rum	rum	bls:P741000	40	1 Glas (4 cl)	1 glass (40 ml)	
+gin	Gin	Gin	Gin pur	gin	bls:P722000	40	1 Glas (4 cl)	1 glass (40 ml)	
+tequila	Tequila	Tequila	Mezcal|Tequila Shot	tequila|mezcal	bls:P7A4000	20	1 Shot	1 shot	
+obstbrand	Obstler	Fruit brandy	Obstbrand|Schnaps|Kirschwasser|Williams|Korn|Raki|Ouzo|Grappa	schnapps|brandy	bls:P752100	20	1 Shot	1 shot	
+tequila-sunrise	Tequila Sunrise	Tequila sunrise	Cocktail	cocktail	bls:P9A6000	250	1 Glas	1 glass	
+bowle	Erdbeerbowle	Punch	Bowle|Kalte Ente|Maibowle	punch	bls:P287000	200	1 Glas	1 glass	
+whisky-cola	Whisky Cola	Whisky and cola	Whiskey Cola|Jacky Cola|Bourbon Cola	whisky coke	recipe:whisky-cola	200	1 Glas	1 glass	1
+wodka-o	Wodka Orange	Vodka and orange	Wodka-O|Screwdriver	screwdriver	recipe:wodka-o	200	1 Glas	1 glass	1
+wodka-lemon	Wodka Lemon	Vodka lemon	Wodka Lemon|Wodka Sprite	vodka lemonade	recipe:wodka-lemon	200	1 Glas	1 glass	1
+colabier	Colabier	Beer and cola	Diesel|Colaweizen|Bier mit Cola|Krefelder|Cola-Bier	beer cola	recipe:colabier	500	1 Flasche	1 bottle	1
+kiba	KiBa	Cherry-banana juice	Kirsch-Bananen-Saft|Kirschbananensaft	cherry banana juice	recipe:kiba	200	1 Glas	1 glass	1
+chai-latte	Chai Latte	Chai latte	Chai|Chai Tee Latte	chai	recipe:chai-latte	265	1 Becher	1 cup	1
+matcha-latte	Matcha Latte	Matcha latte	Matcha|Matcha-Latte	matcha	recipe:matcha-latte	285	1 Becher	1 cup	1
 proteinpulver	Proteinpulver (Whey)	Whey protein powder	Proteinpulver|Eiweißpulver|Whey|Proteinshake|Eiweißshake	protein powder|whey|protein shake	off:proteinpulver	30	1 Messlöffel	1 scoop	
 # Gerichte, Fast Food, Soßen
 pizza-margherita	Pizza Margherita	Pizza Margherita	Pizza|Margherita	pizza	bls:X912033	350	1 Pizza	1 pizza	
@@ -522,10 +747,81 @@ enchiladas	Enchiladas	Enchiladas	Enchilada	enchilada	usda:58102800	300	2 Stück	
 fajitas	Fajitas mit Hähnchen	Chicken fajitas	Fajitas|Fajita|Chicken Fajitas	fajitas|fajita	usda:58105000	250	2 Stück	2 pieces	
 nachos-kaese	Nachos mit Käse	Nachos with cheese	Nachos|Nachos überbacken|Nachos mit Käsesauce|Nachos Cheese	nachos	usda:58104120	150	1 Portion	1 serving	
 empanada	Empanada	Empanada	Empanadas	empanadas	usda:58116100	120	1 Stück	1 piece	
+toast-hawaii	Hawaiitoast	Toast Hawaii	Toast Hawaii|Hawaii-Toast|überbackener Toast	ham and pineapple toast	bls:X081743	150	1 Toast	1 toast	
+bauernfruehstueck	Bauernfrühstück	Farmer's breakfast	Bratkartoffeln mit Ei|Hoppel Poppel|Strammer Max	potato hash with egg	bls:X651112	350	1 Portion	1 serving	
+zwiebelkuchen	Zwiebelkuchen	Onion tart	Zwiebelkuchen mit Speck|Zwiebelwähe	onion tart	bls:X916163	200	1 Stück	1 piece	
+jaegerschnitzel	Jägerschnitzel	Hunter's schnitzel	Schnitzel mit Pilzsoße|Schnitzel Jäger Art|Rahmschnitzel|Zigeunerschnitzel|Paprikaschnitzel	schnitzel with mushroom sauce	bls:Y332532	300	1 Portion	1 serving	
+cordon-bleu	Cordon bleu	Cordon bleu	Cordon Bleu|Schnitzel Cordon bleu|gefülltes Schnitzel	cordon bleu	bls:Y332832	200	1 Stück	1 piece	
+kohlroulade	Kohlrouladen	Cabbage rolls	Kohlroulade|Krautwickel|Sarma|Golubzy	cabbage rolls	bls:X538212	300	2 Stück	2 pieces	
+hackbraten	Hackbraten	Meatloaf	Falscher Hase|Hackbraten mit Soße	meatloaf	bls:Y036223	250	1 Portion	1 serving	
+huehnerfrikassee	Hühnerfrikassee	Chicken fricassee	Frikassee|Hähnchenfrikassee|Ragout fin	chicken fricassee	bls:Y564113	300	1 Portion	1 serving	
+gruenkohl-wurst	Grünkohl mit Wurst	Kale with sausage	Grünkohl mit Pinkel|Kohl und Pinkel|Grünkohl mit Mettwurst	kale stew	bls:X534133	350	1 Portion	1 serving	
+labskaus	Labskaus	Labskaus	Labskaus mit Spiegelei	labskaus	bls:X693412	350	1 Portion	1 serving	
+himmel-und-erde	Himmel und Erde	Heaven and earth	Himmel un Ääd|Kartoffel-Apfel-Püree	potato and apple mash	bls:X682513	350	1 Portion	1 serving	
+gaisburger-marsch	Gaisburger Marsch	Gaisburger Marsch	Eintopf|Rindfleischeintopf	beef stew	bls:X468713	400	1 Teller	1 bowl	
+flaedlesuppe	Flädlesuppe	Pancake soup	Pfannkuchensuppe|Frittatensuppe|Fleischbrühe	pancake soup|broth	bls:X422163	300	1 Teller	1 bowl	
+leberknoedelsuppe	Leberknödelsuppe	Liver dumpling soup	Leberknödel|Leberknödelsuppe	liver dumpling soup	bls:X427363	350	1 Teller	1 bowl	
+gemuesebruehe	Gemüsebrühe	Vegetable broth	Brühe|Bouillon|Klare Brühe|Fleischbrühe|Rinderbrühe	broth|stock	bls:X416243	250	1 Tasse	1 cup	
+kuerbissuppe	Kürbissuppe	Pumpkin soup	Kürbiscremesuppe	pumpkin soup	bls:X445863	300	1 Teller	1 bowl	
+spargelcremesuppe	Spargelcremesuppe	Cream of asparagus soup	Spargelsuppe|Cremesuppe	asparagus soup	bls:X444453	300	1 Teller	1 bowl	
+zwiebelsuppe	Französische Zwiebelsuppe	French onion soup	Zwiebelsuppe	onion soup	bls:X425543	350	1 Teller	1 bowl	
+kartoffelauflauf	Kartoffelauflauf	Potato bake	Auflauf|Kartoffelgratin mit Käse	potato bake|casserole	bls:X640063	300	1 Portion	1 serving	
+cannelloni	Cannelloni	Cannelloni	Cannelloni al forno|Nudelauflauf|Pasta al forno	cannelloni|pasta bake	bls:X760533	350	1 Portion	1 serving	
+aglio-olio	Spaghetti Aglio e Olio	Spaghetti aglio e olio	Aglio e Olio|Spaghetti mit Knoblauch und Öl|Aglio Olio	aglio olio	bls:X7A1020	300	1 Portion	1 serving	
+pizza-quattro-formaggi	Pizza Quattro Formaggi	Four cheese pizza	Pizza vier Käse|Käsepizza|Pizza 4 Käse	four cheese pizza	bls:X912233	350	1 Pizza	1 pizza	
+pizza-quattro-stagioni	Pizza Quattro Stagioni	Four seasons pizza	Pizza vier Jahreszeiten|Pizza Speciale|Pizza Capricciosa	four seasons pizza	bls:X914233	400	1 Pizza	1 pizza	
+pizza-prosciutto	Pizza Prosciutto	Ham pizza	Pizza Schinken|Schinkenpizza	ham pizza	bls:X912412	350	1 Pizza	1 pizza	
+pizza-gemuese	Pizza mit Gemüse	Vegetable pizza	Pizza Vegetaria|Pizza Verdure|Gemüsepizza|vegetarische Pizza	veggie pizza	bls:X911112	350	1 Pizza	1 pizza	
+fleischsalat	Fleischsalat	Meat salad	Fleischsalat mit Mayo	meat salad	bls:W985000	50	1 Portion	1 serving	
+eiersalat	Eiersalat	Egg salad	Eiersalat mit Mayo	egg salad	bls:X1A5000	100	1 Portion	1 serving	
+thunfischsalat	Thunfischsalat	Tuna salad	Thunfisch-Salat	tuna salad	bls:X1A8060	100	1 Portion	1 serving	
+wurstsalat	Wurstsalat	Sausage salad	Bayerischer Wurstsalat|Straßburger Wurstsalat	sausage salad	bls:X1A7010	200	1 Portion	1 serving	
+griechischer-salat	Griechischer Salat	Greek salad	Bauernsalat|Hirtensalat|Choriatiki|Salat mit Feta	greek salad	bls:X203850	250	1 Portion	1 serving	
+gurkensalat	Gurkensalat	Cucumber salad	Gurkensalat mit Sahne	cucumber salad	bls:X201740	150	1 Portion	1 serving	
+tomaten-gurken-salat	Tomaten-Gurken-Salat	Tomato and cucumber salad	Tomatensalat|Salat Tomate Gurke|Hirtensalat|Shepherd Salat|Coban Salata	tomato salad	bls:X205650	150	1 Portion	1 serving	
+krautsalat	Krautsalat	Coleslaw	Coleslaw|Weißkrautsalat|Krautsalat mit Möhren	coleslaw	bls:X1A1070	100	1 Portion	1 serving	
+gemischter-salat	Gemischter Salat	Mixed salad	Salat|Beilagensalat|Blattsalat|Salatteller	mixed salad|side salad	bls:X201160	150	1 Portion	1 serving	
+salat-dressing	Salat mit Dressing	Salad with dressing	Gemischter Salat mit Dressing|Beilagensalat mit Dressing|Salat	salad with dressing	bls:X201200	150	1 Portion	1 serving	
+rote-bete-salat	Rote-Bete-Salat	Beetroot salad	Rote Bete Salat|Rote-Rüben-Salat	beet salad	bls:X167512	100	1 Portion	1 serving	
+waldorfsalat	Waldorfsalat	Waldorf salad	Selleriesalat	waldorf salad	bls:X203140	150	1 Portion	1 serving	
+bohnensalat	Bohnensalat	Bean salad	Bohnensalat mit Feta|Fasulye Salatasi	bean salad	bls:X1A1020	150	1 Portion	1 serving	
+rahmspinat	Rahmspinat	Creamed spinach	Spinat mit Sahne|Cremespinat|Blattspinat mit Sahne	creamed spinach	bls:X521043	150	1 Portion	1 serving	
+menemen	Menemen	Menemen	türkisches Rührei|Rührei mit Gemüse	turkish scrambled eggs	recipe:menemen	305	1 Pfanne	1 pan	
+shakshuka	Shakshuka	Shakshuka	Schakschuka|Eier in Tomatensauce	shakshuka	recipe:shakshuka	375	1 Pfanne	1 pan	
+sucuk	Sucuk (Rinderrohwurst)	Sucuk (beef sausage)	Sucuk|Sucuk Wurst|Knoblauchwurst türkisch|Rindersalami	sucuk|beef salami	bls:W145000	50	1 Portion	1 serving	
+sucuk-ei	Sucuk mit Ei	Sucuk with eggs	Sucuklu Yumurta|Sucuk Ei|Eier mit Sucuk	sucuk with eggs	recipe:sucuk-ei	165	1 Pfanne	1 pan	
+manti	Mantı	Manti	Manti|Mantı mit Joghurt|türkische Teigtaschen|Maultaschen türkisch	turkish dumplings	recipe:manti	365	1 Portion	1 serving	
+goezleme-kaese-spinat	Gözleme mit Käse und Spinat	Gözleme with cheese and spinach	Gözleme|Gözleme Spinat|Gözleme Käse|Gözleme Peynirli	gozleme	recipe:goezleme-kaese-spinat	165	1 Gözleme	1 gözleme	
+goezleme-hack	Gözleme mit Hackfleisch	Gözleme with minced meat	Gözleme|Gözleme Kiymali	gozleme	recipe:goezleme-hack	145	1 Gözleme	1 gözleme	
+pide-kaese	Pide mit Käse	Pide with cheese	Pide|Kasarli Pide|Käse-Pide|türkische Pizza Käse	pide	recipe:pide-kaese	240	1 Pide	1 pide	
+pide-hack	Pide mit Hackfleisch	Pide with minced meat	Pide|Kiymali Pide|Hackfleisch-Pide	pide	recipe:pide-hack	290	1 Pide	1 pide	
+pide-sucuk	Pide mit Sucuk	Pide with sucuk	Pide|Sucuklu Pide|Sucuk-Pide	pide	recipe:pide-sucuk	270	1 Pide	1 pide	
+kumpir	Kumpir	Kumpir	gefüllte Ofenkartoffel|Kumpir mit Füllung	loaded baked potato	recipe:kumpir	490	1 Kumpir	1 kumpir	
+cig-koefte-dueruem	Çiğ Köfte Dürüm	Çiğ köfte wrap	Cig Köfte|Çiğ Köfte|Cigköfte|Cig Kofte Dürüm|Bulgur-Wrap	cig kofte	recipe:cig-koefte-dueruem	265	1 Dürüm	1 wrap	
+koefte	Köfte	Köfte	Köfte gegrillt|Izgara Köfte|Cevapcici|Ćevapčići|Hackfleischröllchen|Adana|Adana Kebab|Kebab Spieß	kofte|kofta|cevapcici	recipe:koefte	100	4 Stück	4 pieces	
+doenerteller	Dönerteller	Doner plate	Döner Teller|Dönerteller mit Pommes|Döner mit Pommes und Salat|Iskender	doner plate	recipe:doenerteller	430	1 Teller	1 plate	
+doenerbox	Dönerbox	Doner box	Döner Box|Pommes Döner|Döner mit Pommes	doner box	recipe:doenerbox	360	1 Box	1 box	
+pita-gyros	Pita Gyros	Gyros pita	Gyros Pita|Gyros im Fladenbrot|Souvlaki Pita	gyros pita	recipe:pita-gyros	285	1 Pita	1 pita	
+gyros-teller	Gyros-Teller	Gyros plate	Gyrosteller|Gyros mit Pommes|Gyros mit Tsatsiki	gyros plate	recipe:gyros-teller	490	1 Teller	1 plate	
+kisir	Kısır	Kısır	Kisir|Bulgursalat türkisch	bulgur salad	recipe:kisir	220	1 Portion	1 serving	
+kaiserschmarrn	Kaiserschmarrn	Kaiserschmarrn	Schmarrn|Kaiserschmarren	shredded pancake	recipe:kaiserschmarrn	235	1 Portion	1 serving	
+ruehrei-speck	Rührei mit Speck	Scrambled eggs with bacon	Rührei Bacon|Eggs and Bacon|Bacon and Eggs	eggs and bacon	recipe:ruehrei-speck	150	1 Portion	1 serving	
+poke-bowl	Poke Bowl mit Lachs	Salmon poke bowl	Poke Bowl|Poké Bowl|Poke|Lachs Bowl|Sushi Bowl	poke bowl	recipe:poke-bowl	400	1 Bowl	1 bowl	
+buddha-bowl	Buddha Bowl	Buddha bowl	Veggie Bowl|vegane Bowl|Bowl	buddha bowl|veggie bowl	recipe:buddha-bowl	410	1 Bowl	1 bowl	
+haehnchen-reis	Reis mit Hähnchen	Chicken with rice	Hähnchen mit Reis|Hähnchenbrust mit Reis|Chicken Rice|Meal Prep	chicken and rice	recipe:haehnchen-reis	350	1 Portion	1 serving	
+haehnchen-reis-brokkoli	Reis mit Hähnchen und Brokkoli	Chicken, rice and broccoli	Hähnchen mit Reis und Brokkoli|Hähnchen Reis Brokkoli|Meal Prep|Fitnessessen	chicken rice broccoli	recipe:haehnchen-reis-brokkoli	500	1 Portion	1 serving	
+caprese	Caprese	Caprese salad	Tomate Mozzarella|Tomate-Mozzarella-Salat|Insalata Caprese	tomato mozzarella	recipe:caprese	285	1 Portion	1 serving	
+caesar-salad	Caesar Salad mit Hähnchen	Chicken Caesar salad	Caesar Salad|Caesar Salat|Cäsar Salat|Caesars Salad	caesar salad	recipe:caesar-salad	305	1 Portion	1 serving	
+wrap-haehnchen	Wrap mit Hähnchen	Chicken wrap	Chicken Wrap|Hähnchen-Wrap|Wrap	chicken wrap|wrap	recipe:wrap-haehnchen	205	1 Wrap	1 wrap	
+pellkartoffeln-quark	Pellkartoffeln mit Quark	Potatoes with quark	Kartoffeln mit Quark|Quark mit Kartoffeln|Leinöl Quark Kartoffeln	potatoes with quark	recipe:pellkartoffeln-quark	405	1 Portion	1 serving	
+nudeln-pesto	Nudeln mit Pesto	Pasta with pesto	Pasta Pesto|Spaghetti Pesto|Pesto Nudeln|Pasta al Pesto	pesto pasta	recipe:nudeln-pesto	290	1 Portion	1 serving	
+nudelsalat	Nudelsalat	Pasta salad	Nudelsalat mit Mayo|Partysalat	pasta salad	recipe:nudelsalat	260	1 Portion	1 serving	
+linsen-spaetzle	Linsen mit Spätzle	Lentils with spätzle	Linsen Spätzle|Linsen und Spätzle|Linsen mit Spätzle und Saitenwürstle	lentils with spaetzle	bls:X463453	400	1 Portion	1 serving	
+krautspaetzle	Krautspätzle	Sauerkraut spätzle	Krautspätzle|Spätzle mit Sauerkraut	sauerkraut noodles	bls:X711343	350	1 Portion	1 serving	
 tomatensauce	Tomatensauce	Tomato sauce	Tomatensoße|Nudelsoße|Pastasauce|Sugo	marinara	bls:X321813	100	1 Portion	1 serving	
 pesto	Pesto	Pesto	Pesto Genovese|Basilikumpesto|Pesto verde	basil pesto	bls:X372012	30	2 EL	2 tbsp	
 bratensosse	Bratensoße	Gravy	Bratensauce|Soße		bls:U990100	50	1 Portion	1 serving	
-tsatsiki	Tsatsiki	Tzatziki	Zaziki|Tzatziki		bls:X476512	50	1 Portion	1 serving	
+tsatsiki	Tsatsiki	Tzatziki	Zaziki|Tzatziki|Cacik		bls:X476512	50	1 Portion	1 serving	
 guacamole	Guacamole	Guacamole	Avocado-Dip|Avocadocreme|Avocadodip	avocado dip	usda:63409010	50	1 Portion	1 serving	
 ketchup	Ketchup	Ketchup	Tomatenketchup|Curryketchup		bls:R141100	20	1 Portion	1 serving	
 mayonnaise	Mayonnaise	Mayonnaise	Mayo|Majo	mayo	bls:Q991000	15	1 EL	1 tbsp	

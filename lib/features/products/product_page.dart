@@ -512,10 +512,7 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
                 // Required by the BLS licence (CC BY 4.0): name the source.
                 if (fromBls) ...[
                   Text(l10n.blsAttribution, style: theme.textTheme.bodySmall),
-                  Text(
-                    l10n.productBlsAverages,
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  _BlsNote(food: food),
                   TextButton.icon(
                     onPressed: () => openLink(context, blsWebsite),
                     icon: const Icon(Icons.open_in_new_rounded),
@@ -793,6 +790,33 @@ class _OffAverageNote extends ConsumerWidget {
     return Text(
       // Until the list is loaded (a moment): the general sentence.
       count == null ? l10n.productBlsAverages : l10n.productOffAverages(count),
+      style: Theme.of(context).textTheme.bodySmall,
+    );
+  }
+}
+
+/// What BLS values mean: averages for a kind of food – or, for a dish
+/// calculated from a typical recipe ("Menemen"), that it was calculated.
+class _BlsNote extends ConsumerWidget {
+  const _BlsNote({required this.food});
+
+  final Food food;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final key = food.externalId;
+    final isRecipe =
+        food.source == FoodSource.simpleBls &&
+        key != null &&
+        (ref
+                .watch(simpleFoodsProvider)
+                .value
+                ?.find(FoodSource.simpleBls, key)
+                ?.isRecipe ??
+            false);
+    return Text(
+      isRecipe ? l10n.productRecipeValues : l10n.productBlsAverages,
       style: Theme.of(context).textTheme.bodySmall,
     );
   }

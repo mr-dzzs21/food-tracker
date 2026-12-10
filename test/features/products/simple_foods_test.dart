@@ -85,6 +85,22 @@ void main() {
       final [banana, skyr] = parseSimpleFoods(_sample);
       expect(banana.usdaCode, isNull);
       expect(skyr.usdaCode, isNull);
+      expect(banana.isRecipe, isFalse);
+    });
+
+    test('a recipe row (column recipe = 1) is a BLS food without a code', () {
+      const text =
+          'order\tkey\tname_de\tname_en\tsynonyms_de\tsynonyms_en\tkcal\tfat'
+          '\tsaturated_fat\tcarbs\tsugars\tfibre\tprotein\tsalt\tliquid'
+          '\tcategory\tportion_g\tportion_de\tportion_en\tbls_code\tusda_code'
+          '\trecipe\toff_products\n'
+          '500\tmenemen\tMenemen\tMenemen\t\t\t99\t6.6\t1.3\t3.5\t3\t1.2'
+          '\t5.5\t0.2\t0\t\t305\t1 Pfanne\t1 pan\t\t\t1\t\n';
+      final [menemen] = parseSimpleFoods(text);
+      expect(menemen.isRecipe, isTrue);
+      expect(menemen.blsCode, isNull);
+      expect(menemen.source, FoodSource.simpleBls);
+      expect(menemen.externalId, 'menemen');
     });
 
     test('a broken file is an error, not a silent gap', () {
@@ -113,8 +129,8 @@ void main() {
         food.code: food,
     };
 
-    test('450 to 650 foods; keys, names and codes are unique', () {
-      expect(foods.length, inInclusiveRange(450, 650));
+    test('700 to 1000 foods; keys, names and codes are unique', () {
+      expect(foods.length, inInclusiveRange(700, 1000));
       Set<String> unique(Iterable<String> values) {
         final list = values.toList();
         final set = list.toSet();
@@ -176,7 +192,7 @@ void main() {
 
     test('Open Food Facts averages name their product count', () {
       final averages = foods
-          .where((f) => f.blsCode == null && f.usdaCode == null)
+          .where((f) => f.blsCode == null && f.usdaCode == null && !f.isRecipe)
           .toList();
       expect(averages, isNotEmpty);
       for (final food in averages) {
@@ -220,6 +236,55 @@ void main() {
       expect(fromUsda.map((f) => f.key), containsAll(['ramen', 'pad-thai']));
     });
 
+    test('recipe dishes have the values of their ingredients '
+        '(tool/simple_foods/recipes.tsv) and are stored as BLS foods', () {
+      List<List<String>> rows(String path) => [
+        for (final line in File(path).readAsLinesSync())
+          if (line.isNotEmpty && !line.startsWith('#')) line.split('\t'),
+      ];
+      final foodRows = rows('tool/simple_foods/foods.tsv');
+      final sourceOf = {for (final row in foodRows.skip(1)) row[0]: row[5]};
+      final recipeRows = rows('tool/simple_foods/recipes.tsv').skip(1);
+      final byKey = {for (final food in foods) food.key: food};
+      var checked = 0;
+      for (final [key, ingredients, yieldText] in recipeRows) {
+        final food = byKey[key];
+        expect(food, isNotNull, reason: key);
+        expect(food!.isRecipe, isTrue, reason: key);
+        expect(food.blsCode, isNull, reason: key);
+        expect(food.source, FoodSource.simpleBls, reason: key);
+        var grams = 0.0;
+        var kcal = 0.0;
+        var protein = 0.0;
+        for (final part in ingredients.split('|')) {
+          final at = part.lastIndexOf(':');
+          final name = part.substring(0, at);
+          final amount = double.parse(part.substring(at + 1));
+          final code = name.startsWith('bls:')
+              ? name.substring(4)
+              : sourceOf[name]!.substring(4);
+          final values = bls[code]!.nutrients;
+          grams += amount;
+          kcal += values.kcal! * amount / 100;
+          protein += values.protein! * amount / 100;
+        }
+        final weight = grams * double.parse(yieldText);
+        expect(
+          food.nutrients.kcal,
+          closeTo(kcal * 100 / weight, 0.5),
+          reason: key,
+        );
+        expect(
+          food.nutrients.protein,
+          closeTo(protein * 100 / weight, 0.05),
+          reason: key,
+        );
+        checked++;
+      }
+      expect(checked, greaterThan(40));
+      expect(byKey['menemen']?.isRecipe, isTrue);
+    });
+
     test('new dishes are found, basic foods stay first', () {
       final index = SimpleFoodIndex(foods);
       List<String> names(String query) => [
@@ -236,6 +301,11 @@ void main() {
       expect(names('shake').first, startsWith('Milchshake'));
       expect(names('reis').first, 'Reis gekocht');
       expect(names('nudeln').first, 'Nudeln gekocht');
+      expect(names('pide'), contains('Pide mit Käse'));
+      expect(names('menemen'), ['Menemen']);
+      expect(names('käsebrot').first, 'Käsebrot');
+      expect(names('brot').first, 'Vollkornbrot');
+      expect(names('kotelett').first, 'Schweinekotelett roh');
     });
 
     test('drinks are drinks: water, cola, milk, beer, energy drink', () {

@@ -540,6 +540,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Durchschnittswerte für dieses Gericht. Je nach Rezept und Restaurant kann es abweichen.';
 
   @override
+  String get productRecipeValues =>
+      'Berechnet aus den Zutaten eines typischen Rezepts. Je nach Rezept und Portion kann es abweichen.';
+
+  @override
   String get productAverageChip => 'Durchschnittswerte';
 
   @override
@@ -1311,7 +1315,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutBlsText =>
-      'Die meisten Lebensmittel mit Durchschnittswerten stammen aus dem Bundeslebensmittelschlüssel (BLS), der deutschen Nährstoffdatenbank des Max Rubner-Instituts. Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Lizenz: CC BY 4.0. Für die App wurden ausgewählte Nährwerte übernommen, gerundet und in ein anderes Dateiformat umgewandelt; häufige Lebensmittel bekamen für die Suche kurze Namen und typische Portionen.';
+      'Die meisten Lebensmittel mit Durchschnittswerten stammen aus dem Bundeslebensmittelschlüssel (BLS), der deutschen Nährstoffdatenbank des Max Rubner-Instituts. Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Lizenz: CC BY 4.0. Für die App wurden ausgewählte Nährwerte übernommen, gerundet und in ein anderes Dateiformat umgewandelt; häufige Lebensmittel bekamen für die Suche kurze Namen und typische Portionen. Gerichte, die der BLS nicht enthält (zum Beispiel Menemen oder Käsebrot), sind aus den BLS-Werten der Zutaten eines typischen Rezepts berechnet.';
 
   @override
   String get aboutBlsLicence => 'Lizenz CC BY 4.0';

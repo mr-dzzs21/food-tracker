@@ -42,7 +42,10 @@ DOI: [10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-1342
 
 **Changes made for this app:** in addition to the changes listed for `bls_4_0.tsv`, each row takes the
 8 values of one BLS food (column `bls_code`) unchanged and adds our own short names, search words and
-a typical portion. A food can be marked as a drink (`liquid`) where the BLS file does not (none at the
+a typical portion. Rows with `recipe` = 1 (dishes the BLS does not have, such as "Menemen", "Pide mit
+Käse" or "Käsebrot") have no BLS code: their values are calculated from the BLS values of the
+ingredients of a typical recipe (`tool/simple_foods/recipes.tsv`: grams of each ingredient, divided by
+the weight after cooking). The app says so on their product page. A food can be marked as a drink (`liquid`) where the BLS file does not (none at the
 moment).
 The app names the BLS as the source under the search results and on the product page.
 

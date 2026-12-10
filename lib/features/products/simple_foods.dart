@@ -13,7 +13,9 @@ import 'search_text.dart';
 // see assets/data/README.md):
 //
 // - simple_foods_bls.tsv: values from the BLS (CC BY 4.0), stored as
-//   FoodSource.simpleBls with the key of the list.
+//   FoodSource.simpleBls with the key of the list. Dishes no list has
+//   ("Menemen", "Käsebrot") are calculated from the BLS values of a
+//   typical recipe (column recipe, tool/simple_foods/recipes.tsv).
 // - simple_foods_usda.tsv: values from USDA FoodData Central (public
 //   domain) for dishes the BLS does not have ("Ramen"), stored as
 //   FoodSource.simpleUsda.
@@ -41,6 +43,7 @@ class SimpleFood {
     this.portionEn,
     this.blsCode,
     this.usdaCode,
+    this.isRecipe = false,
     this.offProductCount,
   });
 
@@ -79,13 +82,17 @@ class SimpleFood {
   /// Central, otherwise `null`.
   final String? usdaCode;
 
+  /// Calculated from the BLS values of a typical recipe's ingredients
+  /// (tool/simple_foods/recipes.tsv) – a dish the BLS does not have.
+  final bool isRecipe;
+
   /// For Open Food Facts medians: how many products went into them.
   final int? offProductCount;
 
   /// How the food is stored on the device. Always its own row (not the row
   /// of the BLS food with the same values): its name, portion and
   /// drink/food setting are its own.
-  FoodSource get source => blsCode != null
+  FoodSource get source => (blsCode != null || isRecipe)
       ? FoodSource.simpleBls
       : usdaCode != null
       ? FoodSource.simpleUsda
@@ -145,6 +152,7 @@ List<SimpleFood> parseSimpleFoods(String text) {
   final blsCode = column('bls_code');
   // Newer than the other columns: a file without it has no USDA foods.
   final usdaCode = header.indexOf('usda_code');
+  final recipe = header.indexOf('recipe');
   final offProducts = column('off_products');
 
   final foods = <SimpleFood>[];
@@ -195,6 +203,7 @@ List<SimpleFood> parseSimpleFoods(String text) {
         portionEn: text(portionEn),
         blsCode: text(blsCode),
         usdaCode: usdaCode < 0 ? null : text(usdaCode),
+        isRecipe: recipe >= 0 && fields[recipe] == '1',
         offProductCount: number(offProducts)?.toInt(),
       ),
     );

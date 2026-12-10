@@ -86,7 +86,7 @@ heavily on you, the German BIÖG eating-disorder helpline is 0221 892031
 |---|---|---|
 | Products (search, barcode) | © Open Food Facts contributors, [openfoodfacts.org](https://world.openfoodfacts.org) | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), contents [DbCL](https://opendatacommons.org/licenses/dbcl/1-0/), photos [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Basic foods (`assets/data/bls_4_0.tsv`) | Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. DOI [10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-134202-0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Simple foods, BLS values (`simple_foods_bls.tsv`) | derived from the BLS 4.0 | CC BY 4.0 |
+| Simple foods, BLS values (`simple_foods_bls.tsv`) | derived from the BLS 4.0; some dishes calculated from the BLS values of a typical recipe | CC BY 4.0 |
 | Simple foods, USDA values (`simple_foods_usda.tsv`) | U.S. Department of Agriculture, Agricultural Research Service: FoodData Central, FNDDS 2021–2023 | public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Simple foods, averages (`simple_foods_off.tsv`) | medians of German Open Food Facts products | ODbL |
 

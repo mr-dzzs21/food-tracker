@@ -519,6 +519,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Average values for this dish. It can differ by recipe and restaurant.';
 
   @override
+  String get productRecipeValues =>
+      'Calculated from the ingredients of a typical recipe. It can differ by recipe and portion.';
+
+  @override
   String get productAverageChip => 'Average values';
 
   @override
@@ -1285,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutBlsText =>
-      'Most foods with average values come from the Bundeslebensmittelschlüssel (BLS), the German nutrient database of the Max Rubner-Institut. Source: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Licence: CC BY 4.0. For the app, selected nutrients were taken over, rounded and converted into a different file format; common foods got short names and typical portions for the search.';
+      'Most foods with average values come from the Bundeslebensmittelschlüssel (BLS), the German nutrient database of the Max Rubner-Institut. Source: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Licence: CC BY 4.0. For the app, selected nutrients were taken over, rounded and converted into a different file format; common foods got short names and typical portions for the search. Dishes the BLS does not have (for example menemen or a cheese sandwich) are calculated from the BLS values of the ingredients of a typical recipe.';
 
   @override
   String get aboutBlsLicence => 'Licence CC BY 4.0';

@@ -22,6 +22,7 @@ Both are generated – change the list here and build them again. Source, licenc
 | `off_products.tsv` | Every Open Food Facts product that goes into a median, with its values (generated, ODbL). It records which and how many products each average comes from. |
 | `usda_foods.py` | Takes the values of every `usda:` food from the USDA FNDDS download and writes `usda_foods.tsv`. Run it after adding a `usda:` food. |
 | `usda_foods.tsv` | Those values (generated, public domain). |
+| `recipes.tsv` | Typical recipes for dishes no source has ("Menemen", "Käsebrot"): ingredients in grams and the weight after cooking. Edit by hand. |
 | `build_simple_foods.py` | Builds the two asset files from `foods.tsv`, the BLS file and `off_products.tsv`. No internet. |
 
 ## Change the list
@@ -33,7 +34,7 @@ Both are generated – change the list here and build them again. Source, licenc
    | `key` | Stable id, lower case with `-` (`skyr-natur`). Never change it for an existing food: the app stores every simple food under it (favourites, recents). |
    | `name_de`, `name_en` | Short everyday name. No two foods with the same name. |
    | `synonyms_de`, `synonyms_en` | Other words people type, separated by `\|` (`Nudel\|Pasta\|Spaghetti`). Umlauts and upper/lower case do not matter; plural endings (-n, -e, -en, -er, -s) are ignored by the search. |
-   | `source` | `bls:<code>` (a code from `assets/data/bls_4_0.tsv`; each code only once), `usda:<code>` (an FNDDS food code, see below) or `off:<key>` (an entry in `AVERAGES` in `off_averages.py`). |
+   | `source` | `bls:<code>` (a code from `assets/data/bls_4_0.tsv`; each code only once), `usda:<code>` (an FNDDS food code, see below), `recipe:<key>` (a row of `recipes.tsv`, see below) or `off:<key>` (an entry in `AVERAGES` in `off_averages.py`). |
    | `portion_g`, `portion_de`, `portion_en` | A typical portion: grams (ml for drinks) and its name (`120`, `1 Banane`, `1 banana`). Shown as "1 Banane (120 g)". Empty = none. |
    | `liquid` | Empty = as the source says, `1` = drink (values per 100 ml), `0` = food. |
 
@@ -73,6 +74,22 @@ has the food; use FNDDS for dishes, not for packaged products.
 
    `usda_foods.py` keeps only the foods `foods.tsv` uses, takes carbohydrates without fibre (as on EU
    labels and in the BLS) and salt = sodium × 2.5.
+
+## A dish no source has: calculate it from a recipe
+
+Many everyday dishes are in no open database ("Menemen", "Pide mit Käse", "Overnight Oats",
+"Käsebrot"). Calculate them from a typical recipe, the way the BLS calculates its own dishes:
+
+1. Add a row to `recipes.tsv`: `key`, `ingredients` and `yield`.
+   - `ingredients`: `<key>:<grams>` of foods in `foods.tsv` whose source is `bls:` (for example
+     `tomate:150|ei:110|olivenoel:10`), or `bls:<code>:<grams>` for a BLS food that is not in the list.
+     Take the ingredients as eaten: cooked pasta, fried minced meat (`bls:U010182`).
+     Only BLS values, so the dish stays under the BLS licence.
+   - `yield`: weight after cooking ÷ weight of the ingredients (`1` when nothing cooks off, `0.85` for a
+     pan dish that loses some water).
+2. Add the dish to `foods.tsv` with `source` `recipe:<key>` and a portion (about the total weight).
+3. Build as above. Values per 100 g = sum of the ingredients' values ÷ (total grams × yield); a value
+   stays empty when an ingredient does not have it. Every recipe must be used by a food.
 
 ## A food the BLS does not have
 

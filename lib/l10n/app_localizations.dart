@@ -884,6 +884,12 @@ abstract class AppLocalizations {
   /// **'Average values for this dish. It can differ by recipe and restaurant.'**
   String get productUsdaAverages;
 
+  /// Product page: what the values of a dish calculated from a recipe mean
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from the ingredients of a typical recipe. It can differ by recipe and portion.'**
+  String get productRecipeValues;
+
   /// Info chip on the product page of a basic food (BLS) or a simple food with typical values
   ///
   /// In en, this message translates to:
@@ -2164,7 +2170,7 @@ abstract class AppLocalizations {
   /// Full BLS attribution: citation with DOI, licence and what was changed (required by CC BY 4.0)
   ///
   /// In en, this message translates to:
-  /// **'Most foods with average values come from the Bundeslebensmittelschlüssel (BLS), the German nutrient database of the Max Rubner-Institut. Source: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Licence: CC BY 4.0. For the app, selected nutrients were taken over, rounded and converted into a different file format; common foods got short names and typical portions for the search.'**
+  /// **'Most foods with average values come from the Bundeslebensmittelschlüssel (BLS), the German nutrient database of the Max Rubner-Institut. Source: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Licence: CC BY 4.0. For the app, selected nutrients were taken over, rounded and converted into a different file format; common foods got short names and typical portions for the search. Dishes the BLS does not have (for example menemen or a cheese sandwich) are calculated from the BLS values of the ingredients of a typical recipe.'**
   String get aboutBlsText;
 
   /// No description provided for @aboutBlsLicence.
