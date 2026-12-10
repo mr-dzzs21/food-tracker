@@ -1182,6 +1182,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mealsTitle => 'Mahlzeiten';
 
   @override
+  String get waterTitle => 'Wasser';
+
+  @override
+  String waterAmountOfGoal(String amount, String goal) {
+    return '$amount / $goal L';
+  }
+
+  @override
+  String waterSemantics(String amount, String goal) {
+    return 'Wasser: $amount von $goal Litern';
+  }
+
+  @override
+  String waterAdd(String ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String waterRemove(String ml) {
+    return '$ml ml weniger';
+  }
+
+  @override
+  String get waterGoalReached => 'Tagesziel erreicht';
+
+  @override
+  String get waterSettingsTitle => 'Wasser einstellen';
+
+  @override
+  String get waterGoalLabel => 'Tagesziel';
+
+  @override
+  String get waterGoalHint =>
+      'Als Richtwert gelten etwa 1,5 bis 2 Liter am Tag, bei Hitze und Sport mehr. Kaffee, Tee und Saftschorlen zählen mit.';
+
+  @override
+  String get waterGlassLabel => 'Ein Glas';
+
+  @override
+  String waterLitres(String amount) {
+    return '$amount L';
+  }
+
+  @override
+  String waterMl(String ml) {
+    return '$ml ml';
+  }
+
+  @override
   String get mealsSubtitle => 'Umbenennen, ausblenden, sortieren';
 
   @override

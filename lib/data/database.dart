@@ -205,6 +205,18 @@ class WeightEntries extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// The water drunk on a day (`yyyy-MM-dd`), in ml: one row per day,
+/// changed by "+ 250 ml" and "−" on "Heute".
+@DataClassName('WaterDay')
+class WaterDays extends Table {
+  TextColumn get day => text()();
+  IntColumn get ml => integer()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {day};
+}
+
 /// The four meals every new installation starts with.
 const defaultMealSlots = [
   (builtIn: 'breakfast', position: 0, startMinute: 4 * 60),
@@ -221,6 +233,7 @@ const defaultMealSlots = [
     UserGoal,
     SavedRecipes,
     WeightEntries,
+    WaterDays,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -232,8 +245,9 @@ class AppDatabase extends _$AppDatabase {
   /// 1: first release. 2: basic foods from the BLS (`Foods.externalId` and
   /// its unique index). 3: saved recipes ([SavedRecipes]). 4: the weight
   /// ([WeightEntries]). 5: the muscle goal (`UserGoal.muscleGoal`).
+  /// 6: water ([WaterDays]).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -257,6 +271,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.addColumn(userGoal, userGoal.muscleGoal);
+      }
+      if (from < 6) {
+        await m.createTable(waterDays);
       }
     },
     beforeOpen: (details) async {
@@ -285,6 +302,7 @@ class AppDatabase extends _$AppDatabase {
       await delete(diaryEntries).go();
       await delete(savedRecipes).go();
       await delete(weightEntries).go();
+      await delete(waterDays).go();
       await delete(foods).go();
       await delete(userGoal).go();
       await delete(mealSlots).go();

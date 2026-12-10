@@ -26,6 +26,7 @@ import '../products/nutrients.dart';
 import '../reminders/reminder_settings.dart';
 import '../reminders/reminders.dart';
 import '../stats/stats_providers.dart';
+import '../water/water_repository.dart';
 import '../weight/weight_sheet.dart';
 
 /// Tab "Profil": daily goal and all settings.
@@ -220,6 +221,8 @@ class ProfilePage extends ConsumerWidget {
       ..invalidate(reminderSettingsProvider)
       ..invalidate(reminderCardDismissedProvider)
       ..invalidate(liveActivitySettingProvider)
+      ..invalidate(waterGoalProvider)
+      ..invalidate(waterGlassProvider)
       ..invalidate(selectedDayProvider)
       ..invalidate(selectedPeriodProvider);
     messenger.showSnackBar(SnackBar(content: Text(done)));

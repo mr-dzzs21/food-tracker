@@ -1951,6 +1951,78 @@ abstract class AppLocalizations {
   /// **'Meals'**
   String get mealsTitle;
 
+  /// Today: title of the water card
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get waterTitle;
+
+  /// Today: water drunk and daily goal in litres, e.g. "1,25 / 2 L"
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / {goal} L'**
+  String waterAmountOfGoal(String amount, String goal);
+
+  /// Screen reader: water of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Water: {amount} of {goal} litres'**
+  String waterSemantics(String amount, String goal);
+
+  /// Today: button that adds one glass of water, e.g. "250 ml" (with a + icon)
+  ///
+  /// In en, this message translates to:
+  /// **'{ml} ml'**
+  String waterAdd(String ml);
+
+  /// Tooltip of the minus button on the water card
+  ///
+  /// In en, this message translates to:
+  /// **'{ml} ml less'**
+  String waterRemove(String ml);
+
+  /// Water card: shown once the goal is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal reached'**
+  String get waterGoalReached;
+
+  /// Title of the water settings sheet and tooltip of its button
+  ///
+  /// In en, this message translates to:
+  /// **'Water settings'**
+  String get waterSettingsTitle;
+
+  /// Water settings: label of the goal choices
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get waterGoalLabel;
+
+  /// Water settings: hint below the goal choices
+  ///
+  /// In en, this message translates to:
+  /// **'About 1.5 to 2 litres a day is a common guide, more in the heat or with sport. Coffee, tea and juice spritzers count too.'**
+  String get waterGoalHint;
+
+  /// Water settings: label of the glass size choices
+  ///
+  /// In en, this message translates to:
+  /// **'One glass'**
+  String get waterGlassLabel;
+
+  /// Water settings: a goal choice in litres
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} L'**
+  String waterLitres(String amount);
+
+  /// Water settings: a glass size choice
+  ///
+  /// In en, this message translates to:
+  /// **'{ml} ml'**
+  String waterMl(String ml);
+
   /// Subtitle of the meals entry on the profile tab
   ///
   /// In en, this message translates to:

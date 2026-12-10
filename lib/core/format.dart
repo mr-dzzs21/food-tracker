@@ -45,6 +45,10 @@ String formatKcal(double kcal, String locale) => _number(kcal, 0, locale);
 /// `80` → `80`.
 String formatKg(double kg, String locale) => _number(kg, 1, locale);
 
+/// Litres from ml, at most two decimals: `1250` → `1,25`, `2000` → `2`,
+/// `330` → `0,33`.
+String formatLitres(int ml, String locale) => _number(ml / 1000, 2, locale);
+
 /// A body mass index, always one decimal: `17.43` → `17,4`, `20` → `20,0`.
 String formatBmi(double bmi, String locale) =>
     (NumberFormat.decimalPattern(locale)

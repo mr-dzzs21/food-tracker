@@ -69,7 +69,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 5 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 6 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -82,7 +82,7 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 5);
+    expect(await userVersion(db), 6);
   });
 
   test('version 4 adds the empty weight table, one weight per day', () async {
@@ -125,6 +125,33 @@ void main() {
       (await db.select(db.userGoal).getSingle()).muscleGoal,
       MuscleGoal.train,
     );
+  });
+
+  test('version 6 adds the empty water table, one row per day', () async {
+    expect(await db.select(db.waterDays).get(), isEmpty);
+    await db
+        .into(db.waterDays)
+        .insert(
+          WaterDaysCompanion.insert(
+            day: '2026-11-14',
+            ml: 750,
+            updatedAt: testNow,
+          ),
+        );
+    await expectLater(
+      db
+          .into(db.waterDays)
+          .insert(
+            WaterDaysCompanion.insert(
+              day: '2026-11-14',
+              ml: 250,
+              updatedAt: testNow,
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
+    // The diary of version 1 is still there.
+    expect(await db.select(db.diaryEntries).get(), hasLength(1));
   });
 
   test('version 3 adds the empty table of saved recipes', () async {
@@ -189,7 +216,7 @@ void main() {
     }
     expect(await indexes(db), await indexes(fresh));
     expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 5);
+    expect(await userVersion(fresh), 6);
   });
 
   test('after the upgrade a basic food can be stored once', () async {

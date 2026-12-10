@@ -15,6 +15,7 @@ import 'package:food_tracker/features/diary/widgets/meal_sheet.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
+import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -733,8 +734,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Snacks'), findsOneWidget);
+      // The water card at the end, too.
+      expect(find.byType(WaterCard), findsOneWidget);
 
-      // The sheet with a long entry name, too.
+      // The sheet with a long entry name, too (scrolled back up first: the
+      // list only keeps what is near the screen).
+      await tester.scrollUntilVisible(
+        find.text('Frühstück'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await openMeal(tester, 'Frühstück');
       expect(tester.takeException(), isNull);
     });

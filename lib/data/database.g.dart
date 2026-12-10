@@ -4320,6 +4320,264 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
   }
 }
 
+class $WaterDaysTable extends WaterDays
+    with TableInfo<$WaterDaysTable, WaterDay> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mlMeta = const VerificationMeta('ml');
+  @override
+  late final GeneratedColumn<int> ml = GeneratedColumn<int>(
+    'ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, ml, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterDay> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('ml')) {
+      context.handle(_mlMeta, ml.isAcceptableOrUnknown(data['ml']!, _mlMeta));
+    } else if (isInserting) {
+      context.missing(_mlMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  WaterDay map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterDay(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      ml: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ml'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterDaysTable createAlias(String alias) {
+    return $WaterDaysTable(attachedDatabase, alias);
+  }
+}
+
+class WaterDay extends DataClass implements Insertable<WaterDay> {
+  final String day;
+  final int ml;
+  final DateTime updatedAt;
+  const WaterDay({
+    required this.day,
+    required this.ml,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['ml'] = Variable<int>(ml);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  WaterDaysCompanion toCompanion(bool nullToAbsent) {
+    return WaterDaysCompanion(
+      day: Value(day),
+      ml: Value(ml),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WaterDay.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterDay(
+      day: serializer.fromJson<String>(json['day']),
+      ml: serializer.fromJson<int>(json['ml']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'ml': serializer.toJson<int>(ml),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  WaterDay copyWith({String? day, int? ml, DateTime? updatedAt}) => WaterDay(
+    day: day ?? this.day,
+    ml: ml ?? this.ml,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  WaterDay copyWithCompanion(WaterDaysCompanion data) {
+    return WaterDay(
+      day: data.day.present ? data.day.value : this.day,
+      ml: data.ml.present ? data.ml.value : this.ml,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterDay(')
+          ..write('day: $day, ')
+          ..write('ml: $ml, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, ml, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterDay &&
+          other.day == this.day &&
+          other.ml == this.ml &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WaterDaysCompanion extends UpdateCompanion<WaterDay> {
+  final Value<String> day;
+  final Value<int> ml;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const WaterDaysCompanion({
+    this.day = const Value.absent(),
+    this.ml = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterDaysCompanion.insert({
+    required String day,
+    required int ml,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       ml = Value(ml),
+       updatedAt = Value(updatedAt);
+  static Insertable<WaterDay> custom({
+    Expression<String>? day,
+    Expression<int>? ml,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (ml != null) 'ml': ml,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterDaysCompanion copyWith({
+    Value<String>? day,
+    Value<int>? ml,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return WaterDaysCompanion(
+      day: day ?? this.day,
+      ml: ml ?? this.ml,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (ml.present) {
+      map['ml'] = Variable<int>(ml.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterDaysCompanion(')
+          ..write('day: $day, ')
+          ..write('ml: $ml, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4329,6 +4587,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $UserGoalTable userGoal = $UserGoalTable(this);
   late final $SavedRecipesTable savedRecipes = $SavedRecipesTable(this);
   late final $WeightEntriesTable weightEntries = $WeightEntriesTable(this);
+  late final $WaterDaysTable waterDays = $WaterDaysTable(this);
   late final Index foodsSourceExternalId = Index(
     'foods_source_external_id',
     'CREATE UNIQUE INDEX foods_source_external_id ON foods (source, external_id)',
@@ -4344,6 +4603,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     userGoal,
     savedRecipes,
     weightEntries,
+    waterDays,
     foodsSourceExternalId,
   ];
   @override
@@ -6795,6 +7055,169 @@ typedef $$WeightEntriesTableProcessedTableManager =
       WeightEntry,
       PrefetchHooks Function()
     >;
+typedef $$WaterDaysTableCreateCompanionBuilder = WaterDaysCompanion Function({
+  required String day,
+  required int ml,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$WaterDaysTableUpdateCompanionBuilder = WaterDaysCompanion Function({
+  Value<String> day,
+  Value<int> ml,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$WaterDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $WaterDaysTable> {
+  $$WaterDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ml => $composableBuilder(
+    column: $table.ml,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $WaterDaysTable> {
+  $$WaterDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ml => $composableBuilder(
+    column: $table.ml,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WaterDaysTable> {
+  $$WaterDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get ml =>
+      $composableBuilder(column: $table.ml, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$WaterDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WaterDaysTable,
+          WaterDay,
+          $$WaterDaysTableFilterComposer,
+          $$WaterDaysTableOrderingComposer,
+          $$WaterDaysTableAnnotationComposer,
+          $$WaterDaysTableCreateCompanionBuilder,
+          $$WaterDaysTableUpdateCompanionBuilder,
+          (WaterDay, BaseReferences<_$AppDatabase, $WaterDaysTable, WaterDay>),
+          WaterDay,
+          PrefetchHooks Function()
+        > {
+  $$WaterDaysTableTableManager(_$AppDatabase db, $WaterDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<int> ml = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterDaysCompanion(
+                day: day,
+                ml: ml,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required int ml,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WaterDaysCompanion.insert(
+                day: day,
+                ml: ml,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WaterDaysTable, WaterDay>(table),
+                  BaseReferences<_$AppDatabase, $WaterDaysTable, WaterDay>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WaterDaysTable,
+      WaterDay,
+      $$WaterDaysTableFilterComposer,
+      $$WaterDaysTableOrderingComposer,
+      $$WaterDaysTableAnnotationComposer,
+      $$WaterDaysTableCreateCompanionBuilder,
+      $$WaterDaysTableUpdateCompanionBuilder,
+      (WaterDay, BaseReferences<_$AppDatabase, $WaterDaysTable, WaterDay>),
+      WaterDay,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6811,4 +7234,6 @@ class $AppDatabaseManager {
       $$SavedRecipesTableTableManager(_db, _db.savedRecipes);
   $$WeightEntriesTableTableManager get weightEntries =>
       $$WeightEntriesTableTableManager(_db, _db.weightEntries);
+  $$WaterDaysTableTableManager get waterDays =>
+      $$WaterDaysTableTableManager(_db, _db.waterDays);
 }

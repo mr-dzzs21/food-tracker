@@ -17,6 +17,7 @@ import '../goals/goals_repository.dart';
 import '../products/nutrients.dart';
 import '../reminders/enable_reminders.dart';
 import '../reminders/reminder_settings.dart';
+import '../water/water_card.dart';
 import 'day_nutrients_page.dart';
 import 'diary_repository.dart';
 import 'widgets/day_ring.dart';
@@ -32,7 +33,7 @@ import 'widgets/streak.dart';
 /// with the kcal in the middle and the kcal bar), the three macro cards,
 /// once something is logged a row "Alle Nährwerte" (sugars, salt, fibre;
 /// opens every nutrient of the day), below them one card per meal. Tapping a card opens its entries in a
-/// sheet.
+/// sheet. At the end the water of the day ([WaterCard]).
 class TodayPage extends ConsumerWidget {
   const TodayPage({super.key});
 
@@ -410,6 +411,15 @@ class _TodayContent extends ConsumerWidget {
               style: theme.textTheme.bodySmall,
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            Spacing.xl,
+            Spacing.l,
+            0,
+          ),
+          child: WaterCard(day: day),
+        ),
       ],
     );
   }

@@ -1157,6 +1157,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealsTitle => 'Meals';
 
   @override
+  String get waterTitle => 'Water';
+
+  @override
+  String waterAmountOfGoal(String amount, String goal) {
+    return '$amount / $goal L';
+  }
+
+  @override
+  String waterSemantics(String amount, String goal) {
+    return 'Water: $amount of $goal litres';
+  }
+
+  @override
+  String waterAdd(String ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String waterRemove(String ml) {
+    return '$ml ml less';
+  }
+
+  @override
+  String get waterGoalReached => 'Daily goal reached';
+
+  @override
+  String get waterSettingsTitle => 'Water settings';
+
+  @override
+  String get waterGoalLabel => 'Daily goal';
+
+  @override
+  String get waterGoalHint =>
+      'About 1.5 to 2 litres a day is a common guide, more in the heat or with sport. Coffee, tea and juice spritzers count too.';
+
+  @override
+  String get waterGlassLabel => 'One glass';
+
+  @override
+  String waterLitres(String amount) {
+    return '$amount L';
+  }
+
+  @override
+  String waterMl(String ml) {
+    return '$ml ml';
+  }
+
+  @override
   String get mealsSubtitle => 'Rename, hide, reorder';
 
   @override

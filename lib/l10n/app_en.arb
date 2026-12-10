@@ -1150,6 +1150,90 @@
   "profileDeleteAllConfirm": "Delete everything",
   "profileDeleteAllDone": "All data has been deleted.",
   "mealsTitle": "Meals",
+  "waterTitle": "Water",
+  "@waterTitle": {
+    "description": "Today: title of the water card"
+  },
+  "waterAmountOfGoal": "{amount} / {goal} L",
+  "@waterAmountOfGoal": {
+    "description": "Today: water drunk and daily goal in litres, e.g. \"1,25 / 2 L\"",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "waterSemantics": "Water: {amount} of {goal} litres",
+  "@waterSemantics": {
+    "description": "Screen reader: water of the day",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "waterAdd": "{ml} ml",
+  "@waterAdd": {
+    "description": "Today: button that adds one glass of water, e.g. \"250 ml\" (with a + icon)",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "waterRemove": "{ml} ml less",
+  "@waterRemove": {
+    "description": "Tooltip of the minus button on the water card",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "waterGoalReached": "Daily goal reached",
+  "@waterGoalReached": {
+    "description": "Water card: shown once the goal is reached"
+  },
+  "waterSettingsTitle": "Water settings",
+  "@waterSettingsTitle": {
+    "description": "Title of the water settings sheet and tooltip of its button"
+  },
+  "waterGoalLabel": "Daily goal",
+  "@waterGoalLabel": {
+    "description": "Water settings: label of the goal choices"
+  },
+  "waterGoalHint": "About 1.5 to 2 litres a day is a common guide, more in the heat or with sport. Coffee, tea and juice spritzers count too.",
+  "@waterGoalHint": {
+    "description": "Water settings: hint below the goal choices"
+  },
+  "waterGlassLabel": "One glass",
+  "@waterGlassLabel": {
+    "description": "Water settings: label of the glass size choices"
+  },
+  "waterLitres": "{amount} L",
+  "@waterLitres": {
+    "description": "Water settings: a goal choice in litres",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waterMl": "{ml} ml",
+  "@waterMl": {
+    "description": "Water settings: a glass size choice",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
   "mealsSubtitle": "Rename, hide, reorder",
   "@mealsSubtitle": {
     "description": "Subtitle of the meals entry on the profile tab"
