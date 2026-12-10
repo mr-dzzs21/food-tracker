@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/water/water_card.dart';
@@ -123,6 +124,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2,25 / 2 L'), findsOneWidget);
       expect(fills(tester), everyElement(1));
+      expect(find.text('Tagesziel erreicht'), findsOneWidget);
+    });
+
+    testWidgets('haptics: light for more, firmer at the goal, a click for '
+        'less and when a glass is full', (tester) async {
+      final haptics = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            haptics.add(call.arguments as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpCard(tester);
+
+      await tester.tap(find.text('250 ml'));
+      await tester.pumpAndSettle();
+      // The tap, then the "plop" when the first glass is full.
+      expect(haptics, [
+        'HapticFeedbackType.lightImpact',
+        'HapticFeedbackType.selectionClick',
+      ]);
+
+      haptics.clear();
+      await tester.tap(find.byTooltip('250 ml weniger'));
+      await tester.pumpAndSettle();
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
+
+      haptics.clear();
+      // The 8th glass: 2 litres, the goal.
+      await tester.tap(find.byType(WaterGlass).at(7));
+      await tester.pumpAndSettle();
+      expect(haptics.first, 'HapticFeedbackType.mediumImpact');
       expect(find.text('Tagesziel erreicht'), findsOneWidget);
     });
 

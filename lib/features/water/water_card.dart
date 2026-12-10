@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +47,29 @@ class WaterCard extends ConsumerWidget {
     final full = (ml / glass).floor().clamp(0, glasses);
     final reached = ml >= goal;
 
-    void setTo(int value) => unawaited(repository.set(day, value));
+    // Something to feel: a light tap for more water, a firmer one when the
+    // goal is reached, a soft click for less.
+    void feel(int target) {
+      if (target < ml) {
+        unawaited(HapticFeedback.selectionClick());
+      } else if (target > ml) {
+        unawaited(
+          ml < goal && target >= goal
+              ? HapticFeedback.mediumImpact()
+              : HapticFeedback.lightImpact(),
+        );
+      }
+    }
+
+    void setTo(int value) {
+      feel(value.clamp(0, maxWaterMlPerDay));
+      unawaited(repository.set(day, value));
+    }
+
+    void add(int delta) {
+      feel((ml + delta).clamp(0, maxWaterMlPerDay));
+      unawaited(repository.add(day, delta));
+    }
 
     return AppCard(
       child: Column(
@@ -103,6 +126,8 @@ class WaterCard extends ConsumerWidget {
                     onTap: () => setTo(
                       index + 1 == full ? index * glass : (index + 1) * glass,
                     ),
+                    // A small "plop" when the water arrives at the top.
+                    onFilled: () => unawaited(HapticFeedback.selectionClick()),
                   ),
               ],
             ),
@@ -116,9 +141,7 @@ class WaterCard extends ConsumerWidget {
                   formatInputNumber(glass.toDouble(), locale),
                 ),
                 background: colors.surfaceAlt,
-                onPressed: ml == 0
-                    ? null
-                    : () => unawaited(repository.add(day, -glass)),
+                onPressed: ml == 0 ? null : () => add(-glass),
               ),
               const SizedBox(width: Spacing.s),
               Expanded(
@@ -148,9 +171,7 @@ class WaterCard extends ConsumerWidget {
                 label: l10n.waterAdd(
                   formatInputNumber(glass.toDouble(), locale),
                 ),
-                onPressed: ml >= maxWaterMlPerDay
-                    ? null
-                    : () => unawaited(repository.add(day, glass)),
+                onPressed: ml >= maxWaterMlPerDay ? null : () => add(glass),
               ),
             ],
           ),
@@ -172,12 +193,16 @@ class WaterGlass extends StatelessWidget {
     required this.fill,
     required this.onTap,
     this.showPlus = false,
+    this.onFilled,
   });
 
   /// How full the glass is: 0–1.
   final double fill;
   final bool showPlus;
   final VoidCallback onTap;
+
+  /// Called when the water has risen to full (not on the first build).
+  final VoidCallback? onFilled;
 
   static const _duration = Duration(milliseconds: 750);
 
@@ -196,6 +221,7 @@ class WaterGlass extends StatelessWidget {
           tween: Tween(end: fill),
           duration: calm ? Duration.zero : _duration,
           curve: Curves.easeOutCubic,
+          onEnd: fill >= 1 ? onFilled : null,
           builder: (context, level, child) => CustomPaint(
             painter: _GlassPainter(
               level: level,
