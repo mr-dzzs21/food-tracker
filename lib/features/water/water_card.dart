@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,8 +19,9 @@ const _maxGlasses = 12;
 /// The calm blue of water: the meal palette that is blue.
 MealPalette _waterPalette(AppColors colors) => colors.mealPalettes[4];
 
-/// "Wasser" on "Heute": the water of [day] as a row of glasses
-/// (tap a glass to fill up to it, tap the last full one to empty it),
+/// "Wasser" on "Heute": the water of [day] as a row of glasses that fill
+/// with an animation ([WaterGlass]; tap a glass to fill up to it, tap the
+/// last full one to empty it, the next empty one shows a "+"),
 /// "1,25 / 2 L", "−" and "+ 250 ml". Reaching the goal shows a quiet
 /// "Tagesziel erreicht"; more is never marked as too much. The ⚙ opens
 /// goal and glass size.
@@ -48,6 +50,7 @@ class WaterCard extends ConsumerWidget {
 
     return AppCard(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -91,14 +94,12 @@ class WaterCard extends ConsumerWidget {
           // The buttons below say the same for screen readers.
           ExcludeSemantics(
             child: Wrap(
-              spacing: 2,
-              runSpacing: 2,
               children: [
                 for (var index = 0; index < glasses; index++)
-                  _Glass(
-                    full: index < full,
-                    palette: palette,
-                    track: colors.track,
+                  WaterGlass(
+                    key: ValueKey('water-glass-$index'),
+                    fill: ((ml - index * glass) / glass).clamp(0.0, 1.0),
+                    showPlus: index == (ml / glass).ceil() && ml < goal,
                     onTap: () => setTo(
                       index + 1 == full ? index * glass : (index + 1) * glass,
                     ),
@@ -159,34 +160,158 @@ class WaterCard extends ConsumerWidget {
   }
 }
 
-/// One glass of the row: a drop, full or empty, with a 40 px touch area.
-class _Glass extends StatelessWidget {
-  const _Glass({
-    required this.full,
-    required this.palette,
-    required this.track,
+/// One glass of the row, drawn as a tumbler that fills with water.
+///
+/// A change of [fill] (0 = empty, 1 = full) lets the water rise or sink
+/// with a small wave on its surface that calms down as it arrives; at rest
+/// nothing moves. The next empty glass shows a "+". Without animations
+/// (reduce motion) the water is simply there.
+class WaterGlass extends StatelessWidget {
+  const WaterGlass({
+    super.key,
+    required this.fill,
     required this.onTap,
+    this.showPlus = false,
   });
 
-  final bool full;
-  final MealPalette palette;
-  final Color track;
+  /// How full the glass is: 0–1.
+  final double fill;
+  final bool showPlus;
   final VoidCallback onTap;
 
+  static const _duration = Duration(milliseconds: 750);
+
   @override
-  Widget build(BuildContext context) => InkResponse(
-    onTap: onTap,
-    radius: 22,
-    child: SizedBox(
-      width: 40,
-      height: 40,
-      child: Icon(
-        full ? Icons.water_drop_rounded : Icons.water_drop_outlined,
-        size: 26,
-        color: full ? palette.icon : track,
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final palette = _waterPalette(colors);
+    final calm = MediaQuery.disableAnimationsOf(context);
+    return InkResponse(
+      onTap: onTap,
+      radius: 24,
+      child: SizedBox(
+        width: 40,
+        height: 52,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: fill),
+          duration: calm ? Duration.zero : _duration,
+          curve: Curves.easeOutCubic,
+          builder: (context, level, child) => CustomPaint(
+            painter: _GlassPainter(
+              level: level,
+              // The surface waves while the water still moves.
+              wave: (fill - level).abs().clamp(0.0, 1.0),
+              water: palette.icon,
+              outline: level > 0 ? palette.icon : colors.track,
+              highlight: colors.surface,
+            ),
+            child: child,
+          ),
+          child: showPlus
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 18,
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                )
+              : null,
+        ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _GlassPainter extends CustomPainter {
+  _GlassPainter({
+    required this.level,
+    required this.wave,
+    required this.water,
+    required this.outline,
+    required this.highlight,
+  });
+
+  final double level;
+  final double wave;
+  final Color water;
+  final Color outline;
+  final Color highlight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A tumbler: wider at the top, rounded at the bottom.
+    final w = size.width;
+    final h = size.height;
+    final top = h * 0.12;
+    final bottom = h * 0.92;
+    final glass = Path()
+      ..moveTo(w * 0.14, top)
+      ..lineTo(w * 0.86, top)
+      ..lineTo(w * 0.76, bottom - 4)
+      ..quadraticBezierTo(w * 0.75, bottom, w * 0.70, bottom)
+      ..lineTo(w * 0.30, bottom)
+      ..quadraticBezierTo(w * 0.25, bottom, w * 0.24, bottom - 4)
+      ..close();
+
+    if (level > 0) {
+      // A full glass keeps a little room below the rim.
+      final surface = bottom - (bottom - top) * 0.86 * level;
+      final amplitude = 3.5 * wave;
+      final phase = level * math.pi * 6;
+      final water = Path()..moveTo(0, surface);
+      for (var x = 0.0; x <= w; x += 2) {
+        water.lineTo(
+          x,
+          surface + math.sin(x / w * math.pi * 2 + phase) * amplitude,
+        );
+      }
+      water
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas
+        ..save()
+        ..clipPath(glass);
+      canvas.drawPath(
+        water,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [this.water.withValues(alpha: 0.55), this.water],
+          ).createShader(Rect.fromLTRB(0, surface, w, bottom)),
+      );
+      // A soft light on the left side of the glass.
+      canvas.drawLine(
+        Offset(w * 0.30, top + 6),
+        Offset(w * 0.33, bottom - 6),
+        Paint()
+          ..color = highlight.withValues(alpha: 0.35)
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.restore();
+    }
+    canvas.drawPath(
+      glass,
+      Paint()
+        ..color = outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlassPainter old) =>
+      old.level != level ||
+      old.wave != wave ||
+      old.water != water ||
+      old.outline != outline ||
+      old.highlight != highlight;
 }
 
 /// "Wasser einstellen": daily goal and glass size.

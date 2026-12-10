@@ -50,6 +50,13 @@ void main() {
   });
 
   group('WaterCard', () {
+    List<double> fills(WidgetTester tester) => [
+      for (final glass in tester.widgetList<WaterGlass>(
+        find.byType(WaterGlass),
+      ))
+        glass.fill,
+    ];
+
     Future<void> pumpCard(WidgetTester tester, {Locale? locale}) =>
         pumpWidgetInApp(
           tester,
@@ -66,7 +73,8 @@ void main() {
       await pumpCard(tester);
       expect(find.text('Wasser'), findsOneWidget);
       expect(find.text('0 / 2 L'), findsOneWidget);
-      expect(find.byIcon(Icons.water_drop_outlined), findsNWidgets(8));
+      expect(find.byType(WaterGlass), findsNWidgets(8));
+      expect(fills(tester), everyElement(0));
 
       await tester.tap(find.text('250 ml'));
       await tester.pumpAndSettle();
@@ -88,18 +96,33 @@ void main() {
         'reached shows quietly', (tester) async {
       await pumpCard(tester);
       // The 4th glass: 1 litre.
-      await tester.tap(find.byIcon(Icons.water_drop_outlined).at(3));
+      await tester.tap(find.byType(WaterGlass).at(3));
       await tester.pumpAndSettle();
       expect(find.text('1 / 2 L'), findsOneWidget);
+      expect(fills(tester), [1, 1, 1, 1, 0, 0, 0, 0]);
       // Tapping the 4th (the last full) again empties it.
-      await tester.tap(find.byIcon(Icons.water_drop_rounded).at(4));
+      await tester.tap(find.byType(WaterGlass).at(3));
       await tester.pumpAndSettle();
       expect(find.text('0,75 / 2 L'), findsOneWidget);
       expect(find.text('Tagesziel erreicht'), findsNothing);
 
+      // A glass that is half full.
+      await water.set('2026-11-14', 625);
+      await tester.pumpAndSettle();
+      expect(fills(tester), [1, 1, 0.5, 0, 0, 0, 0, 0]);
+      // The "+" sits on the next empty glass.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('water-glass-3')),
+          matching: find.byIcon(Icons.add_rounded),
+        ),
+        findsOneWidget,
+      );
+
       await water.set('2026-11-14', 2250);
       await tester.pumpAndSettle();
       expect(find.text('2,25 / 2 L'), findsOneWidget);
+      expect(fills(tester), everyElement(1));
       expect(find.text('Tagesziel erreicht'), findsOneWidget);
     });
 
@@ -115,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('0 / 3 L'), findsOneWidget);
-      expect(find.byIcon(Icons.water_drop_outlined), findsNWidgets(6));
+      expect(find.byType(WaterGlass), findsNWidgets(6));
       await tester.tap(find.text('500 ml'));
       await tester.pumpAndSettle();
       expect(find.text('0,5 / 3 L'), findsOneWidget);
