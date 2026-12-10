@@ -872,6 +872,18 @@ abstract class AppLocalizations {
   /// **'Average values for this kind of food. Individual products can differ.'**
   String get productBlsAverages;
 
+  /// Product page: source of a dish with values from USDA FoodData Central
+  ///
+  /// In en, this message translates to:
+  /// **'Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)'**
+  String get usdaAttribution;
+
+  /// Product page: what the USDA values mean
+  ///
+  /// In en, this message translates to:
+  /// **'Average values for this dish. It can differ by recipe and restaurant.'**
+  String get productUsdaAverages;
+
   /// Info chip on the product page of a basic food (BLS) or a simple food with typical values
   ///
   /// In en, this message translates to:
@@ -989,7 +1001,7 @@ abstract class AppLocalizations {
   /// Source line under the simple foods (required by the licences); keep the German database name
   ///
   /// In en, this message translates to:
-  /// **'Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), and Open Food Facts (ODbL)'**
+  /// **'Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), USDA FoodData Central (public domain) and Open Food Facts (ODbL)'**
   String get searchFoodsAttribution;
 
   /// Button that shows the long technical list of the German nutrient database BLS below the simple foods
@@ -2160,6 +2172,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Licence CC BY 4.0'**
   String get aboutBlsLicence;
+
+  /// About page: source of the USDA dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Many international dishes (for example ramen, pad thai or tacos) come from FoodData Central of the U.S. Department of Agriculture (USDA, FNDDS 2021–2023 database, public domain). The app uses their values per 100 g, counts carbohydrates without fibre as on EU labels and converts sodium to salt.'**
+  String get aboutUsdaText;
 
   /// No description provided for @aboutOffAveragesText.
   ///
@@ -3816,6 +3834,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not what you\'re looking for?'**
   String get estimatePromptTitle;
+
+  /// Search: card title when the search names a restaurant chain (McDonald's, Burger King …)
+  ///
+  /// In en, this message translates to:
+  /// **'Something from {chain}?'**
+  String estimateChainTitle(String chain);
+
+  /// Search: text below the chain card title
+  ///
+  /// In en, this message translates to:
+  /// **'The AI knows many of the chain\'s products. The values are estimates, check them quickly.'**
+  String get estimateChainText;
 
   /// Button in the search: ask the AI (our server, Claude) for typical variants of the search term with estimated nutrition values
   ///

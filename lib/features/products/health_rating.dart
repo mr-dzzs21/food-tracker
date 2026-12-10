@@ -215,7 +215,8 @@ RatingResult rateProduct({
     case FoodSource.user ||
         FoodSource.bls ||
         FoodSource.offAverage ||
-        FoodSource.simpleBls:
+        FoodSource.simpleBls ||
+        FoodSource.simpleUsda:
       if (categories.isNotEmpty) {
         final notRated = _notRatedReason(categories);
         if (notRated != null) return notRated;

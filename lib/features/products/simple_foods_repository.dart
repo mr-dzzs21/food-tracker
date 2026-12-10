@@ -10,10 +10,11 @@ import 'simple_foods.dart';
 /// The bundled files, one per licence (see assets/data/README.md).
 const simpleFoodsAssets = [
   'assets/data/simple_foods_bls.tsv',
+  'assets/data/simple_foods_usda.tsv',
   'assets/data/simple_foods_off.tsv',
 ];
 
-/// Reads both bundled files. About 400 short lines – fast enough for the UI
+/// Reads the bundled files. About 500 short lines – fast enough for the UI
 /// thread, no background isolate needed (unlike the 7,000 BLS foods).
 Future<SimpleFoodIndex> loadBundledSimpleFoods() async {
   final foods = <SimpleFood>[

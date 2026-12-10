@@ -36,13 +36,19 @@ enum FoodSource {
   /// the product page says so and there is no traffic light. Its
   /// `externalId` is the lower-case name, so a second photo of the same
   /// dish updates the row instead of adding another one.
-  aiEstimate;
+  aiEstimate,
 
-  /// Values from a list bundled with the app (BLS or Open Food Facts
+  /// A simple food with values from USDA FoodData Central
+  /// (assets/data/simple_foods_usda.tsv), for dishes the BLS does not have –
+  /// for example "Ramen" or "Pad Thai". Its `externalId` is the key of the
+  /// list ("ramen").
+  simpleUsda;
+
+  /// Values from a list bundled with the app (BLS, USDA or Open Food Facts
   /// averages) instead of a package: averages for a kind of food, without a
   /// brand.
   bool get isBundled => switch (this) {
-    bls || offAverage || simpleBls => true,
+    bls || offAverage || simpleBls || simpleUsda => true,
     openFoodFacts || user || aiEstimate => false,
   };
 

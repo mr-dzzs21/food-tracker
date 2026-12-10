@@ -571,6 +571,14 @@
   },
   "blsOpenWebsite": "Open blsdb.de",
   "productBlsAverages": "Average values for this kind of food. Individual products can differ.",
+  "usdaAttribution": "Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)",
+  "@usdaAttribution": {
+    "description": "Product page: source of a dish with values from USDA FoodData Central"
+  },
+  "productUsdaAverages": "Average values for this dish. It can differ by recipe and restaurant.",
+  "@productUsdaAverages": {
+    "description": "Product page: what the USDA values mean"
+  },
   "productAverageChip": "Average values",
   "@productAverageChip": {
     "description": "Info chip on the product page of a basic food (BLS) or a simple food with typical values"
@@ -640,7 +648,7 @@
   "@searchFoodsTitle": {
     "description": "First search section: simple everyday foods with average values (Skyr, rice, …)"
   },
-  "searchFoodsAttribution": "Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), and Open Food Facts (ODbL)",
+  "searchFoodsAttribution": "Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), USDA FoodData Central (public domain) and Open Food Facts (ODbL)",
   "@searchFoodsAttribution": {
     "description": "Source line under the simple foods (required by the licences); keep the German database name"
   },
@@ -1253,6 +1261,10 @@
     "description": "Full BLS attribution: citation with DOI, licence and what was changed (required by CC BY 4.0)"
   },
   "aboutBlsLicence": "Licence CC BY 4.0",
+  "aboutUsdaText": "Many international dishes (for example ramen, pad thai or tacos) come from FoodData Central of the U.S. Department of Agriculture (USDA, FNDDS 2021–2023 database, public domain). The app uses their values per 100 g, counts carbohydrates without fibre as on EU labels and converts sodium to salt.",
+  "@aboutUsdaText": {
+    "description": "About page: source of the USDA dishes"
+  },
   "aboutOffAveragesText": "For some simple foods that the BLS does not contain (for example “Skyr Vanille”), the app shows typical values: the median of many products sold in Germany from Open Food Facts. These values are also available under the Open Database License (ODbL).",
   "aboutNotesTitle": "Good to know",
   "aboutPrivacyTitle": "Privacy",
@@ -2506,6 +2518,19 @@
   "estimatePromptTitle": "Not what you're looking for?",
   "@estimatePromptTitle": {
     "description": "Card at the end of the search results that offers the AI estimate"
+  },
+  "estimateChainTitle": "Something from {chain}?",
+  "@estimateChainTitle": {
+    "description": "Search: card title when the search names a restaurant chain (McDonald's, Burger King …)",
+    "placeholders": {
+      "chain": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateChainText": "The AI knows many of the chain's products. The values are estimates, check them quickly.",
+  "@estimateChainText": {
+    "description": "Search: text below the chain card title"
   },
   "estimateButton": "Estimate with AI",
   "@estimateButton": {

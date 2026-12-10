@@ -100,6 +100,8 @@ class AboutPage extends ConsumerWidget {
                 onPressed: () => openLink(context, ccByLicence),
               ),
               const SizedBox(height: Spacing.m),
+              Text(l10n.aboutUsdaText),
+              const SizedBox(height: Spacing.s),
               Text(l10n.aboutOffAveragesText),
             ],
           ),

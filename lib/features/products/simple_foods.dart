@@ -14,6 +14,9 @@ import 'search_text.dart';
 //
 // - simple_foods_bls.tsv: values from the BLS (CC BY 4.0), stored as
 //   FoodSource.simpleBls with the key of the list.
+// - simple_foods_usda.tsv: values from USDA FoodData Central (public
+//   domain) for dishes the BLS does not have ("Ramen"), stored as
+//   FoodSource.simpleUsda.
 // - simple_foods_off.tsv: medians of Open Food Facts products (ODbL) for
 //   foods the BLS does not have, stored as FoodSource.offAverage.
 //
@@ -37,6 +40,7 @@ class SimpleFood {
     this.portionDe,
     this.portionEn,
     this.blsCode,
+    this.usdaCode,
     this.offProductCount,
   });
 
@@ -71,14 +75,21 @@ class SimpleFood {
   /// The BLS code when the values come from the BLS, otherwise `null`.
   final String? blsCode;
 
+  /// The USDA FNDDS food code when the values come from USDA FoodData
+  /// Central, otherwise `null`.
+  final String? usdaCode;
+
   /// For Open Food Facts medians: how many products went into them.
   final int? offProductCount;
 
   /// How the food is stored on the device. Always its own row (not the row
   /// of the BLS food with the same values): its name, portion and
   /// drink/food setting are its own.
-  FoodSource get source =>
-      blsCode == null ? FoodSource.offAverage : FoodSource.simpleBls;
+  FoodSource get source => blsCode != null
+      ? FoodSource.simpleBls
+      : usdaCode != null
+      ? FoodSource.simpleUsda
+      : FoodSource.offAverage;
 
   /// The key of the stored food within its [source]: the key of the list.
   String get externalId => key;
@@ -132,6 +143,8 @@ List<SimpleFood> parseSimpleFoods(String text) {
   final portionDe = column('portion_de');
   final portionEn = column('portion_en');
   final blsCode = column('bls_code');
+  // Newer than the other columns: a file without it has no USDA foods.
+  final usdaCode = header.indexOf('usda_code');
   final offProducts = column('off_products');
 
   final foods = <SimpleFood>[];
@@ -181,6 +194,7 @@ List<SimpleFood> parseSimpleFoods(String text) {
         portionDe: text(portionDe),
         portionEn: text(portionEn),
         blsCode: text(blsCode),
+        usdaCode: usdaCode < 0 ? null : text(usdaCode),
         offProductCount: number(offProducts)?.toInt(),
       ),
     );

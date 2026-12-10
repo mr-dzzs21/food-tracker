@@ -61,5 +61,21 @@ The same applies to `tool/simple_foods/off_products.tsv`. The app names Open Foo
 page of such a food ("Durchschnitt aus N Produkten von Open Food Facts"), under the search results and
 on the About page.
 
-The names, search words and portions in both files are our own (MIT, like the app). All values are
+### `simple_foods_usda.tsv` – dishes with values from USDA FoodData Central
+
+For dishes the BLS does not have – mostly international ones such as "Ramen", "Pad Thai", "Tacos" or
+"Bubble Tea" – the values come from the U.S. Food and Nutrient Database for Dietary Studies.
+
+**Source:** U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Food and
+Nutrient Database for Dietary Studies (FNDDS) 2021–2023, release 2024-10-31.
+<https://fdc.nal.usda.gov>. **Licence:** public domain
+([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)); no attribution required, the app names
+the source anyway on the product page, under the search results and on the About page.
+
+**Changes made for this app** (by `tool/simple_foods/usda_foods.py`, values in
+`tool/simple_foods/usda_foods.tsv`): the same 8 values per 100 g, rounded like the BLS file;
+carbohydrates without fibre (FNDDS gives carbohydrate "by difference", which includes fibre; EU labels
+and the BLS do not); salt = sodium × 2.5. Column `usda_code` gives the FNDDS food code.
+
+The names, search words and portions in all three files are our own (MIT, like the app). All values are
 averages for a kind of food; individual products can differ.

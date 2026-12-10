@@ -102,6 +102,7 @@ flutter:
     - assets/images/meal_photo_tile.jpg
     - assets/data/bls_4_0.tsv
     - assets/data/simple_foods_bls.tsv
+    - assets/data/simple_foods_usda.tsv
     - assets/data/simple_foods_off.tsv
 
   # Plus Jakarta Sans (SIL Open Font License 1.1), the app's own font. Static

@@ -523,6 +523,15 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
                   ),
                   const SizedBox(height: Spacing.s),
                 ],
+                // Public domain, but say where the values come from.
+                if (food.source == FoodSource.simpleUsda) ...[
+                  Text(l10n.usdaAttribution, style: theme.textTheme.bodySmall),
+                  Text(
+                    l10n.productUsdaAverages,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: Spacing.m),
+                ],
                 // Estimated by the AI (KI-Foto or "Mit KI schätzen"): say so.
                 if (isEstimate) ...[
                   Text(

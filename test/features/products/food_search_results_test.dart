@@ -168,6 +168,40 @@ void main() {
       expect(fake.calls, isEmpty);
     });
 
+    testWidgets('a restaurant chain: the card comes first and asks about '
+        'the chain; nothing is sent without a tap', (tester) async {
+      final fake = FakeFoodEstimator();
+      await pumpResults(tester, estimator: fake);
+
+      await show(
+        tester,
+        "Hamburger McDonald's",
+        online: "Hamburger McDonald's",
+      );
+      expect(find.text("Etwas von McDonald's?"), findsOneWidget);
+      expect(
+        find.text(
+          'Die KI kennt viele Produkte der Kette. Die Werte sind '
+          'Schätzungen, prüf sie kurz.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Nicht das Richtige dabei?'), findsNothing);
+      expect(button(), findsOneWidget);
+      // First: above the brand products.
+      expect(
+        tester.getTopLeft(button()).dy,
+        lessThan(
+          tester.getTopLeft(find.text('Markenprodukte (Deutschland)')).dy,
+        ),
+      );
+      expect(fake.calls, isEmpty);
+
+      await tester.tap(button());
+      await tester.pumpAndSettle();
+      expect(fake.calls.single.query, "Hamburger McDonald's");
+    });
+
     testWidgets('tap: loading, then the variants marked "KI-Schätzung"; '
         'tapping one stores it and opens it', (tester) async {
       final fake = FakeFoodEstimator(hold: true);

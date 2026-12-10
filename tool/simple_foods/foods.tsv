@@ -1,7 +1,7 @@
 # Simple foods: the short list the search shows first. Edit this file, then run
 # python3 tool/simple_foods/build_simple_foods.py (see tool/simple_foods/README.md).
 # Columns: key, German and English name, search words (separated by |), source
-# (bls:<BLS code> or off:<key in off_averages.py>), typical portion in g or ml and its
+# (bls:<BLS code>, usda:<FNDDS food code> or off:<key in off_averages.py>), typical portion in g or ml and its
 # name, and liquid (empty = as the source says, 1 = drink, 0 = food). Lines with # are
 # section titles; the order of the lines is the order of equally good search hits.
 key	name_de	name_en	synonyms_de	synonyms_en	source	portion_g	portion_de	portion_en	liquid
@@ -30,6 +30,10 @@ zwieback	Zwieback	Rusk		zwieback	bls:D032000	10	1 Scheibe	1 slice
 eiweissbroetchen	Eiweißbrötchen	Protein roll	Proteinbrötchen|Low-Carb-Brötchen|Eiweißbrot	protein bread	bls:B881200	60	1 Brötchen	1 roll	
 milchbroetchen	Milchbrötchen	Milk bun	Brioche	brioche bun	bls:D7A5400	40	1 Brötchen	1 bun	
 butterbrezel	Butterbrezel	Pretzel with butter	Butterbreze|Brezel mit Butter|Laugenbrezel mit Butter		bls:X061410	100	1 Brezel	1 pretzel	
+naan	Naan	Naan bread	Naanbrot|Naan-Brot|Nan|Butter Naan|Knoblauch Naan	naan	usda:51108100	90	1 Naan	1 naan	
+pita	Pita	Pita bread	Pitabrot|Pita-Brot|Pitatasche	pita	usda:51109100	60	1 Pita	1 pita	
+bagel	Bagel	Bagel	Bagels	bagels	usda:51180010	100	1 Bagel	1 bagel	
+focaccia	Focaccia	Focaccia	Foccacia	focaccia	usda:51108010	80	1 Stück	1 piece	
 # Getreide, Beilagen
 haferflocken	Haferflocken	Oat flakes	Hafer|Haferflocken zart|Haferflocken kernig	oats|rolled oats	bls:C133000	40	4 EL	4 tbsp	
 porridge	Porridge (mit Wasser)	Porridge (with water)	Haferbrei|Haferschleim	oatmeal	bls:C133032	250	1 Schüssel	1 bowl	
@@ -331,6 +335,13 @@ waffel	Waffel	Waffle	Waffeln|Herzwaffel	waffles	bls:D621000	60	1 Waffel	1 waffle
 pfannkuchen	Pfannkuchen	Pancake	Eierkuchen|Palatschinken|Crêpe|Pancakes|Plinsen	pancakes|crepe	bls:X925012	150	1 Pfannkuchen	1 pancake	
 germknoedel	Germknödel	Yeast dumpling	Hefeknödel|Dampfnudel		bls:X985162	150	1 Knödel	1 dumpling	
 tiramisu	Tiramisu	Tiramisu			bls:Y8D5010	120	1 Portion	1 serving	
+baklava	Baklava	Baklava	Baklawa|Baklavas		bls:D702000	40	1 Stück	1 piece	
+churros	Churros	Churros	Churro	churro	usda:53520200	100	1 Portion	1 serving	
+cookie	Cookie	Cookie	Cookies|Schoko-Cookie|Chocolate Chip Cookie|Schokocookie	chocolate chip cookie	usda:53206020	60	1 Cookie	1 cookie	
+crepe	Crêpe	Crêpe	Crepe|Crêpes|Crepes	crepe|crepes	usda:55401000	100	1 Crêpe	1 crêpe	
+crepe-schoko	Crêpe mit Schokolade	Chocolate crêpe	Crêpe Nutella|Crêpe mit Nutella|Schoko-Crêpe|Nutella Crêpe|Crepe|Crêpes	nutella crepe|crepe	usda:53430100	150	1 Crêpe	1 crêpe	
+pancakes	Pancakes	Pancakes	Pancake|amerikanische Pfannkuchen|American Pancakes	pancake|american pancakes	usda:55100005	120	3 Pancakes	3 pancakes	
+arme-ritter	Arme Ritter	French toast	French Toast|Armer Ritter|Pain perdu|Fotzelschnitten	french toast	usda:55301000	130	2 Scheiben	2 slices	
 # Getränke
 wasser	Wasser	Water	Mineralwasser|Leitungswasser|Sprudel|Sprudelwasser|stilles Wasser|Trinkwasser	mineral water|sparkling water	bls:N110000	250	1 Glas	1 glass	
 cola	Cola	Cola	Coca-Cola|Colagetränk	coke	bls:N330000	330	1 Dose	1 can	
@@ -374,6 +385,23 @@ haferdrink	Haferdrink	Oat drink	Hafermilch|Haferdrink ungesüßt	oat milk	bls:C6
 mandeldrink	Mandeldrink	Almond drink	Mandelmilch	almond milk	bls:H800000	200	1 Glas	1 glass	
 sojadrink	Sojadrink	Soy drink	Sojamilch	soy milk	bls:H841100	200	1 Glas	1 glass	
 kokosmilch	Kokosmilch	Coconut milk	Kokosnussmilch		bls:H154000	100	1 Portion	1 serving	
+ayran	Ayran	Ayran	Joghurtgetränk|Dough|Laban	yogurt drink	bls:M2S8300	250	1 Glas	1 glass	
+milchshake-schoko	Milchshake Schoko	Chocolate milkshake	Milchshake|Schokoshake|Shake|Schoko-Shake	milkshake|shake	bls:M2H7300	300	1 Becher	1 cup	
+milchshake-vanille	Milchshake Vanille	Vanilla milkshake	Milchshake|Vanilleshake|Erdbeershake|Shake	milkshake|shake	bls:M2H2300	300	1 Becher	1 cup	
+eiskaffee	Eiskaffee	Iced coffee with ice cream	Eiskaffee mit Sahne|Eiscafé	iced coffee	bls:Y997043	250	1 Glas	1 glass	
+iced-latte	Iced Latte	Iced latte	Eis-Latte|Iced Coffee|Eiskaffee|Latte kalt|Ice Latte	iced coffee	usda:92102500	400	1 Becher	1 cup	1
+latte-sirup	Latte mit Sirup	Flavoured latte	Caramel Latte|Vanilla Latte|Karamell Latte|Vanille Latte|Haselnuss Latte|Hazelnut Latte|Pumpkin Spice Latte|Caramel Macchiato|Latte	flavored latte|caramel latte|vanilla latte|latte	usda:92101904	350	1 Becher	1 cup	1
+caffe-mocha	Caffè Mocha	Caffè mocha	Mocha|Café Mocha|Mokka Latte|Schoko-Kaffee|White Mocha	mocha|cafe mocha	usda:92101950	350	1 Becher	1 cup	1
+frappe	Frappé (Kaffee)	Frozen coffee drink	Frappuccino|Frappé|Frappe|Frozen Coffee|Eiskaffee gemixt	frappuccino|frappe|frozen coffee	usda:92102000	400	1 Becher	1 cup	1
+bubble-tea	Bubble Tea	Bubble tea	Boba|Bubble-Tea|Perlentee|Milchtee|Boba Tea|Milk Tea	boba|milk tea|pearl tea	usda:92306910	500	1 Becher	1 cup	1
+kombucha	Kombucha	Kombucha	Kombucha Tee	kombucha tea	usda:92306920	330	1 Flasche	1 bottle	1
+caipirinha	Caipirinha	Caipirinha	Caipi		bls:P9A9000	250	1 Glas	1 glass	
+mojito	Mojito	Mojito			bls:P9A7110	250	1 Glas	1 glass	
+hugo	Hugo	Hugo spritz	Hugo Spritz|Holunder Spritz|Holunderblüten Spritz	hugo	bls:P9A8100	250	1 Glas	1 glass	
+pina-colada	Piña Colada	Piña colada	Pina Colada	pina colada	bls:P9A7000	250	1 Glas	1 glass	
+cuba-libre	Cuba Libre	Cuba libre	Rum Cola|Rum-Cola	rum and coke	bls:P9A7100	250	1 Glas	1 glass	
+margarita	Margarita	Margarita			usda:93301100	200	1 Glas	1 glass	1
+sangria	Sangria	Sangria	Sangría		usda:93404550	250	1 Glas	1 glass	1
 proteinpulver	Proteinpulver (Whey)	Whey protein powder	Proteinpulver|Eiweißpulver|Whey|Proteinshake|Eiweißshake	protein powder|whey|protein shake	off:proteinpulver	30	1 Messlöffel	1 scoop	
 # Gerichte, Fast Food, Soßen
 pizza-margherita	Pizza Margherita	Pizza Margherita	Pizza|Margherita	pizza	bls:X912033	350	1 Pizza	1 pizza	
@@ -405,10 +433,100 @@ tomatensuppe	Tomatensuppe	Tomato soup	Suppe	soup	bls:X444343	300	1 Teller	1 bowl
 gemuesesuppe	Gemüsesuppe	Vegetable soup	Suppe	soup	bls:X416713	300	1 Teller	1 bowl	
 huehnersuppe	Hühnersuppe	Chicken soup	Hühnerbrühe|Hühnersuppe mit Fleisch|Suppe	soup	bls:X4A1020	300	1 Teller	1 bowl	
 fruehlingsrolle	Frühlingsrolle	Spring roll	Frühlingsrollen	spring rolls	bls:X9A3030	80	1 Stück	1 piece	
+doener-vegetarisch	Döner vegetarisch	Vegetarian doner	Döner|Veggie-Döner|Gemüsedöner|Döner mit Schafskäse|Dönerkebab	doner|veggie kebab	bls:Y9A1040	350	1 Döner	1 kebab	
+lahmacun	Lahmacun	Lahmacun	Türkische Pizza|Lahmacun mit Salat|Lahmacun gefüllt|Lahmacun Rolle	turkish pizza	bls:Y9A1090	280	1 Lahmacun	1 lahmacun	
+lahmacun-pur	Lahmacun ohne Füllung	Plain lahmacun	Lahmacun|Türkische Pizza	lahmacun|turkish pizza	bls:Y9A1070	150	1 Lahmacun	1 lahmacun	
+falafel-sandwich	Falafel im Fladenbrot	Falafel in flatbread	Falafel-Döner|Falafel Dürüm|Falafel Wrap|Falafelsandwich|Falafel	falafel sandwich|falafel wrap	bls:Y9A1060	350	1 Stück	1 piece	
+boerek-spinat	Börek mit Spinat	Spinach börek	Börek|Spinatbörek|Ispanakli Börek|Spanakopita|Burek|Spinat-Feta-Tasche	borek|burek|spanakopita	usda:58124250	150	1 Stück	1 piece	
+boerek-hack	Börek mit Hackfleisch	Minced meat börek	Börek|Kiymali Börek|Burek|Hackfleischtasche|Blätterteigtasche Hackfleisch|Fleischbörek	borek|burek|meat pastry	bls:Y0A2000	150	1 Stück	1 piece	
+linsensuppe-rot	Rote Linsensuppe	Red lentil soup	Linsensuppe|Mercimek|Mercimek Corbasi|Mercimek Suppe|Linsen-Suppe	lentil soup|mercimek	bls:X4A8070	300	1 Teller	1 bowl	
+fischburger	Fischburger	Fish burger	Fishburger|Fisch-Burger|Fischmac|Filet-o-Fish	fish burger|fish sandwich	bls:Y9A1010	150	1 Burger	1 burger	
+cheeseburger-doppelt	Doppelter Cheeseburger	Double cheeseburger	Double Cheeseburger|Doppel-Cheeseburger|Cheeseburger	cheeseburger	bls:Y911260	170	1 Burger	1 burger	
+tofu-burger	Veggieburger	Veggie burger	Veggie-Burger|Tofuburger|Tofu-Burger|vegetarischer Burger|veganer Burger|Plant-based Burger|Burger	veggie burger|vegan burger	bls:Y9A1030	180	1 Burger	1 burger	
+pommes-ketchup	Pommes mit Ketchup	Fries with ketchup	Pommes rot|Pommes Ketchup|Pommes	fries|chips	bls:Y910030	170	1 Portion	1 serving	
+pommes-mayo	Pommes mit Mayo	Fries with mayonnaise	Pommes weiß|Pommes Mayonnaise|Pommes Schranke|Pommes rot-weiß|Pommes	fries|chips	bls:Y910060	180	1 Portion	1 serving	
+bratwurst-broetchen	Bratwurst im Brötchen	Bratwurst in a roll	Bratwurstbrötchen|Bratwurst mit Brötchen|Rostbratwurst im Brötchen|Grillwurst im Brötchen|Bratwurst	bratwurst	bls:Y942062	180	1 Stück	1 piece	
+bockwurst-broetchen	Bockwurst mit Brötchen	Bockwurst with a roll	Bockwurst|Würstchen im Brötchen|Wiener im Brötchen	hot dog	bls:Y913062	180	1 Stück	1 piece	
+frikadellenbroetchen	Frikadellenbrötchen	Meat patty roll	Bulettenbrötchen|Frikadelle mit Brötchen|Fleischpflanzerl Semmel|Frikadelle	meatball sandwich	bls:Y912060	180	1 Brötchen	1 roll	
+currywurst-broetchen	Currywurst mit Brötchen	Currywurst with a roll	Currywurst|Currywurst Brötchen	currywurst	bls:Y943062	250	1 Portion	1 serving	
+schaschlik	Schaschlik	Shashlik	Schaschlikspieß|Fleischspieß|Schaschlik mit Pommes	kebab skewer|shashlik	bls:Y336022	150	1 Spieß	1 skewer	
+fischbroetchen	Matjesbrötchen	Matjes herring roll	Fischbrötchen|Matjes|Heringsbrötchen|Bismarckbrötchen	fish roll|herring roll	bls:Y610512	150	1 Brötchen	1 roll	
+backfischbroetchen	Backfischbrötchen	Fried fish roll	Fischbrötchen|Backfisch|Backfisch im Brötchen	fish roll|fried fish sandwich	bls:Y610712	180	1 Brötchen	1 roll	
+grillhaehnchen	Grillhähnchen	Roast chicken	halbes Hähnchen|Brathähnchen|Broiler|Hendl|Grillhendl|Göckele|Hähnchen	rotisserie chicken|roast chicken	bls:Y560312	300	½ Hähnchen	½ chicken	
+chicken-wings	Chicken Wings	Chicken wings	Hähnchenflügel|Wings|Hot Wings|Chickenwings	wings|hot wings	bls:V417172	150	1 Portion	1 serving	
+chicken-strips	Chicken Strips	Chicken strips	Chicken Tenders|Hähnchenstreifen paniert|Crispy Chicken|Chicken Crispy|Hähnchen paniert|Hot Crispy	chicken tenders|chicken strips	usda:24198741	150	4 Stück	4 pieces	
+fried-chicken	Fried Chicken	Fried chicken	Frittiertes Hähnchen|Hähnchen frittiert|Hähnchenteile paniert|Hähnchenkeule paniert|Chicken Drumstick|Bucket|Hähnchen	fried chicken|drumstick	usda:24107070	130	1 Stück	1 piece	
+zwiebelringe	Zwiebelringe	Onion rings	Onion Rings|frittierte Zwiebelringe	onion rings	bls:X548812	100	1 Portion	1 serving	
+mozzarella-sticks	Mozzarella Sticks	Mozzarella sticks	Käsesticks|Mozzarellasticks|Cheese Sticks	cheese sticks	usda:14660200	100	1 Portion	1 serving	
+hash-brown	Hash Brown	Hash brown	Hashbrown|Hash Browns|Kartoffelrösti Fast Food	hash browns	usda:71404010	60	1 Stück	1 piece	
+corn-dog	Corn Dog	Corn dog	Corndog		usda:27560300	100	1 Stück	1 piece	
+club-sandwich	Club Sandwich	Club sandwich	Clubsandwich|Sandwich|Sub	sandwich|sub	usda:27540127	250	1 Sandwich	1 sandwich	
+spaghetti-carbonara	Spaghetti Carbonara	Spaghetti carbonara	Carbonara|Nudeln Carbonara|Pasta Carbonara|Spaghetti alla Carbonara	carbonara|pasta carbonara	bls:X740733	350	1 Portion	1 serving	
+nudeln-tomatensauce	Nudeln mit Tomatensauce	Pasta with tomato sauce	Spaghetti Napoli|Pasta Pomodoro|Spaghetti mit Tomatensauce|Penne Arrabbiata|Pasta mit Tomatensoße|Nudeln mit Tomatensoße	pasta pomodoro|spaghetti napoli	bls:X740933	350	1 Portion	1 serving	
+mac-and-cheese	Mac and Cheese	Mac and cheese	Makkaroni mit Käse|Käsenudeln|Mac n Cheese|Macaroni and Cheese	macaroni cheese|mac n cheese	usda:58145110	300	1 Portion	1 serving	
+calzone	Calzone	Calzone	Pizza Calzone|gefüllte Pizza|Pizzatasche	calzone	usda:58108010	350	1 Calzone	1 calzone	
+risotto	Risotto	Risotto	Risotto mit Parmesan|Parmesanrisotto	risotto	bls:X850133	300	1 Portion	1 serving	
+flammkuchen	Flammkuchen	Tarte flambée	Flammkuche|Flammenkuchen|Tarte flambée	flammkuchen|tarte flambee	bls:X934412	350	1 Flammkuchen	1 tarte flambée	
+quiche	Quiche mit Gemüse	Vegetable quiche	Quiche|Gemüsequiche|Gemüsetarte|Tarte	quiche|tart	bls:X503412	150	1 Stück	1 piece	
+quiche-lorraine	Quiche Lorraine	Quiche Lorraine	Quiche|Specktorte|Speckkuchen	quiche	bls:X916063	150	1 Stück	1 piece	
+paella	Paella	Paella			bls:X890933	350	1 Portion	1 serving	
+tortilla-espanola	Tortilla de patatas	Spanish omelette	Kartoffelomelett|spanische Tortilla|Tortilla española	spanish tortilla	bls:X658012	150	1 Stück	1 piece	
+moussaka	Moussaka	Moussaka	Musaka|Mussaka|Moussaká	moussaka	bls:X6A3020	350	1 Portion	1 serving	
+ratatouille	Ratatouille	Ratatouille			bls:X518543	250	1 Portion	1 serving	
+borschtsch	Borschtsch	Borscht	Borsch|Borscht|Rote-Bete-Suppe	borsch	bls:X469033	300	1 Teller	1 bowl	
+piroggen	Piroggen	Pierogi	Pierogi|Piroggi|Pirogge|Pelmeni|Wareniki|Teigtaschen	pierogies|dumplings	usda:58121610	200	1 Portion	1 serving	
+tabouleh	Taboulé	Tabbouleh	Tabouleh|Tabbouleh|Bulgursalat|Petersiliensalat	tabouleh	usda:58175110	150	1 Portion	1 serving	
+schweinebraten	Schweinebraten	Roast pork	Krustenbraten|Schweinebraten mit Soße|Braten	roast pork	bls:Y352112	200	1 Portion	1 serving	
+rinderroulade	Rinderroulade	Beef roulade	Roulade|Rouladen	beef roulade	bls:Y151112	250	1 Roulade	1 roulade	
+sauerbraten	Sauerbraten	Sauerbraten	Rheinischer Sauerbraten	marinated pot roast	bls:Y162212	200	1 Portion	1 serving	
+koenigsberger-klopse	Königsberger Klopse	Königsberg meatballs	Klopse|Kapernklopse	meatballs in caper sauce	bls:Y036333	300	1 Portion	1 serving	
+kartoffelgratin	Kartoffelgratin	Potato gratin	Gratin|Gratin dauphinois|Kartoffelauflauf	gratin	bls:X640053	250	1 Portion	1 serving	
+ofenkartoffel	Ofenkartoffel	Baked potato	Folienkartoffel|Backkartoffel	jacket potato	bls:X699412	250	1 Kartoffel	1 potato	
+omelett	Omelett	Omelette	Omelette|Eieromelett	omelet	bls:Y730163	150	1 Omelett	1 omelette	
+omelett-kaese	Omelett mit Käse	Cheese omelette	Käseomelett|Omelett|Omelette	cheese omelet|omelet	bls:Y730243	170	1 Omelett	1 omelette	
+sushi-lachs	Sushi mit Lachs	Salmon sushi	Sushi|Lachs-Sushi|Maki Lachs|Nigiri Lachs|Sake Maki|Lachs Maki	sushi|salmon roll	bls:Y627112	200	8 Stück	8 pieces	
+sushi-vegetarisch	Sushi vegetarisch	Vegetable sushi	Sushi|Gurken-Maki|Kappa Maki|Avocado Maki|Sushi vegan|Veggie Sushi	sushi|veggie sushi	bls:X8A1090	200	8 Stück	8 pieces	
+sushi-california	California Roll	California roll	Sushi|Inside Out Roll|Ura Maki|Sushi Rolle|Surimi Sushi	sushi|uramaki|sushi roll	usda:58151180	200	8 Stück	8 pieces	
+sushi-thunfisch	Sushi mit Thunfisch	Tuna sushi	Sushi|Tekka Maki|Thunfisch Maki|Maguro	sushi|tuna roll	usda:58151220	200	8 Stück	8 pieces	
+ramen	Ramen	Ramen	Ramen-Bowl|Ramensuppe|Shoyu Ramen|Tonkotsu Ramen|Miso Ramen|japanische Nudelsuppe	ramen bowl	usda:58407034	600	1 Schüssel	1 bowl	
+ramen-haehnchen	Ramen mit Hähnchen	Chicken ramen	Chicken Ramen|Ramen	ramen	usda:58407042	600	1 Schüssel	1 bowl	
+ramen-vegetarisch	Ramen vegetarisch	Vegetarian ramen	Veggie Ramen|Ramen	ramen	usda:58407052	600	1 Schüssel	1 bowl	
+instant-nudeln	Instant-Nudelsuppe	Instant noodle soup	Instant Ramen|Instantnudeln|Fertignudeln|Nudelsuppe|Asia Nudeln Becher|Cup Noodles	instant noodles|cup noodles|instant ramen	usda:58407030	350	1 Packung (zubereitet)	1 pack (prepared)	
+pho	Pho	Pho	Phở|Pho Bo|Pho Ga|vietnamesische Nudelsuppe|Reisnudelsuppe	pho bo|pho ga	usda:28310330	700	1 Schüssel	1 bowl	
+pad-thai	Pad Thai	Pad Thai	Pad Thai mit Hähnchen|gebratene Reisnudeln|Phad Thai	pad thai	usda:58137210	350	1 Portion	1 serving	
+gebratene-nudeln	Gebratene Nudeln mit Hähnchen	Fried noodles with chicken	Gebratene Nudeln|Chow Mein|Bami Goreng|Mie Goreng|Lo Mein|Wok-Nudeln|Asia-Nudeln|gebratene Eiernudeln	chow mein|lo mein|fried noodles|stir-fried noodles	usda:58136160	400	1 Portion	1 serving	
+gebratene-nudeln-gemuese	Gebratene Nudeln mit Gemüse	Vegetable fried noodles	Gebratene Nudeln|Gebratene Nudeln vegetarisch|Wok-Nudeln Gemüse|Chow Mein	fried noodles|chow mein	usda:58136120	400	1 Portion	1 serving	
+gebratener-reis	Gebratener Reis mit Hähnchen	Fried rice with chicken	Gebratener Reis|Nasi Goreng|Fried Rice|Wok-Reis|Asia-Reis	fried rice|nasi goreng	usda:58150320	400	1 Portion	1 serving	
+gebratener-reis-gemuese	Gebratener Reis mit Gemüse	Vegetable fried rice	Gebratener Reis|Gebratener Reis vegetarisch|Fried Rice	fried rice	usda:58150110	400	1 Portion	1 serving	
+haehnchen-suess-sauer	Hühnerfleisch süß-sauer	Sweet and sour chicken	Hähnchen süß-sauer|süß-sauer|Süß-Sauer|Chicken süß-sauer|knuspriges Hähnchen süß-sauer|Hähnchen	sweet and sour chicken	usda:27146100	350	1 Portion	1 serving	
+kung-pao	Kung Pao Chicken	Kung pao chicken	Kung Pao Hähnchen|Kung Pao|Gong Bao|Hähnchen mit Erdnüssen|Hähnchen	kung pao	usda:27445220	350	1 Portion	1 serving	
+sesam-haehnchen	Sesamhähnchen	Sesame chicken	Sesam-Hähnchen|Sesam Chicken|knuspriges Hähnchen|Crispy Chicken asiatisch|Hähnchen	sesame chicken	usda:27146360	300	1 Portion	1 serving	
+teriyaki-haehnchen	Chicken Teriyaki	Chicken teriyaki	Teriyaki-Hähnchen|Hähnchen Teriyaki|Teriyaki|Hähnchen	teriyaki	usda:27145000	300	1 Portion	1 serving	
+haehnchen-curry	Hähnchen-Curry	Chicken curry	Curry|Chicken Curry|Hühnercurry|Currygericht|Hähnchencurry	chicken curry|curry	usda:27146150	350	1 Portion	1 serving	
+haehnchen-curry-reis	Hähnchen-Curry mit Reis	Chicken curry with rice	Curry mit Reis|Chicken Curry mit Reis|Curry	chicken curry with rice|curry	usda:27146155	450	1 Portion	1 serving	
+biryani	Biryani	Biryani	Biryani mit Hähnchen|Chicken Biryani|Biriyani	chicken biryani	usda:27243100	400	1 Portion	1 serving	
+dal	Dal	Dal	Dhal|Daal|Linsencurry|Linsen-Dal	dhal|lentil curry	usda:41305050	300	1 Portion	1 serving	
+samosa	Samosa	Samosa	Samosas		usda:58124500	70	1 Samosa	1 samosa	
+bibimbap	Bibimbap	Bibimbap	koreanische Reisschüssel		usda:58150100	450	1 Schüssel	1 bowl	
+dumplings	Dumplings gedämpft	Steamed dumplings	Dumplings|Gyoza|Jiaozi|Dim Sum|Wan Tan|Wantan|Momos|Baozi	dumplings|gyoza|dim sum|wonton|momo	usda:58112510	150	6 Stück	6 pieces	
+dumplings-gebraten	Dumplings gebraten	Fried dumplings	Dumplings|Gyoza|gebratene Gyoza|Wan Tan frittiert|gebackene Wan Tan|Potsticker	pot stickers|fried wonton|gyoza	usda:58111110	150	6 Stück	6 pieces	
+sommerrolle	Sommerrolle	Summer roll	Sommerrollen|Reispapierrolle|Glücksrolle|Summer Roll|Goi Cuon	summer roll|rice paper roll	usda:58110200	100	1 Rolle	1 roll	
+misosuppe	Misosuppe	Miso soup	Miso-Suppe|Miso	miso	usda:41601070	250	1 Schale	1 bowl	
+kimchi	Kimchi	Kimchi	Kimchee		usda:75502520	50	1 Portion	1 serving	
+burrito	Burrito	Burrito	Burrito mit Hackfleisch|Burrito mit Rind	beef burrito	bls:X9A4000	300	1 Burrito	1 burrito	
+burrito-vegetarisch	Burrito vegetarisch	Vegetarian burrito	Burrito|Burrito mit Gemüse|Veggie Burrito	burrito|veggie burrito	bls:X9A4010	300	1 Burrito	1 burrito	
+burrito-bowl	Burrito Bowl	Burrito bowl	Mexican Bowl|Burrito-Bowl|Bowl mit Reis und Bohnen|Bowl	burrito bowl|bowl	usda:58102760	450	1 Bowl	1 bowl	
+tacos	Tacos	Tacos	Taco|Tacos mit Hackfleisch|Taco mit Rind	taco|beef taco	usda:58102010	100	1 Taco	1 taco	
+quesadilla	Quesadilla	Quesadilla	Quesadillas|Quesadilla mit Käse	quesadillas	usda:58104700	200	1 Quesadilla	1 quesadilla	
+enchiladas	Enchiladas	Enchiladas	Enchilada	enchilada	usda:58102800	300	2 Stück	2 pieces	
+fajitas	Fajitas mit Hähnchen	Chicken fajitas	Fajitas|Fajita|Chicken Fajitas	fajitas|fajita	usda:58105000	250	2 Stück	2 pieces	
+nachos-kaese	Nachos mit Käse	Nachos with cheese	Nachos|Nachos überbacken|Nachos mit Käsesauce|Nachos Cheese	nachos	usda:58104120	150	1 Portion	1 serving	
+empanada	Empanada	Empanada	Empanadas	empanadas	usda:58116100	120	1 Stück	1 piece	
 tomatensauce	Tomatensauce	Tomato sauce	Tomatensoße|Nudelsoße|Pastasauce|Sugo	marinara	bls:X321813	100	1 Portion	1 serving	
 pesto	Pesto	Pesto	Pesto Genovese|Basilikumpesto|Pesto verde	basil pesto	bls:X372012	30	2 EL	2 tbsp	
 bratensosse	Bratensoße	Gravy	Bratensauce|Soße		bls:U990100	50	1 Portion	1 serving	
 tsatsiki	Tsatsiki	Tzatziki	Zaziki|Tzatziki		bls:X476512	50	1 Portion	1 serving	
+guacamole	Guacamole	Guacamole	Avocado-Dip|Avocadocreme|Avocadodip	avocado dip	usda:63409010	50	1 Portion	1 serving	
 ketchup	Ketchup	Ketchup	Tomatenketchup|Curryketchup		bls:R141100	20	1 Portion	1 serving	
 mayonnaise	Mayonnaise	Mayonnaise	Mayo|Majo	mayo	bls:Q991000	15	1 EL	1 tbsp	
 remoulade	Remoulade	Remoulade			bls:Q999000	15	1 EL	1 tbsp	

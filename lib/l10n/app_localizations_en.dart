@@ -511,6 +511,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Average values for this kind of food. Individual products can differ.';
 
   @override
+  String get usdaAttribution =>
+      'Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)';
+
+  @override
+  String get productUsdaAverages =>
+      'Average values for this dish. It can differ by recipe and restaurant.';
+
+  @override
   String get productAverageChip => 'Average values';
 
   @override
@@ -581,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchFoodsAttribution =>
-      'Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), and Open Food Facts (ODbL)';
+      'Average values: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), USDA FoodData Central (public domain) and Open Food Facts (ODbL)';
 
   @override
   String get searchMoreFoods => 'More foods (BLS)';
@@ -1281,6 +1289,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutBlsLicence => 'Licence CC BY 4.0';
+
+  @override
+  String get aboutUsdaText =>
+      'Many international dishes (for example ramen, pad thai or tacos) come from FoodData Central of the U.S. Department of Agriculture (USDA, FNDDS 2021–2023 database, public domain). The app uses their values per 100 g, counts carbohydrates without fibre as on EU labels and converts sodium to salt.';
 
   @override
   String get aboutOffAveragesText =>
@@ -2339,6 +2351,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get estimatePromptTitle => 'Not what you\'re looking for?';
+
+  @override
+  String estimateChainTitle(String chain) {
+    return 'Something from $chain?';
+  }
+
+  @override
+  String get estimateChainText =>
+      'The AI knows many of the chain\'s products. The values are estimates, check them quickly.';
 
   @override
   String get estimateButton => 'Estimate with AI';

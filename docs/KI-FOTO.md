@@ -267,8 +267,12 @@ X-App-Key: <optional, nur wenn auf dem Server APP_KEY gesetzt ist>
 ```
 
 - `foods`: 1–6 Einträge. Der **erste** ist die einfache, typischste Form genau des Suchbegriffs; weitere nur
-  echte, übliche Varianten (Füllung, Größe, Zubereitung). Allgemeine Namen ohne Marken, in der Sprache aus
-  `Accept-Language`.
+  echte, übliche Varianten (Füllung, Größe, Zubereitung). Allgemeine Namen ohne Supermarkt-Marken, in der
+  Sprache aus `Accept-Language`. Ausnahme **Restaurant-Ketten** (McDonald's, Burger King, KFC, Subway, Starbucks,
+  Nordsee …): Nennt der Suchbegriff eine Kette oder eines ihrer Produkte, kommen deren Produkte, wie sie in
+  Deutschland verkauft werden, mit der Kette in Klammern („Hamburger (McDonald's)“) und den Werten, die die Kette
+  veröffentlicht, soweit Claude sie kennt; bei der Kette allein ihre beliebtesten Produkte (höchstens 6). Die App
+  zeigt „Mit KI schätzen“ dann ganz oben („Etwas von McDonald's?“, `lib/features/estimate/restaurant_chains.dart`).
 - `portion_name`: übliche Portion („1 Stück“, „1 Portion“, „1 Glas“); `grams`: Gewicht dieser Portion als
   ganze Zahl ≥ 1, bei Getränken ml (`is_liquid: true`). Hat Claude keine brauchbare Portionsgröße, kommt
   `"100 g"` bzw. `"100 ml"` mit `grams: 100`; fehlt nur der Name der Portion, `"1 Portion"` bzw. `"1 serving"`.
@@ -310,8 +314,8 @@ Fotos und Schätzungen haben getrennte Zähler: Fünf Fotos am Tag nehmen keine 
 - Gleiches Modell (`claude-sonnet-5-5`), gleiche `effort`-/Denk-Einstellung und gleicher Fallback
   (`fallbacks: "default"`) wie bei KI-Foto; `max_tokens` 2.048; Structured Outputs mit `is_food` + `foods`.
 - Feste Anweisung (System-Prompt, englisch, `ESTIMATE_SYSTEM_PROMPT` in `server/src/claude.ts`): Lebensmittel,
-  wie man sie in Deutschland kauft oder isst (Bäckerei, Supermarkt, Imbiss, selbst gekocht); allgemeine Namen
-  ohne Marken; erster Eintrag = einfache Form genau des Suchbegriffs; weitere nur echte Varianten; realistische
+  wie man sie in Deutschland kauft oder isst (Bäckerei, Supermarkt, Imbiss, Restaurant-Kette, selbst gekocht);
+  allgemeine Namen ohne Supermarkt-Marken, Ketten mit Namen in Klammern; erster Eintrag = einfache Form genau des Suchbegriffs; weitere nur echte Varianten; realistische
   Portion; Nährwerte in sich stimmig (kcal ≈ 4 × Eiweiß + 4 × Kohlenhydrate + 9 × Fett, ± 15 %, Alkohol 7 kcal/g).
 - Der Suchbegriff steht nur in der Nutzer-Nachricht, als JSON-Text (`Search term: "Börekstange"`), damit er
   nicht als Anweisung gelesen wird.

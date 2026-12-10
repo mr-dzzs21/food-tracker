@@ -33,10 +33,15 @@ class AiEstimateResults extends ConsumerWidget {
     super.key,
     required this.query,
     required this.onOpenFood,
+    this.chain,
   });
 
   /// The search term, already cleaned ([estimateQueryText]).
   final String query;
+
+  /// The restaurant chain the term names ("McDonald's",
+  /// [restaurantChainIn]): the card then asks about the chain.
+  final String? chain;
 
   /// Called with the id of the stored food.
   final ValueChanged<int> onOpenFood;
@@ -64,7 +69,7 @@ class AiEstimateResults extends ConsumerWidget {
     }
 
     final state = ref.watch(provider);
-    if (state == null) return _Prompt(onPressed: start);
+    if (state == null) return _Prompt(chain: chain, onPressed: start);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -115,8 +120,9 @@ class AiEstimateResults extends ConsumerWidget {
 
 /// "Nicht das Richtige dabei?" with the button and the privacy note.
 class _Prompt extends StatelessWidget {
-  const _Prompt({required this.onPressed});
+  const _Prompt({required this.chain, required this.onPressed});
 
+  final String? chain;
   final VoidCallback onPressed;
 
   @override
@@ -129,7 +135,16 @@ class _Prompt extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.estimatePromptTitle, style: theme.textTheme.titleSmall),
+            Text(
+              chain == null
+                  ? l10n.estimatePromptTitle
+                  : l10n.estimateChainTitle(chain!),
+              style: theme.textTheme.titleSmall,
+            ),
+            if (chain != null) ...[
+              const SizedBox(height: Spacing.xs),
+              Text(l10n.estimateChainText, style: theme.textTheme.bodyMedium),
+            ],
             const SizedBox(height: Spacing.m),
             TonalButton(
               onPressed: onPressed,

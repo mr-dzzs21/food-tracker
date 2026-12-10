@@ -532,6 +532,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Durchschnittswerte für dieses Lebensmittel. Einzelne Produkte können abweichen.';
 
   @override
+  String get usdaAttribution =>
+      'Daten: USDA FoodData Central, US-Landwirtschaftsministerium (gemeinfrei)';
+
+  @override
+  String get productUsdaAverages =>
+      'Durchschnittswerte für dieses Gericht. Je nach Rezept und Restaurant kann es abweichen.';
+
+  @override
   String get productAverageChip => 'Durchschnittswerte';
 
   @override
@@ -603,7 +611,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchFoodsAttribution =>
-      'Durchschnittswerte: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL)';
+      'Durchschnittswerte: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), USDA FoodData Central (gemeinfrei) und Open Food Facts (ODbL)';
 
   @override
   String get searchMoreFoods => 'Weitere Lebensmittel (BLS)';
@@ -1307,6 +1315,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutBlsLicence => 'Lizenz CC BY 4.0';
+
+  @override
+  String get aboutUsdaText =>
+      'Viele internationale Gerichte (zum Beispiel Ramen, Pad Thai oder Tacos) stammen aus FoodData Central des US-Landwirtschaftsministeriums (USDA, Datenbank FNDDS 2021–2023, gemeinfrei). Für die App wurden die Nährwerte pro 100 g übernommen, Kohlenhydrate wie auf EU-Etiketten ohne Ballaststoffe gerechnet und Natrium in Salz umgerechnet.';
 
   @override
   String get aboutOffAveragesText =>
@@ -2389,6 +2401,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get estimatePromptTitle => 'Nicht das Richtige dabei?';
+
+  @override
+  String estimateChainTitle(String chain) {
+    return 'Etwas von $chain?';
+  }
+
+  @override
+  String get estimateChainText =>
+      'Die KI kennt viele Produkte der Kette. Die Werte sind Schätzungen, prüf sie kurz.';
 
   @override
   String get estimateButton => 'Mit KI schätzen';

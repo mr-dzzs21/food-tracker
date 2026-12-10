@@ -65,6 +65,28 @@ void main() {
       expect(skyr.externalId, 'skyr-vanille');
     });
 
+    test('a USDA row (column usda_code) is stored as FoodSource.simpleUsda; '
+        'files without the column still load', () {
+      const text =
+          'order\tkey\tname_de\tname_en\tsynonyms_de\tsynonyms_en\tkcal\tfat'
+          '\tsaturated_fat\tcarbs\tsugars\tfibre\tprotein\tsalt\tliquid'
+          '\tcategory\tportion_g\tportion_de\tportion_en\tbls_code\tusda_code'
+          '\toff_products\n'
+          '400\tramen\tRamen\tRamen\tRamensuppe\tramen bowl\t127\t4.6\t1.2'
+          '\t14.7\t1\t0.8\t6.5\t1.6\t0\t\t600\t1 Schüssel\t1 bowl\t'
+          '\t58407034\t\n';
+      final [ramen] = parseSimpleFoods(text);
+      expect(ramen.usdaCode, '58407034');
+      expect(ramen.blsCode, isNull);
+      expect(ramen.source, FoodSource.simpleUsda);
+      expect(ramen.externalId, 'ramen');
+      expect(ramen.portionFor('de'), '1 Schüssel');
+
+      final [banana, skyr] = parseSimpleFoods(_sample);
+      expect(banana.usdaCode, isNull);
+      expect(skyr.usdaCode, isNull);
+    });
+
     test('a broken file is an error, not a silent gap', () {
       expect(parseSimpleFoods(''), isEmpty);
       expect(
@@ -91,8 +113,8 @@ void main() {
         food.code: food,
     };
 
-    test('300 to 450 foods; keys, names and BLS codes are unique', () {
-      expect(foods.length, inInclusiveRange(300, 450));
+    test('450 to 650 foods; keys, names and codes are unique', () {
+      expect(foods.length, inInclusiveRange(450, 650));
       Set<String> unique(Iterable<String> values) {
         final list = values.toList();
         final set = list.toSet();
@@ -104,6 +126,7 @@ void main() {
       unique(foods.map((f) => f.nameDe.toLowerCase()));
       unique(foods.map((f) => f.nameEn.toLowerCase()));
       unique(foods.map((f) => f.blsCode).nonNulls);
+      unique(foods.map((f) => f.usdaCode).nonNulls);
       unique(foods.map((f) => '${f.order}'));
     });
 
@@ -152,13 +175,67 @@ void main() {
     });
 
     test('Open Food Facts averages name their product count', () {
-      final averages = foods.where((f) => f.blsCode == null).toList();
+      final averages = foods
+          .where((f) => f.blsCode == null && f.usdaCode == null)
+          .toList();
       expect(averages, isNotEmpty);
       for (final food in averages) {
         expect(food.offProductCount, greaterThanOrEqualTo(5), reason: food.key);
         expect(food.source, FoodSource.offAverage);
       }
       expect(averages.map((f) => f.key), contains('skyr-vanille'));
+    });
+
+    test('USDA rows have exactly the values of tool/simple_foods/'
+        'usda_foods.tsv and are stored as FoodSource.simpleUsda', () {
+      final usda = <String, List<String>>{};
+      final lines = File('tool/simple_foods/usda_foods.tsv')
+          .readAsLinesSync()
+          .where((line) => line.isNotEmpty && !line.startsWith('#'))
+          .toList();
+      final header = lines.first.split('\t');
+      for (final line in lines.skip(1)) {
+        final cells = line.split('\t');
+        usda[cells[header.indexOf('code')]] = cells;
+      }
+      double? value(List<String> cells, String column) {
+        final text = cells[header.indexOf(column)];
+        return text.isEmpty ? null : double.parse(text);
+      }
+
+      final fromUsda = foods.where((f) => f.usdaCode != null).toList();
+      expect(fromUsda.length, greaterThan(50));
+      for (final food in fromUsda) {
+        final cells = usda[food.usdaCode];
+        expect(cells, isNotNull, reason: '${food.key}: ${food.usdaCode}');
+        final n = food.nutrients;
+        expect(n.kcal, value(cells!, 'kcal'), reason: food.key);
+        expect(n.fat, value(cells, 'fat'), reason: food.key);
+        expect(n.carbs, value(cells, 'carbs'), reason: food.key);
+        expect(n.protein, value(cells, 'protein'), reason: food.key);
+        expect(n.salt, value(cells, 'salt'), reason: food.key);
+        expect(food.blsCode, isNull, reason: food.key);
+        expect(food.source, FoodSource.simpleUsda, reason: food.key);
+      }
+      expect(fromUsda.map((f) => f.key), containsAll(['ramen', 'pad-thai']));
+    });
+
+    test('new dishes are found, basic foods stay first', () {
+      final index = SimpleFoodIndex(foods);
+      List<String> names(String query) => [
+        for (final food in index.search(query, languageCode: 'de')) food.nameDe,
+      ];
+      expect(names('hähnchen').first, 'Hähnchenbrust roh');
+      expect(names('sushi').first, 'Sushi mit Lachs');
+      expect(names('burger').take(3), contains('Hamburger'));
+      expect(names('ramen').first, 'Ramen');
+      expect(names('börek'), contains('Börek mit Spinat'));
+      expect(names('mercimek'), ['Rote Linsensuppe']);
+      expect(names('gyoza'), contains('Dumplings gedämpft'));
+      expect(names('bubble tea').first, 'Bubble Tea');
+      expect(names('shake').first, startsWith('Milchshake'));
+      expect(names('reis').first, 'Reis gekocht');
+      expect(names('nudeln').first, 'Nudeln gekocht');
     });
 
     test('drinks are drinks: water, cola, milk, beer, energy drink', () {

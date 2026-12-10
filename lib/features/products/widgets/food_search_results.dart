@@ -9,6 +9,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../estimate/food_estimator.dart';
+import '../../estimate/restaurant_chains.dart';
 import '../basic_foods.dart';
 import '../basic_foods_repository.dart';
 import '../off_product_mapper.dart';
@@ -32,7 +33,9 @@ import 'online_search_results.dart';
 ///    [onlineQuery], directly below.
 /// 4. "Nicht das Richtige dabei?" – "Mit KI schätzen" (AiEstimateResults):
 ///    only in builds with the AI server, once the online search started.
-///    The AI's variants then show as "KI-Schätzung".
+///    The AI's variants then show as "KI-Schätzung". When the search names
+///    a restaurant chain ("Hamburger McDonald's", [restaurantChainIn]) this
+///    card comes first ("Etwas von McDonald's?"): no list has their food.
 ///
 /// Foods with checked values from the bundled lists get a small check, AI
 /// estimates the "KI-Schätzung" pill (FoodResultRow).
@@ -124,10 +127,23 @@ class _FoodSearchResultsState extends ConsumerState<FoodSearchResults> {
         (onlineQuery == null || ref.watch(foodEstimatorProvider) == null)
         ? null
         : estimateQueryText(onlineQuery);
+    // A restaurant chain ("Hamburger McDonald's"): no list has its products,
+    // the AI knows many – so "Mit KI schätzen" comes first.
+    final chain = estimateQuery == null ? null : restaurantChainIn(query);
+    final estimate = estimateQuery == null
+        ? null
+        : AiEstimateResults(
+            // A new term starts with the button again.
+            key: ValueKey(estimateQuery),
+            query: estimateQuery,
+            chain: chain,
+            onOpenFood: widget.onOpenFood,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (chain != null) estimate!,
         if (simpleFoods.isNotEmpty || basicFoods.isNotEmpty)
           SectionHeader(l10n.searchFoodsTitle),
         if (simpleFoods.isNotEmpty) ...[
@@ -192,13 +208,7 @@ class _FoodSearchResultsState extends ConsumerState<FoodSearchResults> {
             child: Center(child: CircularProgressIndicator()),
           ),
         ],
-        if (estimateQuery != null)
-          AiEstimateResults(
-            // A new term starts with the button again.
-            key: ValueKey(estimateQuery),
-            query: estimateQuery,
-            onOpenFood: widget.onOpenFood,
-          ),
+        if (estimate != null && chain == null) estimate,
       ],
     );
   }

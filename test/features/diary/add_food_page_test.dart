@@ -404,7 +404,8 @@ void main() {
     expect(
       inPage(
         'Durchschnittswerte: Bundeslebensmittelschlüssel 4.0, Max '
-        'Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL)',
+        'Rubner-Institut (CC BY 4.0), USDA FoodData Central (gemeinfrei) und '
+        'Open Food Facts (ODbL)',
       ),
       findsOneWidget,
     );
