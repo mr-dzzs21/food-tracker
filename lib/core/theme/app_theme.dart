@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
+import 'app_surfaces.dart';
 import 'dark_style.dart';
 
 // The visual language of the app (design "Abend", see
@@ -349,7 +350,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceAlt: Color(0xFF27312C),
     track: Color(0xFF323D37),
     ink: Color(0xFFF2F7F3),
-    inkMuted: Color(0xFFA3B1A9),
+    inkMuted: Color(0xFFB4C2BA),
     border: Color(0x26F2F7F3),
     brand: Color(0xFF5BE39A),
     ringStart: Color(0xFF3FD486),
@@ -361,7 +362,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onHeroTile: Color(0xFFFFFFFF),
     onTonal: Color(0xFFA6EBC6),
     navBar: Color(0xFF1D2622),
-    navInactive: Color(0xFFA3B1A9),
+    navInactive: Color(0xFFB4C2BA),
     navActive: Color(0xFFF2F7F3),
     selected: Color(0xFFF2F7F3),
     onSelected: Color(0xFF0A120E),
@@ -446,7 +447,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceAlt: Color(0xFF252945),
     track: Color(0xFF2F3456),
     ink: Color(0xFFF3F2FA),
-    inkMuted: Color(0xFFA9A8C8),
+    inkMuted: Color(0xFFB9B8D6),
     border: Color(0x1FF3F2FA),
     brand: Color(0xFF5FD39A),
     ringStart: Color(0xFF4CD68F),
@@ -458,7 +459,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onHeroTile: Color(0xFFFFFFFF),
     onTonal: Color(0xFFA6EBC6),
     navBar: Color(0xFF1A1B3A),
-    navInactive: Color(0xFFA9A8C8),
+    navInactive: Color(0xFFB9B8D6),
     navActive: Color(0xFFF3F2FA),
     selected: Color(0xFFF3F2FA),
     onSelected: Color(0xFF0D1224),
@@ -675,7 +676,7 @@ ThemeData buildTheme(
     splashColor: colors.ink.withValues(alpha: 0.06),
     highlightColor: colors.ink.withValues(alpha: 0.04),
     iconTheme: IconThemeData(color: colors.ink),
-    extensions: [colors],
+    extensions: [colors, surfacesFor(brightness, darkStyle)],
     // iOS-style sliding pages on every platform (not the Android zoom).
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {

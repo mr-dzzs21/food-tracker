@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/buttons.dart';
@@ -77,6 +78,7 @@ class MealCard extends StatelessWidget {
                       icon: mealIconOf(slot),
                       background: palette.background,
                       foreground: palette.icon,
+                      gradient: context.appSurfaces.mealIcon(palette),
                       size: 44,
                       iconSize: 24,
                       radius: Radii.input,

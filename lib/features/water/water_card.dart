@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
@@ -72,6 +73,7 @@ class WaterCard extends ConsumerWidget {
     }
 
     return AppCard(
+      tone: CardTone.water,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,6 +84,7 @@ class WaterCard extends ConsumerWidget {
                 icon: Icons.water_drop_rounded,
                 background: palette.background,
                 foreground: palette.icon,
+                gradient: context.appSurfaces.mealIcon(palette),
               ),
               const SizedBox(width: Spacing.m),
               Expanded(

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
+import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
@@ -140,6 +141,7 @@ class _FastingCardState extends ConsumerState<FastingCard> {
           icon: Icons.bedtime_rounded,
           background: palette.background,
           foreground: palette.icon,
+          gradient: context.appSurfaces.mealIcon(palette),
         ),
         const SizedBox(width: Spacing.m),
         Expanded(
@@ -163,6 +165,7 @@ class _FastingCardState extends ConsumerState<FastingCard> {
 
     if (fast == null) {
       return AppCard(
+        tone: CardTone.fasting,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,6 +211,7 @@ class _FastingCardState extends ConsumerState<FastingCard> {
         : l10n.fastingGoalTomorrowAt(endTime);
 
     return AppCard(
+      tone: CardTone.fasting,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

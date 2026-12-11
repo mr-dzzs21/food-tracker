@@ -13,6 +13,7 @@ class IconSquare extends StatelessWidget {
     this.size = 34,
     this.iconSize = 20,
     this.radius = Radii.m,
+    this.gradient,
   });
 
   final IconData icon;
@@ -24,13 +25,18 @@ class IconSquare extends StatelessWidget {
   /// Corner radius; bigger squares look better with a bigger one.
   final double radius;
 
+  /// Paints the square with this instead of [background] (vivid meal
+  /// icons in some dark designs).
+  final Gradient? gradient;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: background,
+        color: gradient == null ? background : null,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
       ),
       alignment: Alignment.center,

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_surfaces.dart';
 import '../theme/app_theme.dart';
 
-/// A white (dark: surface) card with round corners and a soft shadow – the
-/// basic container of every screen.
+/// A white card with round corners and a soft shadow – the basic container
+/// of every screen. In the dark designs it is see-through or tinted by its
+/// [tone] (see [AppSurfaces]).
 ///
 /// With [onTap] the whole card is tappable and gives press feedback: it
 /// shrinks to 98 % and its shadow gets closer (no animation when the system
@@ -17,6 +19,7 @@ class AppCard extends StatefulWidget {
     this.color,
     this.shadow,
     this.onTap,
+    this.tone = CardTone.neutral,
   });
 
   final Widget child;
@@ -30,6 +33,9 @@ class AppCard extends StatefulWidget {
   /// Another shadow than the card shadow (e.g. the summary card's).
   final List<BoxShadow>? shadow;
   final VoidCallback? onTap;
+
+  /// What the card shows; tints it in "Farbige Karten" and "Abendhimmel".
+  final CardTone tone;
 
   @override
   State<AppCard> createState() => _AppCardState();
@@ -59,12 +65,15 @@ class _AppCardState extends State<AppCard> {
       curve: Curves.easeOut,
       child: AnimatedContainer(
         duration: duration,
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-          boxShadow: shadow,
-        ),
+        decoration: widget.color == null
+            ? context.appSurfaces.cardDecoration(
+                widget.tone,
+                radius: widget.radius,
+                shadow: shadow,
+              )
+            : BoxDecoration(color: widget.color, borderRadius: borderRadius),
         child: Material(
-          color: widget.color ?? colors.surface,
+          type: MaterialType.transparency,
           borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
           child: onTap == null
@@ -86,6 +95,8 @@ class _AppCardState extends State<AppCard> {
 class SummaryCard extends StatelessWidget {
   const SummaryCard({super.key, required this.child});
 
+  // The summary is the main card: tinted green where cards have colours.
+
   final Widget child;
 
   @override
@@ -93,6 +104,7 @@ class SummaryCard extends StatelessWidget {
     radius: Radii.summary,
     padding: const EdgeInsets.all(18),
     shadow: context.appColors.summaryShadow,
+    tone: CardTone.hero,
     child: child,
   );
 }

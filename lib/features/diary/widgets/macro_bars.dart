@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
+import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
@@ -29,21 +30,34 @@ class MacroBars extends StatelessWidget {
     final colors = context.appColors;
     final goal = this.goal;
     final cards = [
-      for (final (nutrient, goalGrams, reference, color) in [
+      for (final (nutrient, goalGrams, reference, color, tone) in [
         (
           Nutrient.protein,
           goal?.protein,
           ReferenceIntake.protein,
           colors.protein,
+          CardTone.protein,
         ),
-        (Nutrient.carbs, goal?.carbs, ReferenceIntake.carbs, colors.carbs),
-        (Nutrient.fat, goal?.fat, ReferenceIntake.fat, colors.fat),
+        (
+          Nutrient.carbs,
+          goal?.carbs,
+          ReferenceIntake.carbs,
+          colors.carbs,
+          CardTone.carbs,
+        ),
+        (
+          Nutrient.fat,
+          goal?.fat,
+          ReferenceIntake.fat,
+          colors.fat,
+          CardTone.fat,
+        ),
       ])
         DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(Radii.l + 4),
-            boxShadow: colors.cardShadow,
+          decoration: context.appSurfaces.cardDecoration(
+            tone,
+            radius: Radii.l + 4,
+            shadow: colors.cardShadow,
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
