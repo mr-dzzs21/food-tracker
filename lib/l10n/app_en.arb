@@ -3058,5 +3058,225 @@
         "type": "String"
       }
     }
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Onboarding: skips the whole onboarding"
+  },
+  "onboardingNext": "Continue",
+  "@onboardingNext": {
+    "description": "Onboarding: next question"
+  },
+  "onboardingBack": "Back",
+  "@onboardingBack": {
+    "description": "Onboarding: previous question"
+  },
+  "onboardingStart": "Let's go",
+  "@onboardingStart": {
+    "description": "Onboarding: first and last button"
+  },
+  "onboardingWelcomeTitle": "Great to have you here!",
+  "@onboardingWelcomeTitle": {
+    "description": "Onboarding: welcome title"
+  },
+  "onboardingWelcomeText": "A few short questions, then we work out your daily goal. It takes about a minute.",
+  "@onboardingWelcomeText": {
+    "description": "Onboarding: welcome text"
+  },
+  "onboardingDirectionTitle": "What is your goal?",
+  "@onboardingDirectionTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingLose": "Lose weight",
+  "@onboardingLose": {
+    "description": "Onboarding answer"
+  },
+  "onboardingMaintain": "Keep my weight",
+  "@onboardingMaintain": {
+    "description": "Onboarding answer"
+  },
+  "onboardingGain": "Gain weight",
+  "@onboardingGain": {
+    "description": "Onboarding answer"
+  },
+  "onboardingSexTitle": "Your sex",
+  "@onboardingSexTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingSexText": "Your body uses a little more or less energy depending on your sex.",
+  "@onboardingSexText": {
+    "description": "Onboarding hint"
+  },
+  "onboardingAgeTitle": "How old are you?",
+  "@onboardingAgeTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingYears": "{years} years",
+  "@onboardingYears": {
+    "description": "Onboarding wheel item",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingHeightTitle": "How tall are you?",
+  "@onboardingHeightTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingWeightTitle": "How much do you weigh?",
+  "@onboardingWeightTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingTargetTitle": "What is your target weight?",
+  "@onboardingTargetTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingTargetUnknown": "Not sure yet",
+  "@onboardingTargetUnknown": {
+    "description": "Onboarding: no target weight"
+  },
+  "onboardingTargetDifference": "{kg} less than now",
+  "@onboardingTargetDifference": {
+    "description": "Onboarding: target below current weight",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTargetMore": "{kg} more than now",
+  "@onboardingTargetMore": {
+    "description": "Onboarding: target above current weight",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPaceTitle": "How fast do you want to lose weight?",
+  "@onboardingPaceTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingPaceSlow": "Steady",
+  "@onboardingPaceSlow": {
+    "description": "Onboarding answer: 0.25 kg per week"
+  },
+  "onboardingPaceSlowText": "0.25 kg per week – kindest to your muscles",
+  "@onboardingPaceSlowText": {
+    "description": "Onboarding answer text"
+  },
+  "onboardingPaceFast": "Faster",
+  "@onboardingPaceFast": {
+    "description": "Onboarding answer: 0.5 kg per week"
+  },
+  "onboardingPaceFastText": "0.5 kg per week",
+  "@onboardingPaceFastText": {
+    "description": "Onboarding answer text"
+  },
+  "onboardingEta": "You will reach your goal around {when}.",
+  "@onboardingEta": {
+    "description": "Onboarding: rough date of reaching the target",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTrainingTitle": "Do you do strength training?",
+  "@onboardingTrainingTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingTrainingText": "With weights or your own body weight. It decides how much protein you need.",
+  "@onboardingTrainingText": {
+    "description": "Onboarding hint"
+  },
+  "onboardingTrainingNone": "No",
+  "@onboardingTrainingNone": {
+    "description": "Onboarding answer"
+  },
+  "onboardingTrainingSometimes": "Now and then",
+  "@onboardingTrainingSometimes": {
+    "description": "Onboarding answer"
+  },
+  "onboardingTrainingSometimesText": "about once a week",
+  "@onboardingTrainingSometimesText": {
+    "description": "Onboarding answer text"
+  },
+  "onboardingTrainingRegularly": "Regularly",
+  "@onboardingTrainingRegularly": {
+    "description": "Onboarding answer"
+  },
+  "onboardingTrainingRegularlyText": "twice a week or more",
+  "@onboardingTrainingRegularlyText": {
+    "description": "Onboarding answer text"
+  },
+  "onboardingActivityTitle": "How active is your everyday life?",
+  "@onboardingActivityTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingDesignTitle": "How should your app look?",
+  "@onboardingDesignTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingDesignText": "You can change it any time in your profile.",
+  "@onboardingDesignText": {
+    "description": "Onboarding hint"
+  },
+  "onboardingDesignLight": "Light",
+  "@onboardingDesignLight": {
+    "description": "Onboarding design tile"
+  },
+  "onboardingRemindersTitle": "Shall we remind you?",
+  "@onboardingRemindersTitle": {
+    "description": "Onboarding question"
+  },
+  "onboardingRemindersText": "A short note when a meal is still missing – and your weekly review on Sundays. You can turn it off any time.",
+  "@onboardingRemindersText": {
+    "description": "Onboarding text"
+  },
+  "onboardingRemindersYes": "Yes, remind me",
+  "@onboardingRemindersYes": {
+    "description": "Onboarding answer"
+  },
+  "onboardingRemindersLater": "Later",
+  "@onboardingRemindersLater": {
+    "description": "Onboarding answer"
+  },
+  "onboardingBuildingTitle": "Creating your plan …",
+  "@onboardingBuildingTitle": {
+    "description": "Onboarding: calculating"
+  },
+  "onboardingBuildingBmr": "Basal metabolic rate worked out",
+  "@onboardingBuildingBmr": {
+    "description": "Onboarding checklist"
+  },
+  "onboardingBuildingKcal": "Calorie goal set",
+  "@onboardingBuildingKcal": {
+    "description": "Onboarding checklist"
+  },
+  "onboardingBuildingMacros": "Protein, carbs and fat adjusted",
+  "@onboardingBuildingMacros": {
+    "description": "Onboarding checklist"
+  },
+  "onboardingResultTitle": "Your daily goal",
+  "@onboardingResultTitle": {
+    "description": "Onboarding: result title"
+  },
+  "onboardingResultKcal": "kcal per day",
+  "@onboardingResultKcal": {
+    "description": "Onboarding: unit under the goal"
+  },
+  "onboardingResultText": "You can adjust it any time in your profile.",
+  "@onboardingResultText": {
+    "description": "Onboarding: result hint"
+  },
+  "onboardingRedo": "Work out my goal again",
+  "@onboardingRedo": {
+    "description": "Profile: opens the onboarding questions"
+  },
+  "onboardingRedoText": "The questions from the start once more",
+  "@onboardingRedoText": {
+    "description": "Profile: subtitle"
   }
 }

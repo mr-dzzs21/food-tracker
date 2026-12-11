@@ -1,0 +1,205 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:food_tracker/core/theme/dark_style.dart';
+import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
+import 'package:food_tracker/features/goals/calculator.dart';
+import 'package:food_tracker/features/goals/goal_enums.dart';
+import 'package:food_tracker/features/onboarding/onboarding_controller.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/pump_app.dart';
+
+// The questions of the onboarding, which ones are asked, what they give
+// and what is saved – only at the end.
+
+void main() {
+  late AppDatabase db;
+  late ProviderContainer container;
+
+  setUp(() {
+    db = newTestDatabase();
+    container = ProviderContainer(overrides: testOverrides(db: db))
+      // The onboarding lives only while someone listens (the page).
+      ..listen(onboardingControllerProvider, (_, _) {});
+  });
+  tearDown(() async {
+    container.dispose();
+    await db.close();
+  });
+
+  OnboardingController controller() =>
+      container.read(onboardingControllerProvider.notifier);
+  OnboardingState state() => container.read(onboardingControllerProvider);
+
+  group('steps', () {
+    test('losing: every question, with target weight and pace', () {
+      expect(
+        stepsFor(const OnboardingAnswers(direction: WeightDirection.lose)),
+        [
+          OnboardingStep.welcome,
+          OnboardingStep.direction,
+          OnboardingStep.sex,
+          OnboardingStep.age,
+          OnboardingStep.height,
+          OnboardingStep.weight,
+          OnboardingStep.target,
+          OnboardingStep.pace,
+          OnboardingStep.training,
+          OnboardingStep.activity,
+          OnboardingStep.design,
+          OnboardingStep.reminders,
+          OnboardingStep.building,
+          OnboardingStep.result,
+        ],
+      );
+    });
+
+    test('keeping the weight: no target weight, no pace', () {
+      final steps = stepsFor(
+        const OnboardingAnswers(direction: WeightDirection.maintain),
+      );
+      expect(steps, isNot(contains(OnboardingStep.target)));
+      expect(steps, isNot(contains(OnboardingStep.pace)));
+    });
+
+    test('gaining: a target weight, but only one pace (no question)', () {
+      final steps = stepsFor(
+        const OnboardingAnswers(direction: WeightDirection.gain),
+      );
+      expect(steps, contains(OnboardingStep.target));
+      expect(steps, isNot(contains(OnboardingStep.pace)));
+    });
+  });
+
+  group('answers', () {
+    test('strength training gives the muscle goal of "Tagesziel"', () {
+      expect(muscleFor(Training.none), MuscleGoal.keep);
+      expect(muscleFor(Training.sometimes), MuscleGoal.keep);
+      expect(muscleFor(Training.regularly), MuscleGoal.train);
+    });
+
+    test('the goal type follows direction and pace', () {
+      const lose = OnboardingAnswers(direction: WeightDirection.lose);
+      expect(lose.goalType, GoalType.loseSlow);
+      expect(lose.copyWith(pace: GoalType.lose).goalType, GoalType.lose);
+      expect(
+        lose.copyWith(direction: WeightDirection.maintain).goalType,
+        GoalType.maintain,
+      );
+      expect(
+        lose.copyWith(direction: WeightDirection.gain).goalType,
+        GoalType.gainSlow,
+      );
+    });
+
+    test('the input of the calculator; no answer on sex = average', () {
+      const answers = OnboardingAnswers(
+        direction: WeightDirection.lose,
+        age: 25,
+        heightCm: 175,
+        weightKg: 60,
+        training: Training.regularly,
+        activity: ActivityLevel.light,
+      );
+      final input = answers.input;
+      expect(input.sex, Sex.unspecified);
+      expect(input.age, 25);
+      expect(input.heightCm, 175);
+      expect(input.weightKg, 60);
+      expect(input.goalType, GoalType.loseSlow);
+      expect(input.muscle, MuscleGoal.train);
+      expect(input.activity, ActivityLevel.light);
+      expect(answers.result.kcal, calculateGoal(input).kcal);
+    });
+  });
+
+  group('controller', () {
+    test('next and back walk the steps; answers stay', () {
+      expect(state().step, OnboardingStep.welcome);
+      controller().next();
+      expect(state().step, OnboardingStep.direction);
+      // A choice is needed first.
+      expect(state().canGoNext, isFalse);
+      controller().update(
+        (a) => a.copyWith(direction: WeightDirection.maintain),
+      );
+      expect(state().canGoNext, isTrue);
+      controller()
+        ..next()
+        // "Geschlecht" also needs a choice.
+        ..next();
+      expect(state().step, OnboardingStep.sex);
+      controller()
+        ..update((a) => a.copyWith(sex: Sex.female))
+        ..next()
+        ..next();
+      expect(state().step, OnboardingStep.height);
+      controller().update((a) => a.copyWith(heightCm: 181));
+      controller()
+        ..back()
+        ..back();
+      expect(state().step, OnboardingStep.sex);
+      expect(state().answers.heightCm, 181);
+      expect(state().answers.direction, WeightDirection.maintain);
+      // The progress grows with the steps.
+      expect(state().progress, greaterThan(0));
+      expect(state().progress, lessThan(1));
+    });
+
+    test(
+      'finish saves goal, target weight, design and that it is done',
+      () async {
+        controller().update(
+          (a) => a.copyWith(
+            direction: WeightDirection.lose,
+            sex: Sex.male,
+            age: 30,
+            heightCm: 180,
+            weightKg: 85,
+            targetKg: 78,
+            pace: GoalType.lose,
+            training: Training.regularly,
+            activity: ActivityLevel.active,
+            look: AppLook.glass,
+          ),
+        );
+        await controller().finish();
+        final goal = (await db.select(db.userGoal).get()).single;
+        final expected = state().answers.result;
+        expect(goal.kcal, expected.kcal.round());
+        expect(goal.protein, expected.macros.protein);
+        expect(goal.goalType, GoalType.lose);
+        expect(goal.muscleGoal, MuscleGoal.train);
+        expect(goal.weightKg, 85);
+        expect(await container.read(targetWeightProvider.future), 78);
+        expect(await container.read(themeModeProvider.future), ThemeMode.dark);
+        expect(await container.read(darkStyleProvider.future), DarkStyle.glass);
+        expect(await SharedPreferencesAsync().getString('onboarding'), 'done');
+      },
+    );
+
+    test('the light look keeps the app light', () async {
+      controller().update(
+        (a) => a.copyWith(
+          direction: WeightDirection.maintain,
+          look: AppLook.light,
+        ),
+      );
+      await controller().finish();
+      expect(await container.read(themeModeProvider.future), ThemeMode.light);
+      expect(await container.read(targetWeightProvider.future), isNull);
+    });
+
+    test('skip saves nothing but that it was skipped', () async {
+      controller().update(
+        (a) => a.copyWith(direction: WeightDirection.lose, look: AppLook.glass),
+      );
+      await controller().skip();
+      expect(await db.select(db.userGoal).get(), isEmpty);
+      expect(await container.read(themeModeProvider.future), ThemeMode.system);
+      expect(await SharedPreferencesAsync().getString('onboarding'), 'skipped');
+    });
+  });
+}

@@ -4314,6 +4314,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, selected'**
   String darkStyleSelected(String name);
+
+  /// Onboarding: skips the whole onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Onboarding: next question
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingNext;
+
+  /// Onboarding: previous question
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// Onboarding: first and last button
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get onboardingStart;
+
+  /// Onboarding: welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Great to have you here!'**
+  String get onboardingWelcomeTitle;
+
+  /// Onboarding: welcome text
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions, then we work out your daily goal. It takes about a minute.'**
+  String get onboardingWelcomeText;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'What is your goal?'**
+  String get onboardingDirectionTitle;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Lose weight'**
+  String get onboardingLose;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my weight'**
+  String get onboardingMaintain;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Gain weight'**
+  String get onboardingGain;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'Your sex'**
+  String get onboardingSexTitle;
+
+  /// Onboarding hint
+  ///
+  /// In en, this message translates to:
+  /// **'Your body uses a little more or less energy depending on your sex.'**
+  String get onboardingSexText;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How old are you?'**
+  String get onboardingAgeTitle;
+
+  /// Onboarding wheel item
+  ///
+  /// In en, this message translates to:
+  /// **'{years} years'**
+  String onboardingYears(int years);
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How tall are you?'**
+  String get onboardingHeightTitle;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How much do you weigh?'**
+  String get onboardingWeightTitle;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'What is your target weight?'**
+  String get onboardingTargetTitle;
+
+  /// Onboarding: no target weight
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure yet'**
+  String get onboardingTargetUnknown;
+
+  /// Onboarding: target below current weight
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} less than now'**
+  String onboardingTargetDifference(String kg);
+
+  /// Onboarding: target above current weight
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} more than now'**
+  String onboardingTargetMore(String kg);
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How fast do you want to lose weight?'**
+  String get onboardingPaceTitle;
+
+  /// Onboarding answer: 0.25 kg per week
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get onboardingPaceSlow;
+
+  /// Onboarding answer text
+  ///
+  /// In en, this message translates to:
+  /// **'0.25 kg per week – kindest to your muscles'**
+  String get onboardingPaceSlowText;
+
+  /// Onboarding answer: 0.5 kg per week
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get onboardingPaceFast;
+
+  /// Onboarding answer text
+  ///
+  /// In en, this message translates to:
+  /// **'0.5 kg per week'**
+  String get onboardingPaceFastText;
+
+  /// Onboarding: rough date of reaching the target
+  ///
+  /// In en, this message translates to:
+  /// **'You will reach your goal around {when}.'**
+  String onboardingEta(String when);
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'Do you do strength training?'**
+  String get onboardingTrainingTitle;
+
+  /// Onboarding hint
+  ///
+  /// In en, this message translates to:
+  /// **'With weights or your own body weight. It decides how much protein you need.'**
+  String get onboardingTrainingText;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get onboardingTrainingNone;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Now and then'**
+  String get onboardingTrainingSometimes;
+
+  /// Onboarding answer text
+  ///
+  /// In en, this message translates to:
+  /// **'about once a week'**
+  String get onboardingTrainingSometimesText;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Regularly'**
+  String get onboardingTrainingRegularly;
+
+  /// Onboarding answer text
+  ///
+  /// In en, this message translates to:
+  /// **'twice a week or more'**
+  String get onboardingTrainingRegularlyText;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How active is your everyday life?'**
+  String get onboardingActivityTitle;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'How should your app look?'**
+  String get onboardingDesignTitle;
+
+  /// Onboarding hint
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it any time in your profile.'**
+  String get onboardingDesignText;
+
+  /// Onboarding design tile
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get onboardingDesignLight;
+
+  /// Onboarding question
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we remind you?'**
+  String get onboardingRemindersTitle;
+
+  /// Onboarding text
+  ///
+  /// In en, this message translates to:
+  /// **'A short note when a meal is still missing – and your weekly review on Sundays. You can turn it off any time.'**
+  String get onboardingRemindersText;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, remind me'**
+  String get onboardingRemindersYes;
+
+  /// Onboarding answer
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get onboardingRemindersLater;
+
+  /// Onboarding: calculating
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your plan …'**
+  String get onboardingBuildingTitle;
+
+  /// Onboarding checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Basal metabolic rate worked out'**
+  String get onboardingBuildingBmr;
+
+  /// Onboarding checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Calorie goal set'**
+  String get onboardingBuildingKcal;
+
+  /// Onboarding checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Protein, carbs and fat adjusted'**
+  String get onboardingBuildingMacros;
+
+  /// Onboarding: result title
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily goal'**
+  String get onboardingResultTitle;
+
+  /// Onboarding: unit under the goal
+  ///
+  /// In en, this message translates to:
+  /// **'kcal per day'**
+  String get onboardingResultKcal;
+
+  /// Onboarding: result hint
+  ///
+  /// In en, this message translates to:
+  /// **'You can adjust it any time in your profile.'**
+  String get onboardingResultText;
+
+  /// Profile: opens the onboarding questions
+  ///
+  /// In en, this message translates to:
+  /// **'Work out my goal again'**
+  String get onboardingRedo;
+
+  /// Profile: subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The questions from the start once more'**
+  String get onboardingRedoText;
 }
 
 class _AppLocalizationsDelegate

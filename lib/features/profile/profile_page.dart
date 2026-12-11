@@ -69,6 +69,14 @@ class ProfilePage extends ConsumerWidget {
           SectionHeader(l10n.profileSettingsTitle),
           _Group(
             children: [
+              // The questions of the onboarding again (also for those who
+              // skipped it).
+              CardRow(
+                leading: icon(Icons.auto_awesome_rounded, palettes[1]),
+                title: l10n.onboardingRedo,
+                subtitle: l10n.onboardingRedoText,
+                onTap: () => context.push(Routes.onboarding),
+              ),
               CardRow(
                 leading: icon(Icons.restaurant_rounded, palettes[0]),
                 title: l10n.mealsTitle,

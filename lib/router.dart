@@ -12,6 +12,7 @@ import 'features/diary/day_nutrients_page.dart';
 import 'features/diary/diary_repository.dart';
 import 'features/diary/today_page.dart';
 import 'features/goals/goal_page.dart';
+import 'features/onboarding/onboarding_page.dart';
 import 'features/photo/label_photo_page.dart';
 import 'features/photo/label_reader.dart';
 import 'features/photo/meal_photo_page.dart';
@@ -43,6 +44,9 @@ abstract final class Routes {
   /// Every nutrient of a [day], opened from a bar on "Statistik".
   static String statsDay(String day) => '/stats/day/$day';
   static const profile = '/profile';
+
+  /// The questions for a new goal (new users, "Ziel neu berechnen").
+  static const onboarding = '/onboarding';
   static const goal = '/profile/goal';
 
   /// The goal page opened from "Heute" (same page, but on the Today tab, so
@@ -306,6 +310,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Full-screen pages outside the tabs.
+      GoRoute(
+        path: Routes.onboarding,
+        parentNavigatorKey: _rootNavigatorKey,
+        // Slides up from the bottom like a sheet.
+        pageBuilder: (_, _) =>
+            const MaterialPage(fullscreenDialog: true, child: OnboardingPage()),
+      ),
       GoRoute(
         path: '/product/:barcode',
         parentNavigatorKey: _rootNavigatorKey,

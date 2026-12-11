@@ -612,7 +612,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       text = l10n.goalTargetEta(
         kg(change.abs()),
         weeks,
-        _roughDate(today.add(Duration(days: weeks * 7)), today, l10n),
+        roughDate(today.add(Duration(days: weeks * 7)), today, l10n),
       );
     } else if (change < 0) {
       text = l10n.goalTargetNeedsLose(kg(target));
@@ -767,7 +767,7 @@ String _muscleText(MuscleGoal muscle, AppLocalizations l10n) =>
 
 /// "Anfang Mai", "Mitte Februar 2028": a date as rough as the estimate. The
 /// year is only named when it is not the current one.
-String _roughDate(DateTime date, DateTime today, AppLocalizations l10n) {
+String roughDate(DateTime date, DateTime today, AppLocalizations l10n) {
   final pattern = date.year == today.year ? 'MMMM' : 'MMMM y';
   final month = DateFormat(pattern, l10n.localeName).format(date);
   return switch (date.day) {

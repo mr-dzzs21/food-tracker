@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../fasting/fasting_card.dart';
 import '../goals/goals_repository.dart';
+import '../onboarding/onboarding_gate.dart';
 import '../products/nutrients.dart';
 import '../reminders/enable_reminders.dart';
 import '../reminders/reminder_settings.dart';
@@ -253,6 +254,8 @@ class _TodayContent extends ConsumerWidget {
 
     final children = <Widget>[
       _DayHeader(day: day),
+      // New users: the onboarding after a few seconds on "Heute".
+      const OnboardingGate(),
       Padding(
         padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.s, Spacing.l, 0),
         child: SummaryCard(

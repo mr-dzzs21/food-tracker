@@ -2724,4 +2724,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String darkStyleSelected(String name) {
     return '$name, selected';
   }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Continue';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingStart => 'Let\'s go';
+
+  @override
+  String get onboardingWelcomeTitle => 'Great to have you here!';
+
+  @override
+  String get onboardingWelcomeText =>
+      'A few short questions, then we work out your daily goal. It takes about a minute.';
+
+  @override
+  String get onboardingDirectionTitle => 'What is your goal?';
+
+  @override
+  String get onboardingLose => 'Lose weight';
+
+  @override
+  String get onboardingMaintain => 'Keep my weight';
+
+  @override
+  String get onboardingGain => 'Gain weight';
+
+  @override
+  String get onboardingSexTitle => 'Your sex';
+
+  @override
+  String get onboardingSexText =>
+      'Your body uses a little more or less energy depending on your sex.';
+
+  @override
+  String get onboardingAgeTitle => 'How old are you?';
+
+  @override
+  String onboardingYears(int years) {
+    return '$years years';
+  }
+
+  @override
+  String get onboardingHeightTitle => 'How tall are you?';
+
+  @override
+  String get onboardingWeightTitle => 'How much do you weigh?';
+
+  @override
+  String get onboardingTargetTitle => 'What is your target weight?';
+
+  @override
+  String get onboardingTargetUnknown => 'Not sure yet';
+
+  @override
+  String onboardingTargetDifference(String kg) {
+    return '$kg less than now';
+  }
+
+  @override
+  String onboardingTargetMore(String kg) {
+    return '$kg more than now';
+  }
+
+  @override
+  String get onboardingPaceTitle => 'How fast do you want to lose weight?';
+
+  @override
+  String get onboardingPaceSlow => 'Steady';
+
+  @override
+  String get onboardingPaceSlowText =>
+      '0.25 kg per week – kindest to your muscles';
+
+  @override
+  String get onboardingPaceFast => 'Faster';
+
+  @override
+  String get onboardingPaceFastText => '0.5 kg per week';
+
+  @override
+  String onboardingEta(String when) {
+    return 'You will reach your goal around $when.';
+  }
+
+  @override
+  String get onboardingTrainingTitle => 'Do you do strength training?';
+
+  @override
+  String get onboardingTrainingText =>
+      'With weights or your own body weight. It decides how much protein you need.';
+
+  @override
+  String get onboardingTrainingNone => 'No';
+
+  @override
+  String get onboardingTrainingSometimes => 'Now and then';
+
+  @override
+  String get onboardingTrainingSometimesText => 'about once a week';
+
+  @override
+  String get onboardingTrainingRegularly => 'Regularly';
+
+  @override
+  String get onboardingTrainingRegularlyText => 'twice a week or more';
+
+  @override
+  String get onboardingActivityTitle => 'How active is your everyday life?';
+
+  @override
+  String get onboardingDesignTitle => 'How should your app look?';
+
+  @override
+  String get onboardingDesignText =>
+      'You can change it any time in your profile.';
+
+  @override
+  String get onboardingDesignLight => 'Light';
+
+  @override
+  String get onboardingRemindersTitle => 'Shall we remind you?';
+
+  @override
+  String get onboardingRemindersText =>
+      'A short note when a meal is still missing – and your weekly review on Sundays. You can turn it off any time.';
+
+  @override
+  String get onboardingRemindersYes => 'Yes, remind me';
+
+  @override
+  String get onboardingRemindersLater => 'Later';
+
+  @override
+  String get onboardingBuildingTitle => 'Creating your plan …';
+
+  @override
+  String get onboardingBuildingBmr => 'Basal metabolic rate worked out';
+
+  @override
+  String get onboardingBuildingKcal => 'Calorie goal set';
+
+  @override
+  String get onboardingBuildingMacros => 'Protein, carbs and fat adjusted';
+
+  @override
+  String get onboardingResultTitle => 'Your daily goal';
+
+  @override
+  String get onboardingResultKcal => 'kcal per day';
+
+  @override
+  String get onboardingResultText =>
+      'You can adjust it any time in your profile.';
+
+  @override
+  String get onboardingRedo => 'Work out my goal again';
+
+  @override
+  String get onboardingRedoText => 'The questions from the start once more';
 }

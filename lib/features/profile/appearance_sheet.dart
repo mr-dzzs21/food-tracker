@@ -177,18 +177,22 @@ class _StyleTile extends StatelessWidget {
 /// A tiny "Heute" in [style]: the backdrop, a ring, the three macro cards
 /// and a meal – drawn with the real theme of that design.
 class DarkStylePreview extends StatelessWidget {
-  const DarkStylePreview({super.key, required this.style});
+  const DarkStylePreview({super.key, required this.style, this.light = false});
 
   final DarkStyle style;
+
+  /// Shows the light design instead (the onboarding offers it too).
+  final bool light;
 
   static final _themes = {
     for (final style in DarkStyle.values)
       style: buildTheme(Brightness.dark, darkStyle: style),
   };
+  static final _light = buildTheme(Brightness.light);
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: _themes[style]!,
+    data: light ? _light : _themes[style]!,
     child: Builder(
       builder: (context) {
         final colors = context.appColors;

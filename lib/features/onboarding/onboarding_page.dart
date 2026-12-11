@@ -1,0 +1,1092 @@
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPicker, FixedExtentScrollController;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/clock.dart';
+import '../../core/format.dart';
+import '../../core/theme/app_surfaces.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/dark_style.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/buttons.dart';
+import '../../core/widgets/icon_square.dart';
+import '../../data/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../goals/calculator.dart';
+import '../goals/goal_enums.dart';
+import '../goals/goal_page.dart' show roughDate;
+import '../products/nutrient_format.dart';
+import '../products/nutrients.dart';
+import '../profile/appearance_sheet.dart' show DarkStylePreview, darkStyleName;
+import '../reminders/enable_reminders.dart';
+import 'onboarding_controller.dart';
+
+/// The onboarding: one question per screen with a progress bar, "Zurück",
+/// "Weiter" and "Überspringen" (ends it all, nothing is saved). At the end
+/// "Los geht's" saves the goal. Opened by `OnboardingGate` (new users) or
+/// "Ziel neu berechnen" in the profile.
+class OnboardingPage extends ConsumerWidget {
+  const OnboardingPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(onboardingControllerProvider);
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    final step = state.step;
+    final steps = state.steps;
+    final first = steps.indexOf(step) == 0;
+
+    Future<void> close(Future<void> Function() save) async {
+      await save();
+      if (context.mounted) await Navigator.of(context).maybePop();
+    }
+
+    final Widget? bottom = switch (step) {
+      OnboardingStep.reminders || OnboardingStep.building => null,
+      OnboardingStep.welcome => CtaButton(
+        label: l10n.onboardingStart,
+        onPressed: controller.next,
+      ),
+      OnboardingStep.result => CtaButton(
+        label: l10n.onboardingStart,
+        onPressed: () => unawaited(close(controller.finish)),
+      ),
+      _ => CtaButton(
+        label: l10n.onboardingNext,
+        onPressed: state.canGoNext ? controller.next : null,
+      ),
+    };
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s,
+                Spacing.s,
+                Spacing.s,
+                0,
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 48,
+                    child: first || step == OnboardingStep.building
+                        ? null
+                        : IconButton(
+                            onPressed: controller.back,
+                            tooltip: l10n.onboardingBack,
+                            icon: const Icon(Icons.arrow_back_rounded),
+                          ),
+                  ),
+                  Expanded(child: _Progress(value: state.progress)),
+                  TextButton(
+                    onPressed: () => unawaited(close(controller.skip)),
+                    child: Text(l10n.onboardingSkip),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 320),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0.08, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(step),
+                  child: _StepView(step: step),
+                ),
+              ),
+            ),
+            if (bottom != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.l,
+                  Spacing.s,
+                  Spacing.l,
+                  Spacing.l,
+                ),
+                child: bottom,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Progress extends StatelessWidget {
+  const _Progress({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : shortAnimationDuration * 2,
+      curve: Curves.easeOutCubic,
+      builder: (context, shown, _) => ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.pill),
+        child: LinearProgressIndicator(
+          value: shown,
+          minHeight: 6,
+          color: colors.brand,
+          backgroundColor: colors.track,
+        ),
+      ),
+    );
+  }
+}
+
+/// The content of one step.
+class _StepView extends ConsumerWidget {
+  const _StepView({required this.step});
+
+  final OnboardingStep step;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final answers = ref.watch(onboardingControllerProvider).answers;
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    final locale = l10n.localeName;
+    String kg(double value) => l10n.weightKg(formatKg(value, locale));
+
+    void set(OnboardingAnswers Function(OnboardingAnswers) change) {
+      unawaited(HapticFeedback.selectionClick());
+      controller.update(change);
+    }
+
+    return switch (step) {
+      OnboardingStep.welcome => _Welcome(l10n: l10n),
+      OnboardingStep.direction => _Question(
+        title: l10n.onboardingDirectionTitle,
+        child: _Choices<WeightDirection>(
+          selected: answers.direction,
+          onSelected: (value) => set((a) => a.copyWith(direction: value)),
+          options: [
+            (
+              WeightDirection.lose,
+              l10n.onboardingLose,
+              null,
+              Icons.trending_down_rounded,
+            ),
+            (
+              WeightDirection.maintain,
+              l10n.onboardingMaintain,
+              null,
+              Icons.balance_rounded,
+            ),
+            (
+              WeightDirection.gain,
+              l10n.onboardingGain,
+              null,
+              Icons.trending_up_rounded,
+            ),
+          ],
+        ),
+      ),
+      OnboardingStep.sex => _Question(
+        title: l10n.onboardingSexTitle,
+        text: l10n.onboardingSexText,
+        child: _Choices<Sex>(
+          selected: answers.sex,
+          onSelected: (value) => set((a) => a.copyWith(sex: value)),
+          options: [
+            (Sex.female, l10n.goalSexFemale, null, Icons.female_rounded),
+            (Sex.male, l10n.goalSexMale, null, Icons.male_rounded),
+            (
+              Sex.unspecified,
+              l10n.goalSexUnspecified,
+              null,
+              Icons.remove_rounded,
+            ),
+          ],
+        ),
+      ),
+      OnboardingStep.age => _Question(
+        title: l10n.onboardingAgeTitle,
+        child: _Wheel<int>(
+          values: [for (var age = 10; age <= 100; age++) age],
+          selected: answers.age,
+          label: l10n.onboardingYears,
+          onChanged: (value) => set((a) => a.copyWith(age: value)),
+        ),
+      ),
+      OnboardingStep.height => _Question(
+        title: l10n.onboardingHeightTitle,
+        child: _Wheel<double>(
+          values: [for (var cm = 120; cm <= 220; cm++) cm.toDouble()],
+          selected: answers.heightCm,
+          label: (cm) => '${formatKcal(cm, locale)} cm',
+          onChanged: (value) => set((a) => a.copyWith(heightCm: value)),
+        ),
+      ),
+      OnboardingStep.weight => _Question(
+        title: l10n.onboardingWeightTitle,
+        child: _Wheel<double>(
+          values: _weights,
+          selected: answers.weightKg,
+          label: kg,
+          onChanged: (value) => set((a) => a.copyWith(weightKg: value)),
+        ),
+      ),
+      OnboardingStep.target => _TargetStep(answers: answers),
+      OnboardingStep.pace => _Question(
+        title: l10n.onboardingPaceTitle,
+        footer: _eta(context, ref, answers, answers.pace),
+        child: _Choices<GoalType>(
+          selected: answers.pace,
+          onSelected: (value) => set((a) => a.copyWith(pace: value)),
+          options: [
+            (
+              GoalType.loseSlow,
+              l10n.onboardingPaceSlow,
+              l10n.onboardingPaceSlowText,
+              Icons.directions_walk_rounded,
+            ),
+            (
+              GoalType.lose,
+              l10n.onboardingPaceFast,
+              l10n.onboardingPaceFastText,
+              Icons.directions_run_rounded,
+            ),
+          ],
+        ),
+      ),
+      OnboardingStep.training => _Question(
+        title: l10n.onboardingTrainingTitle,
+        text: l10n.onboardingTrainingText,
+        child: _Choices<Training>(
+          selected: answers.training,
+          onSelected: (value) => set((a) => a.copyWith(training: value)),
+          options: [
+            (
+              Training.none,
+              l10n.onboardingTrainingNone,
+              null,
+              Icons.self_improvement_rounded,
+            ),
+            (
+              Training.sometimes,
+              l10n.onboardingTrainingSometimes,
+              l10n.onboardingTrainingSometimesText,
+              Icons.fitness_center_rounded,
+            ),
+            (
+              Training.regularly,
+              l10n.onboardingTrainingRegularly,
+              l10n.onboardingTrainingRegularlyText,
+              Icons.sports_gymnastics_rounded,
+            ),
+          ],
+        ),
+      ),
+      OnboardingStep.activity => _Question(
+        title: l10n.onboardingActivityTitle,
+        child: _Choices<ActivityLevel>(
+          selected: answers.activity,
+          onSelected: (value) => set((a) => a.copyWith(activity: value)),
+          options: [
+            (
+              ActivityLevel.low,
+              l10n.goalActivityLow,
+              l10n.goalActivityLowText,
+              Icons.weekend_rounded,
+            ),
+            (
+              ActivityLevel.light,
+              l10n.goalActivityLight,
+              l10n.goalActivityLightText,
+              Icons.directions_bike_rounded,
+            ),
+            (
+              ActivityLevel.active,
+              l10n.goalActivityActive,
+              l10n.goalActivityActiveText,
+              Icons.hiking_rounded,
+            ),
+            (
+              ActivityLevel.veryActive,
+              l10n.goalActivityVeryActive,
+              l10n.goalActivityVeryActiveText,
+              Icons.construction_rounded,
+            ),
+          ],
+        ),
+      ),
+      OnboardingStep.design => _DesignStep(answers: answers),
+      OnboardingStep.reminders => const _RemindersStep(),
+      OnboardingStep.building => const _BuildingStep(),
+      OnboardingStep.result => _ResultStep(answers: answers),
+    };
+  }
+}
+
+/// 30 to 250 kg in half kilos.
+final _weights = [for (var i = 60; i <= 500; i++) i / 2];
+
+/// "Dein Ziel erreichst du etwa Mitte Mai." – with a target weight that the
+/// pace leads to; else nothing.
+Widget? _eta(
+  BuildContext context,
+  WidgetRef ref,
+  OnboardingAnswers answers,
+  GoalType pace,
+) {
+  final target = answers.targetKg;
+  if (target == null) return null;
+  final weeks = weeksToTarget(
+    weightKg: answers.weightKg,
+    targetKg: target,
+    goalType: pace,
+  );
+  if (weeks == null || weeks <= 0) return null;
+  final l10n = AppLocalizations.of(context);
+  final today = ref.read(clockProvider).now();
+  return Text(
+    l10n.onboardingEta(
+      roughDate(today.add(Duration(days: weeks * 7)), today, l10n),
+    ),
+    style: Theme.of(context).textTheme.bodyMedium,
+  );
+}
+
+/// A question: big title, an optional hint, the answers, an optional line
+/// below them.
+class _Question extends StatelessWidget {
+  const _Question({
+    required this.title,
+    required this.child,
+    this.text,
+    this.footer,
+  });
+
+  final String title;
+  final String? text;
+  final Widget child;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = this.text;
+    final footer = this.footer;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.l,
+        Spacing.xl,
+        Spacing.l,
+        Spacing.l,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: theme.textTheme.headlineSmall),
+          ),
+          if (text != null) ...[
+            const SizedBox(height: Spacing.s),
+            Text(
+              text,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: context.appColors.inkMuted,
+              ),
+            ),
+          ],
+          const SizedBox(height: Spacing.xl),
+          child,
+          if (footer != null) ...[const SizedBox(height: Spacing.l), footer],
+        ],
+      ),
+    );
+  }
+}
+
+/// Big answer rows; the chosen one has a green edge and a check.
+class _Choices<T> extends StatelessWidget {
+  const _Choices({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<(T, String, String?, IconData)> options;
+  final T? selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        for (final (value, label, subtitle, icon) in options)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Spacing.s),
+            child: Semantics(
+              selected: value == selected,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Radii.card + 2),
+                  border: Border.all(
+                    color: value == selected
+                        ? colors.brand
+                        : const Color(0x00000000),
+                    width: 2,
+                  ),
+                ),
+                child: AppCard(
+                  onTap: () => onSelected(value),
+                  child: Row(
+                    children: [
+                      IconSquare(
+                        icon: icon,
+                        background: colors.surfaceAlt,
+                        foreground: colors.ink,
+                        size: 40,
+                        iconSize: 22,
+                      ),
+                      const SizedBox(width: Spacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: theme.textTheme.titleSmall),
+                            if (subtitle != null)
+                              Text(
+                                subtitle,
+                                style: theme.textTheme.bodySmall!.copyWith(
+                                  color: colors.inkMuted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      AnimatedOpacity(
+                        opacity: value == selected ? 1 : 0,
+                        duration: shortAnimationDuration,
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: colors.brand,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A wheel of [values] (iOS style); starts at [selected].
+class _Wheel<T> extends StatefulWidget {
+  const _Wheel({
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onChanged;
+
+  @override
+  State<_Wheel<T>> createState() => _WheelState<T>();
+}
+
+class _WheelState<T> extends State<_Wheel<T>> {
+  late final FixedExtentScrollController _scroll = FixedExtentScrollController(
+    initialItem: widget.values
+        .indexOf(widget.selected)
+        .clamp(0, widget.values.length - 1),
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: 240,
+      child: CupertinoPicker(
+        scrollController: _scroll,
+        itemExtent: 52,
+        onSelectedItemChanged: (index) =>
+            widget.onChanged(widget.values[index]),
+        children: [
+          for (final value in widget.values)
+            Center(
+              child: Text(
+                widget.label(value),
+                style: theme.textTheme.headlineSmall!.copyWith(
+                  fontFeatures: tabularFigures,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.l,
+        Spacing.xl,
+        Spacing.l,
+        Spacing.l,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.summary),
+            child: AspectRatio(
+              aspectRatio: 1.25,
+              child: Image.asset(
+                'assets/images/meal_photo_tile.jpg',
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.xl),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.onboardingWelcomeTitle,
+              style: theme.textTheme.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: Spacing.s),
+          Text(
+            l10n.onboardingWelcomeText,
+            style: theme.textTheme.bodyLarge!.copyWith(
+              color: context.appColors.inkMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The target weight; starts 5 kg below (or above) the weight.
+class _TargetStep extends ConsumerStatefulWidget {
+  const _TargetStep({required this.answers});
+
+  final OnboardingAnswers answers;
+
+  @override
+  ConsumerState<_TargetStep> createState() => _TargetStepState();
+}
+
+class _TargetStepState extends ConsumerState<_TargetStep> {
+  @override
+  void initState() {
+    super.initState();
+    final answers = widget.answers;
+    if (answers.targetKg == null) {
+      final change = answers.direction == WeightDirection.gain ? 5 : -5;
+      final start = (answers.weightKg + change).clamp(30.0, 250.0);
+      // After this frame: the controller may not change while building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(onboardingControllerProvider.notifier)
+            .update((a) => a.copyWith(targetKg: (start * 2).round() / 2));
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
+    final answers = ref.watch(onboardingControllerProvider).answers;
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    String kg(double value) => l10n.weightKg(formatKg(value, locale));
+    final target = answers.targetKg;
+    final difference = target == null ? 0.0 : target - answers.weightKg;
+    return _Question(
+      title: l10n.onboardingTargetTitle,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (difference != 0)
+            Text(
+              difference < 0
+                  ? l10n.onboardingTargetDifference(kg(-difference))
+                  : l10n.onboardingTargetMore(kg(difference)),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          const SizedBox(height: Spacing.m),
+          TextButton(
+            onPressed: () {
+              controller
+                ..update((a) => a.copyWith(clearTarget: true))
+                ..next();
+            },
+            child: Text(l10n.onboardingTargetUnknown),
+          ),
+        ],
+      ),
+      child: _Wheel<double>(
+        values: _weights,
+        selected:
+            target ??
+            (widget.answers.weightKg +
+                    (widget.answers.direction == WeightDirection.gain ? 5 : -5))
+                .clamp(30.0, 250.0),
+        label: kg,
+        onChanged: (value) =>
+            controller.update((a) => a.copyWith(targetKg: value)),
+      ),
+    );
+  }
+}
+
+/// Light or one of the dark designs, each as a small live preview.
+class _DesignStep extends ConsumerStatefulWidget {
+  const _DesignStep({required this.answers});
+
+  final OnboardingAnswers answers;
+
+  @override
+  ConsumerState<_DesignStep> createState() => _DesignStepState();
+}
+
+class _DesignStepState extends ConsumerState<_DesignStep> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.answers.look != null) return;
+    // Preselect what the app looks like now.
+    final mode = ref.read(themeModeProvider).value ?? ThemeMode.system;
+    final style = ref.read(darkStyleProvider).value ?? defaultDarkStyle;
+    final look = mode == ThemeMode.light
+        ? AppLook.light
+        : AppLook.values.byName(style.name);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(onboardingControllerProvider.notifier)
+          .update((a) => a.copyWith(look: look));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final look = ref.watch(onboardingControllerProvider).answers.look;
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    String name(AppLook option) => option == AppLook.light
+        ? l10n.onboardingDesignLight
+        : darkStyleName(DarkStyle.values.byName(option.name), l10n);
+    return _Question(
+      title: l10n.onboardingDesignTitle,
+      text: l10n.onboardingDesignText,
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: Spacing.m,
+        crossAxisSpacing: Spacing.m,
+        childAspectRatio: 0.7,
+        children: [
+          for (final option in AppLook.values)
+            Semantics(
+              button: true,
+              selected: option == look,
+              label: name(option),
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () {
+                  unawaited(HapticFeedback.selectionClick());
+                  controller.update((a) => a.copyWith(look: option));
+                },
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: AnimatedContainer(
+                        duration: shortAnimationDuration,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(Radii.l + 3),
+                          border: Border.all(
+                            color: option == look
+                                ? colors.brand
+                                : colors.border,
+                            width: 2.5,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(Radii.l),
+                          child: DarkStylePreview(
+                            style: option == AppLook.light
+                                ? DarkStyle.sky
+                                : DarkStyle.values.byName(option.name),
+                            light: option == AppLook.light,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Spacing.s),
+                    Text(
+                      name(option),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RemindersStep extends ConsumerWidget {
+  const _RemindersStep();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    final palette = context.appColors.mealPalettes[3];
+    return _Question(
+      title: l10n.onboardingRemindersTitle,
+      text: l10n.onboardingRemindersText,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CtaButton(
+            label: l10n.onboardingRemindersYes,
+            onPressed: () async {
+              await turnOnReminders(context, ref);
+              controller.next();
+            },
+          ),
+          const SizedBox(height: Spacing.s),
+          TonalButton(
+            label: l10n.onboardingRemindersLater,
+            onPressed: controller.next,
+          ),
+        ],
+      ),
+      child: Center(
+        child: IconSquare(
+          icon: Icons.notifications_active_rounded,
+          background: palette.background,
+          foreground: palette.icon,
+          gradient: context.appSurfaces.mealIcon(palette),
+          size: 96,
+          iconSize: 48,
+          radius: Radii.summary,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Dein Plan wird erstellt …": a ring fills, three lines tick, then the
+/// result (at once with reduced motion).
+class _BuildingStep extends ConsumerStatefulWidget {
+  const _BuildingStep();
+
+  @override
+  ConsumerState<_BuildingStep> createState() => _BuildingStepState();
+}
+
+class _BuildingStepState extends ConsumerState<_BuildingStep>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _progress.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        ref.read(onboardingControllerProvider.notifier).next();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_progress.isAnimating || _progress.isCompleted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _progress.duration = const Duration(milliseconds: 1);
+    }
+    unawaited(_progress.forward());
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final lines = [
+      l10n.onboardingBuildingBmr,
+      l10n.onboardingBuildingKcal,
+      l10n.onboardingBuildingMacros,
+    ];
+    return AnimatedBuilder(
+      animation: _progress,
+      builder: (context, _) {
+        final value = Curves.easeInOut.transform(_progress.value);
+        return Padding(
+          padding: const EdgeInsets.all(Spacing.l),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox.square(
+                dimension: 140,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 10,
+                      strokeCap: StrokeCap.round,
+                      color: colors.brand,
+                      backgroundColor: colors.track,
+                    ),
+                    Center(
+                      child: Text(
+                        '${(value * 100).round()} %',
+                        style: theme.textTheme.headlineSmall!.copyWith(
+                          fontFeatures: tabularFigures,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Spacing.xl),
+              Text(
+                l10n.onboardingBuildingTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: Spacing.l),
+              for (final (index, line) in lines.indexed)
+                AnimatedOpacity(
+                  opacity: value >= (index + 1) * 0.3 ? 1 : 0.25,
+                  duration: shortAnimationDuration,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: colors.brand,
+                        ),
+                        const SizedBox(width: Spacing.s),
+                        Flexible(
+                          child: Text(line, style: theme.textTheme.bodyLarge),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The daily goal, counting up, with the macros and the hints of
+/// "Tagesziel" (under 18, losing while underweight).
+class _ResultStep extends ConsumerWidget {
+  const _ResultStep({required this.answers});
+
+  final OnboardingAnswers answers;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final locale = l10n.localeName;
+    final result = answers.result;
+    final input = answers.input;
+    final bmi = bodyMassIndex(input.weightKg, input.heightCm);
+    final hints = [
+      if (result.isMinor) (l10n.goalMinorTitle, l10n.goalMinorText),
+      if (input.goalType.kgPerWeek < 0 && bmi < healthyBmiMin)
+        (
+          l10n.goalUnderweightTitle,
+          l10n.goalUnderweightText(
+            '${formatKg(input.heightCm, locale)} cm',
+            l10n.weightKg(formatKg(input.weightKg, locale)),
+            formatBmi(bmi, locale),
+          ),
+        ),
+    ];
+    final macros = [
+      (
+        Nutrient.protein,
+        result.macros.protein,
+        CardTone.protein,
+        colors.protein,
+      ),
+      (Nutrient.carbs, result.macros.carbs, CardTone.carbs, colors.carbs),
+      (Nutrient.fat, result.macros.fat, CardTone.fat, colors.fat),
+    ];
+    final eta = _eta(context, ref, answers, input.goalType);
+    return _Question(
+      title: l10n.onboardingResultTitle,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?eta,
+          for (final (title, text) in hints) ...[
+            const SizedBox(height: Spacing.m),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: Spacing.xs),
+                  Text(text, style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: Spacing.m),
+          Text(
+            l10n.onboardingResultText,
+            style: theme.textTheme.bodySmall!.copyWith(color: colors.inkMuted),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          SummaryCard(
+            child: Column(
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: result.kcal),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : springAnimationDuration,
+                  curve: Curves.easeOutCubic,
+                  builder: (context, kcal, _) => Text(
+                    formatKcal(kcal, locale),
+                    style: theme.textTheme.displaySmall!.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: tabularFigures,
+                    ),
+                  ),
+                ),
+                Text(
+                  l10n.onboardingResultKcal,
+                  style: theme.textTheme.bodyLarge!.copyWith(
+                    color: colors.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Spacing.s),
+          Row(
+            children: [
+              for (final (index, (nutrient, grams, tone, color))
+                  in macros.indexed) ...[
+                if (index > 0) const SizedBox(width: Spacing.s),
+                Expanded(
+                  child: AppCard(
+                    tone: tone,
+                    padding: const EdgeInsets.all(Spacing.m),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nutrientName(nutrient, l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium!.copyWith(
+                            color: colors.inkMuted,
+                          ),
+                        ),
+                        Text(
+                          '${formatGrams(grams, locale)} g',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: Spacing.xs),
+                        Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(Radii.pill),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

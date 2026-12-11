@@ -2775,4 +2775,169 @@ class AppLocalizationsDe extends AppLocalizations {
   String darkStyleSelected(String name) {
     return '$name, ausgewählt';
   }
+
+  @override
+  String get onboardingSkip => 'Überspringen';
+
+  @override
+  String get onboardingNext => 'Weiter';
+
+  @override
+  String get onboardingBack => 'Zurück';
+
+  @override
+  String get onboardingStart => 'Los geht\'s';
+
+  @override
+  String get onboardingWelcomeTitle => 'Schön, dass du da bist!';
+
+  @override
+  String get onboardingWelcomeText =>
+      'Ein paar kurze Fragen, dann rechnen wir dein Tagesziel aus. Das dauert etwa eine Minute.';
+
+  @override
+  String get onboardingDirectionTitle => 'Was ist dein Ziel?';
+
+  @override
+  String get onboardingLose => 'Abnehmen';
+
+  @override
+  String get onboardingMaintain => 'Gewicht halten';
+
+  @override
+  String get onboardingGain => 'Zunehmen';
+
+  @override
+  String get onboardingSexTitle => 'Dein Geschlecht';
+
+  @override
+  String get onboardingSexText =>
+      'Dein Körper verbraucht je nach Geschlecht etwas mehr oder weniger Energie.';
+
+  @override
+  String get onboardingAgeTitle => 'Wie alt bist du?';
+
+  @override
+  String onboardingYears(int years) {
+    return '$years Jahre';
+  }
+
+  @override
+  String get onboardingHeightTitle => 'Wie groß bist du?';
+
+  @override
+  String get onboardingWeightTitle => 'Wie viel wiegst du?';
+
+  @override
+  String get onboardingTargetTitle => 'Was ist dein Wunschgewicht?';
+
+  @override
+  String get onboardingTargetUnknown => 'Weiß ich noch nicht';
+
+  @override
+  String onboardingTargetDifference(String kg) {
+    return '$kg weniger als jetzt';
+  }
+
+  @override
+  String onboardingTargetMore(String kg) {
+    return '$kg mehr als jetzt';
+  }
+
+  @override
+  String get onboardingPaceTitle => 'Wie schnell möchtest du abnehmen?';
+
+  @override
+  String get onboardingPaceSlow => 'Gemütlich';
+
+  @override
+  String get onboardingPaceSlowText =>
+      '0,25 kg pro Woche – schont deine Muskeln am meisten';
+
+  @override
+  String get onboardingPaceFast => 'Zügig';
+
+  @override
+  String get onboardingPaceFastText => '0,5 kg pro Woche';
+
+  @override
+  String onboardingEta(String when) {
+    return 'Dein Ziel erreichst du etwa $when.';
+  }
+
+  @override
+  String get onboardingTrainingTitle => 'Machst du Krafttraining?';
+
+  @override
+  String get onboardingTrainingText =>
+      'Mit Gewichten oder dem eigenen Körper. Davon hängt ab, wie viel Eiweiß du brauchst.';
+
+  @override
+  String get onboardingTrainingNone => 'Nein';
+
+  @override
+  String get onboardingTrainingSometimes => 'Ab und zu';
+
+  @override
+  String get onboardingTrainingSometimesText => 'etwa 1× pro Woche';
+
+  @override
+  String get onboardingTrainingRegularly => 'Regelmäßig';
+
+  @override
+  String get onboardingTrainingRegularlyText => '2× pro Woche oder mehr';
+
+  @override
+  String get onboardingActivityTitle => 'Wie aktiv ist dein Alltag?';
+
+  @override
+  String get onboardingDesignTitle => 'Wie soll deine App aussehen?';
+
+  @override
+  String get onboardingDesignText => 'Du kannst es jederzeit im Profil ändern.';
+
+  @override
+  String get onboardingDesignLight => 'Hell';
+
+  @override
+  String get onboardingRemindersTitle => 'Sollen wir dich erinnern?';
+
+  @override
+  String get onboardingRemindersText =>
+      'Ein kurzer Hinweis, wenn eine Mahlzeit noch fehlt – und sonntags dein Wochenrückblick. Du kannst es jederzeit abschalten.';
+
+  @override
+  String get onboardingRemindersYes => 'Ja, erinnere mich';
+
+  @override
+  String get onboardingRemindersLater => 'Später';
+
+  @override
+  String get onboardingBuildingTitle => 'Dein Plan wird erstellt …';
+
+  @override
+  String get onboardingBuildingBmr => 'Grundumsatz berechnet';
+
+  @override
+  String get onboardingBuildingKcal => 'Kalorienziel festgelegt';
+
+  @override
+  String get onboardingBuildingMacros =>
+      'Eiweiß, Kohlenhydrate und Fett angepasst';
+
+  @override
+  String get onboardingResultTitle => 'Dein Tagesziel';
+
+  @override
+  String get onboardingResultKcal => 'kcal pro Tag';
+
+  @override
+  String get onboardingResultText =>
+      'Du kannst es jederzeit im Profil anpassen.';
+
+  @override
+  String get onboardingRedo => 'Ziel neu berechnen';
+
+  @override
+  String get onboardingRedoText => 'Die Fragen vom Start noch einmal';
 }
