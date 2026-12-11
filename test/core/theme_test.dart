@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/licenses.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
+import 'package:food_tracker/core/theme/dark_style.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// WCAG contrast ratio between two opaque colours (1.0 – 21.0).
@@ -17,9 +18,34 @@ double contrastRatio(Color a, Color b) {
 Color over(Color top, Color bottom) => Color.alphaBlend(top, bottom);
 
 void main() {
+  group('DarkStyle', () {
+    test(
+      'the stored name gives the style; missing or unknown → Abendhimmel',
+      () {
+        expect(DarkStyle.fromName('glass'), DarkStyle.glass);
+        expect(DarkStyle.fromName('colorful'), DarkStyle.colorful);
+        expect(DarkStyle.fromName('sky'), DarkStyle.sky);
+        expect(DarkStyle.fromName(null), DarkStyle.sky);
+        expect(DarkStyle.fromName('abend'), DarkStyle.sky);
+        expect(defaultDarkStyle, DarkStyle.sky);
+      },
+    );
+
+    test('each style has its own dark colours', () {
+      expect(darkColorsFor(DarkStyle.glass), AppColors.darkGlass);
+      expect(darkColorsFor(DarkStyle.colorful), AppColors.darkColorful);
+      expect(darkColorsFor(DarkStyle.sky), AppColors.darkSky);
+      expect({
+        for (final style in DarkStyle.values) darkColorsFor(style).background,
+      }, hasLength(3));
+    });
+  });
+
   for (final (name, colors) in [
     ('light', AppColors.light),
-    ('dark', AppColors.dark),
+    ('glass', AppColors.darkGlass),
+    ('colorful', AppColors.darkColorful),
+    ('sky', AppColors.darkSky),
   ]) {
     group('contrast ($name)', () {
       void expectReadable(
@@ -49,6 +75,20 @@ void main() {
         }
         // The "Ziel festlegen" note and the tonal buttons.
         expectReadable(colors.inkMuted, colors.tonal, what: 'muted on tonal');
+        // Sheets and dialogs are always opaque.
+        expect(colors.sheet.a, 1);
+        expectReadable(colors.ink, colors.sheet, what: 'ink on sheet');
+        expectReadable(colors.inkMuted, colors.sheet, what: 'muted on sheet');
+      });
+
+      test('the night of the day ring: moon and dots are visible', () {
+        expectReadable(colors.moon, colors.surface, minimum: 3, what: 'moon');
+        expectReadable(
+          over(colors.ringNight, colors.surface),
+          colors.surface,
+          minimum: 1.8,
+          what: 'night dots',
+        );
       });
 
       test('rating tiles: word, value and icon in the level colours', () {
@@ -108,15 +148,20 @@ void main() {
   }
 
   group('theme', () {
-    for (final brightness in Brightness.values) {
-      test('uses the tokens and Plus Jakarta Sans ($brightness)', () {
-        final theme = buildTheme(brightness);
+    for (final (brightness, style) in [
+      (Brightness.light, DarkStyle.sky),
+      for (final style in DarkStyle.values) (Brightness.dark, style),
+    ]) {
+      test('uses the tokens and Plus Jakarta Sans ($brightness, $style)', () {
+        final theme = buildTheme(brightness, darkStyle: style);
         final colors = theme.extension<AppColors>()!;
         expect(
           colors,
-          brightness == Brightness.light ? AppColors.light : AppColors.dark,
+          brightness == Brightness.light
+              ? AppColors.light
+              : darkColorsFor(style),
         );
-        expect(theme.scaffoldBackgroundColor, colors.background);
+        expect(theme.bottomSheetTheme.backgroundColor, colors.sheet);
         expect(theme.colorScheme.primary, colors.brand);
         expect(theme.colorScheme.surface, colors.surface);
         expect(theme.textTheme.bodyMedium!.fontFamily, appFontFamily);
@@ -141,10 +186,26 @@ void main() {
     }
 
     test('the dark theme blends smoothly from the light one', () {
-      final halfway = AppColors.light.lerp(AppColors.dark, 0.5);
+      final halfway = AppColors.light.lerp(AppColors.darkSky, 0.5);
       expect(halfway.mealPalettes, hasLength(6));
       expect(halfway.background, isNot(AppColors.light.background));
-      expect(AppColors.light.lerp(AppColors.dark, 1).ink, AppColors.dark.ink);
+      expect(
+        AppColors.light.lerp(AppColors.darkSky, 1).ink,
+        AppColors.darkSky.ink,
+      );
+      expect(
+        AppColors.darkGlass.lerp(AppColors.darkSky, 1).moon,
+        AppColors.darkSky.moon,
+      );
+    });
+
+    test('light mode keeps its look: night and moon as before', () {
+      const light = AppColors.light;
+      expect(light.moon, light.inkMuted);
+      expect(light.ringNight.withValues(alpha: 1), light.inkMuted);
+      expect(light.ringNight.a, closeTo(0.5, 0.01));
+      expect(light.ringGlow.a, 0);
+      expect(light.sheet, light.surface);
     });
   });
 

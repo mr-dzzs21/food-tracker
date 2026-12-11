@@ -7,6 +7,7 @@ import 'core/clock.dart';
 import 'core/keyboard.dart';
 import 'core/messenger.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/dark_style.dart';
 import 'data/settings_repository.dart';
 import 'features/fasting/fasting_alerts.dart';
 import 'features/live_activity/live_activities.dart';
@@ -73,7 +74,10 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
       routerConfig: ref.watch(routerProvider),
       scaffoldMessengerKey: ref.watch(appMessengerKeyProvider),
       theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      darkTheme: buildTheme(
+        Brightness.dark,
+        darkStyle: ref.watch(darkStyleProvider).value ?? defaultDarkStyle,
+      ),
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

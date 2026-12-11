@@ -720,8 +720,9 @@ void main() {
 
     final context = tester.element(find.byType(MealCard).first);
     expect(Theme.of(context).brightness, Brightness.dark);
-    expect(context.appColors.background, AppColors.dark.background);
-    expect(barPainter(tester).startColor, AppColors.dark.ringStart);
+    // Without a choice: the dark style "Abendhimmel".
+    expect(context.appColors.background, AppColors.darkSky.background);
+    expect(barPainter(tester).startColor, AppColors.darkSky.ringStart);
     expect(find.text('1.250'), findsOneWidget);
     await openMeal(tester, 'Frühstück');
     expect(inSheet('Haferflocken'), findsOneWidget);

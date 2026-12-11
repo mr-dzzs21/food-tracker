@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/theme/dark_style.dart';
+
 // Small user settings (theme, language, a dismissed hint) are stored as
 // key/value pairs on the device with shared_preferences. Everything bigger
 // lives in the drift database.
@@ -31,6 +33,25 @@ class ThemeModeSetting extends AsyncNotifier<ThemeMode> {
 
 final themeModeProvider = AsyncNotifierProvider<ThemeModeSetting, ThemeMode>(
   ThemeModeSetting.new,
+);
+
+/// The dark design ([DarkStyle]); [defaultDarkStyle] until chosen.
+class DarkStyleSetting extends AsyncNotifier<DarkStyle> {
+  static const key = 'dark_style';
+
+  @override
+  Future<DarkStyle> build() async => DarkStyle.fromName(
+    await ref.read(sharedPreferencesProvider).getString(key),
+  );
+
+  Future<void> set(DarkStyle style) async {
+    state = AsyncData(style);
+    await ref.read(sharedPreferencesProvider).setString(key, style.name);
+  }
+}
+
+final darkStyleProvider = AsyncNotifierProvider<DarkStyleSetting, DarkStyle>(
+  DarkStyleSetting.new,
 );
 
 /// The app language: `null` = follow the device, otherwise `de` or `en`.

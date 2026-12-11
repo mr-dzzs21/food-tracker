@@ -4,11 +4,13 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
+import 'dark_style.dart';
+
 // The visual language of the app (design "Abend", see
-// .notes/design/design-abend.md): a deep green-black page with slightly
-// lighter cards in dark mode (a cool light grey page with white cards in
-// light mode), one fresh green, very round shapes, the Plus Jakarta Sans
-// font. Screens never type colours or radii themselves – they use the tokens
+// .notes/design/design-abend.md): a cool light grey page with white cards in
+// light mode; in dark mode one of three designs the user picks ([DarkStyle]:
+// photo + glass, coloured cards, evening sky); one fresh green, very round
+// shapes, the Plus Jakarta Sans font. Screens never type colours or radii themselves – they use the tokens
 // here and the shared widgets in lib/core/widgets/.
 
 /// The font of the whole app (bundled in assets/fonts/, licence in
@@ -133,6 +135,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.camera,
     required this.cameraScrim,
     required this.onCamera,
+    required this.ringNight,
+    required this.moon,
+    required this.ringGlow,
+    required this.sheet,
   });
 
   /// Page background behind cards.
@@ -229,6 +235,19 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text, icons and viewfinder corners on the camera picture.
   final Color onCamera;
 
+  /// The dotted night part of the day ring (22–6 o'clock).
+  final Color ringNight;
+
+  /// The moon at the bottom of the day ring.
+  final Color moon;
+
+  /// A soft glow under the green part of the day ring; transparent = none.
+  final Color ringGlow;
+
+  /// Bottom sheets and dialogs: always opaque, also where cards are
+  /// see-through.
+  final Color sheet;
+
   BoxShadow _shadow(double alpha, double blur, double y) => BoxShadow(
     color: shadow.withValues(alpha: shadow.a * alpha),
     blurRadius: blur,
@@ -306,30 +325,46 @@ class AppColors extends ThemeExtension<AppColors> {
     camera: Color(0xFF0F1713),
     cameraScrim: Color(0x99000000),
     onCamera: Color(0xFFFFFFFF),
+    ringNight: Color(0x8056635C),
+    moon: Color(0xFF56635C),
+    ringGlow: Color(0x00000000),
+    sheet: Color(0xFFFFFFFF),
   );
 
-  static const dark = AppColors(
-    background: Color(0xFF0D1210),
-    surface: Color(0xFF151C19),
-    surfaceAlt: Color(0xFF1D2622),
-    track: Color(0xFF26302B),
-    ink: Color(0xFFEEF3EF),
-    inkMuted: Color(0xFF8F9C95),
-    border: Color(0x1AEEF3EF),
-    brand: Color(0xFF4CC38A),
-    ringStart: Color(0xFF3BB57D),
-    ringEnd: Color(0xFFA6E08B),
+  /// Vivid meal icons (gradients start with these colours), dark symbols.
+  static const _vividMeals = [
+    MealPalette(Color(0xFFFFB36B), Color(0xFF2A1203)),
+    MealPalette(Color(0xFF7FE3A8), Color(0xFF06260F)),
+    MealPalette(Color(0xFFB9A6FF), Color(0xFF140A33)),
+    MealPalette(Color(0xFFFFE7A3), Color(0xFF2A1C03)),
+    MealPalette(Color(0xFF9AD8FF), Color(0xFF04193A)),
+    MealPalette(Color(0xFFFF9FC0), Color(0xFF33061A)),
+  ];
+
+  /// "Glas & Foto": tokens for the see-through cards over the blurred photo
+  /// ([surface] is what a card looks like on average, for sheets and inputs).
+  static const darkGlass = AppColors(
+    background: Color(0xFF0A120E),
+    surface: Color(0xFF1D2622),
+    surfaceAlt: Color(0xFF27312C),
+    track: Color(0xFF323D37),
+    ink: Color(0xFFF2F7F3),
+    inkMuted: Color(0xFFA3B1A9),
+    border: Color(0x26F2F7F3),
+    brand: Color(0xFF5BE39A),
+    ringStart: Color(0xFF3FD486),
+    ringEnd: Color(0xFFC9F77D),
     cta: Color(0xFF4CC38A),
-    onCta: Color(0xFF0D1210),
-    tonal: Color(0xFF143326),
+    onCta: Color(0xFF07120D),
+    tonal: Color(0xFF173A2A),
     heroTile: Color(0xFF1F7A52),
     onHeroTile: Color(0xFFFFFFFF),
-    onTonal: Color(0xFF9BE3BC),
-    navBar: Color(0xFF1A2320),
-    navInactive: Color(0xFF8F9C95),
-    navActive: Color(0xFFEEF3EF),
-    selected: Color(0xFFEEF3EF),
-    onSelected: Color(0xFF0D1210),
+    onTonal: Color(0xFFA6EBC6),
+    navBar: Color(0xFF1D2622),
+    navInactive: Color(0xFFA3B1A9),
+    navActive: Color(0xFFF2F7F3),
+    selected: Color(0xFFF2F7F3),
+    onSelected: Color(0xFF0A120E),
     star: Color(0xFFF2C14E),
     snackAction: Color(0xFF0B3D26),
     shadow: Color(0x00000000),
@@ -339,9 +374,9 @@ class AppColors extends ThemeExtension<AppColors> {
     ratingMediumBg: Color(0xFF3F3412),
     ratingHigh: Color(0xFFFFB4A0),
     ratingHighBg: Color(0xFF4A2219),
-    protein: Color(0xFFF08A6C),
-    carbs: Color(0xFFE8C46A),
-    fat: Color(0xFF7DB7E8),
+    protein: Color(0xFFFF9A7A),
+    carbs: Color(0xFFF5CF6A),
+    fat: Color(0xFF8CC4FF),
     mealPalettes: [
       MealPalette(Color(0xFF3A2A1F), Color(0xFFFFB98A)),
       MealPalette(Color(0xFF173626), Color(0xFF8EE0A8)),
@@ -353,6 +388,100 @@ class AppColors extends ThemeExtension<AppColors> {
     camera: Color(0xFF080B0A),
     cameraScrim: Color(0x99000000),
     onCamera: Color(0xFFFFFFFF),
+    ringNight: Color(0x80FFFFFF),
+    moon: Color(0xFFDDE5E0),
+    ringGlow: Color(0x806EF0A0),
+    sheet: Color(0xFF161E1A),
+  );
+
+  /// "Farbige Karten": almost black, every card in its own colour.
+  static const darkColorful = AppColors(
+    background: Color(0xFF0B0F0D),
+    surface: Color(0xFF141917),
+    surfaceAlt: Color(0xFF1E2521),
+    track: Color(0xFF2A332E),
+    ink: Color(0xFFF2F6F3),
+    inkMuted: Color(0xFF9AA8A0),
+    border: Color(0x1AF2F6F3),
+    brand: Color(0xFF4CC38A),
+    ringStart: Color(0xFF4CD68F),
+    ringEnd: Color(0xFFD4FF6E),
+    cta: Color(0xFF4CC38A),
+    onCta: Color(0xFF0B0F0D),
+    tonal: Color(0xFF143326),
+    heroTile: Color(0xFF1F7A52),
+    onHeroTile: Color(0xFFFFFFFF),
+    onTonal: Color(0xFF9BE3BC),
+    navBar: Color(0xFF171C1A),
+    navInactive: Color(0xFF9AA8A0),
+    navActive: Color(0xFFF2F6F3),
+    selected: Color(0xFFF2F6F3),
+    onSelected: Color(0xFF0B0F0D),
+    star: Color(0xFFF2C14E),
+    snackAction: Color(0xFF0B3D26),
+    shadow: Color(0x00000000),
+    ratingLow: Color(0xFF9FE0B4),
+    ratingLowBg: Color(0xFF163A25),
+    ratingMedium: Color(0xFFFFD98A),
+    ratingMediumBg: Color(0xFF3F3412),
+    ratingHigh: Color(0xFFFFB4A0),
+    ratingHighBg: Color(0xFF4A2219),
+    protein: Color(0xFFFF9A7A),
+    carbs: Color(0xFFF5CF6A),
+    fat: Color(0xFF8CC4FF),
+    mealPalettes: _vividMeals,
+    camera: Color(0xFF080B0A),
+    cameraScrim: Color(0x99000000),
+    onCamera: Color(0xFFFFFFFF),
+    ringNight: Color(0x809AA8A0),
+    moon: Color(0xFFC3CEC8),
+    ringGlow: Color(0x664CD68F),
+    sheet: Color(0xFF141917),
+  );
+
+  /// "Abendhimmel": evening sky, golden moon and night, tinted cards.
+  static const darkSky = AppColors(
+    background: Color(0xFF0D1224),
+    surface: Color(0xFF1B1E38),
+    surfaceAlt: Color(0xFF252945),
+    track: Color(0xFF2F3456),
+    ink: Color(0xFFF3F2FA),
+    inkMuted: Color(0xFFA9A8C8),
+    border: Color(0x1FF3F2FA),
+    brand: Color(0xFF5FD39A),
+    ringStart: Color(0xFF4CD68F),
+    ringEnd: Color(0xFFB8F27E),
+    cta: Color(0xFF4CC38A),
+    onCta: Color(0xFF0A0E1C),
+    tonal: Color(0xFF1D3B3A),
+    heroTile: Color(0xFF1F7A52),
+    onHeroTile: Color(0xFFFFFFFF),
+    onTonal: Color(0xFFA6EBC6),
+    navBar: Color(0xFF1A1B3A),
+    navInactive: Color(0xFFA9A8C8),
+    navActive: Color(0xFFF3F2FA),
+    selected: Color(0xFFF3F2FA),
+    onSelected: Color(0xFF0D1224),
+    star: Color(0xFFFFD36B),
+    snackAction: Color(0xFF0B3D26),
+    shadow: Color(0x00000000),
+    ratingLow: Color(0xFF9FE0B4),
+    ratingLowBg: Color(0xFF163A25),
+    ratingMedium: Color(0xFFFFD98A),
+    ratingMediumBg: Color(0xFF3F3412),
+    ratingHigh: Color(0xFFFFB4A0),
+    ratingHighBg: Color(0xFF4A2219),
+    protein: Color(0xFFFFAE96),
+    carbs: Color(0xFFFFD98A),
+    fat: Color(0xFFA9D3FF),
+    mealPalettes: _vividMeals,
+    camera: Color(0xFF080B0A),
+    cameraScrim: Color(0x99000000),
+    onCamera: Color(0xFFFFFFFF),
+    ringNight: Color(0xBFFFECAA),
+    moon: Color(0xFFFFE7A3),
+    ringGlow: Color(0x8078F0AA),
+    sheet: Color(0xFF1A1C36),
   );
 
   /// The tokens are fixed per brightness; there is nothing to change.
@@ -409,6 +538,10 @@ class AppColors extends ThemeExtension<AppColors> {
       camera: mix(camera, other.camera),
       cameraScrim: mix(cameraScrim, other.cameraScrim),
       onCamera: mix(onCamera, other.onCamera),
+      ringNight: mix(ringNight, other.ringNight),
+      moon: mix(moon, other.moon),
+      ringGlow: mix(ringGlow, other.ringGlow),
+      sheet: mix(sheet, other.sheet),
     );
   }
 }
@@ -473,10 +606,21 @@ TextTheme buildTextTheme(AppColors colors) {
 }
 
 /// Builds the light or dark theme of the app.
-ThemeData buildTheme(Brightness brightness) {
+/// The dark colours of [style].
+AppColors darkColorsFor(DarkStyle style) => switch (style) {
+  DarkStyle.glass => AppColors.darkGlass,
+  DarkStyle.colorful => AppColors.darkColorful,
+  DarkStyle.sky => AppColors.darkSky,
+};
+
+/// The theme for [brightness]; in the dark the design [darkStyle].
+ThemeData buildTheme(
+  Brightness brightness, {
+  DarkStyle darkStyle = defaultDarkStyle,
+}) {
   final colors = brightness == Brightness.light
       ? AppColors.light
-      : AppColors.dark;
+      : darkColorsFor(darkStyle);
   final text = buildTextTheme(colors);
   final scheme =
       ColorScheme.fromSeed(
@@ -684,15 +828,15 @@ ThemeData buildTheme(Brightness brightness) {
       circularTrackColor: Colors.transparent,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: colors.surface,
+      backgroundColor: colors.sheet,
       surfaceTintColor: Colors.transparent,
       shape: sheetShape,
       titleTextStyle: text.titleMedium,
       contentTextStyle: text.bodyMedium,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.surface,
-      modalBackgroundColor: colors.surface,
+      backgroundColor: colors.sheet,
+      modalBackgroundColor: colors.sheet,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: colors.ink.withValues(alpha: 0.2),

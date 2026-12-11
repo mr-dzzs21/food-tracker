@@ -115,6 +115,7 @@ Future<void> pumpFoodTrackerApp(
   List<Override> extraOverrides = const [],
   Map<String, int> intPreferences = const {},
   Map<String, bool> boolPreferences = const {},
+  Map<String, String> stringPreferences = const {},
   FakeNotificationService? notifications,
   FakeLiveActivityService? liveActivities,
 }) async {
@@ -141,6 +142,9 @@ Future<void> pumpFoodTrackerApp(
   }
   for (final MapEntry(:key, :value) in boolPreferences.entries) {
     await preferences.setBool(key, value);
+  }
+  for (final MapEntry(:key, :value) in stringPreferences.entries) {
+    await preferences.setString(key, value);
   }
   await tester.pumpWidget(
     ProviderScope(
