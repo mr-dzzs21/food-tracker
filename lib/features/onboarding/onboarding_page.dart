@@ -99,6 +99,11 @@ class OnboardingPage extends ConsumerWidget {
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 320),
+                // Questions start at the top, not in the middle.
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
+                ),
                 transitionBuilder: (child, animation) => FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
@@ -1021,6 +1026,7 @@ class _ResultStep extends ConsumerWidget {
         children: [
           SummaryCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: result.kcal),
@@ -1030,6 +1036,7 @@ class _ResultStep extends ConsumerWidget {
                   curve: Curves.easeOutCubic,
                   builder: (context, kcal, _) => Text(
                     formatKcal(kcal, locale),
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.displaySmall!.copyWith(
                       fontWeight: FontWeight.w800,
                       fontFeatures: tabularFigures,
@@ -1038,6 +1045,7 @@ class _ResultStep extends ConsumerWidget {
                 ),
                 Text(
                   l10n.onboardingResultKcal,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge!.copyWith(
                     color: colors.inkMuted,
                   ),

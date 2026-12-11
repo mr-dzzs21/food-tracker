@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
-import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/onboarding/onboarding_controller.dart';
 import 'package:food_tracker/features/onboarding/onboarding_gate.dart';
