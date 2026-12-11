@@ -26,6 +26,13 @@ const progressAnimationDuration = Duration(milliseconds: 700);
 /// Short animations: the active tab pill, pressed cards, pills.
 const shortAnimationDuration = Duration(milliseconds: 200);
 
+/// A spring that overshoots its target by about 10 % and settles: rings and
+/// bars that fill, buttons that bounce back.
+const appSpringCurve = Curves.easeOutBack;
+
+/// How long a ring or bar fills with [appSpringCurve].
+const springAnimationDuration = Duration(milliseconds: 900);
+
 /// Spacing steps. Use these instead of random numbers so the app looks even.
 abstract final class Spacing {
   static const double xs = 4;

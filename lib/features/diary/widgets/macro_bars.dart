@@ -174,8 +174,8 @@ class _MacroBar extends StatelessWidget {
             tween: Tween(begin: 0, end: totals[nutrient].value / target),
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : progressAnimationDuration,
-            curve: Curves.easeOutCubic,
+                : springAnimationDuration,
+            curve: appSpringCurve,
             builder: (context, fraction, _) => SizedBox(
               height: 6,
               child: CustomPaint(

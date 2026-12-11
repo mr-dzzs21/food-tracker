@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
+import 'package:food_tracker/core/widgets/entrance.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/day_ring.dart';
@@ -378,7 +379,7 @@ void main() {
         tester.getCenter(find.text('Frühstück')),
       );
       await tester.pump(const Duration(milliseconds: 200));
-      expect(scaleOf().scale, 0.98);
+      expect(scaleOf().scale, 0.97);
       await gesture.cancel();
       await tester.pumpAndSettle();
       expect(scaleOf().scale, 1);
@@ -708,6 +709,42 @@ void main() {
     expect(find.text('Nothing yet'), findsNWidgets(3));
     expect(find.text('50/120 g'), findsOneWidget);
     expect(find.byTooltip('Add to Lunch'), findsOneWidget);
+  });
+
+  testWidgets('ring and macro bars fill with a spring, beads pop in, cards '
+      'glide in', (tester) async {
+    await log(amount: 300);
+    await pumpTall(tester);
+    final ring = tester.widget<TweenAnimationBuilder<double>>(
+      find
+          .descendant(
+            of: find.byType(DayRing),
+            matching: find.byType(TweenAnimationBuilder<double>),
+          )
+          .first,
+    );
+    expect(ring.curve, appSpringCurve);
+    final bars = tester.widgetList<TweenAnimationBuilder<double>>(
+      find.descendant(
+        of: find.byType(MacroBars),
+        matching: find.byType(TweenAnimationBuilder<double>),
+      ),
+    );
+    expect(bars.map((bar) => bar.curve), everyElement(appSpringCurve));
+    // The summary, the macros … each in an Entrance.
+    expect(
+      find.ancestor(
+        of: find.byType(MacroBars),
+        matching: find.byType(Entrance),
+      ),
+      findsOneWidget,
+    );
+    // The meal bead of the logged breakfast pops in.
+    final beads = find.descendant(
+      of: find.byType(DayRing),
+      matching: find.byType(Transform),
+    );
+    expect(beads, findsWidgets);
   });
 
   testWidgets('the day ring takes night, moon and glow from the design', (

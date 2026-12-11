@@ -59,10 +59,15 @@ class _AppCardState extends State<AppCard> {
         ? colors.pressedShadow
         : widget.shadow ?? colors.cardShadow;
 
+    // Pressed: a little smaller at once; let go: springs back.
     return AnimatedScale(
-      scale: _pressed ? 0.98 : 1,
-      duration: duration,
-      curve: Curves.easeOut,
+      scale: _pressed ? 0.97 : 1,
+      duration: duration == Duration.zero
+          ? Duration.zero
+          : _pressed
+          ? duration
+          : const Duration(milliseconds: 320),
+      curve: _pressed ? Curves.easeOut : appSpringCurve,
       child: AnimatedContainer(
         duration: duration,
         decoration: widget.color == null

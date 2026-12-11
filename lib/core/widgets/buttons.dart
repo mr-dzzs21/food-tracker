@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'press_scale.dart';
 
 /// The main action of a screen or sheet ("Hinzufügen"): full width, 58 px
 /// high, forest-green CTA colours (from the [FilledButton] theme) with a soft
@@ -40,12 +41,15 @@ class CtaButton extends StatelessWidget {
             label: text,
           );
     // A disabled button does not glow.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.button),
-        boxShadow: onPressed == null ? null : context.appColors.ctaShadow,
+    return PressScale(
+      pressedScale: 0.96,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.button),
+          boxShadow: onPressed == null ? null : context.appColors.ctaShadow,
+        ),
+        child: button,
       ),
-      child: button,
     );
   }
 }
@@ -87,14 +91,16 @@ class TonalButton extends StatelessWidget {
     );
     final icon = this.icon;
     final text = Text(label, textAlign: TextAlign.center);
-    if (icon == null) {
-      return FilledButton(onPressed: onPressed, style: style, child: text);
-    }
-    return FilledButton.icon(
-      onPressed: onPressed,
-      style: style,
-      icon: Icon(icon),
-      label: text,
+    return PressScale(
+      pressedScale: 0.96,
+      child: icon == null
+          ? FilledButton(onPressed: onPressed, style: style, child: text)
+          : FilledButton.icon(
+              onPressed: onPressed,
+              style: style,
+              icon: Icon(icon),
+              label: text,
+            ),
     );
   }
 }
@@ -131,24 +137,27 @@ class RoundIconButton extends StatelessWidget {
     final background = this.background ?? colors.surface;
     // Only white buttons float above the page with a shadow.
     final shadow = this.background == null ? colors.buttonShadow.first : null;
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon, size: iconSize),
-      style: IconButton.styleFrom(
-        foregroundColor: foreground,
-        disabledForegroundColor: foreground.withValues(alpha: 0.4),
-        backgroundColor: background,
-        disabledBackgroundColor: background.withValues(
-          alpha: background.a * 0.5,
+    return PressScale(
+      pressedScale: 0.9,
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(icon, size: iconSize),
+        style: IconButton.styleFrom(
+          foregroundColor: foreground,
+          disabledForegroundColor: foreground.withValues(alpha: 0.4),
+          backgroundColor: background,
+          disabledBackgroundColor: background.withValues(
+            alpha: background.a * 0.5,
+          ),
+          fixedSize: Size.square(size),
+          minimumSize: Size.square(size),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: const CircleBorder(),
+          elevation: shadow == null || onPressed == null ? 0 : 3,
+          shadowColor: shadow?.color,
         ),
-        fixedSize: Size.square(size),
-        minimumSize: Size.square(size),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.padded,
-        shape: const CircleBorder(),
-        elevation: shadow == null || onPressed == null ? 0 : 3,
-        shadowColor: shadow?.color,
       ),
     );
   }

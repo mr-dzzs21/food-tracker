@@ -204,9 +204,9 @@ class DayRing extends StatelessWidget {
                         end: (greenUntil ?? dayStart).toDouble(),
                       ),
                       duration: animate
-                          ? progressAnimationDuration
+                          ? springAnimationDuration
                           : Duration.zero,
-                      curve: Curves.easeOutCubic,
+                      curve: appSpringCurve,
                       builder: (context, green, _) => CustomPaint(
                         painter: DayRingPainter(
                           center: center,
@@ -256,10 +256,15 @@ class DayRing extends StatelessWidget {
                           pointAt(center, radius + 28, minute),
                           Text(timeText(minute), style: labelStyle),
                         ),
-                      for (final meal in meals)
+                      for (final (index, meal) in meals.indexed)
                         at(
                           pointAt(center, radius, meal.minute),
-                          _MealBead(slot: meal.slot),
+                          _Pop(
+                            // After the green part has started to grow.
+                            delay: Duration(milliseconds: 250 + 120 * index),
+                            animate: animate,
+                            child: _MealBead(slot: meal.slot),
+                          ),
                         ),
                       ...labels,
                       if (now != null)
@@ -490,4 +495,35 @@ class _MinuteTickerState extends State<MinuteTicker> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context, widget.now());
+}
+
+/// Lets a meal bead "pop" onto the ring when it first appears: from
+/// nothing, a little too big, then its size ([appSpringCurve]).
+class _Pop extends StatelessWidget {
+  const _Pop({required this.delay, required this.animate, required this.child});
+
+  final Duration delay;
+  final bool animate;
+  final Widget child;
+
+  static const _pop = Duration(milliseconds: 450);
+
+  @override
+  Widget build(BuildContext context) {
+    if (!animate) return child;
+    final total = delay + _pop;
+    // The delay is the first part of one animation (no timer).
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: total,
+      curve: Interval(
+        delay.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: appSpringCurve,
+      ),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: child,
+    );
+  }
 }

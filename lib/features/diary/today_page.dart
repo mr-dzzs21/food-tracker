@@ -7,6 +7,7 @@ import '../../core/clock.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
+import '../../core/widgets/entrance.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_view.dart';
 import '../../data/database.dart';
@@ -250,184 +251,174 @@ class _TodayContent extends ConsumerWidget {
         ),
     };
 
+    final children = <Widget>[
+      _DayHeader(day: day),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.s, Spacing.l, 0),
+        child: SummaryCard(
+          child: _DaySummary(
+            day: day,
+            totals: totals,
+            ringMeals: ringMeals,
+            goal: goal,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.s, Spacing.l, 0),
+        child: MacroBars(totals: totals.all, goal: goal),
+      ),
+      if (entries.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            Spacing.s,
+            Spacing.l,
+            0,
+          ),
+          child: _AllNutrientsRow(
+            totals: totals.all,
+            onTap: () => context.push(Routes.dayNutrients(day)),
+          ),
+        ),
+      if (goal == null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.page,
+            Spacing.m,
+            Spacing.page,
+            0,
+          ),
+          child: Text(l10n.todayReferenceNote, style: smallStyle),
+        ),
+      if (missingKcal > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.page,
+            Spacing.s,
+            Spacing.page,
+            0,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: colors.inkMuted,
+              ),
+              const SizedBox(width: Spacing.xs),
+              Flexible(
+                child: Text(
+                  l10n.todayMissingValues(missingKcal),
+                  style: smallStyle,
+                ),
+              ),
+            ],
+          ),
+        ),
+      if (day == ref.watch(todayProvider) &&
+          StreakMilestoneCard.pending(ref) != null)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.m, Spacing.l, 0),
+          child: StreakMilestoneCard(),
+        ),
+      if (showGoalPrompt)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            Spacing.m,
+            Spacing.l,
+            0,
+          ),
+          child: GoalPrompt(
+            // Pushed on this tab, so "back" and saving return to Heute.
+            onSetGoal: () => context.push(Routes.todayGoal),
+            onDismiss: () =>
+                ref.read(goalCardDismissedProvider.notifier).dismiss(),
+          ),
+        ),
+      if (showReminderPrompt)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            Spacing.m,
+            Spacing.l,
+            0,
+          ),
+          child: ReminderPrompt(
+            onTurnOn: () => turnOnReminders(context, ref, confirm: true),
+            onDismiss: () =>
+                ref.read(reminderCardDismissedProvider.notifier).dismiss(),
+          ),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.page,
+          Spacing.xl,
+          Spacing.page,
+          Spacing.xs,
+        ),
+        child: Text(l10n.mealsTitle, style: theme.textTheme.titleMedium),
+      ),
+      for (final slot in shownSlots)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            Spacing.s,
+            Spacing.l,
+            0,
+          ),
+          child: MealCard(
+            slot: slot,
+            time: mealTimes[slot.id],
+            entryNames: [
+              for (final item in entries)
+                if (item.slot.id == slot.id)
+                  item.entry.name.isEmpty
+                      ? l10n.productUnknownName
+                      : item.entry.name,
+            ],
+            totals: totals.forMeal(slot.id),
+            onOpen: () => showMealSheet(
+              context,
+              day: day,
+              slot: slot,
+              onAdd: () => context.push(Routes.addFood(day, slot.id)),
+            ),
+            onAdd: () => context.push(Routes.addFood(day, slot.id)),
+          ),
+        ),
+      if (entries.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.xl,
+            Spacing.xl,
+            Spacing.xl,
+            0,
+          ),
+          child: Text(
+            l10n.todayEmptyDay,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.xl, Spacing.l, 0),
+        child: WaterCard(day: day),
+      ),
+      // Fasting is about now, not about the day shown.
+      if (day == ref.watch(todayProvider))
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.l, Spacing.l, 0),
+          child: FastingCard(),
+        ),
+    ];
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.xl),
       children: [
-        _DayHeader(day: day),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.l,
-            Spacing.s,
-            Spacing.l,
-            0,
-          ),
-          child: SummaryCard(
-            child: _DaySummary(
-              day: day,
-              totals: totals,
-              ringMeals: ringMeals,
-              goal: goal,
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.l,
-            Spacing.s,
-            Spacing.l,
-            0,
-          ),
-          child: MacroBars(totals: totals.all, goal: goal),
-        ),
-        if (entries.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.s,
-              Spacing.l,
-              0,
-            ),
-            child: _AllNutrientsRow(
-              totals: totals.all,
-              onTap: () => context.push(Routes.dayNutrients(day)),
-            ),
-          ),
-        if (goal == null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.page,
-              Spacing.m,
-              Spacing.page,
-              0,
-            ),
-            child: Text(l10n.todayReferenceNote, style: smallStyle),
-          ),
-        if (missingKcal > 0)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.page,
-              Spacing.s,
-              Spacing.page,
-              0,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 16,
-                  color: colors.inkMuted,
-                ),
-                const SizedBox(width: Spacing.xs),
-                Flexible(
-                  child: Text(
-                    l10n.todayMissingValues(missingKcal),
-                    style: smallStyle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (day == ref.watch(todayProvider) &&
-            StreakMilestoneCard.pending(ref) != null)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.m, Spacing.l, 0),
-            child: StreakMilestoneCard(),
-          ),
-        if (showGoalPrompt)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.m,
-              Spacing.l,
-              0,
-            ),
-            child: GoalPrompt(
-              // Pushed on this tab, so "back" and saving return to Heute.
-              onSetGoal: () => context.push(Routes.todayGoal),
-              onDismiss: () =>
-                  ref.read(goalCardDismissedProvider.notifier).dismiss(),
-            ),
-          ),
-        if (showReminderPrompt)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.m,
-              Spacing.l,
-              0,
-            ),
-            child: ReminderPrompt(
-              onTurnOn: () => turnOnReminders(context, ref, confirm: true),
-              onDismiss: () =>
-                  ref.read(reminderCardDismissedProvider.notifier).dismiss(),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.page,
-            Spacing.xl,
-            Spacing.page,
-            Spacing.xs,
-          ),
-          child: Text(l10n.mealsTitle, style: theme.textTheme.titleMedium),
-        ),
-        for (final slot in shownSlots)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.s,
-              Spacing.l,
-              0,
-            ),
-            child: MealCard(
-              slot: slot,
-              time: mealTimes[slot.id],
-              entryNames: [
-                for (final item in entries)
-                  if (item.slot.id == slot.id)
-                    item.entry.name.isEmpty
-                        ? l10n.productUnknownName
-                        : item.entry.name,
-              ],
-              totals: totals.forMeal(slot.id),
-              onOpen: () => showMealSheet(
-                context,
-                day: day,
-                slot: slot,
-                onAdd: () => context.push(Routes.addFood(day, slot.id)),
-              ),
-              onAdd: () => context.push(Routes.addFood(day, slot.id)),
-            ),
-          ),
-        if (entries.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.xl,
-              Spacing.xl,
-              Spacing.xl,
-              0,
-            ),
-            child: Text(
-              l10n.todayEmptyDay,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.l,
-            Spacing.xl,
-            Spacing.l,
-            0,
-          ),
-          child: WaterCard(day: day),
-        ),
-        // Fasting is about now, not about the day shown.
-        if (day == ref.watch(todayProvider))
-          const Padding(
-            padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.l, Spacing.l, 0),
-            child: FastingCard(),
-          ),
+        // The cards glide in one after the other when "Heute" first appears.
+        for (final (index, child) in children.indexed)
+          Entrance(index: index, child: child),
       ],
     );
   }

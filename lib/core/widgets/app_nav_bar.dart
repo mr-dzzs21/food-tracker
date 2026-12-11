@@ -2,8 +2,10 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
 import '../theme/app_surfaces.dart';
 import '../theme/app_theme.dart';
+import 'press_scale.dart';
 
 /// One tab of the [AppNavBar].
 @immutable
@@ -157,12 +159,42 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The round green "+" in the middle of the bar.
-class _AddButton extends StatelessWidget {
+/// The round green "+" in the middle of the bar. A soft glow pulses around
+/// it now and then (only with ambient motion, see [AmbientMotion]).
+class _AddButton extends StatefulWidget {
   const _AddButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
+
+  @override
+  State<_AddButton> createState() => _AddButtonState();
+}
+
+class _AddButtonState extends State<_AddButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AmbientMotion.of(context)) {
+      if (!_pulse.isAnimating) _pulse.repeat();
+    } else {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -170,22 +202,44 @@ class _AddButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: label,
-      onTap: onTap,
+      label: widget.label,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: Tooltip(
-        message: label,
+        message: widget.label,
         excludeFromSemantics: true,
-        child: Material(
-          color: colors.cta,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            excludeFromSemantics: true,
-            onTap: onTap,
-            child: SizedBox.square(
-              dimension: AppNavBar.addSize,
-              child: Icon(Icons.add_rounded, color: colors.onCta, size: 30),
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, child) {
+            // A ring of light that grows and fades in the first half.
+            final t = (_pulse.value * 2).clamp(0.0, 1.0);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  if (_pulse.isAnimating && t < 1)
+                    BoxShadow(
+                      color: colors.cta.withValues(alpha: 0.45 * (1 - t)),
+                      spreadRadius: 10 * t,
+                    ),
+                ],
+              ),
+              child: child,
+            );
+          },
+          child: PressScale(
+            child: Material(
+              color: colors.cta,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                excludeFromSemantics: true,
+                onTap: widget.onTap,
+                child: SizedBox.square(
+                  dimension: AppNavBar.addSize,
+                  child: Icon(Icons.add_rounded, color: colors.onCta, size: 30),
+                ),
+              ),
             ),
           ),
         ),
