@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/dark_style.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
@@ -28,6 +29,7 @@ import '../reminders/reminders.dart';
 import '../stats/stats_providers.dart';
 import '../water/water_repository.dart';
 import '../weight/weight_sheet.dart';
+import 'appearance_sheet.dart';
 
 /// Tab "Profil": daily goal and all settings.
 class ProfilePage extends ConsumerWidget {
@@ -37,6 +39,7 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
+    final darkStyle = ref.watch(darkStyleProvider).value ?? defaultDarkStyle;
     final language = _LanguageChoice.of(ref.watch(localeProvider).value);
     final photoAllowed = ref.watch(mealAiConsentProvider).value ?? false;
     final showPhotoConsent =
@@ -105,8 +108,12 @@ class ProfilePage extends ConsumerWidget {
               CardRow(
                 leading: icon(Icons.dark_mode_rounded, palettes[2]),
                 title: l10n.profileTheme,
-                subtitle: _themeLabel(themeMode, l10n),
-                onTap: () => _chooseTheme(context, ref, themeMode),
+                // "Dunkel · Abendhimmel"; light alone needs no dark design.
+                subtitle: themeMode == ThemeMode.light
+                    ? _themeLabel(themeMode, l10n)
+                    : '${_themeLabel(themeMode, l10n)} · '
+                          '${darkStyleName(darkStyle, l10n)}',
+                onTap: () => showAppearanceSheet(context),
               ),
               CardRow(
                 leading: icon(Icons.language_rounded, palettes[4]),
@@ -153,23 +160,6 @@ class ProfilePage extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _chooseTheme(
-    BuildContext context,
-    WidgetRef ref,
-    ThemeMode current,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final chosen = await showChoiceSheet(
-      context,
-      title: l10n.profileTheme,
-      current: current,
-      options: {
-        for (final mode in ThemeMode.values) mode: _themeLabel(mode, l10n),
-      },
-    );
-    if (chosen != null) await ref.read(themeModeProvider.notifier).set(chosen);
   }
 
   Future<void> _chooseLanguage(

@@ -4278,6 +4278,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start {start} · goal {end}'**
   String fastingLiveActivityPlanned(String start, String end);
+
+  /// Appearance sheet: heading above the three dark designs
+  ///
+  /// In en, this message translates to:
+  /// **'Dark design'**
+  String get appearanceDarkStyle;
+
+  /// Appearance sheet: hint under the dark design heading
+  ///
+  /// In en, this message translates to:
+  /// **'Used whenever the app is dark.'**
+  String get appearanceDarkStyleHint;
+
+  /// Dark design: blurred food photo behind see-through cards
+  ///
+  /// In en, this message translates to:
+  /// **'Glass & photo'**
+  String get darkStyleGlass;
+
+  /// Dark design: every card in its own colour
+  ///
+  /// In en, this message translates to:
+  /// **'Colourful cards'**
+  String get darkStyleColorful;
+
+  /// Dark design: evening sky with stars
+  ///
+  /// In en, this message translates to:
+  /// **'Evening sky'**
+  String get darkStyleSky;
+
+  /// Screen reader: the chosen dark design
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, selected'**
+  String darkStyleSelected(String name);
 }
 
 class _AppLocalizationsDelegate

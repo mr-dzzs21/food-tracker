@@ -2755,4 +2755,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String fastingLiveActivityPlanned(String start, String end) {
     return 'Beginn $start · Ziel $end';
   }
+
+  @override
+  String get appearanceDarkStyle => 'Dunkles Design';
+
+  @override
+  String get appearanceDarkStyleHint => 'Gilt, wenn die App dunkel ist.';
+
+  @override
+  String get darkStyleGlass => 'Glas & Foto';
+
+  @override
+  String get darkStyleColorful => 'Farbige Karten';
+
+  @override
+  String get darkStyleSky => 'Abendhimmel';
+
+  @override
+  String darkStyleSelected(String name) {
+    return '$name, ausgewählt';
+  }
 }

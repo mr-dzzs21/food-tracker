@@ -695,5 +695,11 @@
   "fastingPlannedIn": "in {time}",
   "fastingStartToday": "Beginn heute {time}",
   "fastingStartYesterday": "Beginn gestern {time}",
-  "fastingLiveActivityPlanned": "Beginn {start} · Ziel {end}"
+  "fastingLiveActivityPlanned": "Beginn {start} · Ziel {end}",
+  "appearanceDarkStyle": "Dunkles Design",
+  "appearanceDarkStyleHint": "Gilt, wenn die App dunkel ist.",
+  "darkStyleGlass": "Glas & Foto",
+  "darkStyleColorful": "Farbige Karten",
+  "darkStyleSky": "Abendhimmel",
+  "darkStyleSelected": "{name}, ausgewählt"
 }

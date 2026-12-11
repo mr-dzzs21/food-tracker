@@ -3029,5 +3029,34 @@
         "type": "String"
       }
     }
+  },
+  "appearanceDarkStyle": "Dark design",
+  "@appearanceDarkStyle": {
+    "description": "Appearance sheet: heading above the three dark designs"
+  },
+  "appearanceDarkStyleHint": "Used whenever the app is dark.",
+  "@appearanceDarkStyleHint": {
+    "description": "Appearance sheet: hint under the dark design heading"
+  },
+  "darkStyleGlass": "Glass & photo",
+  "@darkStyleGlass": {
+    "description": "Dark design: blurred food photo behind see-through cards"
+  },
+  "darkStyleColorful": "Colourful cards",
+  "@darkStyleColorful": {
+    "description": "Dark design: every card in its own colour"
+  },
+  "darkStyleSky": "Evening sky",
+  "@darkStyleSky": {
+    "description": "Dark design: evening sky with stars"
+  },
+  "darkStyleSelected": "{name}, selected",
+  "@darkStyleSelected": {
+    "description": "Screen reader: the chosen dark design",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

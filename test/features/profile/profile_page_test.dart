@@ -89,21 +89,74 @@ void main() {
     expect(find.text('Ziel ändern'), findsOneWidget);
   });
 
-  testWidgets('"Darstellung" switches the theme and stores it', (tester) async {
+  MaterialApp app(WidgetTester tester) =>
+      tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+  Future<void> closeSheet(WidgetTester tester) async {
+    await tester.tapAt(const Offset(400, 20));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('"Darstellung": light, dark or like the system, and the dark '
+      'design – stored', (tester) async {
     await openProfile(tester);
     expect(themeModeOf(tester), ThemeMode.system);
     // The language is set to German by the test helper, so only the theme
     // tile shows "Wie das System".
-    expect(find.text('Wie das System'), findsOneWidget);
+    expect(find.text('Wie das System · Abendhimmel'), findsOneWidget);
 
     await tester.tap(find.text('Darstellung'));
     await tester.pumpAndSettle();
+    expect(find.text('Dunkles Design'), findsOneWidget);
+    for (final name in ['Glas & Foto', 'Farbige Karten', 'Abendhimmel']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(
+      find.bySemanticsLabel(RegExp('Abendhimmel, ausgewählt')),
+      findsOneWidget,
+    );
+
     await tester.tap(find.text('Dunkel'));
     await tester.pumpAndSettle();
-
     expect(themeModeOf(tester), ThemeMode.dark);
-    expect(find.text('Dunkel'), findsOneWidget); // subtitle of the tile
+    await tester.tap(find.text('Farbige Karten'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      app(tester).darkTheme!.extension<AppColors>(),
+      AppColors.darkColorful,
+    );
+
+    await closeSheet(tester);
+    expect(find.text('Dunkel · Farbige Karten'), findsOneWidget);
     expect(await SharedPreferencesAsync().getString('theme_mode'), 'dark');
+    expect(await SharedPreferencesAsync().getString('dark_style'), 'colorful');
+  });
+
+  testWidgets('a dark design chosen while the app is light shows it', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    await tester.tap(find.text('Darstellung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hell'));
+    await tester.pumpAndSettle();
+    expect(themeModeOf(tester), ThemeMode.light);
+
+    await tester.tap(find.text('Glas & Foto'));
+    await tester.pumpAndSettle();
+    expect(themeModeOf(tester), ThemeMode.dark);
+    expect(await SharedPreferencesAsync().getString('dark_style'), 'glass');
+  });
+
+  testWidgets('"Darstellung" in English', (tester) async {
+    await openProfile(tester, locale: const Locale('en'));
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dark design'), findsOneWidget);
+    for (final name in ['Glass & photo', 'Colourful cards', 'Evening sky']) {
+      expect(find.text(name), findsOneWidget);
+    }
   });
 
   testWidgets('"Sprache" switches all texts at once', (tester) async {
