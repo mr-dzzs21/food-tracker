@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
+import 'package:food_tracker/features/fasting/fasting.dart';
+import 'package:food_tracker/features/fasting/fasting_repository.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/live_activity/live_activities.dart';
 import 'package:food_tracker/features/live_activity/live_activity_service.dart';
@@ -194,6 +196,44 @@ void main() {
     await log(tester);
     expect(phone.calls, ['start', 'start']);
     expect(phone.runningDay, isNull);
+  });
+
+  testWidgets('starting a fast shows its countdown, also after a swipe; '
+      'ending it removes the countdown', (tester) async {
+    await start(tester);
+    phone.endedBySystem();
+    final fasting = containerOf(tester).read(fastingRepositoryProvider);
+
+    await fasting.start(FastingPlan.h16);
+    await settle(tester);
+    expect(phone.calls, ['start', 'start']);
+    expect(phone.shown!.fasting!.title, 'Fasten · 16:8');
+    expect(phone.shown!.fasting!.endsAt, DateTime(2026, 11, 15, 4));
+
+    await fasting.changePlan(FastingPlan.h18);
+    await settle(tester);
+    expect(phone.calls.last, 'update');
+    expect(phone.shown!.fasting!.endsAt, DateTime(2026, 11, 15, 6));
+
+    await fasting.end();
+    await settle(tester);
+    expect(phone.calls.last, 'update');
+    expect(phone.shown!.fasting, isNull);
+  });
+
+  testWidgets('a fast that runs when the app opens is on the activity', (
+    tester,
+  ) async {
+    await db
+        .into(db.fastingSessions)
+        .insert(
+          FastingSessionsCompanion.insert(
+            startedAt: DateTime(2026, 11, 14, 2),
+            fastHours: 14,
+          ),
+        );
+    await start(tester);
+    expect(phone.shown!.fasting!.title, 'Fasten · 14:10');
   });
 
   testWidgets('ended by iOS after 8 hours: the next app open starts a new '

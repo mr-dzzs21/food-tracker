@@ -5,6 +5,7 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/live_activity/live_activity_content.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/l10n/app_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 
 // What the Live Activity shows: built from the day's totals and the goal,
@@ -13,6 +14,12 @@ import 'package:material_ui/material_ui.dart' show Locale;
 void main() {
   final de = lookupAppLocalizations(const Locale('de'));
   final en = lookupAppLocalizations(const Locale('en'));
+
+  // In the app MaterialApp loads the date formats of its language.
+  setUpAll(() async {
+    await initializeDateFormatting('de');
+    await initializeDateFormatting('en');
+  });
 
   UserGoalRow goal({
     int kcal = 2000,
@@ -42,12 +49,67 @@ void main() {
     UserGoalRow? goalRow,
     AppLocalizations? l10n,
     String day = '2026-11-14',
+    FastingSession? fast,
   }) => buildLiveActivityContent(
     day: day,
     totals: totals ?? eaten(),
     goal: goalRow,
     l10n: l10n ?? de,
+    fast: fast,
   );
+
+  final fast = FastingSession(
+    id: 1,
+    startedAt: DateTime(2026, 11, 14, 20),
+    fastHours: 16,
+  );
+
+  group('fasting', () {
+    test('a running fast: plan, goal time and both ends for the timer', () {
+      final fasting = build(goalRow: goal(), fast: fast).fasting!;
+      expect(fasting.title, 'Fasten · 16:8');
+      expect(fasting.goal, 'Ziel um 12:00');
+      expect(fasting.done, 'Fasten geschafft');
+      expect(fasting.startedAt, DateTime(2026, 11, 14, 20));
+      expect(fasting.endsAt, DateTime(2026, 11, 15, 12));
+
+      final json = jsonDecode(
+        build(goalRow: goal(), fast: fast).encodeState(),
+      ) as Map<String, Object?>;
+      // Seconds since 1970, as Swift's Date(timeIntervalSince1970:) takes them.
+      expect(json['fasting'], {
+        'startedAt': DateTime(2026, 11, 14, 20).millisecondsSinceEpoch / 1000,
+        'endsAt': DateTime(2026, 11, 15, 12).millisecondsSinceEpoch / 1000,
+        'title': 'Fasten · 16:8',
+        'goal': 'Ziel um 12:00',
+        'done': 'Fasten geschafft',
+      });
+    });
+
+    test('English', () {
+      final fasting = build(goalRow: goal(), fast: fast, l10n: en).fasting!;
+      expect(fasting.title, 'Fasting · 16:8');
+      expect(fasting.goal, 'Goal at 12:00 PM');
+      expect(fasting.done, 'Fast complete');
+    });
+
+    test('no fast: no fasting in the state', () {
+      final content = build(goalRow: goal());
+      expect(content.fasting, isNull);
+      expect(jsonDecode(content.encodeState()), isNot(contains('fasting')));
+    });
+
+    test('another start is another state', () {
+      expect(build(fast: fast), build(fast: fast));
+      expect(
+        build(fast: fast),
+        isNot(
+          build(fast: fast.copyWith(startedAt: DateTime(2026, 11, 14, 21))),
+        ),
+      );
+      expect(build(fast: fast), isNot(build()));
+    });
+  });
 
   group('with a goal', () {
     test('kcal left, "x von y kcal" and the macro bars', () {
@@ -223,7 +285,12 @@ void main() {
       ]);
       for (final l10n in [de, en]) {
         for (final goalRow in [null, goal(kcal: 1000)]) {
-          final state = build(totals: totals, goalRow: goalRow, l10n: l10n);
+          final state = build(
+            totals: totals,
+            goalRow: goalRow,
+            l10n: l10n,
+            fast: fast,
+          );
           expect(utf8.encode(state.encodeState()).length, lessThan(1024));
         }
       }

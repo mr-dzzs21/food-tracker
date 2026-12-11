@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/clock.dart';
 import '../../core/format.dart';
 import '../../data/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../diary/total_text.dart';
+import '../fasting/fasting.dart';
 import '../goals/reference_intake.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
@@ -48,6 +50,52 @@ class LiveActivityMacro {
   int get hashCode => Object.hash(kind, name, value, progress);
 }
 
+/// The running fast on the Live Activity: the widget counts down from
+/// [startedAt] to [endsAt] by itself (no update needed every minute).
+@immutable
+class LiveActivityFasting {
+  const LiveActivityFasting({
+    required this.startedAt,
+    required this.endsAt,
+    required this.title,
+    required this.goal,
+    required this.done,
+  });
+
+  final DateTime startedAt;
+  final DateTime endsAt;
+
+  /// "Fasten · 16:8".
+  final String title;
+
+  /// "Ziel um 12:00".
+  final String goal;
+
+  /// "Fasten geschafft" – shown once [endsAt] has passed.
+  final String done;
+
+  /// Times as seconds since 1970 (Swift: `Date(timeIntervalSince1970:)`).
+  Map<String, Object> toJson() => {
+    'startedAt': startedAt.millisecondsSinceEpoch / 1000,
+    'endsAt': endsAt.millisecondsSinceEpoch / 1000,
+    'title': title,
+    'goal': goal,
+    'done': done,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is LiveActivityFasting &&
+      other.startedAt == startedAt &&
+      other.endsAt == endsAt &&
+      other.title == title &&
+      other.goal == goal &&
+      other.done == done;
+
+  @override
+  int get hashCode => Object.hash(startedAt, endsAt, title, goal, done);
+}
+
 /// Everything the Live Activity "Heute" shows, already formatted and
 /// translated: the iOS widget only draws it (see
 /// ios/Shared/FoodActivityAttributes.swift, `ContentState`).
@@ -63,6 +111,7 @@ class LiveActivityContent {
     required this.macros,
     required this.staleText,
     required this.accessibilityLabel,
+    this.fasting,
   });
 
   /// The diary day (yyyy-MM-dd) the numbers belong to.
@@ -93,7 +142,11 @@ class LiveActivityContent {
   /// One sentence for VoiceOver (the same as the ring on "Heute").
   final String accessibilityLabel;
 
-  /// The `ContentState` of the Swift side, field by field.
+  /// The running fast, or null. Not tied to [day]: it stays after midnight.
+  final LiveActivityFasting? fasting;
+
+  /// The `ContentState` of the Swift side, field by field (`fasting` only
+  /// while a fast runs: Swift reads a missing key as nil).
   Map<String, Object> stateJson() => {
     'progress': progress,
     'headline': headline,
@@ -102,6 +155,7 @@ class LiveActivityContent {
     'macros': [for (final macro in macros) macro.toJson()],
     'staleText': staleText,
     'accessibilityLabel': accessibilityLabel,
+    if (fasting case final fasting?) 'fasting': fasting.toJson(),
   };
 
   /// [stateJson] as JSON text (ActivityKit allows at most 4 KB).
@@ -118,7 +172,8 @@ class LiveActivityContent {
       other.detail == detail &&
       listEquals(other.macros, macros) &&
       other.staleText == staleText &&
-      other.accessibilityLabel == accessibilityLabel;
+      other.accessibilityLabel == accessibilityLabel &&
+      other.fasting == fasting;
 
   @override
   int get hashCode => Object.hash(
@@ -131,6 +186,7 @@ class LiveActivityContent {
     Object.hashAll(macros),
     staleText,
     accessibilityLabel,
+    fasting,
   );
 }
 
@@ -143,11 +199,13 @@ class LiveActivityContent {
 ///   the ring fills relative to the EU reference intake.
 /// - Macro bars against the macro goals, otherwise the EU references.
 /// - Entries without a value make the numbers a bound ("höchstens 850").
+/// - A running [fast] adds its countdown ([LiveActivityFasting]).
 LiveActivityContent buildLiveActivityContent({
   required String day,
   required NutrientTotals totals,
   required UserGoalRow? goal,
   required AppLocalizations l10n,
+  FastingSession? fast,
 }) {
   final locale = l10n.localeName;
   final eaten = totals[Nutrient.kcal].value;
@@ -231,6 +289,27 @@ LiveActivityContent buildLiveActivityContent({
     macros: macros,
     staleText: l10n.liveActivityStale,
     accessibilityLabel: '$ringSentence ${macroSentences.join(', ')}.',
+    fasting: fast == null ? null : _fasting(fast, l10n),
+  );
+}
+
+LiveActivityFasting _fasting(FastingSession fast, AppLocalizations l10n) {
+  final status = fastingStatus(
+    startedAt: fast.startedAt,
+    fastHours: fast.fastHours,
+    now: fast.startedAt,
+  );
+  // "12:00" / "12:00 PM" (with a normal space: newer CLDR data puts a narrow
+  // one before "PM").
+  final time = DateFormat.jm(l10n.localeName)
+      .format(status.endsAt)
+      .replaceAll('\u202f', ' ');
+  return LiveActivityFasting(
+    startedAt: fast.startedAt,
+    endsAt: status.endsAt,
+    title: l10n.fastingTitle(fastingLabel(fast.fastHours)),
+    goal: l10n.fastingGoalAt(time),
+    done: l10n.notificationFastingDoneTitle,
   );
 }
 

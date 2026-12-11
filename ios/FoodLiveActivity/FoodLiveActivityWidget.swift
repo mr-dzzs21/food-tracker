@@ -13,6 +13,10 @@ private let openTodayURL = URL(string: "foodtracker:///today/now")!
 /// Above the goal the ring is simply full and the text stays neutral
 /// ("120 kcal über dem Ziel"), never red. After midnight (stale) the numbers
 /// of yesterday are hidden behind "Öffne die App für heute".
+///
+/// While a fast runs its countdown takes the place of the macro bars (the
+/// macros do not change while fasting), also after midnight, and the small
+/// Dynamic Island shows the time left instead of the kcal.
 struct FoodLiveActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: FoodActivityAttributes.self) { context in
@@ -34,19 +38,37 @@ struct FoodLiveActivityWidget: Widget {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          if !stale {
+          if let fasting = state.fasting {
+            FastingRow(fasting: fasting, palette: palette)
+              .padding(.top, 6)
+          } else if !stale {
             MacroRow(macros: state.macros, palette: palette)
               .padding(.top, 6)
               .accessibilityHidden(true)
           }
         }
       } compactLeading: {
-        Ring(progress: stale ? 0 : state.progress, lineWidth: 3.5, palette: palette)
-          .frame(width: 18, height: 18)
-          .accessibilityHidden(true)
+        if let fasting = state.fasting, Date() < fasting.end {
+          Image(systemName: "moon.stars.fill")
+            .foregroundStyle(palette.fasting)
+            .accessibilityHidden(true)
+        } else {
+          Ring(progress: stale ? 0 : state.progress, lineWidth: 3.5, palette: palette)
+            .frame(width: 18, height: 18)
+            .accessibilityHidden(true)
+        }
       } compactTrailing: {
         Group {
-          if stale {
+          if let fasting = state.fasting, Date() < fasting.end {
+            // A fixed width: a timer text would take all the room it gets.
+            Text(timerInterval: fasting.start...fasting.end, countsDown: true)
+              .font(.caption.weight(.semibold))
+              .monospacedDigit()
+              .foregroundStyle(palette.ink)
+              .multilineTextAlignment(.trailing)
+              .frame(width: 56, alignment: .trailing)
+              .accessibilityLabel("\(fasting.title), \(fasting.goal)")
+          } else if stale {
             Image(systemName: "arrow.up.forward.app")
               .foregroundStyle(palette.ringEnd)
               .accessibilityLabel(state.staleText)
@@ -63,9 +85,15 @@ struct FoodLiveActivityWidget: Widget {
           }
         }
       } minimal: {
-        Ring(progress: stale ? 0 : state.progress, lineWidth: 3.5, palette: palette)
-          .frame(width: 18, height: 18)
-          .accessibilityLabel(stale ? state.staleText : state.accessibilityLabel)
+        if let fasting = state.fasting, Date() < fasting.end {
+          Image(systemName: "moon.stars.fill")
+            .foregroundStyle(palette.fasting)
+            .accessibilityLabel("\(fasting.title), \(fasting.goal)")
+        } else {
+          Ring(progress: stale ? 0 : state.progress, lineWidth: 3.5, palette: palette)
+            .frame(width: 18, height: 18)
+            .accessibilityLabel(stale ? state.staleText : state.accessibilityLabel)
+        }
       }
       .widgetURL(openTodayURL)
       .keylineTint(palette.ringStart)
@@ -92,7 +120,9 @@ private struct LockScreenView: View {
         Headline(state: state, isStale: isStale, palette: palette)
         Spacer(minLength: 0)
       }
-      if !isStale {
+      if let fasting = state.fasting {
+        FastingRow(fasting: fasting, palette: palette)
+      } else if !isStale {
         MacroRow(macros: state.macros, palette: palette)
       }
     }
@@ -100,7 +130,14 @@ private struct LockScreenView: View {
     .activityBackgroundTint(palette.background)
     .activitySystemActionForegroundColor(palette.ink)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(isStale ? state.staleText : state.accessibilityLabel)
+    .accessibilityLabel(label)
+  }
+
+  /// The day (or the stale hint), then the fast.
+  private var label: String {
+    let day = isStale ? state.staleText : state.accessibilityLabel
+    guard let fasting = state.fasting else { return day }
+    return "\(day) \(fasting.title), \(fasting.goal)."
   }
 }
 
@@ -159,6 +196,55 @@ private struct MacroRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+}
+
+/// The fast: "Fasten · 16:8" with the time left (counted down by iOS, no
+/// update needed), a bar from the start to the goal and "Ziel um 12:00".
+/// After the goal "Fasten geschafft" – when iOS draws it again; until then
+/// the timer simply stands at 0:00.
+private struct FastingRow: View {
+  let fasting: FoodActivityAttributes.Fasting
+  let palette: GardenPalette
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Image(systemName: "moon.stars.fill")
+          .font(.caption)
+          .foregroundStyle(palette.fasting)
+        Text(fasting.title)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(palette.ink)
+        Spacer(minLength: 4)
+        if Date() < fasting.end {
+          Text(timerInterval: fasting.start...fasting.end, countsDown: true)
+            .font(.subheadline.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(palette.ink)
+            .multilineTextAlignment(.trailing)
+            .frame(maxWidth: 96, alignment: .trailing)
+        } else {
+          Text(fasting.done)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.ink)
+        }
+      }
+      ProgressView(timerInterval: fasting.start...fasting.end, countsDown: false) {
+        EmptyView()
+      } currentValueLabel: {
+        EmptyView()
+      }
+      .progressViewStyle(.linear)
+      .tint(palette.fasting)
+      Text(fasting.goal)
+        .font(.caption2)
+        .foregroundStyle(palette.inkMuted)
+    }
+    .lineLimit(1)
+    .minimumScaleFactor(0.7)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(fasting.title), \(fasting.goal)")
   }
 }
 
@@ -241,6 +327,8 @@ private struct GardenPalette {
   let protein: Color
   let carbs: Color
   let fat: Color
+  /// The calm violet of the fasting card in the app.
+  let fasting: Color
 
   func color(for kind: String) -> Color {
     switch kind {
@@ -260,7 +348,8 @@ private struct GardenPalette {
     ringEnd: Color(hex: 0x9BD770),
     protein: Color(hex: 0x5B8DEF),
     carbs: Color(hex: 0xF2B544),
-    fat: Color(hex: 0xC78BE0)
+    fat: Color(hex: 0xC78BE0),
+    fasting: Color(hex: 0x5B45B0)
   )
 
   /// Dark green surface, light ink.
@@ -273,7 +362,8 @@ private struct GardenPalette {
     ringEnd: Color(hex: 0xA8E07F),
     protein: Color(hex: 0x8AB8F0),
     carbs: Color(hex: 0xF2C14E),
-    fat: Color(hex: 0xD7A6EB)
+    fat: Color(hex: 0xD7A6EB),
+    fasting: Color(hex: 0xC3B5FF)
   )
 
   /// The Dynamic Island is always black: the dark colours.

@@ -8,6 +8,7 @@ import '../../data/database.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../diary/diary_repository.dart';
+import '../fasting/fasting_repository.dart';
 import '../goals/goals_repository.dart';
 import '../products/nutrients.dart';
 import '../reminders/notification_service.dart' show isPlatformError;
@@ -69,6 +70,12 @@ final liveActivitiesProvider = Provider<LiveActivities>((ref) {
     ..listen(
       liveActivityDayProvider,
       (_, next) => activities.diaryChanged(next.value),
+    )
+    ..listen(
+      activeFastProvider,
+      (previous, next) => activities.fastChanged(
+        started: previous?.value == null && next.value != null,
+      ),
     )
     ..onDispose(activities.dispose);
   return activities;
@@ -136,6 +143,14 @@ class LiveActivities {
     requestSync();
   }
 
+  /// The running fast changed. Starting one may start an activity (the
+  /// user is in the app and wants to see the countdown); every change
+  /// updates a running one.
+  void fastChanged({required bool started}) {
+    if (started) _wantStart = true;
+    requestSync();
+  }
+
   /// "Alle Daten löschen": ends the activity. It comes back on the next app
   /// start (with the settings reset to "on").
   Future<void> endAll() async {
@@ -188,8 +203,11 @@ class LiveActivities {
     final enabled = _ref.read(liveActivitySettingProvider).value;
     final diary = _ref.read(liveActivityDayProvider).value;
     final goal = _ref.read(goalProvider);
+    final fast = _ref.read(activeFastProvider);
     // Not loaded yet: the listeners call again when it is.
-    if (enabled == null || diary == null || !goal.hasValue) return;
+    if (enabled == null || diary == null || !goal.hasValue || !fast.hasValue) {
+      return;
+    }
     final today = _ref.read(todayProvider);
     // After midnight the entries of the new day are still on their way.
     if (diary.day != today) return;
@@ -221,6 +239,7 @@ class LiveActivities {
         ]),
         goal: goal.value,
         l10n: _l10n(),
+        fast: fast.value,
       );
       switch (action) {
         case LiveActivityAction.start:

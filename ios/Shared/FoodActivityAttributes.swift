@@ -23,6 +23,22 @@ struct FoodActivityAttributes: ActivityAttributes {
     var kind: String
   }
 
+  /// The running fast: the widget counts down by itself from [startedAt]
+  /// to [endsAt] (seconds since 1970, from Flutter).
+  struct Fasting: Codable, Hashable {
+    var startedAt: Double
+    var endsAt: Double
+    /// "Fasten · 16:8".
+    var title: String
+    /// "Ziel um 12:00".
+    var goal: String
+    /// "Fasten geschafft", once the time is over.
+    var done: String
+
+    var start: Date { Date(timeIntervalSince1970: startedAt) }
+    var end: Date { Date(timeIntervalSince1970: endsAt) }
+  }
+
   struct ContentState: Codable, Hashable {
     /// 0…1: how full the ring is (full, never red, above the goal).
     var progress: Double
@@ -37,6 +53,9 @@ struct FoodActivityAttributes: ActivityAttributes {
     var staleText: String
     /// One sentence for VoiceOver.
     var accessibilityLabel: String
+    /// Only while a fast runs (missing in the JSON otherwise). Not tied to
+    /// the day: it stays after midnight.
+    var fasting: Fasting?
   }
 
   /// The diary day (yyyy-MM-dd) the activity shows. After midnight the app
