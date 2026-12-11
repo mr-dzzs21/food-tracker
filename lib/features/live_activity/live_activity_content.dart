@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../../core/clock.dart';
 import '../../core/format.dart';
+import '../../core/theme/dark_style.dart';
 import '../../data/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../diary/total_text.dart';
@@ -112,6 +114,8 @@ class LiveActivityContent {
     required this.staleText,
     required this.accessibilityLabel,
     this.fasting,
+    this.design = 'sky',
+    this.appearance = 'system',
   });
 
   /// The diary day (yyyy-MM-dd) the numbers belong to.
@@ -145,6 +149,14 @@ class LiveActivityContent {
   /// The running fast, or null. Not tied to [day]: it stays after midnight.
   final LiveActivityFasting? fasting;
 
+  /// The app's dark design ([DarkStyle.name]): the activity takes its
+  /// colours in the dark.
+  final String design;
+
+  /// The app's appearance ([ThemeMode.name]): `light` and `dark` are fixed,
+  /// `system` follows the phone.
+  final String appearance;
+
   /// The `ContentState` of the Swift side, field by field (`fasting` only
   /// while a fast runs: Swift reads a missing key as nil).
   Map<String, Object> stateJson() => {
@@ -156,6 +168,8 @@ class LiveActivityContent {
     'staleText': staleText,
     'accessibilityLabel': accessibilityLabel,
     if (fasting case final fasting?) 'fasting': fasting.toJson(),
+    'design': design,
+    'appearance': appearance,
   };
 
   /// [stateJson] as JSON text (ActivityKit allows at most 4 KB).
@@ -173,7 +187,9 @@ class LiveActivityContent {
       listEquals(other.macros, macros) &&
       other.staleText == staleText &&
       other.accessibilityLabel == accessibilityLabel &&
-      other.fasting == fasting;
+      other.fasting == fasting &&
+      other.design == design &&
+      other.appearance == appearance;
 
   @override
   int get hashCode => Object.hash(
@@ -187,6 +203,8 @@ class LiveActivityContent {
     staleText,
     accessibilityLabel,
     fasting,
+    design,
+    appearance,
   );
 }
 
@@ -207,6 +225,8 @@ LiveActivityContent buildLiveActivityContent({
   required AppLocalizations l10n,
   FastingSession? fast,
   DateTime? now,
+  DarkStyle darkStyle = defaultDarkStyle,
+  ThemeMode themeMode = ThemeMode.system,
 }) {
   final locale = l10n.localeName;
   final eaten = totals[Nutrient.kcal].value;
@@ -291,6 +311,8 @@ LiveActivityContent buildLiveActivityContent({
     staleText: l10n.liveActivityStale,
     accessibilityLabel: '$ringSentence ${macroSentences.join(', ')}.',
     fasting: fast == null ? null : _fasting(fast, l10n, now),
+    design: darkStyle.name,
+    appearance: themeMode.name,
   );
 }
 

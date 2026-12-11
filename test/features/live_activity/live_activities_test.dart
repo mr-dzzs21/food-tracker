@@ -4,7 +4,9 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
+import 'package:food_tracker/core/theme/dark_style.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/fasting/fasting.dart';
 import 'package:food_tracker/features/fasting/fasting_repository.dart';
@@ -314,6 +316,21 @@ void main() {
     await backToTheApp(tester);
     expect(phone.calls, ['start', 'start']);
     expect(phone.runningDay, '2026-11-14');
+  });
+
+  testWidgets('choosing another design updates the activity', (tester) async {
+    await start(tester);
+    expect(phone.shown!.design, 'sky');
+    await containerOf(tester)
+        .read(darkStyleProvider.notifier)
+        .set(DarkStyle.glass);
+    await containerOf(tester)
+        .read(themeModeProvider.notifier)
+        .set(ThemeMode.dark);
+    await settle(tester);
+    expect(phone.calls.last, 'update');
+    expect(phone.shown!.design, 'glass');
+    expect(phone.shown!.appearance, 'dark');
   });
 
   testWidgets('English texts in the English app', (tester) async {

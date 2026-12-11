@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../../core/clock.dart';
+import '../../core/theme/dark_style.dart';
 import '../../data/database.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -67,6 +69,8 @@ final liveActivitiesProvider = Provider<LiveActivities>((ref) {
     ..listen(liveActivitySettingProvider, sync)
     ..listen(goalProvider, sync)
     ..listen(localeProvider, sync)
+    ..listen(darkStyleProvider, sync)
+    ..listen(themeModeProvider, sync)
     ..listen(
       liveActivityDayProvider,
       (_, next) => activities.diaryChanged(next.value),
@@ -241,6 +245,8 @@ class LiveActivities {
         l10n: _l10n(),
         fast: fast.value,
         now: _ref.read(clockProvider).now(),
+        darkStyle: _ref.read(darkStyleProvider).value ?? defaultDarkStyle,
+        themeMode: _ref.read(themeModeProvider).value ?? ThemeMode.system,
       );
       switch (action) {
         case LiveActivityAction.start:

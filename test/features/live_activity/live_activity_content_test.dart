@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_tracker/core/theme/dark_style.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/live_activity/live_activity_content.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/l10n/app_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Locale, ThemeMode;
 
 // What the Live Activity shows: built from the day's totals and the goal,
 // formatted and translated by the app (the iOS widget only draws it).
@@ -65,6 +66,30 @@ void main() {
     startedAt: DateTime(2026, 11, 14, 20),
     fastHours: 16,
   );
+
+  group('design', () {
+    test('the app\'s design goes along: Abendhimmel, like the system', () {
+      final json = jsonDecode(
+        build(goalRow: goal()).encodeState(),
+      ) as Map<String, Object?>;
+      expect(json['design'], 'sky');
+      expect(json['appearance'], 'system');
+    });
+
+    test('another design or appearance is another state', () {
+      final glass = buildLiveActivityContent(
+        day: '2026-11-14',
+        totals: eaten(),
+        goal: goal(),
+        l10n: de,
+        darkStyle: DarkStyle.glass,
+        themeMode: ThemeMode.dark,
+      );
+      expect(glass.design, 'glass');
+      expect(glass.appearance, 'dark');
+      expect(glass, isNot(build(goalRow: goal())));
+    });
+  });
 
   group('fasting', () {
     test('a running fast: plan, goal time and both ends for the timer', () {
@@ -279,6 +304,8 @@ void main() {
         'macros',
         'staleText',
         'accessibilityLabel',
+        'design',
+        'appearance',
       });
       final macros = json['macros']! as List<Object?>;
       expect(macros, hasLength(3));

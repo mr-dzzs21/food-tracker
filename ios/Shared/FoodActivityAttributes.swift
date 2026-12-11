@@ -56,6 +56,11 @@ struct FoodActivityAttributes: ActivityAttributes {
     /// Only while a fast runs (missing in the JSON otherwise). Not tied to
     /// the day: it stays after midnight.
     var fasting: Fasting?
+    /// The app's dark design: "glass", "colorful" or "sky" (missing from
+    /// older app versions: "sky").
+    var design: String?
+    /// The app's appearance: "light", "dark" or "system" (follow the phone).
+    var appearance: String?
   }
 
   /// The diary day (yyyy-MM-dd) the activity shows. After midnight the app

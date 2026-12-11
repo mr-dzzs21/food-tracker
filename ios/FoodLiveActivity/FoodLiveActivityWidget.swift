@@ -8,7 +8,8 @@ import WidgetKit
 private let openTodayURL = URL(string: "foodtracker:///today/now")!
 
 /// The Live Activity "Heute": a ring like on the Today page, kcal left and
-/// the three macro bars – in the app's "Garten" colours, light and dark.
+/// the three macro bars – in the colours of the design chosen in the app
+/// (light, or in the dark "Glas & Foto", "Farbige Karten", "Abendhimmel").
 ///
 /// Above the goal the ring is simply full and the text stays neutral
 /// ("120 kcal über dem Ziel"), never red. After midnight (stale) the numbers
@@ -25,7 +26,8 @@ struct FoodLiveActivityWidget: Widget {
     } dynamicIsland: { context in
       let state = context.state
       let stale = context.isStale
-      let palette = GardenPalette.island
+      // The island is always black: the accents of the dark design.
+      let palette = AppPalette.island(design: state.design)
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           LeafRing(progress: stale ? 0 : state.progress, lineWidth: 6, palette: palette)
@@ -112,7 +114,11 @@ private struct LockScreenView: View {
   @ScaledMetric(relativeTo: .title3) private var ringSize: CGFloat = 54
 
   var body: some View {
-    let palette = colorScheme == .dark ? GardenPalette.dark : GardenPalette.light
+    let palette = AppPalette.lockScreen(
+      design: state.design,
+      appearance: state.appearance,
+      scheme: colorScheme
+    )
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 14) {
         LeafRing(progress: isStale ? 0 : state.progress, lineWidth: 7, palette: palette)
@@ -127,6 +133,7 @@ private struct LockScreenView: View {
       }
     }
     .padding(16)
+    .background(PaletteBackground(palette: palette))
     .activityBackgroundTint(palette.background)
     .activitySystemActionForegroundColor(palette.ink)
     .accessibilityElement(children: .ignore)
@@ -147,7 +154,7 @@ private struct LockScreenView: View {
 private struct Headline: View {
   let state: FoodActivityAttributes.ContentState
   let isStale: Bool
-  let palette: GardenPalette
+  let palette: AppPalette
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
@@ -175,7 +182,7 @@ private struct Headline: View {
 /// Eiweiß, Kohlenhydrate and Fett side by side: name, bar, "62/100 g".
 private struct MacroRow: View {
   let macros: [FoodActivityAttributes.Macro]
-  let palette: GardenPalette
+  let palette: AppPalette
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
@@ -205,7 +212,7 @@ private struct MacroRow: View {
 /// the timer simply stands at 0:00.
 private struct FastingRow: View {
   let fasting: FoodActivityAttributes.Fasting
-  let palette: GardenPalette
+  let palette: AppPalette
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -252,7 +259,7 @@ private struct FastingRow: View {
 private struct LeafRing: View {
   let progress: Double
   let lineWidth: CGFloat
-  let palette: GardenPalette
+  let palette: AppPalette
 
   var body: some View {
     GeometryReader { geometry in
@@ -271,7 +278,7 @@ private struct LeafRing: View {
 private struct Ring: View {
   let progress: Double
   let lineWidth: CGFloat
-  let palette: GardenPalette
+  let palette: AppPalette
 
   var body: some View {
     ZStack {
@@ -316,9 +323,14 @@ private struct Bar: View {
 
 // MARK: - Colours
 
-/// The "Garten" colours of the app (lib/core/theme/app_theme.dart).
-private struct GardenPalette {
-  let background: Color
+/// The colours of the app's designs (lib/core/theme/app_theme.dart and
+/// app_surfaces.dart): the light one, and the three dark ones.
+private struct AppPalette {
+  /// The background from top to bottom; [background] is its last colour
+  /// (the tint iOS uses where the gradient does not reach).
+  let gradient: [Color]
+  /// A few stars in the sky ("Abendhimmel").
+  let stars: Bool
   let ink: Color
   let inkMuted: Color
   let track: Color
@@ -327,8 +339,10 @@ private struct GardenPalette {
   let protein: Color
   let carbs: Color
   let fat: Color
-  /// The calm violet of the fasting card in the app.
+  /// The fasting countdown and its bar.
   let fasting: Color
+
+  var background: Color { gradient.last ?? .black }
 
   func color(for kind: String) -> Color {
     switch kind {
@@ -338,36 +352,113 @@ private struct GardenPalette {
     }
   }
 
-  /// Warm cream, dark green ink.
-  static let light = GardenPalette(
-    background: Color(hex: 0xF6F3EC),
-    ink: Color(hex: 0x17251E),
-    inkMuted: Color(hex: 0x5E6D64),
-    track: Color(hex: 0xE3E7DE),
-    ringStart: Color(hex: 0x2E8B57),
+  /// The lock screen: light in the app's light appearance (or when the app
+  /// follows a light phone), otherwise the chosen dark design.
+  static func lockScreen(design: String?, appearance: String?, scheme: ColorScheme) -> AppPalette {
+    let dark = appearance == "dark" || (appearance != "light" && scheme == .dark)
+    return dark ? forDesign(design) : light
+  }
+
+  /// The Dynamic Island is always black: the dark design's colours.
+  static func island(design: String?) -> AppPalette { forDesign(design) }
+
+  static func forDesign(_ design: String?) -> AppPalette {
+    switch design {
+    case "glass": return glass
+    case "colorful": return colorful
+    default: return sky
+    }
+  }
+
+  /// Light grey page, dark green ink.
+  static let light = AppPalette(
+    gradient: [Color(hex: 0xFFFFFF), Color(hex: 0xF1F4F2)],
+    stars: false,
+    ink: Color(hex: 0x0F1713),
+    inkMuted: Color(hex: 0x56635C),
+    track: Color(hex: 0xE2E8E4),
+    ringStart: Color(hex: 0x2FAE72),
     ringEnd: Color(hex: 0x9BD770),
-    protein: Color(hex: 0x5B8DEF),
-    carbs: Color(hex: 0xF2B544),
-    fat: Color(hex: 0xC78BE0),
+    protein: Color(hex: 0xE5704D),
+    carbs: Color(hex: 0xD9A63A),
+    fat: Color(hex: 0x4A90D9),
     fasting: Color(hex: 0x5B45B0)
   )
 
-  /// Dark green surface, light ink.
-  static let dark = GardenPalette(
-    background: Color(hex: 0x1D241F),
-    ink: Color(hex: 0xECEFE8),
-    inkMuted: Color(hex: 0xA3B1A8),
-    track: Color(hex: 0x2C352F),
-    ringStart: Color(hex: 0x3FAE6A),
-    ringEnd: Color(hex: 0xA8E07F),
-    protein: Color(hex: 0x8AB8F0),
-    carbs: Color(hex: 0xF2C14E),
-    fat: Color(hex: 0xD7A6EB),
+  /// "Glas & Foto": the warm green-brown of the blurred photo under its veil.
+  static let glass = AppPalette(
+    gradient: [Color(hex: 0x33301F), Color(hex: 0x1A2519), Color(hex: 0x0B140F)],
+    stars: false,
+    ink: Color(hex: 0xF2F7F3),
+    inkMuted: Color(hex: 0xB4C2BA),
+    track: Color(white: 1, opacity: 0.14),
+    ringStart: Color(hex: 0x3FD486),
+    ringEnd: Color(hex: 0xC9F77D),
+    protein: Color(hex: 0xFF9A7A),
+    carbs: Color(hex: 0xF5CF6A),
+    fat: Color(hex: 0x8CC4FF),
     fasting: Color(hex: 0xC3B5FF)
   )
 
-  /// The Dynamic Island is always black: the dark colours.
-  static let island = dark
+  /// "Farbige Karten": the green of the ring card on almost black.
+  static let colorful = AppPalette(
+    gradient: [Color(hex: 0x0F3D27), Color(hex: 0x0B1A13), Color(hex: 0x0B0F0D)],
+    stars: false,
+    ink: Color(hex: 0xF2F6F3),
+    inkMuted: Color(hex: 0x9AA8A0),
+    track: Color(hex: 0x2A332E),
+    ringStart: Color(hex: 0x4CD68F),
+    ringEnd: Color(hex: 0xD4FF6E),
+    protein: Color(hex: 0xFF9A7A),
+    carbs: Color(hex: 0xF5CF6A),
+    fat: Color(hex: 0x8CC4FF),
+    fasting: Color(hex: 0xB9A6FF)
+  )
+
+  /// "Abendhimmel": violet to night blue, golden fasting.
+  static let sky = AppPalette(
+    gradient: [Color(hex: 0x2B2457), Color(hex: 0x1A1B40), Color(hex: 0x0D1224)],
+    stars: true,
+    ink: Color(hex: 0xF3F2FA),
+    inkMuted: Color(hex: 0xB9B8D6),
+    track: Color(white: 1, opacity: 0.14),
+    ringStart: Color(hex: 0x4CD68F),
+    ringEnd: Color(hex: 0xB8F27E),
+    protein: Color(hex: 0xFFAE96),
+    carbs: Color(hex: 0xFFD98A),
+    fat: Color(hex: 0xA9D3FF),
+    fasting: Color(hex: 0xFFE7A3)
+  )
+}
+
+/// The lock screen background of a design: its gradient, in the sky with a
+/// few still stars.
+private struct PaletteBackground: View {
+  let palette: AppPalette
+
+  /// Position (share of width and height) and size of each star.
+  private static let stars: [(CGFloat, CGFloat, CGFloat)] = [
+    // Along the top and right edge, never over the words.
+    (0.06, 0.07, 2), (0.30, 0.05, 1.5), (0.58, 0.06, 1.5), (0.72, 0.16, 2),
+    (0.88, 0.10, 1.5), (0.95, 0.36, 2), (0.66, 0.32, 1), (0.82, 0.30, 1),
+  ]
+
+  var body: some View {
+    ZStack {
+      LinearGradient(colors: palette.gradient, startPoint: .top, endPoint: .bottom)
+      if palette.stars {
+        GeometryReader { geometry in
+          ForEach(Array(Self.stars.enumerated()), id: \.offset) { _, star in
+            Circle()
+              .fill(Color.white.opacity(0.75))
+              .frame(width: star.2 * 2, height: star.2 * 2)
+              .position(x: geometry.size.width * star.0, y: geometry.size.height * star.1)
+          }
+        }
+      }
+    }
+    .accessibilityHidden(true)
+  }
 }
 
 private extension Color {
