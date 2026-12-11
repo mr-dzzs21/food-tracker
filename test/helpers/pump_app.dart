@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/app_info.dart';
 import 'package:food_tracker/core/clock.dart';
+import 'package:food_tracker/core/motion.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/data/settings_repository.dart';
@@ -150,7 +151,9 @@ Future<void> pumpFoodTrackerApp(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [...overrides, ...extraOverrides],
-      child: const FoodTrackerApp(),
+      // Twinkling stars and the pulsing "+" never end: pumpAndSettle would
+      // wait forever.
+      child: const AmbientMotion(enabled: false, child: FoodTrackerApp()),
     ),
   );
   await tester.pumpAndSettle();
@@ -187,15 +190,18 @@ Future<void> pumpWidgetInApp(
         ),
         ...extraOverrides,
       ],
-      child: MaterialApp(
-        theme: buildTheme(brightness),
-        locale: locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        home: child,
+      child: AmbientMotion(
+        enabled: false,
+        child: MaterialApp(
+          theme: buildTheme(brightness),
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: child,
+        ),
       ),
     ),
   );

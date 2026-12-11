@@ -1,5 +1,8 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_surfaces.dart';
 import '../theme/app_theme.dart';
 
 /// One tab of the [AppNavBar].
@@ -52,6 +55,8 @@ class AppNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    // On a photo or sky: frosted glass (the only live blur on the screen).
+    final frosted = context.appSurfaces.backdrop != BackdropKind.solid;
     final half = (destinations.length + 1) ~/ 2;
     Widget tab(int index) => Expanded(
       child: _NavItem(
@@ -69,25 +74,31 @@ class AppNavBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: margin),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: margin),
-          child: Container(
-            height: height,
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-            decoration: BoxDecoration(
-              color: colors.navBar,
-              borderRadius: BorderRadius.circular(height / 2),
-              boxShadow: colors.navShadow,
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                for (var i = 0; i < half; i++) tab(i),
-                Expanded(
-                  child: Center(
-                    child: _AddButton(label: addLabel, onTap: onAdd),
+          child: _Frosted(
+            frosted: frosted,
+            radius: height / 2,
+            child: Container(
+              height: height,
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+              decoration: BoxDecoration(
+                color: frosted
+                    ? colors.navBar.withValues(alpha: 0.78)
+                    : colors.navBar,
+                borderRadius: BorderRadius.circular(height / 2),
+                boxShadow: colors.navShadow,
+                border: Border.all(color: colors.border),
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < half; i++) tab(i),
+                  Expanded(
+                    child: Center(
+                      child: _AddButton(label: addLabel, onTap: onAdd),
+                    ),
                   ),
-                ),
-                for (var i = half; i < destinations.length; i++) tab(i),
-              ],
+                  for (var i = half; i < destinations.length; i++) tab(i),
+                ],
+              ),
             ),
           ),
         ),
@@ -178,6 +189,32 @@ class _AddButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Blurs what lies behind [child] (clipped to its round shape) when
+/// [frosted]; otherwise just [child].
+class _Frosted extends StatelessWidget {
+  const _Frosted({
+    required this.frosted,
+    required this.radius,
+    required this.child,
+  });
+
+  final bool frosted;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!frosted) return child;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: child,
       ),
     );
   }

@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/app_backdrop.dart';
 import 'app_surfaces.dart';
 import 'dark_style.dart';
 
@@ -623,6 +622,10 @@ ThemeData buildTheme(
       ? AppColors.light
       : darkColorsFor(darkStyle);
   final text = buildTextTheme(colors);
+  final surfaces = surfacesFor(brightness, darkStyle);
+  final pageColor = surfaces.backdrop == BackdropKind.solid
+      ? colors.background
+      : Colors.transparent;
   final scheme =
       ColorScheme.fromSeed(
         seedColor: colors.brand,
@@ -669,23 +672,25 @@ ThemeData buildTheme(
     colorScheme: scheme,
     fontFamily: appFontFamily,
     textTheme: text,
-    scaffoldBackgroundColor: colors.background,
+    // On a photo or sky the pages are see-through: AppBackdrop lies behind.
+    scaffoldBackgroundColor: pageColor,
     canvasColor: colors.surface,
     dividerColor: colors.border,
     splashFactory: InkRipple.splashFactory,
     splashColor: colors.ink.withValues(alpha: 0.06),
     highlightColor: colors.ink.withValues(alpha: 0.04),
     iconTheme: IconThemeData(color: colors.ink),
-    extensions: [colors, surfacesFor(brightness, darkStyle)],
-    // iOS-style sliding pages on every platform (not the Android zoom).
+    extensions: [colors, surfaces],
+    // iOS-style sliding pages on every platform (not the Android zoom),
+    // each page on its own backdrop (photo, sky …).
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: BackdropPageTransitionsBuilder(),
+        TargetPlatform.iOS: BackdropPageTransitionsBuilder(),
+        TargetPlatform.macOS: BackdropPageTransitionsBuilder(),
+        TargetPlatform.linux: BackdropPageTransitionsBuilder(),
+        TargetPlatform.windows: BackdropPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: BackdropPageTransitionsBuilder(),
       },
     ),
     // Rounded back arrow in every app bar (licence page, pickers).
@@ -694,7 +699,7 @@ ThemeData buildTheme(
       closeButtonIconBuilder: (_) => const Icon(Icons.close_rounded),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: colors.background,
+      backgroundColor: pageColor,
       foregroundColor: colors.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,

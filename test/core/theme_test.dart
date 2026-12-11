@@ -179,7 +179,7 @@ void main() {
           expect(
             theme.pageTransitionsTheme.builders[platform].runtimeType
                 .toString(),
-            'CupertinoPageTransitionsBuilder',
+            'BackdropPageTransitionsBuilder',
           );
         }
       });
