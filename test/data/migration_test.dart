@@ -69,7 +69,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 6 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 7 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -82,7 +82,7 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 6);
+    expect(await userVersion(db), 7);
   });
 
   test('version 4 adds the empty weight table, one weight per day', () async {
@@ -154,6 +154,19 @@ void main() {
     expect(await db.select(db.diaryEntries).get(), hasLength(1));
   });
 
+  test('version 7 adds the empty table of fasts', () async {
+    expect(await db.select(db.fastingSessions).get(), isEmpty);
+    await db
+        .into(db.fastingSessions)
+        .insert(
+          FastingSessionsCompanion.insert(startedAt: testNow, fastHours: 16),
+        );
+    final fast = (await db.select(db.fastingSessions).getSingle());
+    expect(fast.endedAt, isNull);
+    // The diary of version 1 is still there.
+    expect(await db.select(db.diaryEntries).get(), hasLength(1));
+  });
+
   test('version 3 adds the empty table of saved recipes', () async {
     expect(await db.select(db.savedRecipes).get(), isEmpty);
     await db
@@ -207,6 +220,8 @@ void main() {
       'user_goal',
       'saved_recipes',
       'weight_entries',
+      'water_days',
+      'fasting_sessions',
     ]) {
       expect(
         await columns(db, table),
@@ -216,7 +231,7 @@ void main() {
     }
     expect(await indexes(db), await indexes(fresh));
     expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 6);
+    expect(await userVersion(fresh), 7);
   });
 
   test('after the upgrade a basic food can be stored once', () async {

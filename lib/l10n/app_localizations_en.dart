@@ -2543,4 +2543,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String streakMilestoneText(int count) {
     return 'You logged $count days in a row.';
   }
+
+  @override
+  String fastingTitle(String plan) {
+    return 'Fasting · $plan';
+  }
+
+  @override
+  String get fastingIdleHint => 'Start after your last meal of the day.';
+
+  @override
+  String get fastingStart => 'Start fasting';
+
+  @override
+  String get fastingEnd => 'End fast';
+
+  @override
+  String fastingRemaining(String time) {
+    return '$time to go';
+  }
+
+  @override
+  String fastingElapsed(String time) {
+    return '$time fasted';
+  }
+
+  @override
+  String fastingGoalAt(String time) {
+    return 'Goal at $time';
+  }
+
+  @override
+  String fastingGoalTomorrowAt(String time) {
+    return 'Goal tomorrow at $time';
+  }
+
+  @override
+  String get fastingDone => 'Done!';
+
+  @override
+  String fastingDoneSince(String time) {
+    return 'Eating window open since $time.';
+  }
+
+  @override
+  String fastingStartedAt(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String get fastingChangeStart => 'Change start';
+
+  @override
+  String fastingHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String fastingHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String fastingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fastingSettingsTitle => 'Fasting settings';
+
+  @override
+  String get fastingPlanLabel => 'Plan';
+
+  @override
+  String fastingPlanText(int fast, int eat) {
+    return 'Fast for $fast hours, eat within $eat hours.';
+  }
+
+  @override
+  String get fastingPlanHint =>
+      '16:8 is the usual start. While fasting, water, unsweetened tea and black coffee are fine.';
+
+  @override
+  String get fastingWhoNot => 'Who should not fast';
+
+  @override
+  String get fastingHintTitle => 'Before you fast';
+
+  @override
+  String get fastingHintIntro =>
+      'Intermittent fasting is not for everyone. Please don\'t fast if you …';
+
+  @override
+  String get fastingHintItems =>
+      'are pregnant or breastfeeding\nare under 18\nhave or had an eating disorder\nare underweight\ntreat diabetes with insulin or glucose-lowering tablets';
+
+  @override
+  String get fastingHintDoctor =>
+      'If you are ill or take medication regularly, ask your doctor first.';
+
+  @override
+  String get fastingHintConfirm => 'Got it, start';
+
+  @override
+  String fastingEndedEarly(String time) {
+    return 'Fast ended after $time.';
+  }
+
+  @override
+  String fastingEndedDone(String time) {
+    return 'Well done – $time fasted!';
+  }
+
+  @override
+  String fastingPromptRunning(String time) {
+    return 'You\'re still fasting ($time left). End your fast?';
+  }
+
+  @override
+  String get fastingPromptDone => 'Fasting goal reached. End your fast now?';
+
+  @override
+  String get fastingPromptAction => 'End';
+
+  @override
+  String get notificationFastingDoneTitle => 'Fast complete';
+
+  @override
+  String notificationFastingDoneBody(int hours) {
+    return '$hours hours fasted – you can eat now.';
+  }
+
+  @override
+  String get notificationChannelFasting => 'Fasting';
+
+  @override
+  String get notificationChannelFastingText => 'When your fasting time is over';
 }

@@ -32,15 +32,25 @@ enum NotificationKind {
   goalKcal,
 
   /// The protein goal of the day was reached (shown at once, not planned).
-  goalProtein;
+  goalProtein,
+
+  /// "Fasten geschafft": the planned fasting time is over (planned by
+  /// `FastingAlerts`, always with [fastingNotificationId]).
+  fastingDone;
 
   /// Android groups notifications in channels the user can switch off
-  /// separately: reminders and goals.
+  /// separately: reminders, goals and fasting.
   String get channelId => switch (this) {
     meal || evening || weekly => 'reminders',
     goalKcal || goalProtein => 'goals',
+    fastingDone => 'fasting',
   };
 }
+
+/// The one id of "Fasten geschafft" (only one fast runs at a time). Above
+/// every id of [notificationId] (at most 9 999 999), so planning the
+/// reminders never takes it for one of its own.
+const fastingNotificationId = 10000001;
 
 /// Today and the next 6 days.
 const reminderWindowDays = 7;
@@ -129,6 +139,11 @@ int notificationId(NotificationKind kind, String day, {int? mealSlotId}) {
     NotificationKind.goalProtein => 4,
     // Meal ids only grow; two meals would only share a code 900 ids apart.
     NotificationKind.meal => 100 + (mealSlotId ?? 0) % 900,
+    NotificationKind.fastingDone => throw ArgumentError.value(
+      kind,
+      'kind',
+      'has the fixed id fastingNotificationId',
+    ),
   };
   return (ordinal % 10000) * 1000 + code;
 }

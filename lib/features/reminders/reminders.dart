@@ -141,7 +141,8 @@ class Reminders {
       final pending = await service.pendingIds();
       final wanted = {for (final n in plan) n.id: n};
       for (final id in pending) {
-        if (wanted.containsKey(id)) continue;
+        // "Fasten geschafft" belongs to FastingAlerts.
+        if (wanted.containsKey(id) || id == fastingNotificationId) continue;
         await service.cancel(id);
         _scheduled.remove(id);
       }

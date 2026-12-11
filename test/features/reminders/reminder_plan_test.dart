@@ -389,9 +389,10 @@ void main() {
     test('the same day and kind give the same id, others another', () {
       final ids = {
         for (final kind in NotificationKind.values)
-          for (final day in ['2026-11-14', '2026-11-15', '2027-01-01'])
-            for (final slot in [1, 2, 3])
-              (kind, day, slot): notificationId(kind, day, mealSlotId: slot),
+          if (kind != NotificationKind.fastingDone)
+            for (final day in ['2026-11-14', '2026-11-15', '2027-01-01'])
+              for (final slot in [1, 2, 3])
+                (kind, day, slot): notificationId(kind, day, mealSlotId: slot),
       };
       expect(
         notificationId(NotificationKind.evening, '2026-11-14'),
@@ -405,6 +406,19 @@ void main() {
       expect(distinct, hasLength(3 * 7));
       // Android needs 32-bit ids.
       expect(ids.values.every((id) => id > 0 && id < 0x7fffffff), isTrue);
+    });
+
+    test('"Fasten geschafft" has its own id above all others', () {
+      // The highest id: day 9999 after 2000, meal code 999.
+      expect(
+        notificationId(NotificationKind.meal, '2027-05-18', mealSlotId: 899),
+        lessThan(fastingNotificationId),
+      );
+      expect(fastingNotificationId, lessThan(0x7fffffff));
+      expect(
+        () => notificationId(NotificationKind.fastingDone, '2026-11-14'),
+        throwsArgumentError,
+      );
     });
   });
 

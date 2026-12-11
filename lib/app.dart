@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/clock.dart';
 import 'core/keyboard.dart';
+import 'core/messenger.dart';
 import 'core/theme/app_theme.dart';
 import 'data/settings_repository.dart';
+import 'features/fasting/fasting_alerts.dart';
 import 'features/live_activity/live_activities.dart';
 import 'features/reminders/reminders.dart';
 import 'l10n/app_localizations.dart';
@@ -54,12 +56,13 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
 
   @override
   Widget build(BuildContext context) {
-    // Keeps the reminders and the Live Activity listening to the diary
-    // (Riverpod pauses providers nobody listens to; a `read` alone would not
-    // be enough).
+    // Keeps the reminders, the Live Activity and the fasting alerts
+    // listening to the diary (Riverpod pauses providers nobody listens to; a
+    // `read` alone would not be enough).
     ref
       ..watch(remindersProvider)
-      ..watch(liveActivitiesProvider);
+      ..watch(liveActivitiesProvider)
+      ..watch(fastingAlertsProvider);
     // While the settings are still loading, follow the system.
     final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
     final locale = ref.watch(localeProvider).value;
@@ -68,6 +71,7 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       routerConfig: ref.watch(routerProvider),
+      scaffoldMessengerKey: ref.watch(appMessengerKeyProvider),
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: themeMode,

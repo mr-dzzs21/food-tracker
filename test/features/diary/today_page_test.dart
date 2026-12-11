@@ -12,6 +12,7 @@ import 'package:food_tracker/features/diary/widgets/kcal_summary.dart';
 import 'package:food_tracker/features/diary/widgets/macro_bars.dart';
 import 'package:food_tracker/features/diary/widgets/meal_card.dart';
 import 'package:food_tracker/features/diary/widgets/meal_sheet.dart';
+import 'package:food_tracker/features/fasting/fasting_card.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -518,6 +519,19 @@ void main() {
     await tester.tap(find.text('Rückgängig').last);
     await tester.pumpAndSettle();
     expect(inSheet('Haferflocken'), findsOneWidget);
+  });
+
+  testWidgets('"Fasten" only on today: it is about now, not a day', (
+    tester,
+  ) async {
+    await pumpTall(tester);
+    await tester.scrollUntilVisible(find.byType(FastingCard), 200);
+    expect(find.text('Fasten · 16:8'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Vorheriger Tag'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterCard, skipOffstage: false), findsOneWidget);
+    expect(find.byType(FastingCard, skipOffstage: false), findsNothing);
   });
 
   testWidgets('date switcher: previous day, back to today', (tester) async {

@@ -4578,6 +4578,311 @@ class WaterDaysCompanion extends UpdateCompanion<WaterDay> {
   }
 }
 
+class $FastingSessionsTable extends FastingSessions
+    with TableInfo<$FastingSessionsTable, FastingSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FastingSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fastHoursMeta = const VerificationMeta(
+    'fastHours',
+  );
+  @override
+  late final GeneratedColumn<int> fastHours = GeneratedColumn<int>(
+    'fast_hours',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, startedAt, fastHours, endedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fasting_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FastingSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('fast_hours')) {
+      context.handle(
+        _fastHoursMeta,
+        fastHours.isAcceptableOrUnknown(data['fast_hours']!, _fastHoursMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fastHoursMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FastingSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FastingSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      fastHours: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fast_hours'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+    );
+  }
+
+  @override
+  $FastingSessionsTable createAlias(String alias) {
+    return $FastingSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class FastingSession extends DataClass implements Insertable<FastingSession> {
+  final int id;
+  final DateTime startedAt;
+
+  /// The planned fasting time in hours (16 for 16:8).
+  final int fastHours;
+
+  /// When the user ended the fast; NULL while it runs.
+  final DateTime? endedAt;
+  const FastingSession({
+    required this.id,
+    required this.startedAt,
+    required this.fastHours,
+    this.endedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['fast_hours'] = Variable<int>(fastHours);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    return map;
+  }
+
+  FastingSessionsCompanion toCompanion(bool nullToAbsent) {
+    return FastingSessionsCompanion(
+      id: Value(id),
+      startedAt: Value(startedAt),
+      fastHours: Value(fastHours),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+    );
+  }
+
+  factory FastingSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FastingSession(
+      id: serializer.fromJson<int>(json['id']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      fastHours: serializer.fromJson<int>(json['fastHours']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'fastHours': serializer.toJson<int>(fastHours),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+    };
+  }
+
+  FastingSession copyWith({
+    int? id,
+    DateTime? startedAt,
+    int? fastHours,
+    Value<DateTime?> endedAt = const Value.absent(),
+  }) => FastingSession(
+    id: id ?? this.id,
+    startedAt: startedAt ?? this.startedAt,
+    fastHours: fastHours ?? this.fastHours,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+  );
+  FastingSession copyWithCompanion(FastingSessionsCompanion data) {
+    return FastingSession(
+      id: data.id.present ? data.id.value : this.id,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      fastHours: data.fastHours.present ? data.fastHours.value : this.fastHours,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FastingSession(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('fastHours: $fastHours, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, startedAt, fastHours, endedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FastingSession &&
+          other.id == this.id &&
+          other.startedAt == this.startedAt &&
+          other.fastHours == this.fastHours &&
+          other.endedAt == this.endedAt);
+}
+
+class FastingSessionsCompanion extends UpdateCompanion<FastingSession> {
+  final Value<int> id;
+  final Value<DateTime> startedAt;
+  final Value<int> fastHours;
+  final Value<DateTime?> endedAt;
+  const FastingSessionsCompanion({
+    this.id = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.fastHours = const Value.absent(),
+    this.endedAt = const Value.absent(),
+  });
+  FastingSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime startedAt,
+    required int fastHours,
+    this.endedAt = const Value.absent(),
+  }) : startedAt = Value(startedAt),
+       fastHours = Value(fastHours);
+  static Insertable<FastingSession> custom({
+    Expression<int>? id,
+    Expression<DateTime>? startedAt,
+    Expression<int>? fastHours,
+    Expression<DateTime>? endedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startedAt != null) 'started_at': startedAt,
+      if (fastHours != null) 'fast_hours': fastHours,
+      if (endedAt != null) 'ended_at': endedAt,
+    });
+  }
+
+  FastingSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? startedAt,
+    Value<int>? fastHours,
+    Value<DateTime?>? endedAt,
+  }) {
+    return FastingSessionsCompanion(
+      id: id ?? this.id,
+      startedAt: startedAt ?? this.startedAt,
+      fastHours: fastHours ?? this.fastHours,
+      endedAt: endedAt ?? this.endedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (fastHours.present) {
+      map['fast_hours'] = Variable<int>(fastHours.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FastingSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('fastHours: $fastHours, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4588,6 +4893,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SavedRecipesTable savedRecipes = $SavedRecipesTable(this);
   late final $WeightEntriesTable weightEntries = $WeightEntriesTable(this);
   late final $WaterDaysTable waterDays = $WaterDaysTable(this);
+  late final $FastingSessionsTable fastingSessions = $FastingSessionsTable(
+    this,
+  );
   late final Index foodsSourceExternalId = Index(
     'foods_source_external_id',
     'CREATE UNIQUE INDEX foods_source_external_id ON foods (source, external_id)',
@@ -4604,6 +4912,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     savedRecipes,
     weightEntries,
     waterDays,
+    fastingSessions,
     foodsSourceExternalId,
   ];
   @override
@@ -7218,6 +7527,196 @@ typedef $$WaterDaysTableProcessedTableManager =
       WaterDay,
       PrefetchHooks Function()
     >;
+typedef $$FastingSessionsTableCreateCompanionBuilder =
+    FastingSessionsCompanion Function({
+      Value<int> id,
+      required DateTime startedAt,
+      required int fastHours,
+      Value<DateTime?> endedAt,
+    });
+typedef $$FastingSessionsTableUpdateCompanionBuilder =
+    FastingSessionsCompanion Function({
+      Value<int> id,
+      Value<DateTime> startedAt,
+      Value<int> fastHours,
+      Value<DateTime?> endedAt,
+    });
+
+class $$FastingSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $FastingSessionsTable> {
+  $$FastingSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fastHours => $composableBuilder(
+    column: $table.fastHours,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FastingSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FastingSessionsTable> {
+  $$FastingSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fastHours => $composableBuilder(
+    column: $table.fastHours,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FastingSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FastingSessionsTable> {
+  $$FastingSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get fastHours =>
+      $composableBuilder(column: $table.fastHours, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+}
+
+class $$FastingSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FastingSessionsTable,
+          FastingSession,
+          $$FastingSessionsTableFilterComposer,
+          $$FastingSessionsTableOrderingComposer,
+          $$FastingSessionsTableAnnotationComposer,
+          $$FastingSessionsTableCreateCompanionBuilder,
+          $$FastingSessionsTableUpdateCompanionBuilder,
+          (
+            FastingSession,
+            BaseReferences<
+              _$AppDatabase,
+              $FastingSessionsTable,
+              FastingSession
+            >,
+          ),
+          FastingSession,
+          PrefetchHooks Function()
+        > {
+  $$FastingSessionsTableTableManager(
+    _$AppDatabase db,
+    $FastingSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FastingSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FastingSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FastingSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<int> fastHours = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => FastingSessionsCompanion(
+                id: id,
+                startedAt: startedAt,
+                fastHours: fastHours,
+                endedAt: endedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime startedAt,
+                required int fastHours,
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => FastingSessionsCompanion.insert(
+                id: id,
+                startedAt: startedAt,
+                fastHours: fastHours,
+                endedAt: endedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FastingSessionsTable, FastingSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FastingSessionsTable,
+                    FastingSession
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FastingSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FastingSessionsTable,
+      FastingSession,
+      $$FastingSessionsTableFilterComposer,
+      $$FastingSessionsTableOrderingComposer,
+      $$FastingSessionsTableAnnotationComposer,
+      $$FastingSessionsTableCreateCompanionBuilder,
+      $$FastingSessionsTableUpdateCompanionBuilder,
+      (
+        FastingSession,
+        BaseReferences<_$AppDatabase, $FastingSessionsTable, FastingSession>,
+      ),
+      FastingSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7236,4 +7735,6 @@ class $AppDatabaseManager {
       $$WeightEntriesTableTableManager(_db, _db.weightEntries);
   $$WaterDaysTableTableManager get waterDays =>
       $$WaterDaysTableTableManager(_db, _db.waterDays);
+  $$FastingSessionsTableTableManager get fastingSessions =>
+      $$FastingSessionsTableTableManager(_db, _db.fastingSessions);
 }

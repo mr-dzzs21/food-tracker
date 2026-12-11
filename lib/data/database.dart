@@ -217,6 +217,20 @@ class WaterDays extends Table {
   Set<Column<Object>> get primaryKey => {day};
 }
 
+/// The fasts of intermittent fasting ("Fasten" on "Heute"). At most one
+/// runs: the row without [endedAt]. Finished ones stay, for a later history.
+@DataClassName('FastingSession')
+class FastingSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get startedAt => dateTime()();
+
+  /// The planned fasting time in hours (16 for 16:8).
+  IntColumn get fastHours => integer()();
+
+  /// When the user ended the fast; NULL while it runs.
+  DateTimeColumn get endedAt => dateTime().nullable()();
+}
+
 /// The four meals every new installation starts with.
 const defaultMealSlots = [
   (builtIn: 'breakfast', position: 0, startMinute: 4 * 60),
@@ -234,6 +248,7 @@ const defaultMealSlots = [
     SavedRecipes,
     WeightEntries,
     WaterDays,
+    FastingSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -245,9 +260,9 @@ class AppDatabase extends _$AppDatabase {
   /// 1: first release. 2: basic foods from the BLS (`Foods.externalId` and
   /// its unique index). 3: saved recipes ([SavedRecipes]). 4: the weight
   /// ([WeightEntries]). 5: the muscle goal (`UserGoal.muscleGoal`).
-  /// 6: water ([WaterDays]).
+  /// 6: water ([WaterDays]). 7: intermittent fasting ([FastingSessions]).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,6 +289,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await m.createTable(waterDays);
+      }
+      if (from < 7) {
+        await m.createTable(fastingSessions);
       }
     },
     beforeOpen: (details) async {
@@ -303,6 +321,7 @@ class AppDatabase extends _$AppDatabase {
       await delete(savedRecipes).go();
       await delete(weightEntries).go();
       await delete(waterDays).go();
+      await delete(fastingSessions).go();
       await delete(foods).go();
       await delete(userGoal).go();
       await delete(mealSlots).go();

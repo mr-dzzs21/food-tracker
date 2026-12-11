@@ -2764,5 +2764,222 @@
         "type": "int"
       }
     }
+  },
+  "fastingTitle": "Fasting · {plan}",
+  "@fastingTitle": {
+    "description": "Today: title of the fasting card with the plan, e.g. \"Fasten · 16:8\"",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingIdleHint": "Start after your last meal of the day.",
+  "@fastingIdleHint": {
+    "description": "Fasting card when no fast runs"
+  },
+  "fastingStart": "Start fasting",
+  "@fastingStart": {
+    "description": "Button: start a fast"
+  },
+  "fastingEnd": "End fast",
+  "@fastingEnd": {
+    "description": "Button: end the running fast"
+  },
+  "fastingRemaining": "{time} to go",
+  "@fastingRemaining": {
+    "description": "Fasting time left, e.g. \"noch 5 h 12 min\"",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingElapsed": "{time} fasted",
+  "@fastingElapsed": {
+    "description": "Time fasted so far",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingGoalAt": "Goal at {time}",
+  "@fastingGoalAt": {
+    "description": "When the fast is complete (today)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingGoalTomorrowAt": "Goal tomorrow at {time}",
+  "@fastingGoalTomorrowAt": {
+    "description": "When the fast is complete (tomorrow)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingDone": "Done!",
+  "@fastingDone": {
+    "description": "The planned fasting time is reached"
+  },
+  "fastingDoneSince": "Eating window open since {time}.",
+  "@fastingDoneSince": {
+    "description": "Fast complete: since when the user may eat",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingStartedAt": "Started {time}",
+  "@fastingStartedAt": {
+    "description": "Button with the start time of the fast (tap to change it)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingChangeStart": "Change start",
+  "@fastingChangeStart": {
+    "description": "Screen reader / time picker title: change the start of the fast"
+  },
+  "fastingHoursMinutes": "{hours} h {minutes} min",
+  "@fastingHoursMinutes": {
+    "description": "A duration",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingHours": "{hours} h",
+  "@fastingHours": {
+    "description": "A duration in whole hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingMinutes": "{minutes} min",
+  "@fastingMinutes": {
+    "description": "A duration under an hour",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingSettingsTitle": "Fasting settings",
+  "@fastingSettingsTitle": {
+    "description": "Title of the fasting settings sheet and tooltip of its button"
+  },
+  "fastingPlanLabel": "Plan",
+  "@fastingPlanLabel": {
+    "description": "Fasting settings: the plan"
+  },
+  "fastingPlanText": "Fast for {fast} hours, eat within {eat} hours.",
+  "@fastingPlanText": {
+    "description": "What the chosen plan means",
+    "placeholders": {
+      "fast": {
+        "type": "int"
+      },
+      "eat": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingPlanHint": "16:8 is the usual start. While fasting, water, unsweetened tea and black coffee are fine.",
+  "@fastingPlanHint": {
+    "description": "Fasting settings: hint below the plans"
+  },
+  "fastingWhoNot": "Who should not fast",
+  "@fastingWhoNot": {
+    "description": "Fasting settings: opens the hint who should not fast"
+  },
+  "fastingHintTitle": "Before you fast",
+  "@fastingHintTitle": {
+    "description": "Title of the hint before the first fast"
+  },
+  "fastingHintIntro": "Intermittent fasting is not for everyone. Please don't fast if you …",
+  "@fastingHintIntro": {
+    "description": "Hint before the first fast: intro to the list"
+  },
+  "fastingHintItems": "are pregnant or breastfeeding\nare under 18\nhave or had an eating disorder\nare underweight\ntreat diabetes with insulin or glucose-lowering tablets",
+  "@fastingHintItems": {
+    "description": "Hint before the first fast: one item per line"
+  },
+  "fastingHintDoctor": "If you are ill or take medication regularly, ask your doctor first.",
+  "@fastingHintDoctor": {
+    "description": "Hint before the first fast: last sentence"
+  },
+  "fastingHintConfirm": "Got it, start",
+  "@fastingHintConfirm": {
+    "description": "Hint before the first fast: start button"
+  },
+  "fastingEndedEarly": "Fast ended after {time}.",
+  "@fastingEndedEarly": {
+    "description": "Snack bar after ending a fast before its goal",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingEndedDone": "Well done – {time} fasted!",
+  "@fastingEndedDone": {
+    "description": "Snack bar after ending a fast that reached its goal",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingPromptRunning": "You're still fasting ({time} left). End your fast?",
+  "@fastingPromptRunning": {
+    "description": "Snack bar after logging food during a fast",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingPromptDone": "Fasting goal reached. End your fast now?",
+  "@fastingPromptDone": {
+    "description": "Snack bar after logging food after the fasting goal"
+  },
+  "fastingPromptAction": "End",
+  "@fastingPromptAction": {
+    "description": "Snack bar action: end the fast"
+  },
+  "notificationFastingDoneTitle": "Fast complete",
+  "@notificationFastingDoneTitle": {
+    "description": "Notification when the fasting time is over; also on the Live Activity"
+  },
+  "notificationFastingDoneBody": "{hours} hours fasted – you can eat now.",
+  "@notificationFastingDoneBody": {
+    "description": "Notification when the fasting time is over",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationChannelFasting": "Fasting",
+  "@notificationChannelFasting": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelFastingText": "When your fasting time is over",
+  "@notificationChannelFastingText": {
+    "description": "Android notification channel description"
   }
 }

@@ -13,6 +13,7 @@ import '../../data/database.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
+import '../fasting/fasting_card.dart';
 import '../goals/goals_repository.dart';
 import '../products/nutrients.dart';
 import '../reminders/enable_reminders.dart';
@@ -33,7 +34,8 @@ import 'widgets/streak.dart';
 /// with the kcal in the middle and the kcal bar), the three macro cards,
 /// once something is logged a row "Alle Nährwerte" (sugars, salt, fibre;
 /// opens every nutrient of the day), below them one card per meal. Tapping a card opens its entries in a
-/// sheet. At the end the water of the day ([WaterCard]).
+/// sheet. At the end the water of the day ([WaterCard]) and, on today,
+/// intermittent fasting ([FastingCard]).
 class TodayPage extends ConsumerWidget {
   const TodayPage({super.key});
 
@@ -420,6 +422,12 @@ class _TodayContent extends ConsumerWidget {
           ),
           child: WaterCard(day: day),
         ),
+        // Fasting is about now, not about the day shown.
+        if (day == ref.watch(todayProvider))
+          const Padding(
+            padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.l, Spacing.l, 0),
+            child: FastingCard(),
+          ),
       ],
     );
   }

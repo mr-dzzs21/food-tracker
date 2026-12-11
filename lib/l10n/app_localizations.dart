@@ -4044,6 +4044,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You logged {count} days in a row.'**
   String streakMilestoneText(int count);
+
+  /// Today: title of the fasting card with the plan, e.g. "Fasten · 16:8"
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting · {plan}'**
+  String fastingTitle(String plan);
+
+  /// Fasting card when no fast runs
+  ///
+  /// In en, this message translates to:
+  /// **'Start after your last meal of the day.'**
+  String get fastingIdleHint;
+
+  /// Button: start a fast
+  ///
+  /// In en, this message translates to:
+  /// **'Start fasting'**
+  String get fastingStart;
+
+  /// Button: end the running fast
+  ///
+  /// In en, this message translates to:
+  /// **'End fast'**
+  String get fastingEnd;
+
+  /// Fasting time left, e.g. "noch 5 h 12 min"
+  ///
+  /// In en, this message translates to:
+  /// **'{time} to go'**
+  String fastingRemaining(String time);
+
+  /// Time fasted so far
+  ///
+  /// In en, this message translates to:
+  /// **'{time} fasted'**
+  String fastingElapsed(String time);
+
+  /// When the fast is complete (today)
+  ///
+  /// In en, this message translates to:
+  /// **'Goal at {time}'**
+  String fastingGoalAt(String time);
+
+  /// When the fast is complete (tomorrow)
+  ///
+  /// In en, this message translates to:
+  /// **'Goal tomorrow at {time}'**
+  String fastingGoalTomorrowAt(String time);
+
+  /// The planned fasting time is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Done!'**
+  String get fastingDone;
+
+  /// Fast complete: since when the user may eat
+  ///
+  /// In en, this message translates to:
+  /// **'Eating window open since {time}.'**
+  String fastingDoneSince(String time);
+
+  /// Button with the start time of the fast (tap to change it)
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time}'**
+  String fastingStartedAt(String time);
+
+  /// Screen reader / time picker title: change the start of the fast
+  ///
+  /// In en, this message translates to:
+  /// **'Change start'**
+  String get fastingChangeStart;
+
+  /// A duration
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String fastingHoursMinutes(int hours, int minutes);
+
+  /// A duration in whole hours
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String fastingHours(int hours);
+
+  /// A duration under an hour
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String fastingMinutes(int minutes);
+
+  /// Title of the fasting settings sheet and tooltip of its button
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting settings'**
+  String get fastingSettingsTitle;
+
+  /// Fasting settings: the plan
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get fastingPlanLabel;
+
+  /// What the chosen plan means
+  ///
+  /// In en, this message translates to:
+  /// **'Fast for {fast} hours, eat within {eat} hours.'**
+  String fastingPlanText(int fast, int eat);
+
+  /// Fasting settings: hint below the plans
+  ///
+  /// In en, this message translates to:
+  /// **'16:8 is the usual start. While fasting, water, unsweetened tea and black coffee are fine.'**
+  String get fastingPlanHint;
+
+  /// Fasting settings: opens the hint who should not fast
+  ///
+  /// In en, this message translates to:
+  /// **'Who should not fast'**
+  String get fastingWhoNot;
+
+  /// Title of the hint before the first fast
+  ///
+  /// In en, this message translates to:
+  /// **'Before you fast'**
+  String get fastingHintTitle;
+
+  /// Hint before the first fast: intro to the list
+  ///
+  /// In en, this message translates to:
+  /// **'Intermittent fasting is not for everyone. Please don\'t fast if you …'**
+  String get fastingHintIntro;
+
+  /// Hint before the first fast: one item per line
+  ///
+  /// In en, this message translates to:
+  /// **'are pregnant or breastfeeding\nare under 18\nhave or had an eating disorder\nare underweight\ntreat diabetes with insulin or glucose-lowering tablets'**
+  String get fastingHintItems;
+
+  /// Hint before the first fast: last sentence
+  ///
+  /// In en, this message translates to:
+  /// **'If you are ill or take medication regularly, ask your doctor first.'**
+  String get fastingHintDoctor;
+
+  /// Hint before the first fast: start button
+  ///
+  /// In en, this message translates to:
+  /// **'Got it, start'**
+  String get fastingHintConfirm;
+
+  /// Snack bar after ending a fast before its goal
+  ///
+  /// In en, this message translates to:
+  /// **'Fast ended after {time}.'**
+  String fastingEndedEarly(String time);
+
+  /// Snack bar after ending a fast that reached its goal
+  ///
+  /// In en, this message translates to:
+  /// **'Well done – {time} fasted!'**
+  String fastingEndedDone(String time);
+
+  /// Snack bar after logging food during a fast
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still fasting ({time} left). End your fast?'**
+  String fastingPromptRunning(String time);
+
+  /// Snack bar after logging food after the fasting goal
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting goal reached. End your fast now?'**
+  String get fastingPromptDone;
+
+  /// Snack bar action: end the fast
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get fastingPromptAction;
+
+  /// Notification when the fasting time is over; also on the Live Activity
+  ///
+  /// In en, this message translates to:
+  /// **'Fast complete'**
+  String get notificationFastingDoneTitle;
+
+  /// Notification when the fasting time is over
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours fasted – you can eat now.'**
+  String notificationFastingDoneBody(int hours);
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting'**
+  String get notificationChannelFasting;
+
+  /// Android notification channel description
+  ///
+  /// In en, this message translates to:
+  /// **'When your fasting time is over'**
+  String get notificationChannelFastingText;
 }
 
 class _AppLocalizationsDelegate

@@ -2593,4 +2593,141 @@ class AppLocalizationsDe extends AppLocalizations {
   String streakMilestoneText(int count) {
     return 'Du hast $count Tage hintereinander eingetragen.';
   }
+
+  @override
+  String fastingTitle(String plan) {
+    return 'Fasten · $plan';
+  }
+
+  @override
+  String get fastingIdleHint => 'Starte nach der letzten Mahlzeit des Tages.';
+
+  @override
+  String get fastingStart => 'Fasten starten';
+
+  @override
+  String get fastingEnd => 'Fasten beenden';
+
+  @override
+  String fastingRemaining(String time) {
+    return 'noch $time';
+  }
+
+  @override
+  String fastingElapsed(String time) {
+    return '$time gefastet';
+  }
+
+  @override
+  String fastingGoalAt(String time) {
+    return 'Ziel um $time';
+  }
+
+  @override
+  String fastingGoalTomorrowAt(String time) {
+    return 'Ziel morgen um $time';
+  }
+
+  @override
+  String get fastingDone => 'Geschafft!';
+
+  @override
+  String fastingDoneSince(String time) {
+    return 'Seit $time darfst du wieder essen.';
+  }
+
+  @override
+  String fastingStartedAt(String time) {
+    return 'Beginn $time';
+  }
+
+  @override
+  String get fastingChangeStart => 'Beginn ändern';
+
+  @override
+  String fastingHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String fastingHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String fastingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get fastingSettingsTitle => 'Fasten einstellen';
+
+  @override
+  String get fastingPlanLabel => 'Plan';
+
+  @override
+  String fastingPlanText(int fast, int eat) {
+    return '$fast Stunden fasten, $eat Stunden essen.';
+  }
+
+  @override
+  String get fastingPlanHint =>
+      '16:8 ist der übliche Anfang. Beim Fasten sind Wasser, ungesüßter Tee und schwarzer Kaffee erlaubt.';
+
+  @override
+  String get fastingWhoNot => 'Für wen Fasten nicht geeignet ist';
+
+  @override
+  String get fastingHintTitle => 'Bevor du fastest';
+
+  @override
+  String get fastingHintIntro =>
+      'Intervallfasten ist nicht für alle geeignet. Bitte faste nicht, wenn du …';
+
+  @override
+  String get fastingHintItems =>
+      'schwanger bist oder stillst\njünger als 18 bist\neine Essstörung hast oder hattest\nUntergewicht hast\nDiabetes mit Insulin oder zuckersenkenden Tabletten behandelst';
+
+  @override
+  String get fastingHintDoctor =>
+      'Wenn du krank bist oder regelmäßig Medikamente nimmst, frag vorher deine Ärztin oder deinen Arzt.';
+
+  @override
+  String get fastingHintConfirm => 'Verstanden, starten';
+
+  @override
+  String fastingEndedEarly(String time) {
+    return 'Fasten beendet nach $time.';
+  }
+
+  @override
+  String fastingEndedDone(String time) {
+    return 'Stark – $time gefastet!';
+  }
+
+  @override
+  String fastingPromptRunning(String time) {
+    return 'Du fastest noch ($time übrig). Fasten beenden?';
+  }
+
+  @override
+  String get fastingPromptDone => 'Fastenziel erreicht. Fasten jetzt beenden?';
+
+  @override
+  String get fastingPromptAction => 'Beenden';
+
+  @override
+  String get notificationFastingDoneTitle => 'Fasten geschafft';
+
+  @override
+  String notificationFastingDoneBody(int hours) {
+    return '$hours Stunden gefastet – du darfst jetzt essen.';
+  }
+
+  @override
+  String get notificationChannelFasting => 'Fasten';
+
+  @override
+  String get notificationChannelFastingText =>
+      'Wenn deine Fastenzeit vorbei ist';
 }
