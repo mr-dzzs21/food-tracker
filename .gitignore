@@ -49,3 +49,6 @@ app.*.map.json
 
 # Pictures from integration_test/app_screenshots_test.dart
 /screenshots/
+
+# Preview pictures (tool/preview/*_test.dart)
+tool/preview/out/

@@ -154,7 +154,7 @@ class WaterCard extends ConsumerWidget {
                           Icon(
                             Icons.check_circle_rounded,
                             size: 18,
-                            color: palette.icon,
+                            color: context.appSurfaces.accentOf(palette),
                           ),
                           const SizedBox(width: Spacing.xs),
                           Flexible(
@@ -230,8 +230,10 @@ class WaterGlass extends StatelessWidget {
               level: level,
               // The surface waves while the water still moves.
               wave: (fill - level).abs().clamp(0.0, 1.0),
-              water: palette.icon,
-              outline: level > 0 ? palette.icon : colors.track,
+              water: context.appSurfaces.accentOf(palette),
+              outline: level > 0
+                  ? context.appSurfaces.accentOf(palette)
+                  : colors.track,
               highlight: colors.surface,
             ),
             child: child,

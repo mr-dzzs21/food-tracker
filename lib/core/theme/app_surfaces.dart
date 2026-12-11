@@ -86,6 +86,12 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
         )
       : null;
 
+  /// The strong colour of [palette] for drawings and progress (water in the
+  /// glasses, the fasting ring): its icon colour, or – where meal icons are
+  /// vivid squares with a dark symbol – its bright square colour.
+  Color accentOf(MealPalette palette) =>
+      vividMealIcons ? palette.background : palette.icon;
+
   /// White cards on the light grey page – as before the dark designs.
   static const light = AppSurfaces(
     backdrop: BackdropKind.solid,

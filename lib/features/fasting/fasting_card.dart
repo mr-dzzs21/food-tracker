@@ -232,14 +232,14 @@ class _FastingCardState extends ConsumerState<FastingCard> {
                         value: status.progress,
                         strokeWidth: 6,
                         strokeCap: StrokeCap.round,
-                        color: palette.icon,
+                        color: context.appSurfaces.accentOf(palette),
                         backgroundColor: colors.track,
                       ),
                       Icon(
                         status.isDone
                             ? Icons.check_rounded
                             : Icons.bedtime_rounded,
-                        color: palette.icon,
+                        color: context.appSurfaces.accentOf(palette),
                         size: 24,
                       ),
                     ],

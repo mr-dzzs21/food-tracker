@@ -16,7 +16,8 @@ class BottomCtaBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: context.appColors.background,
+      // The page colour; see-through on a photo or sky backdrop.
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.fromLTRB(

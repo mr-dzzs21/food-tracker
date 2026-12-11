@@ -61,6 +61,13 @@ void main() {
       );
     });
 
+    test('drawings use the bright colour where meal icons are vivid', () {
+      final water = AppColors.darkSky.mealPalettes[4];
+      expect(AppSurfaces.sky.accentOf(water), water.background);
+      final light = AppColors.light.mealPalettes[4];
+      expect(AppSurfaces.light.accentOf(light), light.icon);
+    });
+
     test('switching styles snaps halfway (no half photo, half sky)', () {
       expect(AppSurfaces.glass.lerp(AppSurfaces.sky, 0.4), AppSurfaces.glass);
       expect(AppSurfaces.glass.lerp(AppSurfaces.sky, 0.6), AppSurfaces.sky);

@@ -68,7 +68,8 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
               ));
 
     return ColoredBox(
-      color: context.appColors.background,
+      // The page colour; see-through on a photo or sky backdrop.
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         bottom: false,
         // A header must not take half of the screen: its texts grow with the

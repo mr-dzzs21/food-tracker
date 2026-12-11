@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/clock.dart';
+import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/icon_square.dart';
@@ -11,7 +12,11 @@ import '../../../l10n/app_localizations.dart';
 import '../streak.dart';
 
 /// The warm colours of the flame: the palette of breakfast (peach).
-MealPalette _flame(AppColors colors) => colors.mealPalettes.first;
+MealPalette _flame(BuildContext context) =>
+    // The vivid meal colours would make the flame shout: a calm ember.
+    context.appSurfaces.vividMealIcons
+    ? const MealPalette(Color(0xFF3A2A1F), Color(0xFFFFB98A))
+    : context.appColors.mealPalettes.first;
 
 /// "🔥 5" in the header of "Heute": the days in a row with entries. Hidden
 /// without a streak. Tapping it opens [showStreakSheet].
@@ -25,7 +30,7 @@ class StreakChip extends ConsumerWidget {
     if (days == null) return const SizedBox.shrink();
     final streak = loggingStreak(days, ref.watch(todayProvider));
     if (streak == 0) return const SizedBox.shrink();
-    final flame = _flame(context.appColors);
+    final flame = _flame(context);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: Spacing.xs),
       child: Semantics(
@@ -87,7 +92,7 @@ class _StreakSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final flame = _flame(colors);
+    final flame = _flame(context);
     final days = ref.watch(loggedDaysProvider).value ?? const <String>{};
     final today = ref.watch(todayProvider);
     final streak = loggingStreak(days, today);
@@ -241,8 +246,7 @@ class StreakMilestoneCard extends ConsumerWidget {
     if (key == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = context.appColors;
-    final flame = _flame(colors);
+    final flame = _flame(context);
     final days = milestoneDays(key);
     return AppCard(
       color: flame.background,
