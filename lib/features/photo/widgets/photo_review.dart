@@ -184,6 +184,9 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     } finally {
       if (mounted) setState(() => _adding = false);
     }
+    // "Heute" shows the day the entries are on – it may have moved on to
+    // a new day meanwhile (midnight while the camera was open).
+    if (mounted) showDayOnToday(ref, widget.day);
     unawaited(HapticFeedback.lightImpact());
     messenger.showSnackBar(
       SnackBar(

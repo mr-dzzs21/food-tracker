@@ -1,15 +1,19 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
+import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
+import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/add_actions.dart';
+import 'package:food_tracker/features/diary/widgets/day_ring.dart';
 import 'package:food_tracker/features/photo/meal_photo.dart';
 import 'package:food_tracker/features/photo/meal_photo_page.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
@@ -109,6 +113,7 @@ void main() {
     Locale locale = const Locale('de'),
     Size size = const Size(800, 2400),
     List<Override> overrides = const [],
+    Clock? clock,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -116,6 +121,7 @@ void main() {
     await pumpFoodTrackerApp(
       tester,
       db: db,
+      clock: clock,
       locale: locale,
       simpleFoods: simpleFoods,
       basicFoods: basicFoods,
@@ -208,6 +214,56 @@ void main() {
     expect(top('Barcode scannen'), greaterThan(top('Foto machen')));
     expect(top('Manuell eingeben'), top('Barcode scannen'));
     expect(tester.takeException(), isNull);
+  });
+
+  group('around midnight', () {
+    testWidgets('started before midnight, added after it (the camera sent '
+        'the app to the background): "Heute" shows the day the entries were '
+        'added to, with the meal on the ring', (tester) async {
+      var now = DateTime(2026, 11, 14, 23, 55);
+      final clock = Clock(() => now);
+      await openAddFood(tester, mealId: dinnerId, consent: true, clock: clock);
+      await openPhoto(tester);
+      // The camera covers the app; meanwhile it turns midnight.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      now = DateTime(2026, 11, 15, 0, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await takePhoto(tester);
+      await tester.tap(find.text('3 Einträge hinzufügen'));
+      await tester.pumpAndSettle();
+
+      final added = await entries();
+      expect(added, hasLength(3));
+      final day = added.first.day;
+      // "Heute" shows the day the entries are on, so they are visible.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(FoodTrackerApp)),
+      );
+      expect(container.read(selectedDayProvider), day);
+      // The meal card names the entries, the ring has the dinner.
+      expect(find.textContaining('Spaghetti Bolognese'), findsWidgets);
+      final ring = tester.widget<DayRing>(find.byType(DayRing));
+      expect(ring.meals.map((m) => m.slot.id), [dinnerId]);
+    });
+
+    testWidgets('the app stays open over midnight: "+" afterwards adds to '
+        'the new day', (tester) async {
+      var now = DateTime(2026, 11, 14, 23, 59, 30);
+      final clock = Clock(() => now);
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpFoodTrackerApp(tester, db: db, clock: clock);
+      now = DateTime(2026, 11, 15, 0, 1);
+      // Time passes with the app open (no resume).
+      await tester.pump(const Duration(minutes: 2));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(FoodTrackerApp)),
+      );
+      expect(container.read(todayProvider), '2026-11-15');
+      expect(container.read(selectedDayProvider), '2026-11-15');
+    });
   });
 
   group('consent', () {

@@ -540,6 +540,15 @@ class SelectedDay extends Notifier<String> {
   }
 }
 
+/// After something was logged on [day]: "Heute" shows that day, so the
+/// new entry is visible. Usually it already does. It differs when midnight
+/// passed while the user was adding (the app was open or the camera sent it
+/// to the background) and "Heute" moved on to the new day meanwhile.
+void showDayOnToday(WidgetRef ref, String day) {
+  final selected = ref.read(selectedDayProvider.notifier);
+  if (ref.read(selectedDayProvider) != day) selected.set(day);
+}
+
 final selectedDayProvider = NotifierProvider<SelectedDay, String>(
   SelectedDay.new,
 );

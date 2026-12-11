@@ -13,6 +13,7 @@ import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
+import 'package:food_tracker/features/products/product_page.dart';
 import 'package:food_tracker/features/products/product_repository.dart';
 import 'package:food_tracker/features/products/simple_foods.dart';
 import 'package:food_tracker/features/products/widgets/rating_section.dart';
@@ -301,9 +302,15 @@ void main() {
     final food = (await db.select(db.foods).get()).single;
     expect(food.lastUsedAt, testNow);
 
-    // Back on the Today tab, with the confirmation.
-    expect(find.text('chipsfrisch ungarisch'), findsNothing);
+    // Back on the Today tab, with the confirmation – which now shows the
+    // day the entry was added to (yesterday), so it is visible.
+    expect(find.byType(ProductPage), findsNothing);
     expect(find.text('Zu den Snacks hinzugefügt'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FoodTrackerApp)),
+    );
+    expect(container.read(selectedDayProvider), '2026-11-13');
+    expect(find.text('chipsfrisch ungarisch'), findsOneWidget);
   });
 
   testWidgets('without day and meal: today and the meal of the time of day; '

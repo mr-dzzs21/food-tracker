@@ -355,6 +355,8 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     } finally {
       if (mounted) setState(() => _adding = false);
     }
+    // "Heute" shows the day the entry is on (see showDayOnToday).
+    if (mounted) showDayOnToday(ref, day);
     unawaited(HapticFeedback.lightImpact());
     messenger.showSnackBar(
       SnackBar(

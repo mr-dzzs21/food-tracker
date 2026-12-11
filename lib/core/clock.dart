@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,12 +15,28 @@ final clockProvider = Provider<Clock>((ref) => const Clock());
 /// A phone keeps the app in the background for hours, often over midnight.
 /// The app calls [Today.refresh] when it comes back to the foreground (see
 /// `FoodTrackerApp`), so "Heute" and the current week move on to the new
-/// day. Pages that only need the date once can still use [todayKey].
+/// day. While the app stays open, a timer does the same at midnight. Pages
+/// that only need the date once can still use [todayKey].
 final todayProvider = NotifierProvider<Today, String>(Today.new);
 
 class Today extends Notifier<String> {
   @override
-  String build() => todayKey(ref.watch(clockProvider));
+  String build() {
+    final clock = ref.watch(clockProvider);
+    final now = clock.now();
+    // Just after the next midnight (a second later, so the clock is surely
+    // on the new day), and from then on every night.
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final timer = Timer(
+      midnight.difference(now) + const Duration(seconds: 1),
+      () {
+        refresh();
+        ref.invalidateSelf();
+      },
+    );
+    ref.onDispose(timer.cancel);
+    return dayKeyOf(now);
+  }
 
   /// Reads the clock again (the date may have changed meanwhile).
   void refresh() => state = todayKey(ref.read(clockProvider));
