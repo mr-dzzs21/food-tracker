@@ -710,6 +710,36 @@ void main() {
     expect(find.byTooltip('Add to Lunch'), findsOneWidget);
   });
 
+  testWidgets('the day ring takes night, moon and glow from the design', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpFoodTrackerApp(
+      tester,
+      db: db,
+      themeMode: ThemeMode.dark,
+      stringPreferences: {'dark_style': 'sky'},
+    );
+    const sky = AppColors.darkSky;
+    expect(dayPainter(tester).nightColor, sky.ringNight);
+    expect(dayPainter(tester).glowColor, sky.ringGlow);
+    final moon = tester.widget<Icon>(find.byIcon(Icons.nightlight_round));
+    expect(moon.color, sky.moon);
+  });
+
+  testWidgets('light: night and moon as before, no glow', (tester) async {
+    await pumpTall(tester);
+    const light = AppColors.light;
+    expect(dayPainter(tester).nightColor, light.ringNight);
+    expect(dayPainter(tester).glowColor.a, 0);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.nightlight_round)).color,
+      light.moon,
+    );
+  });
+
   testWidgets('dark mode renders with the dark tokens', (tester) async {
     await goals.saveGoal(kcal: 2000, protein: 100);
     await log(amount: 300);

@@ -216,7 +216,8 @@ class DayRing extends StatelessWidget {
                           startColor: colors.ringStart,
                           endColor: colors.ringEnd,
                           trackColor: colors.track,
-                          nightColor: colors.inkMuted.withValues(alpha: 0.5),
+                          nightColor: colors.ringNight,
+                          glowColor: colors.ringGlow,
                           strokeWidth: strokeWidth,
                         ),
                       ),
@@ -239,17 +240,13 @@ class DayRing extends StatelessWidget {
                       // The moon at the bottom of the night part.
                       at(
                         pointAt(center, radius, 2 * 60),
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            shape: BoxShape.circle,
-                          ),
+                        // The dots leave a gap for it (see DayRingPainter).
+                        SizedBox.square(
+                          dimension: 24,
                           child: Icon(
                             Icons.nightlight_round,
                             size: 14,
-                            color: colors.inkMuted,
+                            color: colors.moon,
                           ),
                         ),
                       ),
@@ -326,6 +323,7 @@ class DayRingPainter extends CustomPainter {
     required this.trackColor,
     required this.nightColor,
     required this.strokeWidth,
+    this.glowColor = const Color(0x00000000),
   });
 
   final Offset center;
@@ -339,6 +337,9 @@ class DayRingPainter extends CustomPainter {
   final Color endColor;
   final Color trackColor;
   final Color nightColor;
+
+  /// A soft glow under the green part; transparent = none.
+  final Color glowColor;
   final double strokeWidth;
 
   /// The green part of the day, 0.0 (nothing) to 1.0 (6 to 22 o'clock).
@@ -360,7 +361,12 @@ class DayRingPainter extends CustomPainter {
     final nightStart = DayRing.angleOf(DayRing.dayEnd) + 5;
     final nightEnd = dayStartAngle + 360 - 5;
     final step = 8 / radius * 180 / math.pi; // one dot every 8 px
+    // No dots under the moon at 2 o'clock (half its 24 px plus a dot).
+    final moonAngle = DayRing.angleOf(2 * 60);
+    final moonGap = 16 / radius * 180 / math.pi;
     for (var angle = nightStart; angle <= nightEnd; angle += step) {
+      final fromMoon = ((angle - moonAngle) % 360 + 540) % 360 - 180;
+      if (fromMoon.abs() < moonGap) continue;
       final radians = _canvasRadians(angle);
       canvas.drawCircle(
         center + Offset(math.cos(radians), math.sin(radians)) * radius,
@@ -382,6 +388,20 @@ class DayRingPainter extends CustomPainter {
     );
 
     final green = greenFraction;
+    if (green > 0 && glowColor.a > 0) {
+      canvas.drawArc(
+        rect,
+        _canvasRadians(dayStartAngle),
+        daySweep * green * math.pi / 180,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth + 6
+          ..strokeCap = StrokeCap.round
+          ..color = glowColor
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+      );
+    }
     if (green > 0) {
       stroke.shader = LinearGradient(
         begin: Alignment.bottomLeft,
@@ -420,6 +440,7 @@ class DayRingPainter extends CustomPainter {
       oldDelegate.endColor != endColor ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.nightColor != nightColor ||
+      oldDelegate.glowColor != glowColor ||
       oldDelegate.strokeWidth != strokeWidth;
 }
 
