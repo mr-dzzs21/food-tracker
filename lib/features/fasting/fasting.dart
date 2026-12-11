@@ -43,6 +43,7 @@ class FastingStatus {
     required this.startedAt,
     required this.endsAt,
     required this.elapsed,
+    this.untilStart = Duration.zero,
   });
 
   final DateTime startedAt;
@@ -52,6 +53,11 @@ class FastingStatus {
 
   /// Time fasted so far (keeps growing after [endsAt]).
   final Duration elapsed;
+
+  /// Time until a planned start ("beginnt um 19:30"), zero once it began.
+  final Duration untilStart;
+
+  bool get hasStarted => untilStart == Duration.zero;
 
   Duration get planned => endsAt.difference(startedAt);
 
@@ -69,9 +75,9 @@ class FastingStatus {
   bool get isDone => elapsed >= planned;
 }
 
-/// The status of a fast that started at [startedAt] with [fastHours] hours,
+/// The status of a fast that starts at [startedAt] with [fastHours] hours,
 /// at [now]. Real hours (also over a change to or from summer time). A start
-/// after [now] (the phone's clock was changed) counts as just started.
+/// after [now] is a planned start: nothing is fasted until then.
 FastingStatus fastingStatus({
   required DateTime startedAt,
   required int fastHours,
@@ -82,20 +88,30 @@ FastingStatus fastingStatus({
     startedAt: startedAt,
     endsAt: startedAt.add(Duration(hours: fastHours)),
     elapsed: elapsed.isNegative ? Duration.zero : elapsed,
+    untilStart: elapsed.isNegative ? -elapsed : Duration.zero,
   );
 }
 
-/// The last moment at [hour]:[minute] up to [now]: today, or yesterday when
-/// that time has not come yet today. For "Beginn ändern": people set the
-/// start after the fact ("I stopped eating at 20:00").
-DateTime lastTimeAt({
+/// How far ahead a start may be planned ("Beginn 19:30" at 18:12).
+const maxPlannedStartAhead = Duration(hours: 6);
+
+/// The start a user means with [hour]:[minute] ("Beginn ändern"):
+///
+/// - The next time at most [maxPlannedStartAhead] ahead: a planned start
+///   ("19:30" at 18:12 is this evening).
+/// - Otherwise the last time up to [now]: the start after the fact ("20:00"
+///   at 9:00 is yesterday evening, "7:15" at 9:30 this morning).
+DateTime startTimeFor({
   required int hour,
   required int minute,
   required DateTime now,
 }) {
-  final today = DateTime(now.year, now.month, now.day, hour, minute);
-  if (!today.isAfter(now)) return today;
-  return DateTime(now.year, now.month, now.day - 1, hour, minute);
+  var last = DateTime(now.year, now.month, now.day, hour, minute);
+  if (last.isAfter(now)) {
+    last = DateTime(now.year, now.month, now.day - 1, hour, minute);
+  }
+  final next = DateTime(last.year, last.month, last.day + 1, hour, minute);
+  return next.difference(now) <= maxPlannedStartAhead ? next : last;
 }
 
 /// "5 h 12 min", "16 h", "45 min". [roundUp] for time left: "noch 1 min"

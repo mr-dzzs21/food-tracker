@@ -240,6 +240,7 @@ class LiveActivities {
         goal: goal.value,
         l10n: _l10n(),
         fast: fast.value,
+        now: _ref.read(clockProvider).now(),
       );
       switch (action) {
         case LiveActivityAction.start:

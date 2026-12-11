@@ -2730,4 +2730,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notificationChannelFastingText =>
       'Wenn deine Fastenzeit vorbei ist';
+
+  @override
+  String fastingPlannedHeadline(String time) {
+    return 'beginnt um $time';
+  }
+
+  @override
+  String fastingPlannedIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String fastingStartToday(String time) {
+    return 'Beginn heute $time';
+  }
+
+  @override
+  String fastingStartYesterday(String time) {
+    return 'Beginn gestern $time';
+  }
+
+  @override
+  String fastingLiveActivityPlanned(String start, String end) {
+    return 'Beginn $start · Ziel $end';
+  }
 }

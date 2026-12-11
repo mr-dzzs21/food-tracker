@@ -42,18 +42,22 @@ class FastingRepository {
         FastingSessionsCompanion(endedAt: Value(_clock.now())),
       );
 
-  /// Moves the start of the running fast to [startedAt] (never later than
-  /// now).
+  /// Moves the start of the running fast to [startedAt]: earlier, or later
+  /// as a planned start (at most [maxPlannedStartAhead] from now).
   Future<void> changeStart(DateTime startedAt) {
-    final now = _clock.now();
+    final latest = _clock.now().add(maxPlannedStartAhead);
     return (_db.update(
       _db.fastingSessions,
     )..where((f) => f.endedAt.isNull())).write(
       FastingSessionsCompanion(
-        startedAt: Value(startedAt.isAfter(now) ? now : startedAt),
+        startedAt: Value(startedAt.isAfter(latest) ? latest : startedAt),
       ),
     );
   }
+
+  /// Removes the running (or planned) fast without keeping it.
+  Future<void> cancel() =>
+      (_db.delete(_db.fastingSessions)..where((f) => f.endedAt.isNull())).go();
 
   /// Gives the running fast another plan.
   Future<void> changePlan(FastingPlan plan) =>

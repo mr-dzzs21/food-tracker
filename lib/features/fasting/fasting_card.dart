@@ -93,6 +93,20 @@ class _FastingCardState extends ConsumerState<FastingCard> {
     );
   }
 
+  /// "Beginn heute 19:30", "Beginn gestern 19:30" – so a start is never
+  /// taken for another day. Older starts (a fast left running) with date.
+  String _startLabel(BuildContext context, DateTime start, DateTime now) {
+    final l10n = AppLocalizations.of(context);
+    final time = _time(context, start);
+    final day = dayKeyOf(start);
+    if (day == dayKeyOf(now)) return l10n.fastingStartToday(time);
+    if (day == dayKeyOf(DateTime(now.year, now.month, now.day - 1))) {
+      return l10n.fastingStartYesterday(time);
+    }
+    final date = MaterialLocalizations.of(context).formatShortMonthDay(start);
+    return l10n.fastingStartedAt('$date $time');
+  }
+
   Future<void> _changeStart(FastingSession fast) async {
     final l10n = AppLocalizations.of(context);
     final picked = await showTimePicker(
@@ -105,7 +119,7 @@ class _FastingCardState extends ConsumerState<FastingCard> {
     await ref
         .read(fastingRepositoryProvider)
         .changeStart(
-          lastTimeAt(hour: picked.hour, minute: picked.minute, now: now),
+          startTimeFor(hour: picked.hour, minute: picked.minute, now: now),
         );
   }
 
@@ -174,14 +188,19 @@ class _FastingCardState extends ConsumerState<FastingCard> {
       now: now,
     );
     final endTime = _time(context, status.endsAt);
-    final headline = status.isDone
+    final planned = !status.hasStarted;
+    final headline = planned
+        ? l10n.fastingPlannedHeadline(_time(context, fast.startedAt))
+        : status.isDone
         ? l10n.fastingDone
         : l10n.fastingRemaining(
             formatFastingDuration(status.remaining, l10n, roundUp: true),
           );
-    final elapsed = l10n.fastingElapsed(
-      formatFastingDuration(status.elapsed, l10n),
-    );
+    final elapsed = planned
+        ? l10n.fastingPlannedIn(
+            formatFastingDuration(status.untilStart, l10n, roundUp: true),
+          )
+        : l10n.fastingElapsed(formatFastingDuration(status.elapsed, l10n));
     final goal = status.isDone
         ? l10n.fastingDoneSince(endTime)
         : dayKeyOf(status.endsAt) == dayKeyOf(now)
@@ -251,18 +270,24 @@ class _FastingCardState extends ConsumerState<FastingCard> {
                   child: TextButton.icon(
                     onPressed: () => unawaited(_changeStart(fast)),
                     icon: const Icon(Icons.edit_rounded, size: 18),
-                    label: Text(
-                      l10n.fastingStartedAt(_time(context, fast.startedAt)),
-                    ),
+                    label: Text(_startLabel(context, fast.startedAt, now)),
                   ),
                 ),
               ),
               const SizedBox(width: Spacing.s),
               Expanded(
-                child: TonalButton(
-                  label: l10n.fastingEnd,
-                  onPressed: () => unawaited(_end(status)),
-                ),
+                // Before a planned start there is nothing to end yet.
+                child: planned
+                    ? TonalButton(
+                        label: l10n.actionCancel,
+                        onPressed: () => unawaited(
+                          ref.read(fastingRepositoryProvider).cancel(),
+                        ),
+                      )
+                    : TonalButton(
+                        label: l10n.fastingEnd,
+                        onPressed: () => unawaited(_end(status)),
+                      ),
               ),
             ],
           ),

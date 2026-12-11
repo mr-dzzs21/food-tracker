@@ -690,5 +690,10 @@
   "notificationFastingDoneTitle": "Fasten geschafft",
   "notificationFastingDoneBody": "{hours} Stunden gefastet – du darfst jetzt essen.",
   "notificationChannelFasting": "Fasten",
-  "notificationChannelFastingText": "Wenn deine Fastenzeit vorbei ist"
+  "notificationChannelFastingText": "Wenn deine Fastenzeit vorbei ist",
+  "fastingPlannedHeadline": "beginnt um {time}",
+  "fastingPlannedIn": "in {time}",
+  "fastingStartToday": "Beginn heute {time}",
+  "fastingStartYesterday": "Beginn gestern {time}",
+  "fastingLiveActivityPlanned": "Beginn {start} · Ziel {end}"
 }

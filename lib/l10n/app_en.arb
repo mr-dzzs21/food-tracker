@@ -2981,5 +2981,53 @@
   "notificationChannelFastingText": "When your fasting time is over",
   "@notificationChannelFastingText": {
     "description": "Android notification channel description"
+  },
+  "fastingPlannedHeadline": "starts at {time}",
+  "@fastingPlannedHeadline": {
+    "description": "Fasting card: a planned start later today",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingPlannedIn": "in {time}",
+  "@fastingPlannedIn": {
+    "description": "Fasting card: time until the planned start, e.g. \"in 1 h 18 min\"",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingStartToday": "Start today {time}",
+  "@fastingStartToday": {
+    "description": "Button with the start of the fast today (tap to change it)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingStartYesterday": "Start yesterday {time}",
+  "@fastingStartYesterday": {
+    "description": "Button with the start of the fast yesterday (tap to change it)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingLiveActivityPlanned": "Start {start} · goal {end}",
+  "@fastingLiveActivityPlanned": {
+    "description": "Live Activity: a fast that starts later, e.g. \"Beginn 20:00 · Ziel 12:00\"",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   }
 }

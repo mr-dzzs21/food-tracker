@@ -4248,6 +4248,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When your fasting time is over'**
   String get notificationChannelFastingText;
+
+  /// Fasting card: a planned start later today
+  ///
+  /// In en, this message translates to:
+  /// **'starts at {time}'**
+  String fastingPlannedHeadline(String time);
+
+  /// Fasting card: time until the planned start, e.g. "in 1 h 18 min"
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String fastingPlannedIn(String time);
+
+  /// Button with the start of the fast today (tap to change it)
+  ///
+  /// In en, this message translates to:
+  /// **'Start today {time}'**
+  String fastingStartToday(String time);
+
+  /// Button with the start of the fast yesterday (tap to change it)
+  ///
+  /// In en, this message translates to:
+  /// **'Start yesterday {time}'**
+  String fastingStartYesterday(String time);
+
+  /// Live Activity: a fast that starts later, e.g. "Beginn 20:00 · Ziel 12:00"
+  ///
+  /// In en, this message translates to:
+  /// **'Start {start} · goal {end}'**
+  String fastingLiveActivityPlanned(String start, String end);
 }
 
 class _AppLocalizationsDelegate

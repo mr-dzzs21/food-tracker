@@ -158,6 +158,27 @@ void main() {
     );
   });
 
+  testWidgets('food before a planned start asks nothing; the end is '
+      'planned from the start', (tester) async {
+    await db
+        .into(db.fastingSessions)
+        .insert(
+          FastingSessionsCompanion.insert(
+            startedAt: testNow.add(const Duration(hours: 1)),
+            fastHours: 16,
+          ),
+        );
+    await start(tester);
+    expect(
+      notifications.scheduled[fastingNotificationId]!.time!.isAtSameMomentAs(
+        DateTime(2026, 11, 15, 5),
+      ),
+      isTrue,
+    );
+    await log(tester);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('no question without a fast, for another day or at start', (
     tester,
   ) async {

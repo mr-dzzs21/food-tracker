@@ -50,12 +50,14 @@ void main() {
     AppLocalizations? l10n,
     String day = '2026-11-14',
     FastingSession? fast,
+    DateTime? now,
   }) => buildLiveActivityContent(
     day: day,
     totals: totals ?? eaten(),
     goal: goalRow,
     l10n: l10n ?? de,
     fast: fast,
+    now: now ?? DateTime(2026, 11, 14, 21),
   );
 
   final fast = FastingSession(
@@ -91,6 +93,17 @@ void main() {
       expect(fasting.title, 'Fasting · 16:8');
       expect(fasting.goal, 'Goal at 12:00 PM');
       expect(fasting.done, 'Fast complete');
+    });
+
+    test('a planned start: start and goal', () {
+      final planned = build(fast: fast, now: DateTime(2026, 11, 14, 18, 12));
+      expect(planned.fasting!.goal, 'Beginn 20:00 · Ziel 12:00');
+      final english = build(
+        fast: fast,
+        now: DateTime(2026, 11, 14, 18, 12),
+        l10n: en,
+      );
+      expect(english.fasting!.goal, 'Start 8:00 PM · goal 12:00 PM');
     });
 
     test('no fast: no fasting in the state', () {

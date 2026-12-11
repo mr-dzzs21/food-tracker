@@ -144,18 +144,20 @@ class FastingAlerts {
       return;
     }
     final fast = _fast;
-    if (fast != null) _askToEnd(fast);
-  }
-
-  void _askToEnd(FastingSession fast) {
-    final messenger = _ref.read(appMessengerKeyProvider).currentState;
-    if (messenger == null) return;
-    final l10n = _l10n();
+    if (fast == null) return;
     final status = fastingStatus(
       startedAt: fast.startedAt,
       fastHours: fast.fastHours,
       now: _ref.read(clockProvider).now(),
     );
+    // Eating before a planned start is just the last meal.
+    if (status.hasStarted) _askToEnd(status);
+  }
+
+  void _askToEnd(FastingStatus status) {
+    final messenger = _ref.read(appMessengerKeyProvider).currentState;
+    if (messenger == null) return;
+    final l10n = _l10n();
     messenger.showSnackBar(
       SnackBar(
         content: Text(

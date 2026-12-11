@@ -39,6 +39,29 @@ void main() {
         ),
       );
 
+  /// Taps the start button [label] and types [hour]:[minute] in the time
+  /// picker.
+  Future<void> pickStart(
+    WidgetTester tester,
+    String label, {
+    required int hour,
+    required int minute,
+  }) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.at(0), '$hour');
+    await tester.enterText(fields.at(1), '$minute');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
   Future<FastingSession?> active() => (db.select(
     db.fastingSessions,
   )..where((f) => f.endedAt.isNull())).getSingleOrNull();
@@ -100,7 +123,7 @@ void main() {
     expect(find.text('noch 5 h 12 min'), findsOneWidget);
     expect(find.text('10 h 48 min gefastet'), findsOneWidget);
     expect(find.text('Ziel um 17:12'), findsOneWidget);
-    expect(find.text('Beginn 01:12'), findsOneWidget);
+    expect(find.text('Beginn heute 01:12'), findsOneWidget);
 
     await tester.tap(find.text('Fasten beenden'));
     await tester.pumpAndSettle();
@@ -126,24 +149,32 @@ void main() {
   ) async {
     await fastingSince(const Duration(hours: 2));
     await pumpCard(tester);
-    await tester.tap(find.text('Beginn 10:00'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TimePickerDialog), findsOneWidget);
-
-    // Type 20:30: yesterday evening (it is 12:00 now).
-    await tester.tap(find.byIcon(Icons.keyboard_outlined));
-    await tester.pumpAndSettle();
-    final fields = find.descendant(
-      of: find.byType(TimePickerDialog),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(fields.at(0), '20');
-    await tester.enterText(fields.at(1), '30');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await pickStart(tester, 'Beginn heute 10:00', hour: 20, minute: 30);
+    // 20:30 is more than 6 hours ahead (it is 12:00): yesterday evening.
     expect((await active())!.startedAt, DateTime(2026, 11, 13, 20, 30));
+    expect(find.text('Beginn gestern 20:30'), findsOneWidget);
     expect(find.text('Geschafft!'), findsNothing);
     expect(find.text('noch 30 min'), findsOneWidget);
+  });
+
+  testWidgets('a start later today waits for its time; "Abbrechen" removes '
+      'it', (tester) async {
+    await fastingSince(Duration.zero);
+    await pumpCard(tester);
+    // 13:30 is 1 h 30 min ahead: this afternoon, not yesterday.
+    await pickStart(tester, 'Beginn heute 12:00', hour: 13, minute: 30);
+    expect((await active())!.startedAt, DateTime(2026, 11, 14, 13, 30));
+    expect(find.text('beginnt um 13:30'), findsOneWidget);
+    expect(find.text('in 1 h 30 min'), findsOneWidget);
+    expect(find.text('Ziel morgen um 05:30'), findsOneWidget);
+    expect(find.text('Beginn heute 13:30'), findsOneWidget);
+    expect(find.text('Geschafft!'), findsNothing);
+    expect(find.text('Fasten beenden'), findsNothing);
+
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(await db.select(db.fastingSessions).get(), isEmpty);
+    expect(find.text('Fasten starten'), findsOneWidget);
   });
 
   testWidgets('another plan: for the next fast and the running one', (

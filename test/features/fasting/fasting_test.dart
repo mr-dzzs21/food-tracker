@@ -63,14 +63,26 @@ void main() {
       expect(later.progress, 1);
     });
 
-    test('a start in the future (clock changed) counts as just started', () {
+    test('before a planned start: waiting, nothing fasted yet', () {
       final status = fastingStatus(
         startedAt: start,
         fastHours: 16,
-        now: start.subtract(const Duration(minutes: 5)),
+        now: DateTime(2026, 11, 14, 18, 42),
       );
+      expect(status.hasStarted, isFalse);
+      expect(status.untilStart, const Duration(hours: 1, minutes: 18));
       expect(status.elapsed, Duration.zero);
       expect(status.progress, 0);
+      expect(status.isDone, isFalse);
+      expect(status.endsAt, DateTime(2026, 11, 15, 12));
+
+      final started = fastingStatus(
+        startedAt: start,
+        fastHours: 16,
+        now: start,
+      );
+      expect(started.hasStarted, isTrue);
+      expect(started.untilStart, Duration.zero);
     });
 
     test('16 real hours, also over the change to summer time', () {
@@ -82,21 +94,33 @@ void main() {
     });
   });
 
-  group('lastTimeAt', () {
-    final now = DateTime(2026, 11, 15, 9, 30);
+  group('startTimeFor', () {
+    DateTime at(int hour, int minute, DateTime now) =>
+        startTimeFor(hour: hour, minute: minute, now: now);
 
     test('a time before now is today', () {
-      expect(
-        lastTimeAt(hour: 7, minute: 15, now: now),
-        DateTime(2026, 11, 15, 7, 15),
-      );
-      expect(lastTimeAt(hour: 9, minute: 30, now: now), now);
+      final now = DateTime(2026, 11, 15, 9, 30);
+      expect(at(7, 15, now), DateTime(2026, 11, 15, 7, 15));
+      expect(at(9, 30, now), now);
     });
 
-    test('a later time is yesterday', () {
+    test('up to 6 hours ahead is a planned start later today', () {
+      // At 18:12 "19:30" means this evening, not yesterday evening.
+      final now = DateTime(2026, 11, 15, 18, 12);
+      expect(at(19, 30, now), DateTime(2026, 11, 15, 19, 30));
+      // Midnight is tonight's, 5 h 48 min ahead.
+      expect(at(0, 0, now), DateTime(2026, 11, 16));
+      expect(at(0, 12, now), DateTime(2026, 11, 16, 0, 12));
+    });
+
+    test('more than 6 hours ahead is yesterday', () {
+      // At 9:00 "20:00" is yesterday evening.
+      expect(at(20, 0, DateTime(2026, 11, 15, 9)), DateTime(2026, 11, 14, 20));
+      // Just past midnight "22:00" is three hours ago.
+      expect(at(22, 0, DateTime(2026, 11, 15, 1)), DateTime(2026, 11, 14, 22));
       expect(
-        lastTimeAt(hour: 20, minute: 0, now: now),
-        DateTime(2026, 11, 14, 20),
+        at(0, 13, DateTime(2026, 11, 15, 18, 12)),
+        DateTime(2026, 11, 15, 0, 13),
       );
     });
   });
@@ -154,10 +178,23 @@ void main() {
       expect(active.fastHours, 18);
     });
 
-    test('a start in the future becomes now', () async {
+    test('a start at most 6 hours ahead: a planned fast', () async {
       await fasting.start(FastingPlan.h16);
-      await fasting.changeStart(testNow.add(const Duration(hours: 2)));
-      expect((await fasting.watchActive().first)!.startedAt, testNow);
+      final later = testNow.add(const Duration(hours: 2));
+      await fasting.changeStart(later);
+      expect((await fasting.watchActive().first)!.startedAt, later);
+
+      await fasting.changeStart(testNow.add(const Duration(hours: 9)));
+      expect(
+        (await fasting.watchActive().first)!.startedAt,
+        testNow.add(maxPlannedStartAhead),
+      );
+    });
+
+    test('cancel removes the fast without a trace', () async {
+      await fasting.start(FastingPlan.h16);
+      await fasting.cancel();
+      expect(await db.select(db.fastingSessions).get(), isEmpty);
     });
 
     test('"Alle Daten löschen" removes the fasts', () async {

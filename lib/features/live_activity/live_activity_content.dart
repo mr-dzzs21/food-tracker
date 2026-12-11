@@ -206,6 +206,7 @@ LiveActivityContent buildLiveActivityContent({
   required UserGoalRow? goal,
   required AppLocalizations l10n,
   FastingSession? fast,
+  DateTime? now,
 }) {
   final locale = l10n.localeName;
   final eaten = totals[Nutrient.kcal].value;
@@ -289,26 +290,36 @@ LiveActivityContent buildLiveActivityContent({
     macros: macros,
     staleText: l10n.liveActivityStale,
     accessibilityLabel: '$ringSentence ${macroSentences.join(', ')}.',
-    fasting: fast == null ? null : _fasting(fast, l10n),
+    fasting: fast == null ? null : _fasting(fast, l10n, now),
   );
 }
 
-LiveActivityFasting _fasting(FastingSession fast, AppLocalizations l10n) {
+/// The fast on the Live Activity. A start after [now] (planned) names the
+/// start too: the text stays true when the fast begins without an update.
+LiveActivityFasting _fasting(
+  FastingSession fast,
+  AppLocalizations l10n,
+  DateTime? now,
+) {
   final status = fastingStatus(
     startedAt: fast.startedAt,
     fastHours: fast.fastHours,
-    now: fast.startedAt,
+    now: now ?? fast.startedAt,
   );
   // "12:00" / "12:00 PM" (with a normal space: newer CLDR data puts a narrow
   // one before "PM").
-  final time = DateFormat.jm(l10n.localeName)
-      .format(status.endsAt)
-      .replaceAll('\u202f', ' ');
+  String time(DateTime time) =>
+      DateFormat.jm(l10n.localeName).format(time).replaceAll('\u202f', ' ');
   return LiveActivityFasting(
     startedAt: fast.startedAt,
     endsAt: status.endsAt,
     title: l10n.fastingTitle(fastingLabel(fast.fastHours)),
-    goal: l10n.fastingGoalAt(time),
+    goal: status.hasStarted
+        ? l10n.fastingGoalAt(time(status.endsAt))
+        : l10n.fastingLiveActivityPlanned(
+            time(fast.startedAt),
+            time(status.endsAt),
+          ),
     done: l10n.notificationFastingDoneTitle,
   );
 }
