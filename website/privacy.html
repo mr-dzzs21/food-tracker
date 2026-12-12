@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy – Food Tracker</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="de" href="datenschutz.html">
+</head>
+<body>
+<header>
+  <div class="inner">
+    <nav><a href="./">Food Tracker</a> · <a href="impressum.html">Legal notice</a> · <a href="datenschutz.html" hreflang="de">Deutsch</a></nav>
+    <h1>Privacy Policy</h1>
+    <p>“Food Tracker” app (working title) for iPhone · Last updated: 12 December 2026</p>
+  </div>
+</header>
+<main>
+
+<p class="muted">This is a translation. If the two versions differ, the <a href="datenschutz.html">German version</a> applies.</p>
+
+<ul class="summary">
+  <li><strong>No account, no ads, no tracking</strong>, no analytics services.</li>
+  <li><strong>Your diary stays on your device:</strong> food, weight, water, fasting, goals and details about you.</li>
+  <li>Data only leaves your device when you use a feature that needs the internet: <strong>product search and barcodes</strong> (Open Food Facts) and the <strong>AI features</strong> (only with your consent).</li>
+  <li><strong>We do not store photos.</strong> What our server keeps for a short time is listed in section 5.</li>
+</ul>
+
+<h2>1. Controller</h2>
+<p>
+  <span class="todo">First name Last name</span><br>
+  <span class="todo">c/o legal address service, street no., postcode city, Germany</span><br>
+  Email: <span class="todo">contact@…</span>
+</p>
+<p>There is no data protection officer, as none is required by law. If you have questions, write to the email address above.</p>
+
+<h2>2. Data on your device</h2>
+<p>Everything you enter is stored only on your device: meals and foods, weight, water, fasting, saved recipes, your goals and the details from the setup (e.g. age, height, weight, sex, target weight). We have no access to it.</p>
+<p>If iCloud Backup is on, iOS includes the app's data in your device backup. That is between you and Apple; we see nothing of it.</p>
+<p><strong>Delete:</strong> Profile → “Delete all data”, or delete the app.</p>
+<h3>Permissions</h3>
+<ul>
+  <li><strong>Camera:</strong> to scan barcodes and take photos for the AI features. Only when you open the camera.</li>
+  <li><strong>Photos:</strong> through the iOS photo picker the app only receives the one photo you choose, not your library.</li>
+  <li><strong>Notifications:</strong> reminders and “fast completed” are scheduled on the device. The Live Activity on the lock screen is also updated on the device, without a server.</li>
+</ul>
+
+<h2>3. Product data from Open Food Facts</h2>
+<p>When you scan a barcode or search for products, the app sends the barcode or search term directly to <strong>Open Food Facts</strong> (a non-profit association in France). Product photos are loaded from there too. For technical reasons, the Open Food Facts servers see your IP address. Open Food Facts is responsible for this data itself: <a href="https://world.openfoodfacts.org/privacy">Open Food Facts privacy policy</a>.</p>
+<p>The basic foods (e.g. apple, bread, döner plate) and their pictures are stored in the app. Searching only those sends nothing over the internet.</p>
+<p>Legal basis: Art. 6(1)(b) GDPR (the feature you use).</p>
+
+<h2>4. AI features (only with your consent)</h2>
+<p>These features use an AI: <strong>photographing a meal</strong>, <strong>reading a label</strong>, <strong>“Estimate with AI”</strong> in the search, <strong>suggesting recipes</strong> and <strong>checking a product photo</strong> (section 8). Before you use one of them for the first time, the app asks for your permission. Without it, nothing is sent.</p>
+<h3>What is sent</h3>
+<ul>
+  <li>depending on the feature: the <strong>photo</strong> (scaled down, without location and other metadata), the <strong>search term</strong> or your <strong>recipe request</strong> (meal, calories and protein for that meal, goal lose/maintain/gain, wishes such as “vegetarian”, your optional note),</li>
+  <li>technically: a <strong>random installation ID</strong> the app creates the first time (it is not linked to your name or Apple ID), an App Attest signature (section 7), the app language and – for technical reasons – your IP address.</li>
+</ul>
+<p><strong>Not sent:</strong> your diary, your body details (age, height, weight, sex), your name or your location.</p>
+<h3>Where it goes</h3>
+<p>The request goes to our server at Cloudflare (section 5). It passes the content on to the AI of <strong>Anthropic</strong> (section 6) and sends the answer back to you. The results are estimates; you check them before anything is saved.</p>
+<p>Legal basis: your consent, Art. 6(1)(a) GDPR; where details allow conclusions about your health (e.g. your goal), Art. 9(2)(a) GDPR.</p>
+<p><strong>Withdrawing consent:</strong> at any time in the profile with the switch for the AI features. After that the app sends nothing. Processing that happened lawfully before stays unaffected.</p>
+
+<h2>5. Our server (Cloudflare)</h2>
+<p>The server runs at <strong>Cloudflare, Inc.</strong> (USA) as a processor. Cloudflare processes your IP address to deliver the request and to protect against attacks. The server stores only this:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>What</th><th>Why</th><th>How long</th></tr>
+  <tr><td>Number of requests per installation (installation ID only as a hash) and per network (IP address only as a hash with a secret key, new every day)</td><td>Daily limits against abuse and costs</td><td>until the next day</td></tr>
+  <tr><td>Answers to “Estimate with AI”: search term and result, without installation ID and without IP address</td><td>not paying twice for the same search</td><td>30 days</td></tr>
+  <tr><td>App Attest key: public key, a counter, the installation ID as a hash</td><td>checking that requests come from the genuine app</td><td>180 days after last use</td></tr>
+  <tr><td>One log line per request: feature, result, duration, usage and cost – no IP address, no installation ID, no content</td><td>finding errors, keeping an eye on costs</td><td>at most 7 days</td></tr>
+</table>
+</div>
+<p><strong>Not stored:</strong> photos, recipe requests and AI answers (except the estimates in the table).</p>
+<p>Legal basis for limits, log and App Attest: Art. 6(1)(f) GDPR. Our legitimate interest is protecting the service from abuse and unaffordable costs.</p>
+
+<h2>6. The AI: Anthropic</h2>
+<p>The AI is provided by <strong>Anthropic, PBC</strong> (San Francisco, USA), which processes the content as a processor. According to Anthropic, API inputs and outputs are deleted within 30 days. Anthropic names exceptions for content that violates its usage policy (up to 2 years) and for legal obligations: <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data">Anthropic data retention</a>.</p>
+
+<h2>7. App Attest (Apple)</h2>
+<p>So that only the genuine app can use our server, it uses Apple's <strong>App Attest</strong>: the device creates a key, Apple confirms it comes from this app on a real device, and the app signs every AI request with it. Apple processes data under its own responsibility according to its <a href="https://www.apple.com/legal/privacy/">privacy policy</a>. What our server stores is listed in section 5.</p>
+
+<h2>8. Adding a product photo</h2>
+<p>If a product on Open Food Facts has no photo yet, you can add one. The photo goes to our server, the AI checks that it shows the right product, and then we upload it to Open Food Facts through this app's account. We send a number derived from the installation ID that cannot be traced back to you.</p>
+<p><strong>The photo becomes public</strong> under the Creative Commons BY-SA licence. Please photograph only the packaging, no people. Legal basis: your consent, Art. 6(1)(a) GDPR. If you want an uploaded photo removed, write to us; we will pass it on to Open Food Facts.</p>
+
+<h2>9. Transfers to the USA</h2>
+<p>Cloudflare and Anthropic are based in the USA. For Cloudflare, the European Commission's adequacy decision on the EU-US Data Privacy Framework applies, under which Cloudflare is certified. For Anthropic, the European Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR) apply, which are part of the contract with Anthropic.</p>
+
+<h2>10. App Store and testing</h2>
+<p>When you download the app from the App Store, Apple processes data such as your Apple ID under its own responsibility; we do not receive it. If you take part in a test through <strong>TestFlight</strong>, Apple shows us your name and email address if we invited you by email, as well as crash reports and feedback you send yourself. We use this only to improve the app.</p>
+
+<h2>11. Your rights</h2>
+<p>You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing under Art. 6(1)(f) (Art. 21). You can withdraw consent at any time (Art. 7(3)). You can also lodge a complaint with a data protection supervisory authority (Art. 77), for example the one where you live.</p>
+<p class="muted">Good to know: the data on our server carries no name and is deleted quickly. Without your installation ID we cannot link it to you (Art. 11 GDPR). Most data is only on your device anyway, where you can view and delete it yourself.</p>
+
+<h2>12. Minimum age</h2>
+<p>The AI features are meant for people aged 16 and over, because they require consent (Art. 8 GDPR).</p>
+
+<h2>13. Changes</h2>
+<p>If the app changes so that other data is processed, we will update this policy. If what is sent to the AI changes, the app will ask for your permission again.</p>
+
+</main>
+<footer><a href="impressum.html">Legal notice</a> · <a href="datenschutz.html" hreflang="de">Datenschutzerklärung (Deutsch)</a></footer>
+</body>
+</html>
