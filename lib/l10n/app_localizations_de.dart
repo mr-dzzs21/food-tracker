@@ -2020,6 +2020,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoAnalysing => 'Die KI schaut sich dein Foto an …';
 
   @override
+  String get photoScanFoods => 'Erkenne Lebensmittel …';
+
+  @override
+  String get photoScanAmounts => 'Schätze Mengen …';
+
+  @override
+  String get photoScanNutrients => 'Berechne Nährwerte …';
+
+  @override
   String get photoUnavailableTitle =>
       'KI-Foto gibt es in dieser Version noch nicht.';
 

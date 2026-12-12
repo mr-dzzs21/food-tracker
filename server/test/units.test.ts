@@ -50,6 +50,18 @@ describe("cleanItem", () => {
     expect(item.per_100).toEqual({ kcal: 900, protein: 0, carbs: 100, sugar: 4.4, fat: 11.1, salt: 1.23 });
   });
 
+  it("keeps where the food is on the photo, within 0 to 1", () => {
+    expect(cleanItem({ ...burger, x: 0.42, y: 0.618 })).toMatchObject({ x: 0.42, y: 0.618 });
+    expect(cleanItem({ ...burger, x: 1.4, y: -0.2 })).toMatchObject({ x: 1, y: 0 });
+    expect(cleanItem({ ...burger, x: 0.33333, y: 0.5 })).toMatchObject({ x: 0.333 });
+  });
+
+  it("leaves the position out unless both numbers are there", () => {
+    expect(cleanItem({ ...burger, x: 0.5 })).not.toHaveProperty("x");
+    expect(cleanItem({ ...burger, x: 0.5, y: "oben" })).not.toHaveProperty("y");
+    expect(cleanItem(burger)).not.toHaveProperty("x");
+  });
+
   it("uses safe defaults for unexpected values", () => {
     const item = cleanItem({ name: "Apfel", grams: 150, kind: "fruit", confidence: "sure" })!;
     expect(item).toMatchObject({

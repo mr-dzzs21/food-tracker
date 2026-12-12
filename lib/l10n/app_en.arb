@@ -2278,6 +2278,9 @@
     "description": "Screen-reader label of the photo thumbnail"
   },
   "photoAnalysing": "The AI is looking at your photo …",
+  "photoScanFoods": "Finding the foods …",
+  "photoScanAmounts": "Estimating amounts …",
+  "photoScanNutrients": "Working out the nutrients …",
   "photoUnavailableTitle": "AI photo isn't available in this version yet.",
   "photoUnavailableText": "Search for your food in the list or scan the barcode.",
   "photoFailureOffline": "You're offline. AI photo needs the internet.",

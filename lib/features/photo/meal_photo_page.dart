@@ -193,6 +193,11 @@ class _MealPhotoPageState extends ConsumerState<MealPhotoPage> {
       (_Step.analysing, final photo?) => PhotoAnalysingView(
         title: l10n.photoTitle,
         text: l10n.photoAnalysing,
+        steps: [
+          l10n.photoScanFoods,
+          l10n.photoScanAmounts,
+          l10n.photoScanNutrients,
+        ],
         photo: photo,
         isDemo: recognizer.isDemo,
       ),

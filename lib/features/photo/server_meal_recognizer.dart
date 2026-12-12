@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show Offset;
 
 import 'meal_ai_server.dart';
 import 'meal_recognition.dart';
@@ -125,5 +126,14 @@ RecognizedFood? _parseItem(Object? item) {
     isLiquid: item['is_liquid'] == true,
     kind: item['kind'] == 'dish' ? RecognizedKind.dish : RecognizedKind.food,
     per100: readMealAiPer100(item['per_100']),
+    position: _readPosition(item['x'], item['y']),
   );
+}
+
+/// Where the food is on the photo: both numbers 0–1, else `null`.
+Offset? _readPosition(Object? x, Object? y) {
+  final dx = readMealAiNumber(x);
+  final dy = readMealAiNumber(y);
+  if (dx == null || dy == null) return null;
+  return Offset(dx.clamp(0, 1).toDouble(), dy.clamp(0, 1).toDouble());
 }

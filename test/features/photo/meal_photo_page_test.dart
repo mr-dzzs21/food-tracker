@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
+import 'package:food_tracker/core/widgets/food_label.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
@@ -19,6 +20,7 @@ import 'package:food_tracker/features/photo/meal_photo_page.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/photo/widgets/photo_review.dart';
+import 'package:food_tracker/features/photo/widgets/photo_scan.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -654,6 +656,68 @@ void main() {
       ]);
     });
 
+    testWidgets('labels pop up on the foods the AI placed, each with a '
+        'tick, then a success vibration', (tester) async {
+      recognizer = FakeMealRecognizer(
+        result: const MealRecognition(
+          items: [
+            RecognizedFood(
+              name: 'Spaghetti Bolognese',
+              grams: 350,
+              minGrams: 300,
+              maxGrams: 400,
+              position: Offset(0.4, 0.5),
+            ),
+            RecognizedFood(
+              name: 'Wasser',
+              grams: 250,
+              minGrams: 200,
+              maxGrams: 300,
+              isLiquid: true,
+              position: Offset(0.8, 0.2),
+            ),
+            // No place on the photo: no label, still a row.
+            RecognizedFood(
+              name: 'Parmesan',
+              grams: 10,
+              minGrams: 5,
+              maxGrams: 20,
+            ),
+          ],
+        ),
+      );
+      await openAddFood(tester, consent: true);
+      await openPhoto(tester);
+      final haptics = recordHaptics(tester);
+      await takePhoto(tester);
+
+      expect(find.byType(FoodLabel), findsNWidgets(2));
+      // Name and kcal of the matched food at the amount (or the amount).
+      final labels = tester
+          .widgetList<FoodLabel>(find.byType(FoodLabel))
+          .map((label) => (label.name, label.kcal))
+          .toList();
+      expect(labels.map((l) => l.$1), ['Spaghetti Bolognese', 'Wasser']);
+      expect(labels.every((l) => l.$2.isNotEmpty), isTrue);
+      expect(haptics, [
+        'HapticFeedbackType.selectionClick',
+        'HapticFeedbackType.selectionClick',
+        'HapticFeedbackType.successNotification',
+      ]);
+    });
+
+    testWidgets('without places on the photo: no labels, success at once', (
+      tester,
+    ) async {
+      await openAddFood(tester, consent: true);
+      await openPhoto(tester);
+      final haptics = recordHaptics(tester);
+      await takePhoto(tester);
+
+      expect(find.byType(FoodLabel), findsNothing);
+      expect(haptics, ['HapticFeedbackType.successNotification']);
+    });
+
     testWidgets('removing every row: nothing to add', (tester) async {
       await openAddFood(tester, consent: true);
       await openPhoto(tester);
@@ -706,11 +770,17 @@ void main() {
       await openAddFood(tester, consent: true);
       await openPhoto(tester);
       await tester.tap(find.text('Foto aufnehmen'));
-      // Not pumpAndSettle: the spinner turns until the answer comes.
+      // Not pumpAndSettle: the scan runs until the answer comes.
       await tester.pump();
       await tester.pump();
-      expect(find.text('Die KI schaut sich dein Foto an …'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      // The photo with the scan, the first step below it; screen readers
+      // hear what the AI does.
+      expect(find.byType(ScanPhoto), findsOneWidget);
+      expect(find.text('Erkenne Lebensmittel …'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Die KI schaut sich dein Foto an …'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byTooltip('Zurück'));
       await tester.pumpAndSettle();
@@ -881,7 +951,7 @@ void main() {
     await tester.tap(find.text('Foto aufnehmen'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Die KI schaut sich dein Foto an …'), findsOneWidget);
+    expect(find.text('Erkenne Lebensmittel …'), findsOneWidget);
     expect(find.text('Test-KI'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1600));

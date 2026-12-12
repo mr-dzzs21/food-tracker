@@ -3289,6 +3289,24 @@ abstract class AppLocalizations {
   /// **'The AI is looking at your photo …'**
   String get photoAnalysing;
 
+  /// No description provided for @photoScanFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the foods …'**
+  String get photoScanFoods;
+
+  /// No description provided for @photoScanAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating amounts …'**
+  String get photoScanAmounts;
+
+  /// No description provided for @photoScanNutrients.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the nutrients …'**
+  String get photoScanNutrients;
+
   /// No description provided for @photoUnavailableTitle.
   ///
   /// In en, this message translates to:

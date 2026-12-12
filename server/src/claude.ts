@@ -57,6 +57,7 @@ For each item:
 - grams: the edible amount in grams, without bones, peel, packaging or plate; for drinks the volume in ml with is_liquid true. min_grams and max_grams give a realistic range around it.
 - confidence: how sure you are about both what it is and how much there is.
 - per_100: your estimate of kcal, and of protein, carbs, sugar, fat and salt in grams, per 100 g (per 100 ml for drinks) of the item as served.
+- x and y: where the item is on the photo, as the middle of it: x from 0 (left edge) to 1 (right edge), y from 0 (top edge) to 1 (bottom edge). For an item in several places, the middle of its biggest part. The app puts a small label there.
 
 Judge sizes from plates, cutlery, hands and packages. Leave out garnish too small to matter. If there is nothing to eat or drink on the photo, set is_food to false and return no items.`;
 
@@ -103,6 +104,8 @@ export const OUTPUT_SCHEMA = {
           max_grams: NUMBER,
           confidence: { type: "string", enum: ["low", "medium", "high"] },
           per_100: PER_100_SCHEMA,
+          x: NUMBER,
+          y: NUMBER,
         },
         required: [
           "name",
@@ -113,6 +116,8 @@ export const OUTPUT_SCHEMA = {
           "max_grams",
           "confidence",
           "per_100",
+          "x",
+          "y",
         ],
         additionalProperties: false,
       },
@@ -142,6 +147,12 @@ export interface MealItem {
   confidence: "low" | "medium" | "high";
   is_liquid: boolean;
   per_100: Per100;
+  /**
+   * Where it is on the photo (0–1 from the left and from the top), for a
+   * label on the food. Missing when the answer had no usable position.
+   */
+  x?: number;
+  y?: number;
 }
 
 /** What Claude's answer means for the app. `usage` is what it cost. */
@@ -286,6 +297,8 @@ export function cleanItem(raw: unknown): MealItem | null {
   const amount = Math.max(1, Math.round(Math.min(grams, MAX_GRAMS)));
   const min = finite(raw.min_grams);
   const max = finite(raw.max_grams);
+  const x = finite(raw.x);
+  const y = finite(raw.y);
   return {
     name,
     kind: raw.kind === "dish" ? "dish" : "food",
@@ -296,6 +309,10 @@ export function cleanItem(raw: unknown): MealItem | null {
       raw.confidence === "high" || raw.confidence === "medium" ? raw.confidence : "low",
     is_liquid: raw.is_liquid === true,
     per_100: cleanPer100(raw.per_100),
+    // Both or neither: a label needs a point.
+    ...(x !== null && y !== null
+      ? { x: round(clamp(x, 0, 1), 3), y: round(clamp(y, 0, 1), 3) }
+      : {}),
   };
 }
 

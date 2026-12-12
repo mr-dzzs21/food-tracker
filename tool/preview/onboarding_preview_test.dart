@@ -21,7 +21,9 @@ import '../../test/helpers/pump_app.dart';
 Future<void> _loadFonts() async {
   final jakarta = FontLoader('Plus Jakarta Sans');
   for (final weight in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-    jakarta.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
+    jakarta.addFont(
+      rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'),
+    );
   }
   await jakarta.load();
   final flutterRoot =

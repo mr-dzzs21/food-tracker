@@ -40,6 +40,8 @@ const okBody = {
         'fat': 11,
         'salt': 1.1,
       },
+      'x': 0.4,
+      'y': 0.62,
     },
     {
       'name': 'Eistee',
@@ -215,6 +217,36 @@ void main() {
       expect(tea.kind, RecognizedKind.food);
       expect(tea.isLiquid, isTrue);
       expect(tea.confidence, RecognitionConfidence.high);
+      // Where on the photo: for a label on the food; none from an older
+      // server.
+      expect(burger.position, const Offset(0.4, 0.62));
+      expect(tea.position, isNull);
+    });
+
+    test('a position needs both numbers and stays on the photo', () async {
+      // The burger of [okBody] without its place, then [extra].
+      Map<String, Object?> item(Map<String, Object?> extra) {
+        final burger =
+            {...(okBody['items']! as List).first as Map<String, Object?>}
+              ..remove('x')
+              ..remove('y');
+        return {...burger, ...extra};
+      }
+
+      final result = await recognizer(
+        (_) => json({
+          'items': [
+            item({'x': 1.5, 'y': -0.1}),
+            item({'x': 0.3}),
+            item({'x': 'links', 'y': 0.5}),
+          ],
+        }, 200),
+      ).recognize(photo, languageCode: 'de');
+      expect(result.items.map((i) => i.position), [
+        const Offset(1, 0),
+        null,
+        null,
+      ]);
     });
 
     test('keeps one install id, sends English and the app key', () async {

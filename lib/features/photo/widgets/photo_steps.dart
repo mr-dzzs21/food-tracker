@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/clock.dart';
+import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/bottom_cta_bar.dart';
@@ -17,6 +20,7 @@ import '../../diary/day_label.dart';
 import '../../diary/diary_repository.dart';
 import '../meal_photo.dart';
 import '../meal_recognition.dart';
+import 'photo_scan.dart';
 import 'photo_widgets.dart';
 
 /// The steps both AI photo pages share (KI-Foto and "Foto vom Etikett"):
@@ -168,7 +172,9 @@ class PhotoChooseView extends StatelessWidget {
   }
 }
 
-/// The photo and a spinner while the AI looks at it.
+/// The photo while the AI looks at it: viewfinder corners, a green line
+/// sweeping over it and below it what the AI is doing – the [steps] one
+/// after the other (each with a soft tick), or just [text].
 class PhotoAnalysingView extends StatelessWidget {
   const PhotoAnalysingView({
     super.key,
@@ -176,6 +182,7 @@ class PhotoAnalysingView extends StatelessWidget {
     required this.text,
     required this.photo,
     required this.isDemo,
+    this.steps = const [],
   });
 
   /// The page title.
@@ -183,6 +190,9 @@ class PhotoAnalysingView extends StatelessWidget {
 
   /// What the AI is doing, read out by screen readers.
   final String text;
+
+  /// Short steps shown in turn ("Erkenne Lebensmittel …"); empty: [text].
+  final List<String> steps;
   final Uint8List photo;
   final bool isDemo;
 
@@ -190,35 +200,177 @@ class PhotoAnalysingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PageHeader(title: title),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Spacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MealPhotoThumbnail(photo: photo, size: 200),
-              const SizedBox(height: Spacing.xl),
-              const CircularProgressIndicator(),
-              const SizedBox(height: Spacing.l),
-              // Read out by screen readers as soon as it appears.
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  text,
-                  style: Theme.of(context).textTheme.titleSmall,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              if (isDemo) ...[
-                const SizedBox(height: Spacing.m),
-                const TestAiBadge(),
-              ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.l,
+          Spacing.s,
+          Spacing.l,
+          Spacing.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScanPhoto(photo: photo, scanning: true),
+            const SizedBox(height: Spacing.xl),
+            // Read out by screen readers as soon as it appears.
+            Semantics(
+              liveRegion: true,
+              label: text,
+              excludeSemantics: true,
+              child: _ScanSteps(steps: steps.isEmpty ? [text] : steps),
+            ),
+            if (isDemo) ...[
+              const SizedBox(height: Spacing.m),
+              const Center(child: TestAiBadge()),
             ],
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// The [steps] in turn, each gliding up over the one before, with a small
+/// pulsing dot. Stays on the first step without ambient motion.
+class _ScanSteps extends StatefulWidget {
+  const _ScanSteps({required this.steps});
+
+  final List<String> steps;
+
+  @override
+  State<_ScanSteps> createState() => _ScanStepsState();
+}
+
+class _ScanStepsState extends State<_ScanSteps>
+    with SingleTickerProviderStateMixin {
+  static const _each = Duration(milliseconds: 1900);
+
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: _each * widget.steps.length,
+  )..addListener(_next);
+
+  int _index = 0;
+
+  void _next() {
+    final index =
+        (_clock.value * widget.steps.length).floor() % widget.steps.length;
+    if (index != _index) {
+      setState(() => _index = index);
+      Haptics.tap();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final run = widget.steps.length > 1 && AmbientMotion.of(context);
+    if (run && !_clock.isAnimating) {
+      unawaited(_clock.repeat());
+    } else if (!run && _clock.isAnimating) {
+      _clock.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _PulseDot(color: colors.brand),
+        const SizedBox(width: Spacing.s),
+        Flexible(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 360),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.6),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              widget.steps[_index],
+              key: ValueKey(_index),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A small dot that breathes while the AI works (still without ambient
+/// motion).
+class _PulseDot extends StatefulWidget {
+  const _PulseDot({required this.color});
+
+  final Color color;
+
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AmbientMotion.of(context)) {
+      if (!_pulse.isAnimating) unawaited(_pulse.repeat(reverse: true));
+    } else {
+      _pulse.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _pulse,
+    builder: (context, _) {
+      final t = Curves.easeInOut.transform(_pulse.value);
+      return Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: widget.color,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: widget.color.withValues(alpha: 0.6),
+              blurRadius: 4 + 8 * t,
+              spreadRadius: 2 * t,
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Something went wrong: a friendly [message] and what the user can do next.

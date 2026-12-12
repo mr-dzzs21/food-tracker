@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Offset;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,6 +88,7 @@ class DemoMealRecognizer extends MealRecognizer {
           minGrams: 300,
           maxGrams: 400,
           kind: RecognizedKind.dish,
+          position: const Offset(0.42, 0.5),
           per100: const Nutrients(
             kcal: 150,
             protein: 7,
@@ -102,6 +104,7 @@ class DemoMealRecognizer extends MealRecognizer {
           minGrams: 90,
           maxGrams: 150,
           kind: RecognizedKind.dish,
+          position: Offset(0.78, 0.3),
           per100: Nutrients(
             kcal: 190,
             protein: 5.5,
@@ -117,6 +120,7 @@ class DemoMealRecognizer extends MealRecognizer {
           minGrams: 5,
           maxGrams: 20,
           confidence: RecognitionConfidence.low,
+          position: Offset(0.5, 0.36),
           per100: Nutrients(
             kcal: 390,
             protein: 33,
@@ -133,6 +137,7 @@ class DemoMealRecognizer extends MealRecognizer {
           maxGrams: 300,
           confidence: RecognitionConfidence.high,
           isLiquid: true,
+          position: const Offset(0.16, 0.22),
           per100: const Nutrients(
             kcal: 0,
             protein: 0,

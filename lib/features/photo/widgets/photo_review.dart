@@ -9,6 +9,7 @@ import '../../../core/format.dart';
 import '../../../core/haptics.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/appear.dart';
 import '../../../core/widgets/bottom_cta_bar.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/page_header.dart';
@@ -24,6 +25,7 @@ import '../../products/widgets/ai_estimate_pill.dart';
 import '../food_choice.dart';
 import '../meal_recognition.dart';
 import 'food_choice_sheet.dart';
+import 'photo_scan.dart';
 import 'photo_widgets.dart';
 
 /// One suggestion of the AI and what it is logged as: a food of the app's
@@ -101,7 +103,36 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
         ),
       );
     }
+    // Without labels on the photo the success comes at once (else after
+    // the last label, see [ScanPhoto.onLabelsShown]).
+    if (!_rows.any((row) => row.suggestion?.position != null)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Haptics.success();
+      });
+    }
   }
+
+  /// A label on the photo for each food the AI placed: its name and kcal
+  /// (or the amount while the kcal are unknown) – live while editing.
+  List<PhotoLabel> _labels(AppLocalizations l10n) => [
+    for (final row in _rows)
+      if (row.suggestion case RecognizedFood(:final name, :final position?))
+        PhotoLabel(
+          name: name,
+          position: position,
+          detail: switch ((
+            row.choice?.kcal,
+            parseEntryAmount(row.amount.text, l10n.localeName),
+          )) {
+            (final kcal?, final amount?) => l10n.unitKcal(
+              formatKcal(kcal * amount / 100, l10n.localeName),
+            ),
+            (_, final amount?) =>
+              '${formatInputNumber(amount, l10n.localeName)} g',
+            _ => '',
+          },
+        ),
+  ];
 
   @override
   void dispose() {
@@ -221,6 +252,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     ];
     final allReady = _rows.isNotEmpty && ready.length == _rows.length;
     final total = allReady ? _totalKcal(ready) : null;
+    final labels = _labels(l10n);
 
     return Scaffold(
       appBar: PageHeader(title: l10n.photoReviewTitle),
@@ -232,33 +264,28 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
           Spacing.xl,
         ),
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MealPhotoThumbnail(photo: widget.photo),
-              const SizedBox(width: Spacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (slot != null)
-                      Text(
-                        l10n.photoTarget(
-                          mealSlotName(slot, l10n),
-                          dayLabel(widget.day, today: today, l10n: l10n),
-                        ),
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    if (widget.remainingToday case final remaining?)
-                      Text(
-                        l10n.photoRemainingToday(remaining),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-            ],
+          // The photo with a label on each food the AI found; the labels
+          // pop up one after the other, then a success vibration.
+          ScanPhoto(
+            photo: widget.photo,
+            maxHeight: scanPhotoMaxHeight,
+            labels: labels,
+            onLabelsShown: Haptics.success,
           ),
+          const SizedBox(height: Spacing.m),
+          if (slot != null)
+            Text(
+              l10n.photoTarget(
+                mealSlotName(slot, l10n),
+                dayLabel(widget.day, today: today, l10n: l10n),
+              ),
+              style: theme.textTheme.titleSmall,
+            ),
+          if (widget.remainingToday case final remaining?)
+            Text(
+              l10n.photoRemainingToday(remaining),
+              style: theme.textTheme.bodySmall,
+            ),
           const SizedBox(height: Spacing.l),
           // The test AI says plainly that it does not look at the photo.
           if (widget.isDemo) ...[
@@ -266,27 +293,33 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
             const SizedBox(height: Spacing.m),
           ],
           PhotoNote(icon: Icons.info_rounded, text: l10n.photoReviewHint),
-          for (final row in _rows) ...[
+          for (final (index, row) in _rows.indexed) ...[
             const SizedBox(height: Spacing.m),
-            _RowCard(
-              key: row.key,
-              row: row,
-              onChoose: () => unawaited(_choose(row)),
-              // Only dishes: a list can hold a different variant of a dish,
-              // but a single food from a list ("Wasser") has checked values
-              // that an estimate would only make worse.
-              onUseEstimate: switch (row.suggestion) {
-                final suggestion?
-                    when suggestion.kind == RecognizedKind.dish &&
-                        !(row.choice?.isEstimate ?? false) =>
-                  switch (AiEstimateChoice.of(suggestion)) {
-                    final estimate? => () => _useEstimate(row, estimate),
-                    null => null,
-                  },
-                _ => null,
-              },
-              onRemove: () => _remove(row),
-              onAmountChanged: () => setState(() {}),
+            // The foods come one after the other, while the labels pop up.
+            Appear(
+              key: ValueKey(row.key),
+              index: index,
+              delay: const Duration(milliseconds: 200),
+              child: _RowCard(
+                key: row.key,
+                row: row,
+                onChoose: () => unawaited(_choose(row)),
+                // Only dishes: a list can hold a different variant of a dish,
+                // but a single food from a list ("Wasser") has checked values
+                // that an estimate would only make worse.
+                onUseEstimate: switch (row.suggestion) {
+                  final suggestion?
+                      when suggestion.kind == RecognizedKind.dish &&
+                          !(row.choice?.isEstimate ?? false) =>
+                    switch (AiEstimateChoice.of(suggestion)) {
+                      final estimate? => () => _useEstimate(row, estimate),
+                      null => null,
+                    },
+                  _ => null,
+                },
+                onRemove: () => _remove(row),
+                onAmountChanged: () => setState(() {}),
+              ),
             ),
           ],
           const SizedBox(height: Spacing.m),

@@ -1,3 +1,5 @@
+import 'dart:ui' show Offset;
+
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -39,6 +41,7 @@ class RecognizedFood {
     this.isLiquid = false,
     this.kind = RecognizedKind.food,
     this.per100,
+    this.position,
   });
 
   /// The name in the UI language, short and generic ("Parmesan").
@@ -62,6 +65,10 @@ class RecognizedFood {
   /// when it gave none. Only used when no food of the app's lists fits
   /// ("KI-Schätzung"); checked values from the lists come first.
   final Nutrients? per100;
+
+  /// Where it is on the photo (0–1 from the left and from the top), for a
+  /// label on the food; `null` when the AI gave none. Only roughly right.
+  final Offset? position;
 }
 
 /// The answer for one photo.

@@ -30,8 +30,8 @@ Future<void> _loadFonts() async {
     );
   }
   await jakarta.load();
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
-      '/opt/homebrew/share/flutter';
+  final flutterRoot =
+      Platform.environment['FLUTTER_ROOT'] ?? '/opt/homebrew/share/flutter';
   final icons = FontLoader('MaterialIcons')
     ..addFont(
       File(
@@ -52,12 +52,10 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      await GoalsRepository(db, Clock.fixed(testNow)).saveGoal(
-        kcal: 2300,
-        protein: 75,
-        carbs: 300,
-        fat: 77,
-      );
+      await GoalsRepository(
+        db,
+        Clock.fixed(testNow),
+      ).saveGoal(kcal: 2300, protein: 75, carbs: 300, fat: 77);
       final slots = await db.select(db.mealSlots).get();
       int slot(String builtIn) =>
           slots.firstWhere((s) => s.builtIn == builtIn).id;

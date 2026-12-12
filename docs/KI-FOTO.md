@@ -152,7 +152,9 @@ Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen
       "confidence": "medium",
       "is_liquid": false,
       "kind": "dish",
-      "per_100": { "kcal": 160, "protein": 7.5, "carbs": 18, "sugar": 3, "fat": 6, "salt": 0.9 }
+      "per_100": { "kcal": 160, "protein": 7.5, "carbs": 18, "sugar": 3, "fat": 6, "salt": 0.9 },
+      "x": 0.48,
+      "y": 0.55
     }
   ],
   "remaining_today": 4
@@ -166,6 +168,8 @@ Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen
   zusammengesetztes Gericht, das man als eins einträgt: Burger, Pizza, Lasagne, Döner).
 - `per_100`: Schätzung der KI pro 100 g (bei Getränken 100 ml): kcal, Eiweiß, Kohlenhydrate, Zucker, Fett,
   Salz. Immer dabei; die App nutzt sie nur, wenn ihre Listen nichts Passendes haben (siehe oben).
+- `x`, `y`: wo das Lebensmittel auf dem Foto liegt (Mitte, 0–1 von links und von oben), für ein Schild auf dem
+  Essen. Nur ungefähr; fehlt, wenn die KI keine brauchbare Stelle nannte (die App zeigt dann kein Schild).
 - Kein Essen auf dem Foto → 422 `not_food` (nie eine leere Liste).
 
 ### Fehler

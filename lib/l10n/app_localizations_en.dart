@@ -1989,6 +1989,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoAnalysing => 'The AI is looking at your photo …';
 
   @override
+  String get photoScanFoods => 'Finding the foods …';
+
+  @override
+  String get photoScanAmounts => 'Estimating amounts …';
+
+  @override
+  String get photoScanNutrients => 'Working out the nutrients …';
+
+  @override
   String get photoUnavailableTitle =>
       'AI photo isn\'t available in this version yet.';
 
