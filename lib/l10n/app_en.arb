@@ -2145,7 +2145,7 @@
       }
     }
   },
-  "recipesPrivacy": "For the suggestions, your goal, the open values, the meal and your wishes go to the AI (Anthropic). None of it is stored.",
+  "recipesPrivacy": "For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. None of it is stored.",
   "@recipesPrivacy": {
     "description": "Recipes tab: what is sent to the AI."
   },
@@ -2401,7 +2401,7 @@
   "photoConsentWhatTitle": "What is sent",
   "photoConsentWhatText": "Only the photo you take or choose – downscaled and without location data.",
   "photoConsentWhoTitle": "To whom",
-  "photoConsentWhoText": "To this app's server and from there to Claude, the AI made by the company Anthropic. It recognises the food in the photo.",
+  "photoConsentWhoText": "To this app's AI server. There, the AI of an outside provider recognises the food in the photo.",
   "photoConsentNotTitle": "What is not sent",
   "photoConsentNotText": "No diary entries, no goals and no account data – the app has no account.",
   "photoConsentEstimateTitle": "Only estimates",
@@ -2414,10 +2414,10 @@
   "@profilePhotoConsent": {
     "description": "Switch in Profile: whether meal photos may be sent to the AI"
   },
-  "profilePhotoConsentOn": "Photos go to Anthropic (Claude) to recognise the food.",
+  "profilePhotoConsentOn": "Photos go to the AI server to recognise the food.",
   "profilePhotoConsentOff": "Off – no photos are sent.",
   "profilePhotoConsentWithdrawn": "AI photo is off. No more photos will be sent.",
-  "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's server and to Claude (Anthropic) to recognise the food. Diary data is never sent.",
+  "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's AI server to recognise the food. Diary data is never sent.",
   "photoDemoReviewNote": "Test AI: it does not look at your photo and always shows the same example.",
   "@photoDemoReviewNote": {
     "description": "Review screen of the test AI: makes clear the suggestions do not come from the photo"
@@ -2430,7 +2430,7 @@
   "@photoUseAiEstimate": {
     "description": "Button in a review row: log the AI's own estimate instead of the matched food"
   },
-  "productAiEstimateNote": "The AI (Claude by Anthropic) estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.",
+  "productAiEstimateNote": "The AI estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.",
   "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated.",
   "profileReminders": "Reminders",
   "@profileReminders": {
@@ -2627,7 +2627,7 @@
   "@estimateButton": {
     "description": "Button in the search: ask the AI (our server, Claude) for typical variants of the search term with estimated nutrition values"
   },
-  "estimatePrivacyNote": "For this, your search term is sent to our server and to Anthropic (Claude).",
+  "estimatePrivacyNote": "For this, your search term is sent to the AI server.",
   "@estimatePrivacyNote": {
     "description": "Small note below the \"Estimate with AI\" button: what leaves the phone"
   },
@@ -2639,7 +2639,7 @@
   "@estimateLoading": {
     "description": "Shown while the AI estimate for the search term loads"
   },
-  "estimateResultNote": "Estimated by Claude (Anthropic) – the values can be far off. Tap a variant to open it.",
+  "estimateResultNote": "Estimated by the AI – the values can be far off. Tap a variant to open it.",
   "@estimateResultNote": {
     "description": "Small note below the AI estimates in the search"
   },

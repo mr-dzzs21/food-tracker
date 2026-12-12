@@ -366,7 +366,7 @@ void main() {
       expect(find.byType(PhotoConsentPage), findsNothing);
       expect(switchValue(tester), isTrue);
       expect(
-        find.text('Fotos gehen zur Erkennung an Anthropic (Claude).'),
+        find.text('Fotos gehen zur Erkennung an den KI-Server.'),
         findsOneWidget,
       );
       expect(

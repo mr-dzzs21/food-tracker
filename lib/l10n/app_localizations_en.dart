@@ -1884,7 +1884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipesPrivacy =>
-      'For the suggestions, your goal, the open values, the meal and your wishes go to the AI (Anthropic). None of it is stored.';
+      'For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. None of it is stored.';
 
   @override
   String get recipesLoading => 'The AI is coming up with recipes …';
@@ -2167,7 +2167,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoConsentWhoText =>
-      'To this app\'s server and from there to Claude, the AI made by the company Anthropic. It recognises the food in the photo.';
+      'To this app\'s AI server. There, the AI of an outside provider recognises the food in the photo.';
 
   @override
   String get photoConsentNotTitle => 'What is not sent';
@@ -2201,7 +2201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhotoConsentOn =>
-      'Photos go to Anthropic (Claude) to recognise the food.';
+      'Photos go to the AI server to recognise the food.';
 
   @override
   String get profilePhotoConsentOff => 'Off – no photos are sent.';
@@ -2212,7 +2212,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutPrivacyPhotoText =>
-      'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s server and to Claude (Anthropic) to recognise the food. Diary data is never sent.';
+      'AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app\'s AI server to recognise the food. Diary data is never sent.';
 
   @override
   String get photoDemoReviewNote =>
@@ -2226,7 +2226,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productAiEstimateNote =>
-      'The AI (Claude by Anthropic) estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.';
+      'The AI estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.';
 
   @override
   String get ratingAiEstimate =>
@@ -2428,7 +2428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get estimatePrivacyNote =>
-      'For this, your search term is sent to our server and to Anthropic (Claude).';
+      'For this, your search term is sent to the AI server.';
 
   @override
   String get estimateSectionTitle => 'AI estimate';
@@ -2438,7 +2438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get estimateResultNote =>
-      'Estimated by Claude (Anthropic) – the values can be far off. Tap a variant to open it.';
+      'Estimated by the AI – the values can be far off. Tap a variant to open it.';
 
   @override
   String get estimateFailureOffline =>

@@ -147,10 +147,7 @@ void main() {
       expect(find.text('Nicht das Richtige dabei?'), findsOneWidget);
       expect(button(), findsOneWidget);
       expect(
-        find.text(
-          'Dein Suchbegriff geht dafür an unseren Server und an Anthropic '
-          '(Claude).',
-        ),
+        find.text('Dein Suchbegriff geht dafür an den KI-Server.'),
         findsOneWidget,
       );
       // At the end: below the brand products.
@@ -222,10 +219,7 @@ void main() {
       expect(find.text('Börekstange mit Spinat'), findsOneWidget);
       expect(find.text('1 Stück (90 g)'), findsNWidgets(2));
       expect(find.text('280 kcal'), findsOneWidget);
-      expect(
-        find.textContaining('Geschätzt von Claude (Anthropic)'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Von der KI geschätzt'), findsOneWidget);
       // No check mark: not checked data.
       expect(find.byIcon(Icons.verified_rounded), findsNothing);
 
@@ -339,10 +333,7 @@ void main() {
 
       expect(find.text("Not what you're looking for?"), findsOneWidget);
       expect(
-        find.text(
-          'For this, your search term is sent to our server and to Anthropic '
-          '(Claude).',
-        ),
+        find.text('For this, your search term is sent to the AI server.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Estimate with AI'));

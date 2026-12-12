@@ -94,9 +94,8 @@ void main() {
     expect(
       find.text(
         'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – '
-        'verkleinert und ohne Ortsdaten – an den Server der App und an Claude '
-        '(Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie '
-        'gesendet.',
+        'verkleinert und ohne Ortsdaten – an den KI-Server der App, damit das '
+        'Essen erkannt wird. Tagebuch-Daten werden nie gesendet.',
       ),
       findsOneWidget,
     );

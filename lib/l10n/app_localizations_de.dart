@@ -1915,7 +1915,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recipesPrivacy =>
-      'Für die Vorschläge gehen dein Ziel, die offenen Werte, die Mahlzeit und deine Wünsche an die KI (Anthropic). Es wird nichts davon gespeichert.';
+      'Für die Vorschläge gehen dein Ziel, die offenen Werte, die Mahlzeit und deine Wünsche an den KI-Server. Es wird nichts davon gespeichert.';
 
   @override
   String get recipesLoading => 'Die KI denkt sich Rezepte aus …';
@@ -2206,7 +2206,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoConsentWhoText =>
-      'An den Server dieser App und von dort an Claude, die KI des Unternehmens Anthropic. Sie erkennt das Essen auf dem Foto.';
+      'An den KI-Server dieser App. Dort erkennt die KI eines externen Anbieters das Essen auf dem Foto.';
 
   @override
   String get photoConsentNotTitle => 'Was nicht gesendet wird';
@@ -2240,7 +2240,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilePhotoConsentOn =>
-      'Fotos gehen zur Erkennung an Anthropic (Claude).';
+      'Fotos gehen zur Erkennung an den KI-Server.';
 
   @override
   String get profilePhotoConsentOff => 'Aus – es werden keine Fotos gesendet.';
@@ -2251,7 +2251,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutPrivacyPhotoText =>
-      'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den Server der App und an Claude (Anthropic), damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet.';
+      'KI-Foto: Nur wenn du es erlaubst, geht das Foto deiner Mahlzeit – verkleinert und ohne Ortsdaten – an den KI-Server der App, damit das Essen erkannt wird. Tagebuch-Daten werden nie gesendet.';
 
   @override
   String get photoDemoReviewNote =>
@@ -2265,7 +2265,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productAiEstimateNote =>
-      'Diese Nährwerte hat die KI (Claude von Anthropic) geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
+      'Diese Nährwerte hat die KI geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
 
   @override
   String get ratingAiEstimate =>
@@ -2478,7 +2478,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get estimatePrivacyNote =>
-      'Dein Suchbegriff geht dafür an unseren Server und an Anthropic (Claude).';
+      'Dein Suchbegriff geht dafür an den KI-Server.';
 
   @override
   String get estimateSectionTitle => 'KI-Schätzung';
@@ -2488,7 +2488,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get estimateResultNote =>
-      'Geschätzt von Claude (Anthropic) – die Werte können deutlich abweichen. Tippe auf eine Variante, um sie zu öffnen.';
+      'Von der KI geschätzt – die Werte können deutlich abweichen. Tippe auf eine Variante, um sie zu öffnen.';
 
   @override
   String get estimateFailureOffline =>

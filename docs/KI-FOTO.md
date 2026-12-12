@@ -109,8 +109,8 @@ der Eintrag laut App-Store-Regeln trotzdem nötig ist (das Plugin enthält Fotom
 Seit 13.11.2025 muss eine App offenlegen und um Erlaubnis fragen, bevor sie persönliche Daten an eine
 Drittanbieter-KI schickt. Ein Satz in der Datenschutzerklärung reicht nicht.
 
-- Vor dem **ersten** Foto kommt eine ganze Seite: was gesendet wird, an wen (Server der App → Claude von
-  Anthropic), was nicht gesendet wird, dass es Schätzungen sind, wie man widerruft. Knöpfe „Erlauben“ und
+- Vor dem **ersten** Foto kommt eine ganze Seite: was gesendet wird, an wen („KI-Server
+  dieser App“, dort die KI eines externen Anbieters; den Namen nennt die App bewusst nicht), was nicht gesendet wird, dass es Schätzungen sind, wie man widerruft. Knöpfe „Erlauben“ und
   „Nicht jetzt“. Ohne „Erlauben“ startet nichts.
 - Gespeichert wird die **Version** des Textes (`meal_ai_consent_version`, aktuell 1, `mealAiConsentVersion` in
   `settings_repository.dart`). Ändert sich der Text wesentlich (z. B. andere KI-Firma, Speicherdauer), Version

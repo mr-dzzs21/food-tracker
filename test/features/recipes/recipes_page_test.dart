@@ -81,7 +81,7 @@ void main() {
     );
     expect(find.text('5 Vorschläge pro Tag', findRichText: true), findsNothing);
     expect(find.textContaining('5 Vorschläge pro Tag'), findsOneWidget);
-    expect(find.textContaining('an die KI (Anthropic)'), findsOneWidget);
+    expect(find.textContaining('an den KI-Server'), findsOneWidget);
     // Nothing is sent before the tap.
     expect(ai.requests, isEmpty);
     expect(

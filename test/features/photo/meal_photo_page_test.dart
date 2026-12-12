@@ -284,7 +284,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('An wen'), findsOneWidget);
-      expect(find.textContaining('Anthropic'), findsOneWidget);
+      expect(
+        find.textContaining('An den KI-Server dieser App'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Anthropic'), findsNothing);
+      expect(find.textContaining('Claude'), findsNothing);
       expect(find.text('Was nicht gesendet wird'), findsOneWidget);
       expect(
         find.textContaining('Keine Einträge aus deinem Tagebuch'),
