@@ -146,11 +146,12 @@ void main() {
     expect(find.text('Ballaststoffquelle · 4,5 g'), findsOneWidget);
     expect(find.text('Nutri-Score: D (laut Open Food Facts)'), findsOneWidget);
 
-    // Nutrition table per 100 g and per portion, attribution and link.
+    // Nutrition table per 100 g and per portion. No footer with sources:
+    // they are on "Über die App & Lizenzen" (owner wish 2026-12-12).
     expect(find.text('pro Portion (30 g)'), findsOneWidget);
     expect(find.text('533 kcal'), findsOneWidget);
-    expect(find.text('Daten: Open Food Facts (ODbL)'), findsOneWidget);
-    expect(find.text('Auf Open Food Facts ansehen'), findsOneWidget);
+    expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
+    expect(find.text('Auf Open Food Facts ansehen'), findsNothing);
 
     // Opening the page counts as "Zuletzt angesehen".
     final food = (await db.select(db.foods).get()).single;
@@ -425,7 +426,7 @@ void main() {
       find.text(
         'Die Bewertung ist eine Orientierung und keine medizinische Beratung.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
 
     await tester.tap(find.byTooltip('Zu Favoriten hinzufügen'));
@@ -462,22 +463,10 @@ void main() {
     expect(find.byType(RatingSection), findsOneWidget);
     expect(find.text('mittel'), findsOneWidget);
     expect(find.byTooltip('Bearbeiten'), findsNothing);
-    expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
-    expect(
-      find.text(
-        'Daten: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut '
-        '(CC BY 4.0)',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        'Durchschnittswerte für dieses Lebensmittel. Einzelne Produkte können '
-        'abweichen.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('blsdb.de öffnen'), findsOneWidget);
+    // The source (CC BY 4.0) is named on "Über die App & Lizenzen", not
+    // here; the chip says these are average values.
+    expect(find.text('Durchschnittswerte'), findsOneWidget);
+    expect(find.text('blsdb.de öffnen'), findsNothing);
 
     // Favourite works as for every other food.
     await tester.tap(find.byTooltip('Zu Favoriten hinzufügen'));
@@ -515,15 +504,7 @@ void main() {
     expect(find.text('Durchschnittswerte'), findsOneWidget);
     // Number and unit are joined by a non-breaking space.
     expect(find.text('1 Glas (200\u00a0ml)'), findsOneWidget);
-    expect(
-      find.text(
-        'Daten: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut '
-        '(CC BY 4.0)',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('blsdb.de öffnen'), findsOneWidget);
-    expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
+    expect(find.text('blsdb.de öffnen'), findsNothing);
     expect(find.byTooltip('Bearbeiten'), findsNothing);
   });
 
@@ -587,6 +568,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -6000));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Daten: Open Food Facts (ODbL)'), findsOneWidget);
+    // Scrolled to the end: the last row of the nutrition table.
+    expect(find.text('Salz'), findsWidgets);
   });
 }

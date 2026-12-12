@@ -854,18 +854,6 @@ abstract class AppLocalizations {
   /// **'Data: Open Food Facts (ODbL)'**
   String get productAttribution;
 
-  /// No description provided for @productCorrectHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong data? You can correct it on Open Food Facts.'**
-  String get productCorrectHint;
-
-  /// No description provided for @productOpenOff.
-  ///
-  /// In en, this message translates to:
-  /// **'View on Open Food Facts'**
-  String get productOpenOff;
-
   /// Attribution required by the BLS licence (CC BY 4.0); keep the German database name and the institute
   ///
   /// In en, this message translates to:
@@ -878,41 +866,11 @@ abstract class AppLocalizations {
   /// **'Open blsdb.de'**
   String get blsOpenWebsite;
 
-  /// No description provided for @productBlsAverages.
-  ///
-  /// In en, this message translates to:
-  /// **'Average values for this kind of food. Individual products can differ.'**
-  String get productBlsAverages;
-
-  /// Product page: source of a dish with values from USDA FoodData Central
-  ///
-  /// In en, this message translates to:
-  /// **'Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)'**
-  String get usdaAttribution;
-
-  /// Product page: what the USDA values mean
-  ///
-  /// In en, this message translates to:
-  /// **'Average values for this dish. It can differ by recipe and restaurant.'**
-  String get productUsdaAverages;
-
-  /// Product page: what the values of a dish calculated from a recipe mean
-  ///
-  /// In en, this message translates to:
-  /// **'Calculated from the ingredients of a typical recipe. It can differ by recipe and portion.'**
-  String get productRecipeValues;
-
   /// Info chip on the product page of a basic food (BLS) or a simple food with typical values
   ///
   /// In en, this message translates to:
   /// **'Average values'**
   String get productAverageChip;
-
-  /// Source note on the product page of a simple food whose values are the median of Open Food Facts products
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Average of 1 product from Open Food Facts.} other{Average of {count} products from Open Food Facts.}} Individual products can differ.'**
-  String productOffAverages(int count);
 
   /// Button when Open Food Facts does not know a barcode
   ///
@@ -937,12 +895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data from Open Food Facts. Values can be wrong. The rating is for guidance only and is not medical advice.'**
   String get disclaimerShort;
-
-  /// Short disclaimer for own foods (no Open Food Facts data)
-  ///
-  /// In en, this message translates to:
-  /// **'The rating is for guidance only and is not medical advice.'**
-  String get disclaimerRating;
 
   /// Tooltip of the search button next to a search field
   ///
@@ -3624,12 +3576,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use AI estimate'**
   String get photoUseAiEstimate;
-
-  /// No description provided for @productAiEstimateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The AI estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.'**
-  String get productAiEstimateNote;
 
   /// No description provided for @ratingAiEstimate.
   ///

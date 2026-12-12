@@ -499,13 +499,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productAttribution => 'Data: Open Food Facts (ODbL)';
 
   @override
-  String get productCorrectHint =>
-      'Wrong data? You can correct it on Open Food Facts.';
-
-  @override
-  String get productOpenOff => 'View on Open Food Facts';
-
-  @override
   String get blsAttribution =>
       'Data: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0)';
 
@@ -513,34 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blsOpenWebsite => 'Open blsdb.de';
 
   @override
-  String get productBlsAverages =>
-      'Average values for this kind of food. Individual products can differ.';
-
-  @override
-  String get usdaAttribution =>
-      'Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)';
-
-  @override
-  String get productUsdaAverages =>
-      'Average values for this dish. It can differ by recipe and restaurant.';
-
-  @override
-  String get productRecipeValues =>
-      'Calculated from the ingredients of a typical recipe. It can differ by recipe and portion.';
-
-  @override
   String get productAverageChip => 'Average values';
-
-  @override
-  String productOffAverages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Average of $count products from Open Food Facts.',
-      one: 'Average of 1 product from Open Food Facts.',
-    );
-    return '$_temp0 Individual products can differ.';
-  }
 
   @override
   String get productCreateOwn => 'Add it yourself';
@@ -554,10 +520,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get disclaimerShort =>
       'Data from Open Food Facts. Values can be wrong. The rating is for guidance only and is not medical advice.';
-
-  @override
-  String get disclaimerRating =>
-      'The rating is for guidance only and is not medical advice.';
 
   @override
   String get searchSubmit => 'Search';
@@ -2229,10 +2191,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoUseAiEstimate => 'Use AI estimate';
-
-  @override
-  String get productAiEstimateNote =>
-      'The AI estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.';
 
   @override
   String get ratingAiEstimate =>

@@ -9,7 +9,6 @@ import '../../core/clock.dart';
 import '../../core/errors.dart';
 import '../../core/format.dart';
 import '../../core/haptics.dart';
-import '../../core/links.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
@@ -26,7 +25,6 @@ import '../diary/day_label.dart';
 import '../diary/diary_repository.dart';
 import '../diary/widgets/amount_field.dart';
 
-import 'basic_foods.dart';
 import 'food_form_page.dart';
 import 'food_picture.dart';
 import 'food_source.dart';
@@ -34,7 +32,6 @@ import 'nutrient_format.dart';
 import 'nutrients.dart';
 import 'product_photo_upload.dart';
 import 'product_repository.dart';
-import 'simple_foods_repository.dart';
 import 'widgets/food_picture_view.dart';
 import 'widgets/nutrition_table.dart';
 import 'widgets/rating_section.dart';
@@ -373,11 +370,6 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     await navigator.maybePop(true);
   }
 
-  Future<void> _openOnOff(String barcode) => openLink(
-    context,
-    Uri.https('world.openfoodfacts.org', '/product/$barcode'),
-  );
-
   /// "30 g zum Mittagessen · 161 kcal" – what the sticky button will do.
   String _ctaLabel(AppLocalizations l10n, MealSlot slot, double amount) {
     final food = widget.food;
@@ -403,11 +395,6 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     final slot = _slotFor(slots, clock);
     final lastAmount = ref.watch(lastAmountProvider(food.id)).value;
     final amount = parseEntryAmount(_amount.text, l10n.localeName);
-    final barcode = food.barcode;
-    final fromOff = food.source == FoodSource.openFoodFacts && barcode != null;
-    final fromBls = food.source.isFromBls;
-    final fromOffAverage = food.source == FoodSource.offAverage;
-    final isEstimate = food.source == FoodSource.aiEstimate;
     final canAdd = amount != null && slot != null && !_adding;
 
     return Scaffold(
@@ -490,79 +477,11 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
             ),
           ),
           NutritionTable(food: food),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.page,
-              Spacing.xl,
-              Spacing.page,
-              0,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (fromOff) ...[
-                  Text(
-                    l10n.productAttribution,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  Text(
-                    l10n.productCorrectHint,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _openOnOff(barcode),
-                    icon: const Icon(Icons.open_in_new_rounded),
-                    label: Text(l10n.productOpenOff),
-                  ),
-                  const SizedBox(height: Spacing.s),
-                ],
-                // Required by the BLS licence (CC BY 4.0): name the source.
-                if (fromBls) ...[
-                  Text(l10n.blsAttribution, style: theme.textTheme.bodySmall),
-                  _BlsNote(food: food),
-                  TextButton.icon(
-                    onPressed: () => openLink(context, blsWebsite),
-                    icon: const Icon(Icons.open_in_new_rounded),
-                    label: Text(l10n.blsOpenWebsite),
-                  ),
-                  const SizedBox(height: Spacing.s),
-                ],
-                // Public domain, but say where the values come from.
-                if (food.source == FoodSource.simpleUsda) ...[
-                  Text(l10n.usdaAttribution, style: theme.textTheme.bodySmall),
-                  Text(
-                    l10n.productUsdaAverages,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: Spacing.m),
-                ],
-                // Estimated by the AI (KI-Foto or "Mit KI schätzen"): say so.
-                if (isEstimate) ...[
-                  Text(
-                    l10n.productAiEstimateNote,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: Spacing.m),
-                ],
-                // Typical values from Open Food Facts products (ODbL): name
-                // the source and how many products they come from.
-                if (fromOffAverage) ...[
-                  Text(
-                    l10n.productAttribution,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  _OffAverageNote(food: food),
-                  const SizedBox(height: Spacing.m),
-                ],
-                Text(
-                  (fromOff || fromOffAverage)
-                      ? l10n.disclaimerShort
-                      : l10n.disclaimerRating,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
+          // Sources, licences and "keine medizinische Beratung" are on
+          // "Über die App & Lizenzen" (owner wish 2026-12-12: no footer
+          // here); the chips at the top say "Durchschnittswert" or
+          // "KI-Schätzung".
+          const SizedBox(height: Spacing.xl),
         ],
       ),
       // Always reachable, however far the page is scrolled.
@@ -806,59 +725,6 @@ class _AddPhotoCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// "Durchschnitt aus 23 Produkten von Open Food Facts." for a simple food
-/// with typical values; the number comes from the bundled list.
-class _OffAverageNote extends ConsumerWidget {
-  const _OffAverageNote({required this.food});
-
-  final Food food;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final key = food.externalId;
-    final count = key == null
-        ? null
-        : ref
-              .watch(simpleFoodsProvider)
-              .value
-              ?.find(FoodSource.offAverage, key)
-              ?.offProductCount;
-    return Text(
-      // Until the list is loaded (a moment): the general sentence.
-      count == null ? l10n.productBlsAverages : l10n.productOffAverages(count),
-      style: Theme.of(context).textTheme.bodySmall,
-    );
-  }
-}
-
-/// What BLS values mean: averages for a kind of food – or, for a dish
-/// calculated from a typical recipe ("Menemen"), that it was calculated.
-class _BlsNote extends ConsumerWidget {
-  const _BlsNote({required this.food});
-
-  final Food food;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final key = food.externalId;
-    final isRecipe =
-        food.source == FoodSource.simpleBls &&
-        key != null &&
-        (ref
-                .watch(simpleFoodsProvider)
-                .value
-                ?.find(FoodSource.simpleBls, key)
-                ?.isRecipe ??
-            false);
-    return Text(
-      isRecipe ? l10n.productRecipeValues : l10n.productBlsAverages,
-      style: Theme.of(context).textTheme.bodySmall,
     );
   }
 }

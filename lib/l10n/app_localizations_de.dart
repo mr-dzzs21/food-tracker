@@ -520,13 +520,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productAttribution => 'Daten: Open Food Facts (ODbL)';
 
   @override
-  String get productCorrectHint =>
-      'Daten falsch? Auf Open Food Facts kannst du sie korrigieren.';
-
-  @override
-  String get productOpenOff => 'Auf Open Food Facts ansehen';
-
-  @override
   String get blsAttribution =>
       'Daten: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0)';
 
@@ -534,34 +527,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blsOpenWebsite => 'blsdb.de öffnen';
 
   @override
-  String get productBlsAverages =>
-      'Durchschnittswerte für dieses Lebensmittel. Einzelne Produkte können abweichen.';
-
-  @override
-  String get usdaAttribution =>
-      'Daten: USDA FoodData Central, US-Landwirtschaftsministerium (gemeinfrei)';
-
-  @override
-  String get productUsdaAverages =>
-      'Durchschnittswerte für dieses Gericht. Je nach Rezept und Restaurant kann es abweichen.';
-
-  @override
-  String get productRecipeValues =>
-      'Berechnet aus den Zutaten eines typischen Rezepts. Je nach Rezept und Portion kann es abweichen.';
-
-  @override
   String get productAverageChip => 'Durchschnittswerte';
-
-  @override
-  String productOffAverages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Durchschnitt aus $count Produkten von Open Food Facts.',
-      one: 'Durchschnitt aus 1 Produkt von Open Food Facts.',
-    );
-    return '$_temp0 Einzelne Produkte können abweichen.';
-  }
 
   @override
   String get productCreateOwn => 'Selbst eintragen';
@@ -575,10 +541,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get disclaimerShort =>
       'Daten von Open Food Facts. Werte können fehlerhaft sein. Die Bewertung ist eine Orientierung und keine medizinische Beratung.';
-
-  @override
-  String get disclaimerRating =>
-      'Die Bewertung ist eine Orientierung und keine medizinische Beratung.';
 
   @override
   String get searchSubmit => 'Suchen';
@@ -2268,10 +2230,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoUseAiEstimate => 'KI-Schätzung verwenden';
-
-  @override
-  String get productAiEstimateNote =>
-      'Diese Nährwerte hat die KI geschätzt. Sie können deutlich abweichen. Passt ein Lebensmittel aus der Liste, nimm lieber das.';
 
   @override
   String get ratingAiEstimate =>

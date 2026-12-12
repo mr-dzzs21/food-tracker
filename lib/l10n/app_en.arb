@@ -571,38 +571,14 @@
     }
   },
   "productAttribution": "Data: Open Food Facts (ODbL)",
-  "productCorrectHint": "Wrong data? You can correct it on Open Food Facts.",
-  "productOpenOff": "View on Open Food Facts",
   "blsAttribution": "Data: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0)",
   "@blsAttribution": {
     "description": "Attribution required by the BLS licence (CC BY 4.0); keep the German database name and the institute"
   },
   "blsOpenWebsite": "Open blsdb.de",
-  "productBlsAverages": "Average values for this kind of food. Individual products can differ.",
-  "usdaAttribution": "Data: USDA FoodData Central, U.S. Department of Agriculture (public domain)",
-  "@usdaAttribution": {
-    "description": "Product page: source of a dish with values from USDA FoodData Central"
-  },
-  "productUsdaAverages": "Average values for this dish. It can differ by recipe and restaurant.",
-  "@productUsdaAverages": {
-    "description": "Product page: what the USDA values mean"
-  },
-  "productRecipeValues": "Calculated from the ingredients of a typical recipe. It can differ by recipe and portion.",
-  "@productRecipeValues": {
-    "description": "Product page: what the values of a dish calculated from a recipe mean"
-  },
   "productAverageChip": "Average values",
   "@productAverageChip": {
     "description": "Info chip on the product page of a basic food (BLS) or a simple food with typical values"
-  },
-  "productOffAverages": "{count, plural, =1{Average of 1 product from Open Food Facts.} other{Average of {count} products from Open Food Facts.}} Individual products can differ.",
-  "@productOffAverages": {
-    "description": "Source note on the product page of a simple food whose values are the median of Open Food Facts products",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "productCreateOwn": "Add it yourself",
   "@productCreateOwn": {
@@ -614,10 +590,6 @@
   },
   "productGone": "This food no longer exists.",
   "disclaimerShort": "Data from Open Food Facts. Values can be wrong. The rating is for guidance only and is not medical advice.",
-  "disclaimerRating": "The rating is for guidance only and is not medical advice.",
-  "@disclaimerRating": {
-    "description": "Short disclaimer for own foods (no Open Food Facts data)"
-  },
   "searchSubmit": "Search",
   "@searchSubmit": {
     "description": "Tooltip of the search button next to a search field"
@@ -2438,7 +2410,6 @@
   "@photoUseAiEstimate": {
     "description": "Button in a review row: log the AI's own estimate instead of the matched food"
   },
-  "productAiEstimateNote": "The AI estimated these nutrition values. They can be far off. If a food from the list fits, use that instead.",
   "ratingAiEstimate": "AI estimates get no traffic-light rating – the values are only estimated.",
   "profileReminders": "Reminders",
   "@profileReminders": {

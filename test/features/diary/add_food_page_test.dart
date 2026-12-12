@@ -529,15 +529,9 @@ void main() {
     expect(food.source, FoodSource.offAverage);
     expect(food.externalId, 'skyr-vanille');
     expect(find.text('Durchschnittswerte'), findsOneWidget);
-    // The tall test screen shows the whole product page, footer included.
-    expect(
-      find.text(
-        'Durchschnitt aus 23 Produkten von Open Food Facts. Einzelne '
-        'Produkte können abweichen.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Daten: Open Food Facts (ODbL)'), findsOneWidget);
+    // No footer with the source on the product page (it is on "Über die
+    // App & Lizenzen").
+    expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
   });
 
   testWidgets('a basic food is added like any other food', (tester) async {
