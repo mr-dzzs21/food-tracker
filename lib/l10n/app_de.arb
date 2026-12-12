@@ -111,7 +111,6 @@
   "productNutriScore": "Nutri-Score: {grade} (laut Open Food Facts)",
   "productImageCaption": "Foto: Open Food Facts-Mitwirkende, CC BY-SA",
   "foodPictureOpen": "Foto vergrößern",
-  "foodPictureAiCaption": "Beispielbild, mit KI erstellt",
   "productFavouriteAdd": "Zu Favoriten hinzufügen",
   "productFavouriteRemove": "Aus Favoriten entfernen",
   "productAmountTitle": "Wie viel?",
@@ -782,5 +781,6 @@
   "productPhotoAlreadyThere": "Für dieses Produkt gibt es inzwischen schon ein Foto.",
   "productPhotoUnknown": "Dieses Produkt gibt es bei Open Food Facts nicht.",
   "productPhotoBack": "Zurück zum Produkt",
-  "productPhotoAddShort": "Foto"
+  "productPhotoAddShort": "Foto",
+  "aboutFoodPicturesText": "Die Bilder der einfachen Lebensmittel (zum Beispiel „Brötchen“) sind mit KI erstellte Beispielbilder, keine Fotos der echten Produkte."
 }

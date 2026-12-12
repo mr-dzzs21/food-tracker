@@ -103,6 +103,8 @@ class AboutPage extends ConsumerWidget {
               Text(l10n.aboutUsdaText),
               const SizedBox(height: Spacing.s),
               Text(l10n.aboutOffAveragesText),
+              const SizedBox(height: Spacing.s),
+              Text(l10n.aboutFoodPicturesText),
             ],
           ),
           _Section(

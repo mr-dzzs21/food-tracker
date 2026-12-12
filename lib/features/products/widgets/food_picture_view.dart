@@ -369,31 +369,32 @@ class _FoodPictureViewerState extends ConsumerState<FoodPictureViewer>
                 ),
               ),
             ),
-            Positioned(
-              left: Spacing.page,
-              right: Spacing.page,
-              bottom: 0,
-              child: Opacity(
-                opacity: fade,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: Spacing.m),
-                    child: Text(
-                      switch (picture) {
-                        OffPicture() => l10n.productImageCaption,
-                        SimplePicture() => l10n.foodPictureAiCaption,
-                      },
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
+            // Product photos name their licence (CC BY-SA); the pictures of
+            // the simple foods have no caption (owner wish 2026-12-12; that
+            // they are made with an AI is said on "Über die App").
+            if (picture is OffPicture)
+              Positioned(
+                left: Spacing.page,
+                right: Spacing.page,
+                bottom: 0,
+                child: Opacity(
+                  opacity: fade,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Spacing.m),
+                      child: Text(
+                        l10n.productImageCaption,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

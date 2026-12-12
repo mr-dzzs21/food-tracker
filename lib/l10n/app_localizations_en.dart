@@ -435,9 +435,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodPictureOpen => 'Enlarge photo';
 
   @override
-  String get foodPictureAiCaption => 'Example picture, made with AI';
-
-  @override
   String get productFavouriteAdd => 'Add to favourites';
 
   @override
@@ -2982,4 +2979,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productPhotoAddShort => 'Photo';
+
+  @override
+  String get aboutFoodPicturesText =>
+      'The pictures of the simple foods (for example “Bread roll”) are example pictures made with AI, not photos of the real products.';
 }

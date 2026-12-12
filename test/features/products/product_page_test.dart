@@ -506,6 +506,14 @@ void main() {
     expect(find.text('1 Glas (200\u00a0ml)'), findsOneWidget);
     expect(find.text('blsdb.de öffnen'), findsNothing);
     expect(find.byTooltip('Bearbeiten'), findsNothing);
+
+    // Its picture (made with an AI): full screen without a caption.
+    expect(find.byType(FoodPictureTile), findsOneWidget);
+    await tester.tap(find.byType(FoodPictureTile));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPictureViewer), findsOneWidget);
+    expect(find.textContaining('Beispielbild'), findsNothing);
+    expect(find.textContaining('Open Food Facts'), findsNothing);
   });
 
   testWidgets('basic food drink of a kind without traffic light', (

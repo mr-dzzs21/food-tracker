@@ -483,10 +483,6 @@
   "@foodPictureOpen": {
     "description": "Screen reader label of the big food picture on the product page: a tap opens it full screen"
   },
-  "foodPictureAiCaption": "Example picture, made with AI",
-  "@foodPictureAiCaption": {
-    "description": "Caption under the full-screen picture of a simple food (bundled picture made with an AI, not a photo of the real product)"
-  },
   "productFavouriteAdd": "Add to favourites",
   "productFavouriteRemove": "Remove from favourites",
   "productAmountTitle": "How much?",
@@ -3380,5 +3376,9 @@
   "productPhotoAddShort": "Photo",
   "@productPhotoAddShort": {
     "description": "Product page: short label in the small square of a product without photo (a tap adds one)"
+  },
+  "aboutFoodPicturesText": "The pictures of the simple foods (for example “Bread roll”) are example pictures made with AI, not photos of the real products.",
+  "@aboutFoodPicturesText": {
+    "description": "About page: says that the pictures of the simple foods are AI-made examples"
   }
 }

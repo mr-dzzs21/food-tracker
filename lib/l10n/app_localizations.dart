@@ -764,12 +764,6 @@ abstract class AppLocalizations {
   /// **'Enlarge photo'**
   String get foodPictureOpen;
 
-  /// Caption under the full-screen picture of a simple food (bundled picture made with an AI, not a photo of the real product)
-  ///
-  /// In en, this message translates to:
-  /// **'Example picture, made with AI'**
-  String get foodPictureAiCaption;
-
   /// No description provided for @productFavouriteAdd.
   ///
   /// In en, this message translates to:
@@ -4800,6 +4794,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo'**
   String get productPhotoAddShort;
+
+  /// About page: says that the pictures of the simple foods are AI-made examples
+  ///
+  /// In en, this message translates to:
+  /// **'The pictures of the simple foods (for example “Bread roll”) are example pictures made with AI, not photos of the real products.'**
+  String get aboutFoodPicturesText;
 }
 
 class _AppLocalizationsDelegate

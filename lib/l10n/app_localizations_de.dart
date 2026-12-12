@@ -442,9 +442,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get foodPictureOpen => 'Foto vergrößern';
 
   @override
-  String get foodPictureAiCaption => 'Beispielbild, mit KI erstellt';
-
-  @override
   String get productFavouriteAdd => 'Zu Favoriten hinzufügen';
 
   @override
@@ -3035,4 +3032,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productPhotoAddShort => 'Foto';
+
+  @override
+  String get aboutFoodPicturesText =>
+      'Die Bilder der einfachen Lebensmittel (zum Beispiel „Brötchen“) sind mit KI erstellte Beispielbilder, keine Fotos der echten Produkte.';
 }
