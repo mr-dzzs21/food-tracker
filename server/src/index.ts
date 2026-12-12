@@ -764,7 +764,7 @@ async function handleAttestChallenge(
     day,
     challenge,
     installKey: await attestInstallKey(installId),
-    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, "attest-"),
+    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, "attest-", env.ANTHROPIC_API_KEY),
     nowMs: now.getTime(),
   });
   if (!created.ok) {
@@ -911,7 +911,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     day,
     month: day.slice(0, 7),
     installKey: await sha256(`${quota.keyPrefix}install:${context.installId.toLowerCase()}`),
-    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, quota.keyPrefix),
+    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, quota.keyPrefix, env.ANTHROPIC_API_KEY),
   };
   const limiter = limiterOf(env);
   const reserved = await limiter.reserve({
@@ -1150,15 +1150,33 @@ export function berlinDay(now: Date): string {
 }
 
 /**
- * The IP address as a hash that changes every day. IPv6 counts per /64
- * network (one connection usually has a whole /64, so a phone could
- * otherwise get a new address for every photo). [prefix] keeps the
- * counters of photos, estimates and recipes apart.
+ * The IP address as a keyed hash (HMAC) that changes every day. IPv6
+ * counts per /64 network (one connection usually has a whole /64, so a
+ * phone could otherwise get a new address for every photo). [prefix]
+ * keeps the counters of photos, estimates and recipes apart.
+ *
+ * The key matters: there are only about 4 billion IPv4 addresses and this
+ * code is public, so a plain hash could be computed back in minutes.
+ * [secret] is the Anthropic API key (only on the server); a new key only
+ * resets today's counters. Without it nothing is counted per network.
  */
-async function ipKey(ip: string | null, day: string, prefix: string): Promise<string | null> {
-  if (!ip) return null;
+export async function ipKey(
+  ip: string | null,
+  day: string,
+  prefix: string,
+  secret: string | undefined,
+): Promise<string | null> {
+  if (!ip || !secret) return null;
   const network = ip.includes(":") ? ipv6Prefix64(ip) : ip;
-  return sha256(`${prefix}ip:${day}:${network}`);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(`ip-hash:${secret}`),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${prefix}ip:${day}:${network}`));
+  return [...new Uint8Array(mac)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** The first four groups of an IPv6 address, written out in full. */

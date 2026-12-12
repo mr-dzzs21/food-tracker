@@ -11,6 +11,7 @@ import {
 import { costUsd } from "../src/cost";
 import {
   berlinDay,
+  ipKey,
   ipv6Prefix64,
   languageOf,
   normalizeQuery,
@@ -238,6 +239,28 @@ describe("helpers", () => {
     expect(ipv6Prefix64("2001:DB8:1:2:3:4:5:6")).toBe("2001:0db8:0001:0002");
     expect(ipv6Prefix64("2001:db8::1")).toBe("2001:0db8:0000:0000");
     expect(ipv6Prefix64("::1")).toBe("0000:0000:0000:0000");
+  });
+
+  it("hashes IP addresses with a secret, so they cannot be computed back", async () => {
+    const key = await ipKey("203.0.113.7", "2026-12-12", "", "secret-a");
+    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    // Same address, day and secret: same counter.
+    expect(await ipKey("203.0.113.7", "2026-12-12", "", "secret-a")).toBe(key);
+    // Without the secret the old plain hash would match; it must not.
+    const plain = [...new Uint8Array(await crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode("ip:2026-12-12:203.0.113.7"),
+    ))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    expect(key).not.toBe(plain);
+    expect(await ipKey("203.0.113.7", "2026-12-12", "", "secret-b")).not.toBe(key);
+    expect(await ipKey("203.0.113.7", "2026-12-13", "", "secret-a")).not.toBe(key);
+    expect(await ipKey("203.0.113.7", "2026-12-12", "estimate-", "secret-a")).not.toBe(key);
+    // IPv6: one counter per /64 network.
+    expect(await ipKey("2001:db8:1:2::1", "2026-12-12", "", "s")).toBe(
+      await ipKey("2001:db8:1:2:aaaa::9", "2026-12-12", "", "s"),
+    );
+    // No address or no secret: nothing is counted per network.
+    expect(await ipKey(null, "2026-12-12", "", "s")).toBeNull();
+    expect(await ipKey("203.0.113.7", "2026-12-12", "", undefined)).toBeNull();
   });
 
   it("reads the settings of wrangler.jsonc and rejects wrong ones", () => {

@@ -9,7 +9,10 @@
   "observability": {
     // Workers Logs: the console.log lines (status, time, tokens – never the
     // photo or the answer) are kept a few days in the Cloudflare dashboard.
-    "enabled": true
+    // Cloudflare's automatic invocation log (URL and request details of every
+    // call) is off: only our own line, fewer data (Datenschutzerklärung).
+    "enabled": true,
+    "logs": { "invocation_logs": false }
   },
   "vars": {
     // How much the model thinks: "low" (start), "medium" or "high".
