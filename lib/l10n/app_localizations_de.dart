@@ -439,6 +439,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Foto: Open Food Facts-Mitwirkende, CC BY-SA';
 
   @override
+  String get foodPictureOpen => 'Foto vergrößern';
+
+  @override
+  String get foodPictureAiCaption => 'Beispielbild, mit KI erstellt';
+
+  @override
   String get productFavouriteAdd => 'Zu Favoriten hinzufügen';
 
   @override

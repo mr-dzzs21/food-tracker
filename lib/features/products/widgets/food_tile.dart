@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/card_list.dart';
-import '../../../core/widgets/icon_square.dart';
 import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../food_picture.dart';
 import '../food_source.dart';
+import 'food_picture_view.dart';
 
 /// One stored food in a list (recents, favourites, own foods): name, brand
 /// and kcal per 100 g/ml – a [CardRow], so put several of them into a
@@ -24,6 +25,7 @@ class FoodTile extends StatelessWidget {
     required this.onTap,
     this.isFavourite = false,
     this.isEstimate = false,
+    this.picture,
     this.trailing,
   });
 
@@ -41,6 +43,7 @@ class FoodTile extends StatelessWidget {
          isLiquid: food.isLiquid,
          isFavourite: food.isFavourite,
          isEstimate: food.source == FoodSource.aiEstimate,
+         picture: FoodPicture.ofFood(food),
          onTap: onTap,
          trailing: trailing,
        );
@@ -59,6 +62,9 @@ class FoodTile extends StatelessWidget {
   final bool isEstimate;
   final VoidCallback onTap;
 
+  /// The product photo or the picture of the simple food, if any.
+  final FoodPicture? picture;
+
   /// Replaces the chevron (or star), e.g. with a "more" menu button.
   final Widget? trailing;
 
@@ -69,11 +75,9 @@ class FoodTile extends StatelessWidget {
     final details = kcalPer100Text(kcal, isLiquid: isLiquid, l10n: l10n);
     final colors = context.appColors;
     return CardRow(
-      leading: IconSquare(
-        icon: isLiquid ? Icons.local_drink_rounded : Icons.restaurant_rounded,
-        background: colors.tonal,
-        foreground: colors.onTonal,
-      ),
+      leading: showFoodThumbs(context)
+          ? FoodThumb(picture: picture, isLiquid: isLiquid)
+          : null,
       title: name.isEmpty ? l10n.productUnknownName : name,
       subtitle: brand == null ? details : '$brand\n$details',
       trailing:

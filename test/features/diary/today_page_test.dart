@@ -17,6 +17,7 @@ import 'package:food_tracker/features/fasting/fasting_card.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
+import 'package:food_tracker/features/products/widgets/food_picture_view.dart';
 import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -545,6 +546,14 @@ void main() {
     await log();
     await pumpTall(tester);
     await openMeal(tester, 'Frühstück');
+    // Each entry starts with the small picture of its food.
+    expect(
+      find.descendant(
+        of: find.byType(MealSheet),
+        matching: find.byType(EntryThumb),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(inSheet('Haferflocken'));
     await tester.pumpAndSettle();

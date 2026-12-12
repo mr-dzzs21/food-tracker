@@ -10,6 +10,7 @@ import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../products/nutrient_format.dart';
 import '../../products/nutrients.dart';
+import '../../products/widgets/food_picture_view.dart';
 import '../diary_repository.dart';
 import '../meal_style.dart';
 import '../total_text.dart';
@@ -227,7 +228,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// One entry: name, amount (· brand), kcal. Swipe left to delete.
+/// One entry: picture, name, amount (· brand), kcal. Swipe left to delete.
 class _EntryRow extends StatelessWidget {
   const _EntryRow({
     required this.entry,
@@ -280,6 +281,10 @@ class _EntryRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  if (showFoodThumbs(context)) ...[
+                    EntryThumb(foodId: entry.foodId, isLiquid: entry.isLiquid),
+                    const SizedBox(width: Spacing.m),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

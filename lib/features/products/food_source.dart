@@ -52,6 +52,13 @@ enum FoodSource {
     openFoodFacts || user || aiEstimate => false,
   };
 
+  /// A simple food from one of the short lists ("Brötchen"): its
+  /// `externalId` is the key of the list, which also names its picture.
+  bool get isSimpleFood => switch (this) {
+    offAverage || simpleBls || simpleUsda => true,
+    openFoodFacts || user || bls || aiEstimate => false,
+  };
+
   /// Values from the BLS: the product page has to name it (CC BY 4.0).
   bool get isFromBls => this == bls || this == simpleBls;
 }

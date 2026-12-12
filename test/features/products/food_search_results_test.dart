@@ -4,10 +4,12 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/estimate/food_estimate.dart';
 import 'package:food_tracker/features/estimate/food_estimator.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
+import 'package:food_tracker/features/products/food_picture.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/products/simple_foods.dart';
 import 'package:food_tracker/features/products/widgets/ai_estimate_pill.dart';
+import 'package:food_tracker/features/products/widgets/food_picture_view.dart';
 import 'package:food_tracker/features/products/widgets/food_result_row.dart';
 import 'package:food_tracker/features/products/widgets/food_search_results.dart';
 import 'package:http/http.dart' as http;
@@ -357,6 +359,8 @@ void main() {
         estimator: FakeFoodEstimator(),
         size: const Size(390, 844),
       );
+      // Very big text: no pictures, the words need the room.
+      expect(find.byType(FoodThumb), findsNothing);
       final list = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(button(), 200, scrollable: list);
       await tester.pumpAndSettle();
@@ -417,6 +421,33 @@ void main() {
       // Only for the search ("Lebensmittel"): no estimate offered here.
       expect(button(), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('every row starts with a small picture: the photo of a brand '
+        'product, the picture of a simple food, a placeholder otherwise', (
+      tester,
+    ) async {
+      offAnswer = fixtureText('search_haferflocken.json');
+      search.value = (query: 'skyr', online: 'skyr');
+      await pumpResults(tester);
+
+      FoodPicture? pictureOf(String name) => tester
+          .widget<FoodThumb>(
+            find.descendant(
+              of: find.ancestor(
+                of: find.text(name),
+                matching: find.byType(FoodResultRow),
+              ),
+              matching: find.byType(FoodThumb),
+            ),
+          )
+          .picture;
+      expect(pictureOf('Skyr natur'), const SimplePicture('skyr-natur'));
+      expect(pictureOf('Zarte Haferflocken'), isA<OffPicture>());
+      expect(
+        find.byType(FoodThumb),
+        findsNWidgets(find.byType(FoodResultRow).evaluate().length),
+      );
     });
 
     testWidgets('English label for screen readers', (tester) async {

@@ -16,6 +16,7 @@ import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/products/product_page.dart';
 import 'package:food_tracker/features/products/product_repository.dart';
 import 'package:food_tracker/features/products/simple_foods.dart';
+import 'package:food_tracker/features/products/widgets/food_picture_view.dart';
 import 'package:food_tracker/features/products/widgets/rating_section.dart';
 import 'package:food_tracker/router.dart';
 import 'package:go_router/go_router.dart';
@@ -354,6 +355,56 @@ void main() {
     expect(entries.single.mealSlotId, (await slot('lunch')).id);
   });
 
+  testWidgets('product photo: big on top; a tap opens it full screen, '
+      'double tap zooms, "×" and swiping down close it', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, Routes.product(crisps));
+    expect(find.byType(FoodPictureHeader), findsOneWidget);
+    expect(find.bySemanticsLabel('Foto vergrößern'), findsOneWidget);
+    semantics.dispose();
+
+    await tester.tap(find.byType(FoodPictureHeader));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPictureViewer), findsOneWidget);
+    expect(
+      find.text('Foto: Open Food Facts-Mitwirkende, CC BY-SA'),
+      findsOneWidget,
+    );
+
+    // Double tap: zoomed in; again: back.
+    double scale() => tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!
+        .value
+        .getMaxScaleOnAxis();
+    final viewer = find.byType(InteractiveViewer);
+    await tester.tap(viewer);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(viewer);
+    await tester.pumpAndSettle();
+    expect(scale(), greaterThan(2));
+    await tester.tap(viewer);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(viewer);
+    await tester.pumpAndSettle();
+    expect(scale(), closeTo(1, 0.01));
+
+    await tester.tap(find.byTooltip('Schließen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPictureViewer), findsNothing);
+
+    // A short pull springs back, a long one closes it.
+    await tester.tap(find.byType(FoodPictureHeader));
+    await tester.pumpAndSettle();
+    await tester.drag(viewer, const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPictureViewer), findsOneWidget);
+    await tester.drag(viewer, const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPictureViewer), findsNothing);
+    expect(find.byType(ProductPage), findsOneWidget);
+  });
+
   testWidgets('own food: edit action, favourite toggle, no OFF footer', (
     tester,
   ) async {
@@ -368,6 +419,7 @@ void main() {
 
     expect(find.text('Omas Kuchen'), findsOneWidget);
     expect(find.byTooltip('Bearbeiten'), findsOneWidget);
+    expect(find.byType(FoodPictureHeader), findsNothing);
     expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
     expect(
       find.text(

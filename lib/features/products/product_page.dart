@@ -26,11 +26,13 @@ import '../diary/diary_repository.dart';
 import '../diary/widgets/amount_field.dart';
 import 'basic_foods.dart';
 import 'food_form_page.dart';
+import 'food_picture.dart';
 import 'food_source.dart';
 import 'nutrient_format.dart';
 import 'nutrients.dart';
 import 'product_repository.dart';
 import 'simple_foods_repository.dart';
+import 'widgets/food_picture_view.dart';
 import 'widgets/nutrition_table.dart';
 import 'widgets/rating_section.dart';
 
@@ -598,7 +600,7 @@ class _ProductHeader extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final imageUrl = food.imageUrl;
+    final picture = FoodPicture.ofFood(food);
     final brand = food.brand;
     final quantity = food.quantityLabel;
     final nutriScore = food.nutriScore;
@@ -641,10 +643,21 @@ class _ProductHeader extends ConsumerWidget {
               ],
             ),
           ),
+          // The big picture (pack or dish); a tap opens it full screen.
+          if (picture != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.page,
+                Spacing.s,
+                Spacing.page,
+                0,
+              ),
+              child: FoodPictureHeader(picture: picture),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.page,
-              Spacing.s,
+              Spacing.m,
               Spacing.page,
               0,
             ),
@@ -685,10 +698,6 @@ class _ProductHeader extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (imageUrl != null) ...[
-                  const SizedBox(width: Spacing.l),
-                  _ProductPhoto(url: imageUrl),
-                ],
               ],
             ),
           ),
@@ -720,52 +729,6 @@ class _ProductHeader extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The product photo in a small white frame. Product photos are CC BY-SA:
-/// the tooltip names the licence.
-class _ProductPhoto extends StatelessWidget {
-  const _ProductPhoto({required this.url});
-
-  final String url;
-
-  static const double _size = 72;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Tooltip(
-      message: AppLocalizations.of(context).productImageCaption,
-      child: Container(
-        padding: const EdgeInsets.all(Spacing.xs),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(Radii.input + Spacing.xs),
-          boxShadow: colors.buttonShadow,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.input),
-          child: Image.network(
-            url,
-            width: _size,
-            height: _size,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-            // No internet or a broken link: a neutral placeholder.
-            errorBuilder: (context, _, _) => Container(
-              width: _size,
-              height: _size,
-              color: colors.surfaceAlt,
-              child: Icon(
-                Icons.image_not_supported_rounded,
-                color: colors.inkMuted,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

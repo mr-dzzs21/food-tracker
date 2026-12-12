@@ -479,6 +479,14 @@
   "@productImageCaption": {
     "description": "Licence caption of a product photo"
   },
+  "foodPictureOpen": "Enlarge photo",
+  "@foodPictureOpen": {
+    "description": "Screen reader label of the big food picture on the product page: a tap opens it full screen"
+  },
+  "foodPictureAiCaption": "Example picture, made with AI",
+  "@foodPictureAiCaption": {
+    "description": "Caption under the full-screen picture of a simple food (bundled picture made with an AI, not a photo of the real product)"
+  },
   "productFavouriteAdd": "Add to favourites",
   "productFavouriteRemove": "Remove from favourites",
   "productAmountTitle": "How much?",

@@ -758,6 +758,18 @@ abstract class AppLocalizations {
   /// **'Photo: Open Food Facts contributors, CC BY-SA'**
   String get productImageCaption;
 
+  /// Screen reader label of the big food picture on the product page: a tap opens it full screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge photo'**
+  String get foodPictureOpen;
+
+  /// Caption under the full-screen picture of a simple food (bundled picture made with an AI, not a photo of the real product)
+  ///
+  /// In en, this message translates to:
+  /// **'Example picture, made with AI'**
+  String get foodPictureAiCaption;
+
   /// No description provided for @productFavouriteAdd.
   ///
   /// In en, this message translates to:
