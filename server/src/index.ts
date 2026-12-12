@@ -6,13 +6,20 @@
 //   ("Foto vom Etikett"). It counts like a meal photo (the same limits).
 // - POST /v1/recipe-ideas with a meal, targets and wishes: three recipes
 //   that fit the rest of the user's day ("Rezepte"), with own limits.
+// - POST /v1/product-photo with a JPEG and a barcode: the photo of a
+//   product's package that has no photo yet ("Foto hinzufügen"). Claude
+//   checks that it shows exactly this product; only then it goes to Open
+//   Food Facts as the product's front photo (public, CC BY-SA). Counts like
+//   a meal photo.
 // The contract with the app is in docs/KI-FOTO.md.
 //
 // Order of the checks: cheap ones first (address, app key, headers, body),
 // then (estimates only) the cache, then the daily limits and the budget,
 // and only then the paid request to Claude.
 //
-// Privacy: a photo is only held in memory for its request. Neither the
+// Privacy: a photo is only held in memory for its request (a product photo
+// that passes the check is the one exception: the user agreed that it goes
+// to Open Food Facts, where it is public). Neither the
 // photo nor Claude's answer to it is stored or logged. Estimates are cached
 // for 30 days under the search term (no id, no IP address; see limits.ts).
 // Recipe requests and recipes are never stored. The log line has the
@@ -37,6 +44,7 @@ import {
   type RecipeRequest,
   type RecipeWish,
   type Thinking,
+  checkProductPhoto,
 } from "./claude";
 import {
   costUsd,
@@ -45,6 +53,13 @@ import {
   TIMEOUT_COST_USD,
 } from "./cost";
 import type { UsageLimiter } from "./limits";
+import {
+  fetchOffProduct,
+  offAccountOf,
+  offAppUuid,
+  selectOffFront,
+  uploadOffFront,
+} from "./off";
 
 export { UsageLimiter } from "./limits";
 
@@ -59,6 +74,12 @@ export const LABEL_ENDPOINT = "/v1/label-reading";
 
 /** "Rezepte": three recipes for a meal, targets and wishes. */
 export const RECIPE_ENDPOINT = "/v1/recipe-ideas";
+
+/** "Foto hinzufügen": a product photo for Open Food Facts. */
+export const PRODUCT_PHOTO_ENDPOINT = "/v1/product-photo";
+
+/** EAN-8, UPC-A, EAN-13 or GTIN-14, digits only. */
+const BARCODE = /^\d{8,14}$/;
 
 /** The app sends at most 1024 px at JPEG quality 80 – far below this. */
 export const MAX_PHOTO_BYTES = 1024 * 1024;
@@ -97,7 +118,14 @@ export type ErrorCode =
   | "upstream_timeout"
   | "server_error"
   | "not_found"
-  | "method_not_allowed";
+  | "method_not_allowed"
+  // "Foto hinzufügen":
+  | "product_not_found"
+  | "has_photo"
+  | "wrong_product"
+  | "not_package"
+  | "face"
+  | "upload_failed";
 
 export interface WorkerOptions {
   /** Replaces `fetch` for the requests to Anthropic (tests). */
@@ -106,6 +134,8 @@ export interface WorkerOptions {
   now?: () => Date;
   /** Replaces the time limits for Claude (25 s; 55 s for recipes) in tests. */
   anthropicTimeoutMs?: number;
+  /** Replaces `fetch` for the requests to Open Food Facts (tests). */
+  offFetch?: typeof fetch;
 }
 
 /** The Worker; tests create one with a fake Anthropic and a fixed clock. */
@@ -122,13 +152,14 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
 
 export default createWorker();
 
-type Endpoint = "photo" | "estimate" | "label" | "recipe";
+type Endpoint = "photo" | "estimate" | "label" | "recipe" | "product_photo";
 
 function endpointOf(pathname: string): Endpoint | null {
   if (pathname === ENDPOINT) return "photo";
   if (pathname === ESTIMATE_ENDPOINT) return "estimate";
   if (pathname === LABEL_ENDPOINT) return "label";
   if (pathname === RECIPE_ENDPOINT) return "recipe";
+  if (pathname === PRODUCT_PHOTO_ENDPOINT) return "product_photo";
   return null;
 }
 
@@ -171,6 +202,8 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
       return handleLabel(request, env, options, installId);
     case "recipe":
       return handleRecipes(request, env, options, installId);
+    case "product_photo":
+      return handleProductPhoto(request, env, options, installId);
   }
 }
 
@@ -247,6 +280,93 @@ function photoContext(
       timeoutMs: ANTHROPIC_TIMEOUT_MS,
       timeoutCostUsd: TIMEOUT_COST_USD,
     },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/product-photo
+
+/**
+ * Order: the cheap checks, then Open Food Facts (does it know the barcode,
+ * has the product still no front photo?), then the limits and Claude's check
+ * (paid), and only for "match" the upload. The product's name and brand come
+ * from Open Food Facts, not from the app, so nobody can label a photo with
+ * another product's data.
+ */
+async function handleProductPhoto(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  const photo = await readPhoto(request);
+  if (!(photo instanceof Uint8Array)) return photo;
+  const barcode = (request.headers.get("X-Barcode") ?? "").trim();
+  if (!BARCODE.test(barcode)) return fail(400, "bad_request", "X-Barcode must have 8 to 14 digits.");
+  const settings = serverSettings(env);
+  if ("response" in settings) return settings;
+  const version = request.headers.get("X-App-Version") ?? "";
+  const account = offAccountOf(env, /^[0-9][0-9.]{0,19}$/.test(version) ? version : "1");
+  if (account === null) {
+    return fail(503, "unavailable", "OFF_USER_ID or OFF_PASSWORD is not set (wrangler secret put).");
+  }
+  const offFetch = options.offFetch ?? fetch;
+
+  const product = await fetchOffProduct(offFetch, account, barcode);
+  if (product === "error") return fail(503, "unavailable", "Open Food Facts did not answer.");
+  if (product === null) return fail(404, "product_not_found", "Open Food Facts does not know this barcode.");
+  if (product.frontImageUrl !== null) {
+    return fail(409, "has_photo", "The product already has a front photo.", {
+      image_url: product.frontImageUrl,
+    });
+  }
+
+  const paid = await askClaude(
+    request,
+    env,
+    options,
+    photoContext(request, installId, settings, options),
+    (client, call) => checkProductPhoto(client, photo, { barcode, ...product }, call),
+  );
+  if (!paid.ok) return paid.handled;
+  const { outcome, billed } = paid;
+  switch (outcome.type) {
+    case "other_product":
+      return {
+        ...fail(422, "wrong_product", "The photo shows another product.", { seen: outcome.seen }),
+        ...billed,
+      };
+    case "no_package":
+      return { ...fail(422, "not_package", "No readable package front on the photo."), ...billed };
+    case "face":
+      return { ...fail(422, "face", "A face is visible on the photo."), ...billed };
+    case "refused":
+      return { ...fail(422, "refused", "Claude declined the photo."), ...billed };
+    case "bad_output":
+      return { ...fail(502, "server_error", `Unusable answer (${outcome.reason}).`), ...billed };
+    case "match":
+      break;
+  }
+
+  const appUuid = await offAppUuid(installId, account);
+  const imgid = await uploadOffFront(offFetch, account, barcode, product.lang, photo, appUuid);
+  if (imgid === null) {
+    return { ...fail(502, "upload_failed", "Open Food Facts did not take the photo."), ...billed };
+  }
+  // The first photo of a product becomes its front photo by itself; if it
+  // did not (other photos were there), select it.
+  let after = await fetchOffProduct(offFetch, account, barcode);
+  if (after !== "error" && after !== null && after.frontImageUrl === null) {
+    await selectOffFront(offFetch, account, barcode, product.lang, imgid, appUuid);
+    after = await fetchOffProduct(offFetch, account, barcode);
+  }
+  const imageUrl = after !== "error" && after !== null ? after.frontImageUrl : null;
+  return {
+    response: Response.json(
+      { image_url: imageUrl, remaining_today: paid.remainingToday },
+      { headers: noStore },
+    ),
+    ...billed,
   };
 }
 

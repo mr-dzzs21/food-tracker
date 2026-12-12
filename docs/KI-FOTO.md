@@ -382,6 +382,70 @@ sagt das passend und bietet „Anderes Foto“ an. Was zählt, auch wie bei KI-F
 - Feste Anweisung (`LABEL_SYSTEM_PROMPT` in `server/src/claude.ts`): Zahlen wie gedruckt abschreiben, nichts
   schätzen, Fehlendes als `null`.
 
+## Foto hinzufügen (Produkt ohne Foto)
+
+Hat ein Markenprodukt bei Open Food Facts noch **kein Frontfoto**, steht auf seiner Produktseite „Foto
+hinzufügen“. Man fotografiert die Vorderseite der Packung. Der Server holt Name, Marke und Menge des Barcodes
+**selbst bei Open Food Facts** (nicht aus der App) und lässt Claude prüfen, ob das Foto **genau dieses
+Produkt** zeigt: Marke und Sorte müssen stimmen (z. B. kein „More Protein“ bei „ESN Designer Whey“, keine
+„Strawberry“-Dose bei „Stracciatella“). Nur dann lädt er es als Frontfoto zu Open Food Facts hoch.
+Diyars Entscheidung 2026-12-12: Bilder dürfen nur das richtige Produkt zeigen; Fotos von Produkten, die schon
+eins haben, nimmt die App nicht an.
+
+- **Öffentlich:** Das Foto steht danach bei Open Food Facts für alle (Lizenz CC BY-SA). Die App sagt das vor
+  dem ersten Foto (eigener Hinweis, zusätzlich zur KI-Einwilligung) und bittet, nur die Packung zu
+  fotografieren. Zeigt das Foto ein Gesicht, lehnt Claude ab (`face`).
+- **Konto:** ein eigenes Open-Food-Facts-Konto der App (Secrets `OFF_USER_ID`, `OFF_PASSWORD`, siehe
+  `server/README.md`). Jede Installation schickt als `app_uuid` einen HMAC ihrer Install-ID mit: So kann
+  Open Food Facts einen einzelnen Störer sperren, ohne die App zu sperren; zurückrechnen lässt er sich nicht.
+- **Zählt wie ein Essensfoto** (gleiche Tagesgrenze, gleiches Budget), aber nur, wenn Claude gefragt wurde.
+
+### Anfrage
+
+Wie bei KI-Foto (gleiche Header, JPEG höchstens 1 MB), dazu der Barcode:
+
+```
+POST https://<worker>/v1/product-photo
+Content-Type: image/jpeg
+X-Barcode: 4250519665566
+```
+
+### Antwort 200
+
+```json
+{ "image_url": "https://images.openfoodfacts.org/images/products/425/051/966/5566/front_de.3.200.jpg",
+  "remaining_today": 4 }
+```
+
+`image_url` ist das kleine Frontfoto (200 px) wie bei der normalen Produktabfrage, oder `null`, wenn Open
+Food Facts es noch nicht liefert (dann erscheint es beim nächsten Laden des Produkts).
+
+### Fehler
+
+Zusätzlich zu den Fehlern von KI-Foto:
+
+| HTTP | `code` | Bedeutung | App |
+|---|---|---|---|
+| 400 | `bad_request` | `X-Barcode` fehlt oder hat nicht 8–14 Ziffern | allgemeiner Fehler |
+| 404 | `product_not_found` | Open Food Facts kennt den Barcode nicht | „Dieses Produkt gibt es bei Open Food Facts nicht.“ |
+| 409 | `has_photo` | Das Produkt hat schon ein Frontfoto (`image_url` dabei) | übernimmt das Foto, „Es gibt schon ein Foto.“ |
+| 422 | `wrong_product` | Anderes Produkt auf dem Foto; `seen`: was Claude auf der Packung liest | „Das ist nicht … (erkannt: …)“ + Anderes Foto |
+| 422 | `not_package` | Keine lesbare Packungsvorderseite | „Packung gerade und hell fotografieren“ |
+| 422 | `face` | Ein Gesicht ist zu sehen | „Nur die Packung fotografieren“ |
+| 502 | `upload_failed` | Open Food Facts hat das Foto nicht angenommen | Nochmal versuchen |
+| 503 | `unavailable` | Open Food Facts nicht erreichbar oder Konto nicht eingerichtet | Später nochmal |
+
+### Was der Server mit Claude macht
+
+- Gleiches Modell und gleicher Fallback; `max_tokens` 1.024; Structured Outputs `{verdict, seen}` mit
+  `verdict` ∈ `match`, `other_product`, `no_package`, `face`.
+- Feste Anweisung `PRODUCT_PHOTO_SYSTEM_PROMPT` (`server/src/claude.ts`): nur bei klarer Übereinstimmung
+  von Marke und Sorte `match`; im Zweifel nicht. Die Produktdaten stehen im Nutzer-Teil und gelten nur als
+  Daten zum Vergleichen.
+- Open Food Facts (`server/src/off.ts`): Upload über `cgi/product_image_upload.pl` (`imagefield`
+  `front_<Sprache des Produkts>`); das erste Foto eines Produkts wird automatisch Frontfoto, sonst wählt der
+  Server es mit `cgi/product_image_crop.pl` aus.
+
 ## Rezepte
 
 Der Tab **Rezepte** lässt Claude **3 Rezepte** ausdenken, die zum Rest des Tages passen: was vom Ziel (ohne

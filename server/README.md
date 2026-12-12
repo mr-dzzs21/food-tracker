@@ -65,6 +65,10 @@ Geheime Werte (nie in eine Datei schreiben):
 |---|---|---|
 | `ANTHROPIC_API_KEY` | ja | Der API-Schlüssel von Anthropic |
 | `APP_KEY` | nein | Wenn gesetzt, muss die App denselben Wert als `X-App-Key` mitschicken |
+| `OFF_USER_ID` | für „Foto hinzufügen“ | Benutzername (nicht E-Mail) des eigenen Open-Food-Facts-Kontos der App |
+| `OFF_PASSWORD` | für „Foto hinzufügen“ | Passwort dieses Kontos |
+| `OFF_CONTACT` | nein | E-Mail für den User-Agent, den Open Food Facts verlangt (`EssenTracker/1.0 (E-Mail)`) |
+| `OFF_BASE_URL` | nein | Zum Testen `https://world.openfoodfacts.net` (Test-Server mit eigenem Konto) |
 
 `APP_KEY` ist nur ein Notbehelf: Wer die App zerlegt, findet ihn. Vor einer Veröffentlichung im App Store
 kommt echter Schutz dazu (Apple App Attest / Google Play Integrity, noch nicht gebaut).
@@ -111,6 +115,12 @@ des Servers, etwa `https://food-tracker-meal-ai.<name>.workers.dev`.
 Optional, `APP_KEY` setzen: einen zufälligen Wert erzeugen (`openssl rand -hex 24`), mit
 `npx wrangler secret put APP_KEY` hinterlegen und beim Bauen der App als `--dart-define=MEAL_AI_KEY=…`
 mitgeben.
+
+Für „Foto hinzufügen“ (Fotos von Produkten ohne Foto gehen nach einer KI-Prüfung zu Open Food Facts):
+ein eigenes, kostenloses Konto für die App auf [openfoodfacts.org](https://world.openfoodfacts.org)
+anlegen und das API-Formular für App-Konten ausfüllen (Open Food Facts verlinkt es in seiner API-Doku).
+Dann `npx wrangler secret put OFF_USER_ID`, `npx wrangler secret put OFF_PASSWORD` und optional
+`npx wrangler secret put OFF_CONTACT`. Ohne diese Werte antwortet `/v1/product-photo` mit 503.
 
 ## Zuschauen, was passiert
 
