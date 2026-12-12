@@ -235,7 +235,7 @@ RecipeIdeas parseRecipeResponse(int status, List<int> body) {
           : null,
     );
   }
-  final (:code, :limit) = readMealAiError(json);
+  final (:code, :limit, reason: _) = readMealAiError(json);
   throw recipeFailureForError(status, code, limit: limit);
 }
 

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../data/settings_repository.dart';
 import '../products/nutrients.dart';
+import 'app_attest.dart';
 
 /// Where the app's AI server is: from `--dart-define=MEAL_AI_URL=https://…`
 /// (and the optional `--dart-define=MEAL_AI_KEY=…`), see docs/KI-FOTO.md and
@@ -38,6 +39,8 @@ class MealAiServerConfig {
   static const labelPath = '/v1/label-reading';
   static const recipePath = '/v1/recipe-ideas';
   static const productPhotoPath = '/v1/product-photo';
+  static const attestChallengePath = '/v1/attest/challenge';
+  static const attestRegisterPath = '/v1/attest/register';
 
   /// Scheme, host and port of the server; any path of the define is ignored.
   final Uri origin;
@@ -65,6 +68,11 @@ class MealAiServerConfig {
 /// The connection to the app's AI server, shared by KI-Foto and "Mit KI
 /// schätzen": the headers of the contract (docs/KI-FOTO.md), the timeout and
 /// what "no connection" means. Each feature reads the answer itself.
+///
+/// With [attest] (iOS) every request is signed with App Attest; the key is
+/// registered with the server before the first request. Without App Attest
+/// (simulator, Android, Apple's service down) requests go out unsigned and
+/// the server decides (its ATTEST_MODE).
 class MealAiServer {
   MealAiServer({
     required this._client,
@@ -72,11 +80,28 @@ class MealAiServer {
     required this._installId,
     required this.appVersion,
     required this.platform,
+    this._attest,
+    this._now = DateTime.now,
   });
 
   final http.Client _client;
   final MealAiInstallId _installId;
   final MealAiServerConfig config;
+  final AppAttest? _attest;
+  final DateTime Function() _now;
+
+  /// A registration that is running, so parallel requests share it.
+  Future<String?>? _registering;
+
+  /// After a failed registration the app does not try again before this
+  /// (no new key and no Apple request for every search).
+  DateTime? _registerAgainAt;
+
+  /// How long the app waits after a failed registration.
+  static const registerRetryDelay = Duration(minutes: 10);
+
+  /// For the two small requests of a registration.
+  static const registerTimeout = Duration(seconds: 20);
 
   /// For example `0.2.0`, sent as `X-App-Version`.
   final String appVersion;
@@ -105,6 +130,129 @@ class MealAiServer {
     Map<String, String> headers = const {},
   }) async {
     final installId = await _installId.get();
+    Future<http.Response> send(Map<String, String> signature) => _send(
+      endpoint,
+      contentType: contentType,
+      body: body,
+      languageCode: languageCode,
+      timeout: timeout,
+      installId: installId,
+      headers: {...headers, ...signature},
+    );
+
+    var signature = await _signature(endpoint, installId, body);
+    final response = await send(signature);
+    if (response.statusCode != 401 || signature.isEmpty) return response;
+    // Once more after a refused signature: with a new key when the server
+    // does not know this one, with a new signature when two requests crossed.
+    switch (readMealAiError(decodeMealAiJson(response.bodyBytes)).reason) {
+      case 'unknown_key':
+        await _attest!.keys.clear();
+      case 'invalid':
+        break;
+      default:
+        return response;
+    }
+    signature = await _signature(endpoint, installId, body);
+    if (signature.isEmpty) return response;
+    return send(signature);
+  }
+
+  /// The App Attest headers for this request, or none (no App Attest, no
+  /// key yet and registering failed, or the iPhone could not sign).
+  Future<Map<String, String>> _signature(
+    Uri endpoint,
+    String installId,
+    List<int> body,
+  ) async {
+    final attest = _attest;
+    if (attest == null) return const {};
+    try {
+      final keyId =
+          await attest.keys.keyFor(installId) ??
+          await (_registering ??= _register(
+            attest,
+            installId,
+          ).whenComplete(() => _registering = null));
+      if (keyId == null) return const {};
+      final assertion = await attest.device.generateAssertion(
+        keyId,
+        attestClientData(endpoint.path, installId, body),
+      );
+      return {
+        'X-Attest-Key': keyId,
+        'X-Attest-Assertion': base64Encode(assertion),
+      };
+    } on AppAttestException catch (error) {
+      // A key the iPhone no longer has (for example after restoring a
+      // backup): the next request makes a new one.
+      if (error.invalidKey) await attest.keys.clear();
+      return const {};
+    }
+  }
+
+  /// Makes a key, lets Apple vouch for it and registers it with the server
+  /// (docs/KI-FOTO.md, "App Attest"). Returns its id, or `null` when that
+  /// did not work.
+  Future<String?> _register(AppAttest attest, String installId) async {
+    final again = _registerAgainAt;
+    if (again != null && _now().isBefore(again)) return null;
+    try {
+      if (!await attest.device.isSupported()) return null;
+      final challengeResponse = await _send(
+        config.origin.replace(path: MealAiServerConfig.attestChallengePath),
+        contentType: 'application/json',
+        body: const [],
+        languageCode: 'de',
+        timeout: registerTimeout,
+        installId: installId,
+      );
+      final challenge = decodeMealAiJson(
+        challengeResponse.bodyBytes,
+      )?['challenge'];
+      if (challengeResponse.statusCode != 200 || challenge is! String) {
+        throw const AppAttestException('failed');
+      }
+      final keyId = await attest.device.generateKey();
+      final attestation = await attest.device.attestKey(keyId, challenge);
+      final registered = await _send(
+        config.origin.replace(path: MealAiServerConfig.attestRegisterPath),
+        contentType: 'application/json',
+        body: utf8.encode(
+          jsonEncode({
+            'keyId': keyId,
+            'attestation': base64Encode(attestation),
+            'challenge': challenge,
+          }),
+        ),
+        languageCode: 'de',
+        timeout: registerTimeout,
+        installId: installId,
+      );
+      if (registered.statusCode != 200) {
+        throw const AppAttestException('failed');
+      }
+      await attest.keys.save(installId, keyId);
+      _registerAgainAt = null;
+      return keyId;
+    } on AppAttestException {
+      _registerAgainAt = _now().add(registerRetryDelay);
+      return null;
+    } on MealAiConnectionFailure {
+      // No connection: the request itself will say so.
+      return null;
+    }
+  }
+
+  Future<http.Response> _send(
+    Uri endpoint, {
+    required String contentType,
+    required List<int> body,
+    required String languageCode,
+    required Duration timeout,
+    required String installId,
+    Map<String, String> headers = const {},
+  }) async {
     final abort = Completer<void>();
     final request =
         http.AbortableRequest('POST', endpoint, abortTrigger: abort.future)
@@ -163,17 +311,24 @@ Map<String, Object?>? decodeMealAiJson(List<int> body) {
   }
 }
 
-/// The `code` and `limit` of an error answer
-/// (`{"error": {"code": …, "message": …, "limit"?: n}}`); `null` for what is
-/// missing. A limit is only taken when it is a positive whole number.
-({String? code, int? limit}) readMealAiError(Map<String, Object?>? json) {
+/// The `code`, `limit` and `reason` of an error answer
+/// (`{"error": {"code": …, "message": …, "limit"?: n, "reason"?: …}}`);
+/// `null` for what is missing. A limit is only taken when it is a positive
+/// whole number. `reason` comes with `attestation_failed` (App Attest).
+({String? code, int? limit, String? reason}) readMealAiError(
+  Map<String, Object?>? json,
+) {
   final error = json?['error'];
-  if (error is! Map<String, Object?>) return (code: null, limit: null);
+  if (error is! Map<String, Object?>) {
+    return (code: null, limit: null, reason: null);
+  }
   final code = error['code'];
   final limit = error['limit'];
+  final reason = error['reason'];
   return (
     code: code is String ? code : null,
     limit: limit is int && limit > 0 ? limit : null,
+    reason: reason is String ? reason : null,
   );
 }
 

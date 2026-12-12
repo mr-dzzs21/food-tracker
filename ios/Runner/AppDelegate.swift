@@ -20,5 +20,9 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LiveActivityChannel") {
       LiveActivityChannel.register(with: registrar)
     }
+    // App Attest: signatures for the AI server.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AppAttestChannel") {
+      AppAttestChannel.register(with: registrar)
+    }
   }
 }

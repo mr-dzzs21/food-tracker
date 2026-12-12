@@ -91,7 +91,7 @@ FoodEstimate parseFoodEstimateResponse(int status, List<int> body) {
     if (json == null) throw const EstimateServerError();
     return _parseEstimate(json);
   }
-  final (:code, :limit) = readMealAiError(json);
+  final (:code, :limit, reason: _) = readMealAiError(json);
   throw foodEstimateFailureForError(status, code, limit: limit);
 }
 

@@ -157,7 +157,7 @@ ProductPhotoOutcome parseProductPhotoResponse(int status, List<int> body) {
     if (json == null) throw const MealAiServerError();
     return ProductPhotoAdded(url(json['image_url']));
   }
-  final (:code, :limit) = readMealAiError(json);
+  final (:code, :limit, reason: _) = readMealAiError(json);
   final error = json?['error'];
   final details = error is Map<String, Object?>
       ? error

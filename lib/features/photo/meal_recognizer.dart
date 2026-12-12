@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_info.dart';
 import '../../data/settings_repository.dart';
 import '../products/nutrients.dart';
+import 'app_attest.dart';
 import 'meal_ai_server.dart';
 import 'meal_recognition.dart';
 import 'server_meal_recognizer.dart';
@@ -201,6 +202,7 @@ final mealAiServerProvider = Provider<MealAiServer?>((ref) {
     installId: ref.watch(mealAiInstallIdProvider),
     appVersion: ref.watch(appVersionProvider),
     platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+    attest: ref.watch(appAttestProvider),
   );
 });
 

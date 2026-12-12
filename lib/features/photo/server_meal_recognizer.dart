@@ -53,7 +53,7 @@ MealRecognition parseMealRecognitionResponse(int status, List<int> body) {
     if (json == null) throw const MealAiServerError();
     return _parseRecognition(json);
   }
-  final (:code, :limit) = readMealAiError(json);
+  final (:code, :limit, reason: _) = readMealAiError(json);
   throw mealPhotoFailureForError(status, code, limit: limit);
 }
 
