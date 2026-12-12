@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
+import '../../core/clock.dart';
 import '../../core/theme/dark_style.dart';
+import '../../data/database.dart';
 import '../../data/settings_repository.dart';
 import '../goals/calculator.dart';
 import '../goals/goal_enums.dart';
 import '../goals/goals_repository.dart';
+import '../weight/weight_repository.dart';
 
 // The onboarding: one question per screen (see `OnboardingPage`). The
 // answers become the same goal as on "Tagesziel"; nothing is saved before
@@ -64,6 +67,7 @@ class OnboardingAnswers {
     this.training = Training.none,
     this.activity = ActivityLevel.low,
     this.look,
+    this.weightGiven = false,
   });
 
   /// Null until chosen.
@@ -85,6 +89,10 @@ class OnboardingAnswers {
 
   /// Null = leave the look as it is.
   final AppLook? look;
+
+  /// Whether the weight question was answered (not skipped): then the
+  /// weight is also saved as today's weight.
+  final bool weightGiven;
 
   GoalType get goalType => switch (direction) {
     WeightDirection.lose => pace,
@@ -119,6 +127,7 @@ class OnboardingAnswers {
     ActivityLevel? activity,
     AppLook? look,
     bool clearLook = false,
+    bool? weightGiven,
   }) => OnboardingAnswers(
     direction: clearDirection ? null : direction ?? this.direction,
     sex: clearSex ? null : sex ?? this.sex,
@@ -130,6 +139,7 @@ class OnboardingAnswers {
     training: training ?? this.training,
     activity: activity ?? this.activity,
     look: clearLook ? null : look ?? this.look,
+    weightGiven: weightGiven ?? this.weightGiven,
   );
 }
 
@@ -178,9 +188,63 @@ class OnboardingController extends Notifier<OnboardingState> {
     final preview = ref.read(lookPreviewProvider.notifier);
     // Right after: Riverpod forbids changing a provider while disposing.
     ref.onDispose(() => scheduleMicrotask(() => preview.show(null)));
+    unawaited(_prefill());
     return const OnboardingState(
       answers: OnboardingAnswers(),
       step: OnboardingStep.welcome,
+    );
+  }
+
+  /// "Ziel neu berechnen": the questions start at what is saved (the goal,
+  /// the latest weight, the target weight), not at typical values – also
+  /// what a skipped question keeps. Only while still on the first screen.
+  Future<void> _prefill() async {
+    // Everything read at once: `ref` is gone if it closes meanwhile.
+    final goalFuture = ref.read(goalsRepositoryProvider).getGoal();
+    final weightsFuture = ref
+        .read(weightRepositoryProvider)
+        .watchLatest(limit: 1)
+        .first;
+    final targetFuture = ref.read(targetWeightProvider.future);
+    final UserGoalRow? goal;
+    final List<WeightEntry> weights;
+    final double? target;
+    try {
+      (goal, weights, target) = await (
+        goalFuture,
+        weightsFuture,
+        targetFuture,
+      ).wait;
+    } on Object {
+      if (!ref.mounted) return; // closed (and the database maybe too)
+      rethrow;
+    }
+    if (!ref.mounted || state.step != OnboardingStep.welcome) return;
+    double half(double kg) => (kg.clamp(30.0, 250.0) * 2).round() / 2;
+    final weight = weights.firstOrNull?.kg ?? goal?.weightKg;
+    final goalType = goal?.goalType;
+    state = OnboardingState(
+      step: state.step,
+      answers: state.answers.copyWith(
+        direction: switch (goalType) {
+          null => null,
+          GoalType.maintain => WeightDirection.maintain,
+          _ when goalType.kgPerWeek < 0 => WeightDirection.lose,
+          _ => WeightDirection.gain,
+        },
+        pace: goalType == GoalType.lose || goalType == GoalType.loseSlow
+            ? goalType
+            : null,
+        sex: goal?.sex,
+        age: goal?.age?.clamp(10, 100),
+        heightCm: goal?.heightCm?.clamp(120.0, 220.0).roundToDouble(),
+        weightKg: weight == null ? null : half(weight),
+        targetKg: target == null ? null : half(target),
+        activity: goal?.activity,
+        training: goal?.muscleGoal == MuscleGoal.train
+            ? Training.regularly
+            : null,
+      ),
     );
   }
 
@@ -197,6 +261,9 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void next() {
     if (!state.canGoNext) return;
+    if (state.step == OnboardingStep.weight && !state.answers.weightGiven) {
+      update((a) => a.copyWith(weightGiven: true));
+    }
     final steps = state.steps;
     final index = steps.indexOf(state.step);
     if (index < steps.length - 1) {
@@ -214,6 +281,8 @@ class OnboardingController extends Notifier<OnboardingState> {
         update((a) => a.copyWith(clearDirection: true));
       case OnboardingStep.sex:
         update((a) => a.copyWith(clearSex: true));
+      case OnboardingStep.weight:
+        update((a) => a.copyWith(weightGiven: false));
       case OnboardingStep.target:
         update((a) => a.copyWith(clearTarget: true));
       case OnboardingStep.design:
@@ -264,6 +333,11 @@ class OnboardingController extends Notifier<OnboardingState> {
           goalType: input.goalType,
           muscleGoal: input.muscle,
         );
+    if (answers.weightGiven) {
+      await ref
+          .read(weightRepositoryProvider)
+          .save(todayKey(ref.read(clockProvider)), answers.weightKg);
+    }
     await ref
         .read(targetWeightProvider.notifier)
         .set(

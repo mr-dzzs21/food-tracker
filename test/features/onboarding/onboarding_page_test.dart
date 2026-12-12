@@ -46,6 +46,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  String location(WidgetTester tester) =>
+      containerOf(tester)
+          .read(routerProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path;
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
@@ -149,6 +157,7 @@ void main() {
 
     await tapText(tester, "Los geht's");
     expect(find.byType(OnboardingPage), findsNothing);
+    expect(location(tester), Routes.today);
     final goal = (await db.select(db.userGoal).get()).single;
     expect(goal.kcal, expected.kcal.round());
     expect(goal.goalType, GoalType.lose);
@@ -279,6 +288,18 @@ void main() {
     await tester.scrollUntilVisible(find.text('Ziel neu berechnen'), 200);
     await tapText(tester, 'Ziel neu berechnen');
     expect(find.byType(OnboardingPage), findsOneWidget);
+    // Done: on "Heute", not back in the profile.
+    final controller = containerOf(tester)
+        .read(onboardingControllerProvider.notifier);
+    while (containerOf(tester).read(onboardingControllerProvider).step !=
+        OnboardingStep.result) {
+      controller.skipStep();
+      await tester.pump(const Duration(seconds: 3));
+    }
+    await tester.pumpAndSettle();
+    await tapText(tester, "Los geht's");
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(location(tester), Routes.today);
   });
 
   testWidgets('English', (tester) async {

@@ -5,7 +5,8 @@
 A bowl of salad, from Unsplash (photo id `1512621776951-a57141f2eefd`, source:
 <https://images.unsplash.com/photo-1512621776951-a57141f2eefd>). Licence: the
 [Unsplash License](https://unsplash.com/license) – free to use in apps, also commercially, no
-attribution required. Resized to 520 px wide and saved as JPEG (quality 72) for the app.
+attribution required. Resized to 1200 × 800 px and saved as JPEG (quality 78) for the app
+(sharp in the tile's circle at 3×; it was 520 px wide before, which looked blurry).
 
 ## `welcome_bowl.jpg` – the photo on the first onboarding screen
 

@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:clock/clock.dart';
+import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/core/theme/dark_style.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/goals/calculator.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
+import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/onboarding/onboarding_controller.dart';
+import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -180,6 +184,36 @@ void main() {
       },
     );
 
+    test('the weight becomes today\'s weight', () async {
+      controller().update(
+        (a) => a.copyWith(
+          direction: WeightDirection.maintain,
+          sex: Sex.male,
+          weightKg: 59,
+        ),
+      );
+      while (state().step != OnboardingStep.weight) {
+        controller().next();
+      }
+      controller().next();
+      await controller().finish();
+      final weight = (await db.select(db.weightEntries).get()).single;
+      expect(weight.kg, 59);
+      expect(weight.day, todayKey(Clock.fixed(testNow)));
+    });
+
+    test('a skipped weight is not saved as a weight', () async {
+      controller().update(
+        (a) => a.copyWith(direction: WeightDirection.maintain, sex: Sex.male),
+      );
+      while (state().step != OnboardingStep.weight) {
+        controller().next();
+      }
+      controller().skipStep();
+      await controller().finish();
+      expect(await db.select(db.weightEntries).get(), isEmpty);
+    });
+
     test('the light look keeps the app light', () async {
       controller().update(
         (a) => a.copyWith(
@@ -209,6 +243,49 @@ void main() {
           .set(OnboardingStatus.done);
       await controller().dismiss();
       expect(await SharedPreferencesAsync().getString('onboarding'), 'done');
+    });
+  });
+
+  group('"Ziel neu berechnen"', () {
+    test('starts at the saved goal and the latest weight', () async {
+      final other = ProviderContainer(overrides: testOverrides(db: db));
+      addTearDown(other.dispose);
+      await other
+          .read(goalsRepositoryProvider)
+          .saveGoal(
+            kcal: 1800,
+            protein: 100,
+            carbs: 200,
+            fat: 60,
+            sex: Sex.male,
+            age: 27,
+            heightCm: 178,
+            weightKg: 60,
+            activity: ActivityLevel.active,
+            goalType: GoalType.loseSlow,
+            muscleGoal: MuscleGoal.train,
+          );
+      await other.read(weightRepositoryProvider).save('2026-12-10', 58.3);
+      await other.read(targetWeightProvider.future);
+      await other.read(targetWeightProvider.notifier).set(54.5);
+      other.listen(onboardingControllerProvider, (_, _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final answers = other.read(onboardingControllerProvider).answers;
+      expect(answers.direction, WeightDirection.lose);
+      expect(answers.pace, GoalType.loseSlow);
+      expect(answers.sex, Sex.male);
+      expect(answers.age, 27);
+      expect(answers.heightCm, 178);
+      expect(answers.weightKg, 58.5); // the wheel has half kilos
+      expect(answers.targetKg, 54.5);
+      expect(answers.activity, ActivityLevel.active);
+      expect(answers.training, Training.regularly);
+    });
+
+    test('a new user starts at the typical values', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(state().answers.weightKg, 70);
+      expect(state().answers.direction, isNull);
     });
   });
 

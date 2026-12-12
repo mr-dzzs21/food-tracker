@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPicker, FixedExtentScrollController;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/buttons.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../router.dart' show Routes;
 import '../goals/calculator.dart';
 import '../goals/goal_enums.dart';
 import '../goals/goal_page.dart' show roughDate;
@@ -28,7 +30,7 @@ import 'onboarding_controller.dart';
 /// The onboarding: one question per screen with a progress bar, "Zurück",
 /// "Weiter" and "Überspringen" (on to the next question without an answer).
 /// The "×" on the first screen closes it, nothing saved. At the end "Los
-/// geht's" saves the goal. Opened by `OnboardingGate` (new users) or "Ziel
+/// geht's" saves the goal and shows "Heute". Opened by `OnboardingGate` (new users) or "Ziel
 /// neu berechnen" in the profile.
 class OnboardingPage extends ConsumerWidget {
   const OnboardingPage({super.key});
@@ -57,9 +59,13 @@ class OnboardingPage extends ConsumerWidget {
         label: l10n.onboardingStart,
         onPressed: controller.next,
       ),
+      // Done: straight to "Heute" (also when opened from the profile).
       OnboardingStep.result => CtaButton(
         label: l10n.onboardingStart,
-        onPressed: () => unawaited(close(controller.finish)),
+        onPressed: () => unawaited(() async {
+          await controller.finish();
+          if (context.mounted) GoRouter.of(context).go(Routes.todayNow);
+        }()),
       ),
       _ => CtaButton(
         label: l10n.onboardingNext,
