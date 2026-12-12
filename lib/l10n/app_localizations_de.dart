@@ -2953,13 +2953,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productPhotoAdd => 'Foto hinzufügen';
 
   @override
-  String get productPhotoMissing => 'Noch kein Foto';
-
-  @override
-  String get productPhotoMissingText =>
-      'Fotografiere die Vorderseite der Packung. Nach einer kurzen KI-Prüfung sehen es alle.';
-
-  @override
   String get productPhotoTermsTitle => 'Dein Foto wird öffentlich';
 
   @override
@@ -3039,4 +3032,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productPhotoBack => 'Zurück zum Produkt';
+
+  @override
+  String get productPhotoAddShort => 'Foto';
 }

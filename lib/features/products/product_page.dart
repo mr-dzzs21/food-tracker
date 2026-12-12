@@ -13,7 +13,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
 import '../../core/widgets/buttons.dart';
-import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
 import '../../core/widgets/section_header.dart';
@@ -523,6 +522,8 @@ class _ProductHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final picture = FoodPicture.ofFood(food);
+    // Smaller with very big text, so the name keeps its room.
+    final tileSize = showFoodThumbs(context) ? 88.0 : 64.0;
     final brand = food.brand;
     final quantity = food.quantityLabel;
     final nutriScore = food.nutriScore;
@@ -565,34 +566,10 @@ class _ProductHeader extends ConsumerWidget {
               ],
             ),
           ),
-          // The big picture (pack or dish); a tap opens it full screen. A
-          // brand product without photo offers "Foto hinzufügen" instead.
-          if (picture != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.page,
-                Spacing.s,
-                Spacing.page,
-                0,
-              ),
-              child: FoodPictureHeader(picture: picture),
-            )
-          else if (food.source == FoodSource.openFoodFacts &&
-              food.barcode != null &&
-              ref.watch(productPhotoUploaderProvider).isAvailable)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.page,
-                Spacing.s,
-                Spacing.page,
-                0,
-              ),
-              child: _AddPhotoCard(foodId: food.id),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.page,
-              Spacing.m,
+              Spacing.s,
               Spacing.page,
               0,
             ),
@@ -633,6 +610,18 @@ class _ProductHeader extends ConsumerWidget {
                     ],
                   ),
                 ),
+                // The picture, small at the top right; a tap opens it full
+                // screen. A brand product without photo offers "Foto
+                // hinzufügen" in its place.
+                if (picture != null) ...[
+                  const SizedBox(width: Spacing.l),
+                  FoodPictureTile(picture: picture, size: tileSize),
+                ] else if (food.source == FoodSource.openFoodFacts &&
+                    food.barcode != null &&
+                    ref.watch(productPhotoUploaderProvider).isAvailable) ...[
+                  const SizedBox(width: Spacing.l),
+                  _AddPhotoTile(foodId: food.id, size: tileSize),
+                ],
               ],
             ),
           ),
@@ -669,61 +658,59 @@ class _ProductHeader extends ConsumerWidget {
   }
 }
 
-/// A brand product without photo: "Noch kein Foto" and "Foto hinzufügen"
-/// (the AI checks the photo, then it goes to Open Food Facts).
-class _AddPhotoCard extends StatelessWidget {
-  const _AddPhotoCard({required this.foodId});
+/// A brand product without photo: a calm square with a camera where the
+/// picture would be; opens "Foto hinzufügen" (the AI checks the photo, then
+/// it goes to Open Food Facts).
+class _AddPhotoTile extends StatelessWidget {
+  const _AddPhotoTile({required this.foodId, required this.size});
 
   final int foodId;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    final theme = Theme.of(context);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IconSquare(
-                icon: Icons.add_a_photo_rounded,
-                background: colors.tonal,
-                foreground: colors.onTonal,
-                size: 44,
-                iconSize: 24,
-              ),
-              const SizedBox(width: Spacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+    final radius = BorderRadius.circular(size * 0.24);
+    return Semantics(
+      container: true,
+      button: true,
+      label: l10n.productPhotoAdd,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: l10n.productPhotoAdd,
+        child: Material(
+          color: colors.tonal,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () =>
+                unawaited(GoRouter.of(context).push(Routes.foodPhoto(foodId))),
+            child: SizedBox.square(
+              dimension: size,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.add_a_photo_rounded,
+                    color: colors.onTonal,
+                    size: size * 0.32,
+                  ),
+                  if (size >= 80) ...[
+                    const SizedBox(height: Spacing.xs),
                     Text(
-                      l10n.productPhotoMissing,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      l10n.productPhotoAddShort,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: colors.onTonal,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: Spacing.xs),
-                    Text(
-                      l10n.productPhotoMissingText,
-                      style: theme.textTheme.bodySmall,
-                    ),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: Spacing.m),
-          TonalButton(
-            label: l10n.productPhotoAdd,
-            icon: Icons.photo_camera_rounded,
-            onPressed: () =>
-                unawaited(GoRouter.of(context).push(Routes.foodPhoto(foodId))),
-          ),
-        ],
+        ),
       ),
     );
   }

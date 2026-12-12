@@ -4663,18 +4663,6 @@ abstract class AppLocalizations {
   /// **'Add photo'**
   String get productPhotoAdd;
 
-  /// Product page: title of the card for a product without photo
-  ///
-  /// In en, this message translates to:
-  /// **'No photo yet'**
-  String get productPhotoMissing;
-
-  /// Product page: text of the card for a product without photo
-  ///
-  /// In en, this message translates to:
-  /// **'Take a photo of the front of the pack. After a quick AI check, everyone can see it.'**
-  String get productPhotoMissingText;
-
   /// Shown once before the first product photo
   ///
   /// In en, this message translates to:
@@ -4806,6 +4794,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the product'**
   String get productPhotoBack;
+
+  /// Product page: short label in the small square of a product without photo (a tap adds one)
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get productPhotoAddShort;
 }
 
 class _AppLocalizationsDelegate

@@ -2901,13 +2901,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productPhotoAdd => 'Add photo';
 
   @override
-  String get productPhotoMissing => 'No photo yet';
-
-  @override
-  String get productPhotoMissingText =>
-      'Take a photo of the front of the pack. After a quick AI check, everyone can see it.';
-
-  @override
   String get productPhotoTermsTitle => 'Your photo will be public';
 
   @override
@@ -2986,4 +2979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productPhotoBack => 'Back to the product';
+
+  @override
+  String get productPhotoAddShort => 'Photo';
 }

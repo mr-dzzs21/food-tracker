@@ -360,11 +360,11 @@ void main() {
       'double tap zooms, "×" and swiping down close it', (tester) async {
     final semantics = tester.ensureSemantics();
     await open(tester, Routes.product(crisps));
-    expect(find.byType(FoodPictureHeader), findsOneWidget);
+    expect(find.byType(FoodPictureTile), findsOneWidget);
     expect(find.bySemanticsLabel('Foto vergrößern'), findsOneWidget);
     semantics.dispose();
 
-    await tester.tap(find.byType(FoodPictureHeader));
+    await tester.tap(find.byType(FoodPictureTile));
     await tester.pumpAndSettle();
     expect(find.byType(FoodPictureViewer), findsOneWidget);
     expect(
@@ -395,7 +395,7 @@ void main() {
     expect(find.byType(FoodPictureViewer), findsNothing);
 
     // A short pull springs back, a long one closes it.
-    await tester.tap(find.byType(FoodPictureHeader));
+    await tester.tap(find.byType(FoodPictureTile));
     await tester.pumpAndSettle();
     await tester.drag(viewer, const Offset(0, 60));
     await tester.pumpAndSettle();
@@ -420,7 +420,7 @@ void main() {
 
     expect(find.text('Omas Kuchen'), findsOneWidget);
     expect(find.byTooltip('Bearbeiten'), findsOneWidget);
-    expect(find.byType(FoodPictureHeader), findsNothing);
+    expect(find.byType(FoodPictureTile), findsNothing);
     expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
     expect(
       find.text(

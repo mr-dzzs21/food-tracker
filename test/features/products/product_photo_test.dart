@@ -83,6 +83,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> tapPhotoTile(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Foto hinzufügen'));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);
     await tester.tap(find.text(text).last);
@@ -93,10 +98,11 @@ void main() {
       'checked and on the product page', (tester) async {
     final uploader = FakeProductPhotoUploader();
     await open(tester, uploader: uploader, terms: false);
-    expect(find.text('Noch kein Foto'), findsOneWidget);
-    expect(find.byType(FoodPictureHeader), findsNothing);
+    // A small square with a camera where the picture would be.
+    expect(find.byTooltip('Foto hinzufügen'), findsOneWidget);
+    expect(find.byType(FoodPictureTile), findsNothing);
 
-    await tapText(tester, 'Foto hinzufügen');
+    await tapPhotoTile(tester);
     expect(find.byType(ProductPhotoPage), findsOneWidget);
     expect(find.text('Dein Foto wird öffentlich'), findsOneWidget);
     await tapText(tester, 'Verstanden');
@@ -114,8 +120,8 @@ void main() {
 
     await tapText(tester, 'Fertig');
     expect(find.byType(ProductPhotoPage), findsNothing);
-    expect(find.byType(FoodPictureHeader), findsOneWidget);
-    expect(find.text('Noch kein Foto'), findsNothing);
+    expect(find.byType(FoodPictureTile), findsOneWidget);
+    expect(find.byTooltip('Foto hinzufügen'), findsNothing);
   });
 
   testWidgets('another product: says what the AI saw; only "Anderes Foto"', (
@@ -125,7 +131,7 @@ void main() {
       outcome: const ProductPhotoWrongProduct('More Protein Clear Whey'),
     );
     await open(tester, uploader: uploader);
-    await tapText(tester, 'Foto hinzufügen');
+    await tapPhotoTile(tester);
     await tapText(tester, 'Foto aufnehmen');
 
     expect(
@@ -157,7 +163,7 @@ void main() {
   ) async {
     final uploader = FakeProductPhotoUploader(failure: const MealAiOffline());
     await open(tester, uploader: uploader);
-    await tapText(tester, 'Foto hinzufügen');
+    await tapPhotoTile(tester);
     await tapText(tester, 'Foto aufnehmen');
     expect(find.text('Nochmal versuchen'), findsOneWidget);
 
@@ -175,14 +181,14 @@ void main() {
   ) async {
     final uploader = FakeProductPhotoUploader();
     await open(tester, uploader: uploader, consent: false);
-    await tapText(tester, 'Foto hinzufügen');
+    await tapPhotoTile(tester);
     expect(find.text('KI-Foto erlauben?'), findsOneWidget);
     expect(uploader.barcodes, isEmpty);
   });
 
   testWidgets('a build without AI offers no "Foto hinzufügen"', (tester) async {
     await open(tester, uploader: const NotConfiguredProductPhotoUploader());
-    expect(find.text('Noch kein Foto'), findsNothing);
+    expect(find.byTooltip('Foto hinzufügen'), findsNothing);
   });
 
   group('parseProductPhotoResponse', () {

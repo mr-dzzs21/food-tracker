@@ -3276,14 +3276,6 @@
   "@productPhotoAdd": {
     "description": "Product page: button for a product without photo; opens the camera to add one (checked by the AI, then uploaded to Open Food Facts)"
   },
-  "productPhotoMissing": "No photo yet",
-  "@productPhotoMissing": {
-    "description": "Product page: title of the card for a product without photo"
-  },
-  "productPhotoMissingText": "Take a photo of the front of the pack. After a quick AI check, everyone can see it.",
-  "@productPhotoMissingText": {
-    "description": "Product page: text of the card for a product without photo"
-  },
   "productPhotoTermsTitle": "Your photo will be public",
   "@productPhotoTermsTitle": {
     "description": "Shown once before the first product photo"
@@ -3384,5 +3376,9 @@
   "productPhotoBack": "Back to the product",
   "@productPhotoBack": {
     "description": "Product photo: leave without a photo"
+  },
+  "productPhotoAddShort": "Photo",
+  "@productPhotoAddShort": {
+    "description": "Product page: short label in the small square of a product without photo (a tap adds one)"
   }
 }

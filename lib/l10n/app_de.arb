@@ -760,8 +760,6 @@
   "onboardingRedo": "Ziel neu berechnen",
   "onboardingRedoText": "Die Fragen vom Start noch einmal",
   "productPhotoAdd": "Foto hinzufügen",
-  "productPhotoMissing": "Noch kein Foto",
-  "productPhotoMissingText": "Fotografiere die Vorderseite der Packung. Nach einer kurzen KI-Prüfung sehen es alle.",
   "productPhotoTermsTitle": "Dein Foto wird öffentlich",
   "productPhotoTermsPublic": "Das Foto kommt zu Open Food Facts, einer freien Lebensmittel-Datenbank. Dort sehen es alle, auch in anderen Apps (Lizenz CC BY-SA).",
   "productPhotoTermsPack": "Fotografiere nur die Packung – keine Personen, nichts Privates im Hintergrund.",
@@ -783,5 +781,6 @@
   "productPhotoFace": "Auf dem Foto ist eine Person zu sehen. Fotografiere bitte nur die Packung.",
   "productPhotoAlreadyThere": "Für dieses Produkt gibt es inzwischen schon ein Foto.",
   "productPhotoUnknown": "Dieses Produkt gibt es bei Open Food Facts nicht.",
-  "productPhotoBack": "Zurück zum Produkt"
+  "productPhotoBack": "Zurück zum Produkt",
+  "productPhotoAddShort": "Foto"
 }

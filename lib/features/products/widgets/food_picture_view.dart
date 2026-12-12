@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,104 +115,55 @@ Widget _fadeIn(
   );
 }
 
-/// The big picture at the top of the product page: the whole pack (or
-/// dish), with the same picture blurred behind it instead of empty bars.
-/// A tap opens it full screen ([showFoodPicture]). Nothing for a simple
-/// food without a picture yet.
-class FoodPictureHeader extends ConsumerWidget {
-  const FoodPictureHeader({super.key, required this.picture});
+/// The picture on the product page: a small square at the top right, next
+/// to the name (owner wish 2026-12-12: small, so the page looks calm). A
+/// tap opens it full screen ([showFoodPicture]). Nothing for a simple food
+/// without a picture yet.
+class FoodPictureTile extends ConsumerWidget {
+  const FoodPictureTile({super.key, required this.picture, this.size = 88});
 
   final FoodPicture picture;
-
-  static const double height = 240;
+  final double size;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final picture = this.picture;
-    final ratio = MediaQuery.devicePixelRatioOf(context);
-    final pixels = (height * ratio).round();
-    // Behind: a small version, blurred anyway.
-    final backdrop = _imageOf(
-      picture,
-      ref,
-      url: (off) => off.thumbUrl,
-      cacheHeight: 120,
-    );
-    if (backdrop == null) return const SizedBox.shrink();
-    // In front: 400 px at once, the full photo on top once it is there.
-    final medium = _imageOf(
+    final colors = context.appColors;
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    // 400 px: sharp at this size on every screen.
+    final image = _imageOf(
       picture,
       ref,
       url: (off) => off.mediumUrl,
-      cacheHeight: pixels,
-    )!;
-    final full = picture is OffPicture
-        ? ResizeImage(
-            NetworkImage(picture.fullUrl),
-            height: pixels,
-            policy: ResizeImagePolicy.fit,
-          )
-        : null;
-    final radius = BorderRadius.circular(24);
-
-    // Its own node: one button, not merged into the name below.
+      cacheWidth: pixels,
+    );
+    if (image == null) return const SizedBox.shrink();
+    final radius = BorderRadius.circular(size * 0.24);
     return Semantics(
       container: true,
       button: true,
       label: l10n.foodPictureOpen,
-      child: Material(
-        color: context.appColors.surfaceAlt,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => showFoodPicture(context, picture),
-          child: SizedBox(
-            height: height,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: Image(
-                    image: backdrop,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                    frameBuilder: _fadeIn,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+      child: Hero(
+        tag: picture,
+        child: Material(
+          color: colors.surfaceAlt,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => showFoodPicture(context, picture),
+            child: SizedBox.square(
+              dimension: size,
+              child: Image(
+                image: image,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                gaplessPlayback: true,
+                frameBuilder: _fadeIn,
+                errorBuilder: (_, _, _) => Icon(
+                  Icons.image_not_supported_rounded,
+                  color: colors.inkMuted,
                 ),
-                ColoredBox(color: Colors.black.withValues(alpha: 0.18)),
-                Padding(
-                  padding: const EdgeInsets.all(Spacing.m),
-                  child: Hero(
-                    tag: picture,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        _ContainImage(image: medium),
-                        if (full != null) _ContainImage(image: full),
-                      ],
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  end: Spacing.m,
-                  bottom: Spacing.m,
-                  child: Container(
-                    padding: const EdgeInsets.all(Spacing.s),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.zoom_out_map_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
