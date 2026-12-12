@@ -28,6 +28,7 @@ import '../products/nutrients.dart';
 import '../profile/appearance_sheet.dart' show DarkStylePreview, darkStyleName;
 import '../reminders/enable_reminders.dart';
 import 'onboarding_controller.dart';
+import 'onboarding_gate.dart';
 
 /// The onboarding: one question per screen with a progress bar, "Zurück",
 /// "Weiter" and "Überspringen" (on to the next question without an answer).
@@ -39,6 +40,10 @@ class OnboardingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The first screen of a new user: the app may draw now.
+    if (holdingFirstFrame) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => releaseFirstFrame());
+    }
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);

@@ -7,7 +7,6 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/onboarding/onboarding_controller.dart';
-import 'package:food_tracker/features/onboarding/onboarding_gate.dart';
 import 'package:food_tracker/features/onboarding/onboarding_page.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/router.dart';
@@ -42,7 +41,6 @@ void main() {
   }
 
   Future<void> waitForOnboarding(WidgetTester tester) async {
-    await tester.pump(onboardingDelay);
     await tester.pumpAndSettle();
   }
 
@@ -59,30 +57,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('the 5 seconds on "Heute"', () {
-    testWidgets('a new user sees "Heute" first, then the onboarding', (
+  group('the first start', () {
+    testWidgets('a new user sees the onboarding first, without a slide-in', (
       tester,
     ) async {
       await start(tester);
-      await tester.pump(const Duration(seconds: 4));
-      expect(find.byType(OnboardingPage), findsNothing);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
       expect(find.byType(OnboardingPage), findsOneWidget);
       expect(find.text('Schön, dass du da bist!'), findsOneWidget);
-    });
-
-    testWidgets('elsewhere the time stands still', (tester) async {
-      await start(tester);
-      await tester.pump(const Duration(seconds: 2));
-      await tapText(tester, 'Statistik');
-      await tester.pump(const Duration(seconds: 10));
-      await tester.pumpAndSettle();
-      expect(find.byType(OnboardingPage), findsNothing);
-
-      await tapText(tester, 'Heute');
-      await waitForOnboarding(tester);
-      expect(find.byType(OnboardingPage), findsOneWidget);
+      final route = ModalRoute.of(tester.element(find.byType(OnboardingPage)))!;
+      expect(route.transitionDuration, Duration.zero);
     });
 
     testWidgets('someone who already logged food never gets it', (
@@ -106,7 +89,7 @@ void main() {
         mealSlotId: slot.id,
       );
       await start(tester);
-      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
       expect(find.byType(OnboardingPage), findsNothing);
       expect(await SharedPreferencesAsync().getString('onboarding'), 'done');

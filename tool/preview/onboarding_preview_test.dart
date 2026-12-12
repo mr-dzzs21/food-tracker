@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/onboarding/onboarding_controller.dart';
-import 'package:food_tracker/features/onboarding/onboarding_gate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test/helpers/pump_app.dart';
@@ -62,7 +61,6 @@ void main() {
         await precacheImage(AssetImage(asset), context);
       }
     });
-    await tester.pump(onboardingDelay);
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(FoodTrackerApp)),

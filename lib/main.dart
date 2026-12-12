@@ -5,9 +5,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'app.dart';
 import 'core/app_info.dart';
 import 'core/licenses.dart';
+import 'features/onboarding/onboarding_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A new user sees the onboarding as the first screen, not "Heute".
+  holdFirstFrame();
   registerAppLicenses();
   final info = await PackageInfo.fromPlatform();
 

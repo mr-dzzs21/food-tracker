@@ -47,6 +47,10 @@ abstract final class Routes {
 
   /// The questions for a new goal (new users, "Ziel neu berechnen").
   static const onboarding = '/onboarding';
+
+  /// The onboarding as the first screen of a new user: there at once, no
+  /// slide-in (see OnboardingGate).
+  static const onboardingFirst = '/onboarding?first=1';
   static const goal = '/profile/goal';
 
   /// The goal page opened from "Heute" (same page, but on the Today tab, so
@@ -313,9 +317,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.onboarding,
         parentNavigatorKey: _rootNavigatorKey,
-        // Slides up from the bottom like a sheet.
-        pageBuilder: (_, _) =>
-            const MaterialPage(fullscreenDialog: true, child: OnboardingPage()),
+        // Slides up from the bottom like a sheet; as the first screen of a
+        // new user it is simply there and fades out when closed.
+        pageBuilder: (_, state) => state.uri.queryParameters['first'] == '1'
+            ? CustomTransitionPage<void>(
+                fullscreenDialog: true,
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: const Duration(milliseconds: 300),
+                transitionsBuilder: (_, animation, _, child) =>
+                    FadeTransition(opacity: animation, child: child),
+                child: const OnboardingPage(),
+              )
+            : const MaterialPage(
+                fullscreenDialog: true,
+                child: OnboardingPage(),
+              ),
       ),
       GoRoute(
         path: '/product/:barcode',

@@ -147,7 +147,7 @@ Future<void> pumpFoodTrackerApp(
     await preferences.setBool(key, value);
   }
   // Without [onboarding] the app starts as if it was done (it would open
-  // itself after 5 s in every test with an empty diary).
+  // itself in every test with an empty diary).
   if (!onboarding) await preferences.setString('onboarding', 'done');
   for (final MapEntry(:key, :value) in stringPreferences.entries) {
     await preferences.setString(key, value);
