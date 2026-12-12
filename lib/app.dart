@@ -11,6 +11,7 @@ import 'core/theme/dark_style.dart';
 import 'data/settings_repository.dart';
 import 'features/fasting/fasting_alerts.dart';
 import 'features/live_activity/live_activities.dart';
+import 'features/onboarding/onboarding_controller.dart';
 import 'features/reminders/reminders.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
@@ -64,8 +65,16 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
       ..watch(remindersProvider)
       ..watch(liveActivitiesProvider)
       ..watch(fastingAlertsProvider);
-    // While the settings are still loading, follow the system.
-    final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
+    // While the settings are still loading, follow the system. A look picked
+    // in the onboarding shows at once, before it is saved.
+    final preview = ref.watch(lookPreviewProvider);
+    final themeMode = preview == null
+        ? ref.watch(themeModeProvider).value ?? ThemeMode.system
+        : themeModeOf(preview);
+    final darkStyle =
+        (preview == null ? null : darkStyleOf(preview)) ??
+        ref.watch(darkStyleProvider).value ??
+        defaultDarkStyle;
     final locale = ref.watch(localeProvider).value;
 
     return MaterialApp.router(
@@ -74,10 +83,7 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
       routerConfig: ref.watch(routerProvider),
       scaffoldMessengerKey: ref.watch(appMessengerKeyProvider),
       theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(
-        Brightness.dark,
-        darkStyle: ref.watch(darkStyleProvider).value ?? defaultDarkStyle,
-      ),
+      darkTheme: buildTheme(Brightness.dark, darkStyle: darkStyle),
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

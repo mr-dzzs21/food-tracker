@@ -3083,6 +3083,16 @@
   "@onboardingWelcomeText": {
     "description": "Onboarding: welcome text"
   },
+  "onboardingFoodTomatoes": "Tomatoes",
+  "onboardingFoodChickpeas": "Chickpeas",
+  "onboardingFoodSweetPotato": "Sweet potato",
+  "onboardingFoodAvocado": "Avocado",
+  "onboardingWelcomePhotoTitle": "Take a photo",
+  "onboardingWelcomePhotoText": "AI estimates the calories",
+  "onboardingWelcomeScanTitle": "Scan a product",
+  "onboardingWelcomeScanText": "With a traffic light at a glance",
+  "onboardingWelcomeGoalTitle": "Your daily goal",
+  "onboardingWelcomeGoalText": "Worked out in a minute",
   "onboardingDirectionTitle": "What is your goal?",
   "@onboardingDirectionTitle": {
     "description": "Onboarding question"
@@ -3219,10 +3229,11 @@
   "@onboardingDesignTitle": {
     "description": "Onboarding question"
   },
-  "onboardingDesignText": "You can change it any time in your profile.",
+  "onboardingDesignText": "Tap a design – the app shows it right away.",
   "@onboardingDesignText": {
     "description": "Onboarding hint"
   },
+  "onboardingDesignLater": "You can change this later in the settings.",
   "onboardingDesignLight": "Light",
   "@onboardingDesignLight": {
     "description": "Onboarding design tile"

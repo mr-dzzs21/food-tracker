@@ -100,6 +100,7 @@ flutter:
   assets:
     - assets/fonts/PlusJakartaSans-OFL.txt
     - assets/images/meal_photo_tile.jpg
+    - assets/images/welcome_bowl.jpg
     - assets/images/backdrop_glass.jpg
     - assets/data/bls_4_0.tsv
     - assets/data/simple_foods_bls.tsv

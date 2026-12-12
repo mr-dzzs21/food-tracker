@@ -192,14 +192,119 @@ void main() {
       expect(await container.read(targetWeightProvider.future), isNull);
     });
 
-    test('skip saves nothing but that it was skipped', () async {
+    test('closing saves nothing but that it was skipped', () async {
       controller().update(
         (a) => a.copyWith(direction: WeightDirection.lose, look: AppLook.glass),
       );
-      await controller().skip();
+      await controller().dismiss();
       expect(await db.select(db.userGoal).get(), isEmpty);
       expect(await container.read(themeModeProvider.future), ThemeMode.system);
       expect(await SharedPreferencesAsync().getString('onboarding'), 'skipped');
+    });
+
+    test('closing it again later keeps "done"', () async {
+      await container.read(onboardingStatusProvider.future);
+      await container
+          .read(onboardingStatusProvider.notifier)
+          .set(OnboardingStatus.done);
+      await controller().dismiss();
+      expect(await SharedPreferencesAsync().getString('onboarding'), 'done');
+    });
+  });
+
+  group('"Überspringen"', () {
+    void goTo(OnboardingStep step) {
+      controller().update(
+        (a) => a.copyWith(
+          direction: a.direction ?? WeightDirection.lose,
+          sex: Sex.female,
+        ),
+      );
+      while (state().step != step) {
+        controller().next();
+      }
+    }
+
+    test('goes on by one question, even without an answer', () {
+      controller().next();
+      expect(state().step, OnboardingStep.direction);
+      expect(state().canGoNext, isFalse);
+      controller().skipStep();
+      expect(state().step, OnboardingStep.sex);
+      controller().skipStep();
+      expect(state().step, OnboardingStep.age);
+    });
+
+    test('drops the answer of the skipped question', () {
+      controller()
+        ..next()
+        ..update((a) => a.copyWith(direction: WeightDirection.lose))
+        ..skipStep();
+      expect(state().answers.direction, isNull);
+      expect(state().answers.goalType, GoalType.maintain);
+      expect(state().steps, isNot(contains(OnboardingStep.target)));
+      expect(state().steps, isNot(contains(OnboardingStep.pace)));
+    });
+
+    test('no target weight is saved when the goal was skipped', () async {
+      controller().update(
+        (a) => a.copyWith(direction: WeightDirection.lose, targetKg: 60),
+      );
+      controller()
+        ..next()
+        ..skipStep();
+      await controller().finish();
+      expect(await container.read(targetWeightProvider.future), isNull);
+      final goal = (await db.select(db.userGoal).get()).single;
+      expect(goal.goalType, GoalType.maintain);
+    });
+
+    test('a skipped target weight is "Weiß ich noch nicht"', () {
+      controller().update(
+        (a) => a.copyWith(direction: WeightDirection.lose, targetKg: 60),
+      );
+      goTo(OnboardingStep.target);
+      controller().skipStep();
+      expect(state().step, OnboardingStep.pace);
+      expect(state().answers.targetKg, isNull);
+    });
+
+    test('a skipped design keeps the look of the app', () {
+      controller().update((a) => a.copyWith(look: AppLook.glass));
+      goTo(OnboardingStep.design);
+      controller().skipStep();
+      expect(state().answers.look, isNull);
+      expect(container.read(lookPreviewProvider), isNull);
+    });
+
+    test('not on the plan and the result', () {
+      goTo(OnboardingStep.building);
+      controller().skipStep();
+      expect(state().step, OnboardingStep.building);
+    });
+  });
+
+  group('the look', () {
+    test('shows at once and goes away when the onboarding closes', () async {
+      controller().update((a) => a.copyWith(look: AppLook.colorful));
+      expect(container.read(lookPreviewProvider), AppLook.colorful);
+      expect(themeModeOf(AppLook.colorful), ThemeMode.dark);
+      expect(darkStyleOf(AppLook.colorful), DarkStyle.colorful);
+      expect(themeModeOf(AppLook.light), ThemeMode.light);
+      expect(darkStyleOf(AppLook.light), isNull);
+      // Nothing saved yet.
+      expect(await container.read(themeModeProvider.future), ThemeMode.system);
+
+      final other = ProviderContainer(overrides: testOverrides(db: db));
+      addTearDown(other.dispose);
+      final listener = other.listen(onboardingControllerProvider, (_, _) {});
+      other
+          .read(onboardingControllerProvider.notifier)
+          .update((a) => a.copyWith(look: AppLook.light));
+      expect(other.read(lookPreviewProvider), AppLook.light);
+      listener.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(other.read(lookPreviewProvider), isNull);
     });
   });
 }

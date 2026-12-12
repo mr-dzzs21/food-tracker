@@ -4351,6 +4351,66 @@ abstract class AppLocalizations {
   /// **'A few short questions, then we work out your daily goal. It takes about a minute.'**
   String get onboardingWelcomeText;
 
+  /// No description provided for @onboardingFoodTomatoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomatoes'**
+  String get onboardingFoodTomatoes;
+
+  /// No description provided for @onboardingFoodChickpeas.
+  ///
+  /// In en, this message translates to:
+  /// **'Chickpeas'**
+  String get onboardingFoodChickpeas;
+
+  /// No description provided for @onboardingFoodSweetPotato.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweet potato'**
+  String get onboardingFoodSweetPotato;
+
+  /// No description provided for @onboardingFoodAvocado.
+  ///
+  /// In en, this message translates to:
+  /// **'Avocado'**
+  String get onboardingFoodAvocado;
+
+  /// No description provided for @onboardingWelcomePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get onboardingWelcomePhotoTitle;
+
+  /// No description provided for @onboardingWelcomePhotoText.
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimates the calories'**
+  String get onboardingWelcomePhotoText;
+
+  /// No description provided for @onboardingWelcomeScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a product'**
+  String get onboardingWelcomeScanTitle;
+
+  /// No description provided for @onboardingWelcomeScanText.
+  ///
+  /// In en, this message translates to:
+  /// **'With a traffic light at a glance'**
+  String get onboardingWelcomeScanText;
+
+  /// No description provided for @onboardingWelcomeGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily goal'**
+  String get onboardingWelcomeGoalTitle;
+
+  /// No description provided for @onboardingWelcomeGoalText.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out in a minute'**
+  String get onboardingWelcomeGoalText;
+
   /// Onboarding question
   ///
   /// In en, this message translates to:
@@ -4528,8 +4588,14 @@ abstract class AppLocalizations {
   /// Onboarding hint
   ///
   /// In en, this message translates to:
-  /// **'You can change it any time in your profile.'**
+  /// **'Tap a design – the app shows it right away.'**
   String get onboardingDesignText;
+
+  /// No description provided for @onboardingDesignLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later in the settings.'**
+  String get onboardingDesignLater;
 
   /// Onboarding design tile
   ///

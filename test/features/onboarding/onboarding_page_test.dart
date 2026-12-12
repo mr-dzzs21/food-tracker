@@ -161,12 +161,27 @@ void main() {
     expect(await prefs.getString('onboarding'), 'done');
   });
 
-  testWidgets('"Überspringen" ends it all and saves nothing', (tester) async {
+  testWidgets('"Überspringen" goes on by one question', (tester) async {
     await start(tester);
     await waitForOnboarding(tester);
+    // Not on the first screen: "Los geht's" is the way on.
+    expect(find.text('Überspringen').hitTestable(), findsNothing);
     await tapText(tester, "Los geht's");
-    await tapText(tester, 'Zunehmen');
     await tapText(tester, 'Überspringen');
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    expect(find.text('Dein Geschlecht'), findsOneWidget);
+    await tapText(tester, 'Überspringen');
+    expect(find.text('Wie alt bist du?'), findsOneWidget);
+    expect(await db.select(db.userGoal).get(), isEmpty);
+  });
+
+  testWidgets('the "×" on the first screen closes it and saves nothing', (
+    tester,
+  ) async {
+    await start(tester);
+    await waitForOnboarding(tester);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
     expect(find.byType(OnboardingPage), findsNothing);
     expect(await db.select(db.userGoal).get(), isEmpty);
     expect(await SharedPreferencesAsync().getString('onboarding'), 'skipped');
@@ -174,6 +189,41 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingPage), findsNothing);
+  });
+
+  testWidgets('a design shows in the whole app at once', (tester) async {
+    await start(tester);
+    await waitForOnboarding(tester);
+    final controller = containerOf(tester)
+        .read(onboardingControllerProvider.notifier);
+    while (containerOf(tester).read(onboardingControllerProvider).step !=
+        OnboardingStep.design) {
+      controller.skipStep();
+    }
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Du kannst das später jederzeit in den Einstellungen ändern.'),
+      findsOneWidget,
+    );
+    ThemeMode mode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+    Brightness brightness() =>
+        Theme.of(tester.element(find.text('Hell'))).brightness;
+
+    await tapText(tester, 'Hell');
+    expect(mode(), ThemeMode.light);
+    expect(brightness(), Brightness.light);
+    await tapText(tester, 'Farbige Karten');
+    expect(mode(), ThemeMode.dark);
+    expect(brightness(), Brightness.dark);
+    // Nothing saved yet; closing brings the old look back.
+    expect(await SharedPreferencesAsync().getString('theme_mode'), isNull);
+    await tester.tap(find.byTooltip('Zurück'));
+    await tester.pumpAndSettle();
+    containerOf(tester).read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(mode(), ThemeMode.system);
   });
 
   testWidgets('"Zurück" keeps the answers; gaining asks no pace', (

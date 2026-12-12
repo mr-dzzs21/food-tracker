@@ -26,9 +26,10 @@ import '../reminders/enable_reminders.dart';
 import 'onboarding_controller.dart';
 
 /// The onboarding: one question per screen with a progress bar, "Zurück",
-/// "Weiter" and "Überspringen" (ends it all, nothing is saved). At the end
-/// "Los geht's" saves the goal. Opened by `OnboardingGate` (new users) or
-/// "Ziel neu berechnen" in the profile.
+/// "Weiter" and "Überspringen" (on to the next question without an answer).
+/// The "×" on the first screen closes it, nothing saved. At the end "Los
+/// geht's" saves the goal. Opened by `OnboardingGate` (new users) or "Ziel
+/// neu berechnen" in the profile.
 class OnboardingPage extends ConsumerWidget {
   const OnboardingPage({super.key});
 
@@ -40,6 +41,10 @@ class OnboardingPage extends ConsumerWidget {
     final step = state.step;
     final steps = state.steps;
     final first = steps.indexOf(step) == 0;
+    final canSkip =
+        !first &&
+        step != OnboardingStep.building &&
+        step != OnboardingStep.result;
 
     Future<void> close(Future<void> Function() save) async {
       await save();
@@ -78,18 +83,32 @@ class OnboardingPage extends ConsumerWidget {
                 children: [
                   SizedBox(
                     width: 48,
-                    child: first || step == OnboardingStep.building
-                        ? null
-                        : IconButton(
-                            onPressed: controller.back,
-                            tooltip: l10n.onboardingBack,
-                            icon: const Icon(Icons.arrow_back_rounded),
-                          ),
+                    child: switch (step) {
+                      OnboardingStep.building => null,
+                      _ when first => IconButton(
+                        onPressed: () => unawaited(close(controller.dismiss)),
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                      _ => IconButton(
+                        onPressed: controller.back,
+                        tooltip: l10n.onboardingBack,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                      ),
+                    },
                   ),
                   Expanded(child: _Progress(value: state.progress)),
-                  TextButton(
-                    onPressed: () => unawaited(close(controller.skip)),
-                    child: Text(l10n.onboardingSkip),
+                  // Same width with and without it: the bar does not jump.
+                  Visibility(
+                    visible: canSkip,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: TextButton(
+                      onPressed: controller.skipStep,
+                      child: Text(l10n.onboardingSkip),
+                    ),
                   ),
                 ],
               ),
@@ -566,6 +585,10 @@ class _WheelState<T> extends State<_Wheel<T>> {
   }
 }
 
+/// The salad bowl of the first screen (assets/images/README.md).
+const welcomePhotoAsset = 'assets/images/welcome_bowl.jpg';
+
+/// The photo as the AI photo sees it, the greeting and what the app does.
 class _Welcome extends StatelessWidget {
   const _Welcome({required this.l10n});
 
@@ -574,43 +597,293 @@ class _Welcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.l,
-        Spacing.xl,
-        Spacing.l,
-        Spacing.l,
+    final colors = context.appColors;
+    final palettes = colors.mealPalettes;
+    final points = [
+      (
+        Icons.photo_camera_rounded,
+        l10n.onboardingWelcomePhotoTitle,
+        l10n.onboardingWelcomePhotoText,
+        palettes[0],
       ),
+      (
+        Icons.qr_code_scanner_rounded,
+        l10n.onboardingWelcomeScanTitle,
+        l10n.onboardingWelcomeScanText,
+        palettes[1],
+      ),
+      (
+        Icons.flag_rounded,
+        l10n.onboardingWelcomeGoalTitle,
+        l10n.onboardingWelcomeGoalText,
+        palettes[2],
+      ),
+    ];
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(Spacing.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.summary),
-            child: AspectRatio(
-              aspectRatio: 1.25,
-              child: Image.asset(
-                'assets/images/meal_photo_tile.jpg',
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            ),
-          ),
+          const _ScanPhoto(),
           const SizedBox(height: Spacing.xl),
           Semantics(
             header: true,
             child: Text(
               l10n.onboardingWelcomeTitle,
-              style: theme.textTheme.headlineSmall,
+              style: theme.textTheme.headlineMedium!.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: Spacing.s),
           Text(
             l10n.onboardingWelcomeText,
-            style: theme.textTheme.bodyLarge!.copyWith(
-              color: context.appColors.inkMuted,
-            ),
+            style: theme.textTheme.bodyLarge!.copyWith(color: colors.inkMuted),
           ),
+          const SizedBox(height: Spacing.s),
+          for (final (icon, title, text, palette) in points)
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.m),
+              child: Row(
+                children: [
+                  IconSquare(
+                    icon: icon,
+                    background: palette.background,
+                    foreground: palette.icon,
+                    gradient: context.appSurfaces.mealIcon(palette),
+                    size: 44,
+                    iconSize: 22,
+                  ),
+                  const SizedBox(width: Spacing.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.textTheme.titleSmall),
+                        Text(
+                          text,
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: colors.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// The salad bowl: a line runs over it once, then the foods get their
+/// labels like after an AI photo (BLS values for typical amounts: ½ avocado
+/// 80 g, chickpeas 80 g, sweet potato 120 g, cherry tomatoes 100 g).
+class _ScanPhoto extends StatefulWidget {
+  const _ScanPhoto();
+
+  @override
+  State<_ScanPhoto> createState() => _ScanPhotoState();
+}
+
+class _ScanPhotoState extends State<_ScanPhoto>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scan = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_scan.isAnimating || _scan.isCompleted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scan.value = 1;
+    } else {
+      unawaited(_scan.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scan.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    // Name, kcal, where on the square photo (0…1), label right of the dot.
+    final foods = [
+      (l10n.onboardingFoodTomatoes, 22, const Offset(0.49, 0.24), true),
+      (l10n.onboardingFoodChickpeas, 109, const Offset(0.57, 0.50), false),
+      (l10n.onboardingFoodSweetPotato, 143, const Offset(0.87, 0.63), false),
+      (l10n.onboardingFoodAvocado, 106, const Offset(0.41, 0.79), true),
+    ];
+    return AspectRatio(
+      aspectRatio: 1.2,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.summary),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = box.biggest;
+            // The square photo covers the wider box: cut at top and bottom.
+            final cut = (size.width - size.height) / 2;
+            Offset onPhoto(Offset at) =>
+                Offset(at.dx * size.width, at.dy * size.width - cut);
+            return AnimatedBuilder(
+              animation: _scan,
+              builder: (context, _) {
+                final t = _scan.value;
+                final line = Curves.easeInOut.transform(
+                  (t / 0.55).clamp(0.0, 1.0),
+                );
+                const band = 90.0;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      welcomePhotoAsset,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                    if (t < 0.58)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: line * (size.height + band) - band,
+                        height: band,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                colors.brand.withValues(alpha: 0),
+                                colors.brand.withValues(alpha: 0.45),
+                              ],
+                            ),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: colors.brand,
+                                width: 2.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    for (final (index, (name, kcal, at, right))
+                        in foods.indexed)
+                      _FoodLabel(
+                        name: name,
+                        kcal:
+                            '${formatKcal(kcal.toDouble(), l10n.localeName)} kcal',
+                        at: onPhoto(at),
+                        width: size.width,
+                        right: right,
+                        shown: Curves.easeOutBack.transform(
+                          ((t - 0.3 - index * 0.1) / 0.25).clamp(0.0, 1.0),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// A dot on a food with its name and kcal beside it.
+class _FoodLabel extends StatelessWidget {
+  const _FoodLabel({
+    required this.name,
+    required this.kcal,
+    required this.at,
+    required this.width,
+    required this.right,
+    required this.shown,
+  });
+
+  final String name;
+  final String kcal;
+  final Offset at;
+  final double width;
+  final bool right;
+
+  /// 0 = not yet, 1 = there (a little over 1 while popping up).
+  final double shown;
+
+  static const _dot = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (shown <= 0) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final brand = context.appColors.brand;
+    final dot = Container(
+      width: _dot,
+      height: _dot,
+      decoration: BoxDecoration(
+        color: brand,
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFFFFFFF), width: 2.5),
+        boxShadow: [
+          BoxShadow(color: brand.withValues(alpha: 0.7), blurRadius: 10),
+        ],
+      ),
+    );
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xE0101614),
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: name),
+            TextSpan(
+              text: '  $kcal',
+              style: const TextStyle(
+                color: Color(0xB3FFFFFF),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        maxLines: 1,
+        style: theme.textTheme.labelMedium!.copyWith(
+          color: const Color(0xFFFFFFFF),
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: right
+          ? [dot, const SizedBox(width: 6), pill]
+          : [pill, const SizedBox(width: 6), dot],
+    );
+    return Positioned(
+      top: at.dy,
+      left: right ? at.dx - _dot / 2 : null,
+      right: right ? null : width - at.dx - _dot / 2,
+      child: FractionalTranslation(
+        translation: const Offset(0, -0.5),
+        child: Opacity(
+          opacity: shown.clamp(0.0, 1.0),
+          child: Transform.scale(
+            scale: 0.6 + 0.4 * shown,
+            alignment: right ? Alignment.centerLeft : Alignment.centerRight,
+            child: row,
+          ),
+        ),
       ),
     );
   }
@@ -692,40 +965,32 @@ class _TargetStepState extends ConsumerState<_TargetStep> {
   }
 }
 
-/// Light or one of the dark designs, each as a small live preview.
-class _DesignStep extends ConsumerStatefulWidget {
+/// Light or one of the dark designs, each as a small live preview. A tap
+/// shows the design in the whole app at once (saved only at the end).
+class _DesignStep extends ConsumerWidget {
   const _DesignStep({required this.answers});
 
   final OnboardingAnswers answers;
 
-  @override
-  ConsumerState<_DesignStep> createState() => _DesignStepState();
-}
-
-class _DesignStepState extends ConsumerState<_DesignStep> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.answers.look != null) return;
-    // Preselect what the app looks like now.
-    final mode = ref.read(themeModeProvider).value ?? ThemeMode.system;
-    final style = ref.read(darkStyleProvider).value ?? defaultDarkStyle;
-    final look = mode == ThemeMode.light
-        ? AppLook.light
-        : AppLook.values.byName(style.name);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref
-          .read(onboardingControllerProvider.notifier)
-          .update((a) => a.copyWith(look: look));
-    });
+  /// What the app looks like now, as one of the choices.
+  static AppLook _savedLook(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
+    final style = ref.watch(darkStyleProvider).value ?? defaultDarkStyle;
+    final light = switch (mode) {
+      ThemeMode.light => true,
+      ThemeMode.dark => false,
+      ThemeMode.system =>
+        MediaQuery.platformBrightnessOf(context) == Brightness.light,
+    };
+    return light ? AppLook.light : AppLook.values.byName(style.name);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final colors = context.appColors;
-    final look = ref.watch(onboardingControllerProvider).answers.look;
+    final look = answers.look ?? _savedLook(context, ref);
     final controller = ref.read(onboardingControllerProvider.notifier);
     String name(AppLook option) => option == AppLook.light
         ? l10n.onboardingDesignLight
@@ -733,6 +998,20 @@ class _DesignStepState extends ConsumerState<_DesignStep> {
     return _Question(
       title: l10n.onboardingDesignTitle,
       text: l10n.onboardingDesignText,
+      footer: Row(
+        children: [
+          Icon(Icons.tune_rounded, size: 16, color: colors.inkMuted),
+          const SizedBox(width: Spacing.s),
+          Expanded(
+            child: Text(
+              l10n.onboardingDesignLater,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
       child: GridView.count(
         crossAxisCount: 2,
         shrinkWrap: true,
@@ -779,10 +1058,7 @@ class _DesignStepState extends ConsumerState<_DesignStep> {
                       ),
                     ),
                     const SizedBox(height: Spacing.s),
-                    Text(
-                      name(option),
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
+                    Text(name(option), style: theme.textTheme.labelLarge),
                   ],
                 ),
               ),

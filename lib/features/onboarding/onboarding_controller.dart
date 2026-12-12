@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
@@ -104,7 +106,9 @@ class OnboardingAnswers {
 
   OnboardingAnswers copyWith({
     WeightDirection? direction,
+    bool clearDirection = false,
     Sex? sex,
+    bool clearSex = false,
     int? age,
     double? heightCm,
     double? weightKg,
@@ -114,9 +118,10 @@ class OnboardingAnswers {
     Training? training,
     ActivityLevel? activity,
     AppLook? look,
+    bool clearLook = false,
   }) => OnboardingAnswers(
-    direction: direction ?? this.direction,
-    sex: sex ?? this.sex,
+    direction: clearDirection ? null : direction ?? this.direction,
+    sex: clearSex ? null : sex ?? this.sex,
     age: age ?? this.age,
     heightCm: heightCm ?? this.heightCm,
     weightKg: weightKg ?? this.weightKg,
@@ -124,16 +129,18 @@ class OnboardingAnswers {
     pace: pace ?? this.pace,
     training: training ?? this.training,
     activity: activity ?? this.activity,
-    look: look ?? this.look,
+    look: clearLook ? null : look ?? this.look,
   );
 }
 
 /// The screens for [answers]: no target weight or pace when keeping the
-/// weight, no pace when gaining (there is only one).
+/// weight (or the goal was skipped), no pace when gaining (there is only
+/// one).
 List<OnboardingStep> stepsFor(OnboardingAnswers answers) => [
   for (final step in OnboardingStep.values)
     if (!(step == OnboardingStep.target &&
-            answers.direction == WeightDirection.maintain) &&
+            (answers.direction ?? WeightDirection.maintain) ==
+                WeightDirection.maintain) &&
         !(step == OnboardingStep.pace &&
             answers.direction != WeightDirection.lose))
       step,
@@ -166,18 +173,54 @@ class OnboardingState {
 /// The onboarding while it is open (a fresh one each time).
 class OnboardingController extends Notifier<OnboardingState> {
   @override
-  OnboardingState build() => const OnboardingState(
-    answers: OnboardingAnswers(),
-    step: OnboardingStep.welcome,
-  );
+  OnboardingState build() {
+    // Closed without "Los geht's": the app looks as before again.
+    final preview = ref.read(lookPreviewProvider.notifier);
+    // Right after: Riverpod forbids changing a provider while disposing.
+    ref.onDispose(() => scheduleMicrotask(() => preview.show(null)));
+    return const OnboardingState(
+      answers: OnboardingAnswers(),
+      step: OnboardingStep.welcome,
+    );
+  }
 
   void update(OnboardingAnswers Function(OnboardingAnswers) change) {
     final answers = change(state.answers);
     state = OnboardingState(answers: answers, step: state.step);
+    _showLook(answers.look);
   }
+
+  /// The whole app shows the chosen look at once, so the user sees it
+  /// before saying yes; it is saved only by [finish].
+  void _showLook(AppLook? look) =>
+      ref.read(lookPreviewProvider.notifier).show(look);
 
   void next() {
     if (!state.canGoNext) return;
+    final steps = state.steps;
+    final index = steps.indexOf(state.step);
+    if (index < steps.length - 1) {
+      state = OnboardingState(answers: state.answers, step: steps[index + 1]);
+    }
+  }
+
+  /// "Überspringen": on to the next screen without an answer to this one
+  /// (what was chosen here is dropped; numbers keep their typical value).
+  void skipStep() {
+    switch (state.step) {
+      case OnboardingStep.building || OnboardingStep.result:
+        return;
+      case OnboardingStep.direction:
+        update((a) => a.copyWith(clearDirection: true));
+      case OnboardingStep.sex:
+        update((a) => a.copyWith(clearSex: true));
+      case OnboardingStep.target:
+        update((a) => a.copyWith(clearTarget: true));
+      case OnboardingStep.design:
+        update((a) => a.copyWith(clearLook: true));
+      default:
+        break;
+    }
     final steps = state.steps;
     final index = steps.indexOf(state.step);
     if (index < steps.length - 1) {
@@ -224,34 +267,55 @@ class OnboardingController extends Notifier<OnboardingState> {
     await ref
         .read(targetWeightProvider.notifier)
         .set(
-          answers.direction == WeightDirection.maintain
+          (answers.direction ?? WeightDirection.maintain) ==
+                  WeightDirection.maintain
               ? null
               : answers.targetKg,
         );
-    switch (answers.look) {
-      case null:
-        break;
-      case AppLook.light:
-        await ref.read(themeModeProvider.notifier).set(ThemeMode.light);
-      case final AppLook dark:
-        await ref
-            .read(darkStyleProvider.notifier)
-            .set(DarkStyle.values.byName(dark.name));
-        await ref.read(themeModeProvider.notifier).set(ThemeMode.dark);
+    if (answers.look case final look?) {
+      if (darkStyleOf(look) case final style?) {
+        await ref.read(darkStyleProvider.notifier).set(style);
+      }
+      await ref.read(themeModeProvider.notifier).set(themeModeOf(look));
     }
     await ref
         .read(onboardingStatusProvider.notifier)
         .set(OnboardingStatus.done);
   }
 
-  /// "Überspringen": nothing is saved; it will not come again by itself.
-  Future<void> skip() async {
-    await ref.read(onboardingStatusProvider.future);
+  /// The "×" on the first screen: nothing is saved; it will not come again
+  /// by itself (someone who already finished it stays "done").
+  Future<void> dismiss() async {
+    final status = await ref.read(onboardingStatusProvider.future);
+    if (status != null) return;
     await ref
         .read(onboardingStatusProvider.notifier)
         .set(OnboardingStatus.skipped);
   }
 }
+
+/// The look picked in the onboarding while it is open (null = the saved
+/// one); `FoodTrackerApp` shows it instead of the saved look.
+class LookPreview extends Notifier<AppLook?> {
+  @override
+  AppLook? build() => null;
+
+  void show(AppLook? look) {
+    if (ref.mounted && state != look) state = look;
+  }
+}
+
+final lookPreviewProvider = NotifierProvider<LookPreview, AppLook?>(
+  LookPreview.new,
+);
+
+/// The theme mode for [look]; the light look is always light.
+ThemeMode themeModeOf(AppLook look) =>
+    look == AppLook.light ? ThemeMode.light : ThemeMode.dark;
+
+/// The dark design of [look]; null for the light look.
+DarkStyle? darkStyleOf(AppLook look) =>
+    look == AppLook.light ? null : DarkStyle.values.byName(look.name);
 
 final onboardingControllerProvider =
     NotifierProvider.autoDispose<OnboardingController, OnboardingState>(

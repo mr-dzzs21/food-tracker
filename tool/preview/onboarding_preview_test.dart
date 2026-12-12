@@ -53,6 +53,7 @@ void main() {
     await tester.runAsync(() async {
       final context = tester.element(find.byType(Scaffold).first);
       for (final asset in [
+        'assets/images/welcome_bowl.jpg',
         'assets/images/meal_photo_tile.jpg',
         'assets/images/backdrop_glass.jpg',
       ]) {
@@ -97,6 +98,9 @@ void main() {
       ..next()
       ..next();
     await shot('6-design');
+    controller.update((a) => a.copyWith(look: AppLook.light));
+    await shot('6b-design-hell');
+    controller.update((a) => a.copyWith(clearLook: true));
     controller
       ..next()
       ..next();

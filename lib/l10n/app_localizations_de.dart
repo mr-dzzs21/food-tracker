@@ -2796,6 +2796,36 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein paar kurze Fragen, dann rechnen wir dein Tagesziel aus. Das dauert etwa eine Minute.';
 
   @override
+  String get onboardingFoodTomatoes => 'Tomaten';
+
+  @override
+  String get onboardingFoodChickpeas => 'Kichererbsen';
+
+  @override
+  String get onboardingFoodSweetPotato => 'Süßkartoffel';
+
+  @override
+  String get onboardingFoodAvocado => 'Avocado';
+
+  @override
+  String get onboardingWelcomePhotoTitle => 'Foto machen';
+
+  @override
+  String get onboardingWelcomePhotoText => 'Die KI schätzt die Kalorien';
+
+  @override
+  String get onboardingWelcomeScanTitle => 'Produkt scannen';
+
+  @override
+  String get onboardingWelcomeScanText => 'Mit Ampel auf einen Blick';
+
+  @override
+  String get onboardingWelcomeGoalTitle => 'Dein Tagesziel';
+
+  @override
+  String get onboardingWelcomeGoalText => 'In einer Minute ausgerechnet';
+
+  @override
   String get onboardingDirectionTitle => 'Was ist dein Ziel?';
 
   @override
@@ -2894,7 +2924,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingDesignTitle => 'Wie soll deine App aussehen?';
 
   @override
-  String get onboardingDesignText => 'Du kannst es jederzeit im Profil ändern.';
+  String get onboardingDesignText =>
+      'Tipp ein Design an – die App zeigt es sofort.';
+
+  @override
+  String get onboardingDesignLater =>
+      'Du kannst das später jederzeit in den Einstellungen ändern.';
 
   @override
   String get onboardingDesignLight => 'Hell';
