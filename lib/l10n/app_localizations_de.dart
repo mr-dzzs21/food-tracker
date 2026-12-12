@@ -1308,6 +1308,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get aboutLegalTitle => 'Datenschutz & Impressum';
+
+  @override
+  String get aboutPrivacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get aboutLegalNotice => 'Impressum';
+
+  @override
   String get aboutOpenSource => 'Open Source (MIT)';
 
   @override
@@ -1880,7 +1889,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recipesPrivacy =>
-      'Für die Vorschläge gehen dein Ziel, die offenen Werte, die Mahlzeit und deine Wünsche an den KI-Server. Es wird nichts davon gespeichert.';
+      'Für die Vorschläge gehen dein Ziel, die offenen Werte, die Mahlzeit und deine Wünsche an den KI-Server. Unser Server speichert nichts davon.';
 
   @override
   String get recipesLoading => 'Die KI denkt sich Rezepte aus …';
@@ -2153,32 +2162,35 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get photoConsentTitle => 'KI-Foto erlauben?';
+  String get aiConsentHeader => 'KI-Funktionen';
+
+  @override
+  String get photoConsentTitle => 'KI-Funktionen erlauben?';
 
   @override
   String get photoConsentIntro =>
-      'Mit KI-Foto fotografierst du dein Essen, und eine KI schlägt vor, was und wie viel auf dem Teller ist.';
+      'KI-Foto, Etikett lesen, „Mit KI schätzen“ und Rezepte nutzen eine KI: Sie erkennt Essen auf Fotos, schätzt Nährwerte und schlägt Rezepte vor.';
 
   @override
   String get photoConsentWhatTitle => 'Was gesendet wird';
 
   @override
   String get photoConsentWhatText =>
-      'Nur das Foto, das du aufnimmst oder auswählst – verkleinert und ohne Ortsdaten.';
+      'Nur, was die jeweilige Funktion braucht: das Foto (verkleinert, ohne Ortsdaten), den Suchbegriff oder deinen Rezeptwunsch (Mahlzeit, Kalorien, Eiweiß, dein Ziel und deine Notiz).';
 
   @override
   String get photoConsentWhoTitle => 'An wen';
 
   @override
   String get photoConsentWhoText =>
-      'An den KI-Server dieser App. Dort erkennt die KI eines externen Anbieters das Essen auf dem Foto.';
+      'An den KI-Server dieser App. Dort wertet die KI eines externen Anbieters es aus.';
 
   @override
   String get photoConsentNotTitle => 'Was nicht gesendet wird';
 
   @override
   String get photoConsentNotText =>
-      'Keine Einträge aus deinem Tagebuch, keine Ziele und keine Konto-Daten – die App hat kein Konto.';
+      'Kein Tagebuch, keine Angaben wie Gewicht oder Alter und keine Konto-Daten – die App hat kein Konto.';
 
   @override
   String get photoConsentEstimateTitle => 'Nur Schätzungen';
@@ -2192,7 +2204,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoConsentWithdrawText =>
-      'Du kannst die Erlaubnis jederzeit im Profil unter „KI-Foto erlaubt“ zurücknehmen.';
+      'Du kannst die Erlaubnis jederzeit im Profil unter „KI-Funktionen erlaubt“ zurücknehmen.';
 
   @override
   String get photoConsentAllow => 'Erlauben';
@@ -2201,18 +2213,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoConsentNotNow => 'Nicht jetzt';
 
   @override
-  String get profilePhotoConsent => 'KI-Foto erlaubt';
+  String get profilePhotoConsent => 'KI-Funktionen erlaubt';
 
   @override
   String get profilePhotoConsentOn =>
-      'Fotos gehen zur Erkennung an den KI-Server.';
+      'Fotos, Suchbegriffe und Rezeptwünsche gehen an den KI-Server.';
 
   @override
-  String get profilePhotoConsentOff => 'Aus – es werden keine Fotos gesendet.';
+  String get profilePhotoConsentOff =>
+      'Aus – es wird nichts an die KI gesendet.';
 
   @override
   String get profilePhotoConsentWithdrawn =>
-      'KI-Foto ist aus. Es werden keine Fotos mehr gesendet.';
+      'KI-Funktionen sind aus. Es wird nichts mehr an die KI gesendet.';
 
   @override
   String get aboutPrivacyPhotoText =>

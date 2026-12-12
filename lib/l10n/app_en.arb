@@ -1311,6 +1311,12 @@
       }
     }
   },
+  "aboutLegalTitle": "Privacy & legal notice",
+  "aboutPrivacyPolicy": "Privacy policy",
+  "aboutLegalNotice": "Legal notice (Impressum)",
+  "@aboutLegalTitle": {
+    "description": "About page: section with the links to the privacy policy and the legal notice (website)"
+  },
   "aboutOpenSource": "Open source (MIT)",
   "aboutOpenSourceText": "The source code is public. You may read it, improve it and share it.",
   "aboutSourceCode": "Source code on GitHub",
@@ -2121,7 +2127,7 @@
       }
     }
   },
-  "recipesPrivacy": "For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. None of it is stored.",
+  "recipesPrivacy": "For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. Our server stores none of it.",
   "@recipesPrivacy": {
     "description": "Recipes tab: what is sent to the AI."
   },
@@ -2372,27 +2378,31 @@
       }
     }
   },
-  "photoConsentTitle": "Allow AI photo?",
-  "photoConsentIntro": "With AI photo you take a picture of your meal, and an AI suggests what's on the plate and how much.",
+  "aiConsentHeader": "AI features",
+  "@aiConsentHeader": {
+    "description": "Header of the consent page for all AI features (KI-Foto, label, estimate, recipes)"
+  },
+  "photoConsentTitle": "Allow AI features?",
+  "photoConsentIntro": "AI photo, label reading, “Estimate with AI” and recipes use an AI: it recognises food in photos, estimates nutrition values and suggests recipes.",
   "photoConsentWhatTitle": "What is sent",
-  "photoConsentWhatText": "Only the photo you take or choose – downscaled and without location data.",
+  "photoConsentWhatText": "Only what each feature needs: the photo (downscaled, without location data), the search term or your recipe request (meal, calories, protein, your goal and your note).",
   "photoConsentWhoTitle": "To whom",
-  "photoConsentWhoText": "To this app's AI server. There, the AI of an outside provider recognises the food in the photo.",
+  "photoConsentWhoText": "To this app's AI server. There, the AI of an outside provider processes it.",
   "photoConsentNotTitle": "What is not sent",
-  "photoConsentNotText": "No diary entries, no goals and no account data – the app has no account.",
+  "photoConsentNotText": "No diary entries, no details such as weight or age and no account data – the app has no account.",
   "photoConsentEstimateTitle": "Only estimates",
   "photoConsentEstimateText": "The AI can be wrong. You check every suggestion before anything is logged.",
   "photoConsentWithdrawTitle": "You can change your mind",
-  "photoConsentWithdrawText": "You can withdraw your permission any time in Profile under “AI photo allowed”.",
+  "photoConsentWithdrawText": "You can withdraw your permission any time in Profile under “AI features allowed”.",
   "photoConsentAllow": "Allow",
   "photoConsentNotNow": "Not now",
-  "profilePhotoConsent": "AI photo allowed",
+  "profilePhotoConsent": "AI features allowed",
   "@profilePhotoConsent": {
     "description": "Switch in Profile: whether meal photos may be sent to the AI"
   },
-  "profilePhotoConsentOn": "Photos go to the AI server to recognise the food.",
-  "profilePhotoConsentOff": "Off – no photos are sent.",
-  "profilePhotoConsentWithdrawn": "AI photo is off. No more photos will be sent.",
+  "profilePhotoConsentOn": "Photos, search terms and recipe requests go to the AI server.",
+  "profilePhotoConsentOff": "Off – nothing is sent to the AI.",
+  "profilePhotoConsentWithdrawn": "AI features are off. Nothing more will be sent to the AI.",
   "aboutPrivacyPhotoText": "AI photo: only if you allow it, the photo of your meal – downscaled and without location data – goes to the app's AI server to recognise the food. Diary data is never sent.",
   "photoDemoReviewNote": "Test AI: it does not look at your photo and always shows the same example.",
   "@photoDemoReviewNote": {

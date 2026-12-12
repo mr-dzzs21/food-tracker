@@ -196,7 +196,7 @@ void main() {
     await tester.tap(inAddFood('Foto vom Etikett'));
     await tester.pumpAndSettle();
 
-    expect(find.text('KI-Foto erlauben?'), findsOneWidget);
+    expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
     expect(reader.calls, isEmpty);
     await tester.tap(find.text('Erlauben'));
     await tester.pumpAndSettle();

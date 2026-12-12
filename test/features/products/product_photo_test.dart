@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/photo/meal_photo.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/products/product_photo_page.dart';
@@ -69,7 +70,9 @@ void main() {
       tester,
       db: db,
       client: client(),
-      intPreferences: {if (consent) 'meal_ai_consent_version': 1},
+      intPreferences: {
+        if (consent) 'meal_ai_consent_version': mealAiConsentVersion,
+      },
       boolPreferences: {if (terms) 'product_photo_terms_v1': true},
       extraOverrides: [
         productPhotoUploaderProvider.overrideWithValue(uploader),
@@ -182,7 +185,7 @@ void main() {
     final uploader = FakeProductPhotoUploader();
     await open(tester, uploader: uploader, consent: false);
     await tapPhotoTile(tester);
-    expect(find.text('KI-Foto erlauben?'), findsOneWidget);
+    expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
     expect(uploader.barcodes, isEmpty);
   });
 

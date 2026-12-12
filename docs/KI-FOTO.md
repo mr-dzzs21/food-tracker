@@ -112,10 +112,10 @@ Drittanbieter-KI schickt. Ein Satz in der Datenschutzerklärung reicht nicht.
 - Vor dem **ersten** Foto kommt eine ganze Seite: was gesendet wird, an wen („KI-Server
   dieser App“, dort die KI eines externen Anbieters; den Namen nennt die App bewusst nicht), was nicht gesendet wird, dass es Schätzungen sind, wie man widerruft. Knöpfe „Erlauben“ und
   „Nicht jetzt“. Ohne „Erlauben“ startet nichts.
-- Gespeichert wird die **Version** des Textes (`meal_ai_consent_version`, aktuell 1, `mealAiConsentVersion` in
+- Gespeichert wird die **Version** des Textes (`meal_ai_consent_version`, aktuell 2 = gilt für alle KI-Funktionen: Foto, Etikett, „Mit KI schätzen“, Rezepte; `ensureAiConsent` in `lib/features/photo/ai_consent.dart`; `mealAiConsentVersion` in
   `settings_repository.dart`). Ändert sich der Text wesentlich (z. B. andere KI-Firma, Speicherdauer), Version
   erhöhen: Dann sehen alle die Seite noch einmal.
-- Widerruf: Profil → „KI-Foto erlaubt“ (Schalter). Aus = sofort, ohne Rückfrage. „Alle Daten löschen“ löscht
+- Widerruf: Profil → „KI-Funktionen erlaubt“ (Schalter). Aus = sofort, ohne Rückfrage. „Alle Daten löschen“ löscht
   die Erlaubnis auch.
 
 ## Server-Vertrag (für Phase 3)

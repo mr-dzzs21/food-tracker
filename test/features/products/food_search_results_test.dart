@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/estimate/food_estimate.dart';
 import 'package:food_tracker/features/estimate/food_estimator.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
@@ -84,6 +85,7 @@ void main() {
     FoodEstimator? estimator,
     Locale locale = const Locale('de'),
     Size size = const Size(800, 3000),
+    bool aiConsent = true,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -117,6 +119,7 @@ void main() {
         offClientWithoutDelays(client),
         if (estimator != null)
           foodEstimatorProvider.overrideWithValue(estimator),
+        if (aiConsent) mealAiConsentProvider.overrideWith(_AiAllowed.new),
       ],
     );
   }
@@ -238,6 +241,27 @@ void main() {
       expect(food.kcal, 280);
       expect(food.saturatedFat, isNull);
       expect(fake.calls, hasLength(1));
+    });
+
+    testWidgets('without the AI permission: asks first; "Nicht jetzt" sends '
+        'nothing, "Erlauben" starts the estimate', (tester) async {
+      final fake = FakeFoodEstimator();
+      await pumpResults(tester, estimator: fake, aiConsent: false);
+
+      await tester.tap(button());
+      await tester.pumpAndSettle();
+      expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
+      await tester.tap(find.text('Nicht jetzt'));
+      await tester.pumpAndSettle();
+      expect(fake.calls, isEmpty);
+      expect(button(), findsOneWidget);
+
+      await tester.tap(button());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Erlauben'));
+      await tester.pumpAndSettle();
+      expect(fake.calls, hasLength(1));
+      expect(find.text('Börekstange mit Käse'), findsOneWidget);
     });
 
     testWidgets('kept per search term: a new term shows the button again, '
@@ -464,4 +488,10 @@ void main() {
       semantics.dispose();
     });
   });
+}
+
+/// The AI permission as already given (the store of the test is empty).
+class _AiAllowed extends MealAiConsent {
+  @override
+  Future<bool> build() async => true;
 }

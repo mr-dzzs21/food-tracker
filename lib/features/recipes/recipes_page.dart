@@ -22,6 +22,7 @@ import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
 import '../goals/goals_repository.dart';
+import '../photo/ai_consent.dart';
 import '../photo/widgets/photo_widgets.dart';
 import 'recipe.dart';
 import 'recipe_generator.dart';
@@ -53,13 +54,15 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
     super.dispose();
   }
 
-  void _suggest({
+  Future<void> _suggest({
     required MealSlot meal,
     required RecipeTargets targets,
     required UserGoalRow? goal,
     required String languageCode,
-  }) {
+  }) async {
     closeKeyboard();
+    // Nothing goes to the AI without the user's permission.
+    if (!await ensureAiConsent(context, ref) || !mounted) return;
     final note = _note.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     unawaited(
       ref
@@ -133,11 +136,13 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
     final remaining = ref
         .read(recipeSuggestionsProvider.notifier)
         .remainingToday;
-    void suggest() => _suggest(
-      meal: meal,
-      targets: targets,
-      goal: goal.value,
-      languageCode: l10n.localeName,
+    void suggest() => unawaited(
+      _suggest(
+        meal: meal,
+        targets: targets,
+        goal: goal.value,
+        languageCode: l10n.localeName,
+      ),
     );
 
     final theme = Theme.of(context);

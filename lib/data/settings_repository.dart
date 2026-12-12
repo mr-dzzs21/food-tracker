@@ -150,14 +150,18 @@ class StreakCelebrated extends AsyncNotifier<String?> {
 final streakCelebratedProvider =
     AsyncNotifierProvider<StreakCelebrated, String?>(StreakCelebrated.new);
 
-/// Version of the KI-Foto consent text. Raise it when the text changes in a
+/// Version of the AI consent text. Raise it when the text changes in a
 /// way people must agree to again (for example another AI company): then
-/// everyone sees the consent page once more before the next photo.
-const mealAiConsentVersion = 1;
+/// everyone sees the consent page once more before the next AI request.
+/// 2: covers all AI features (photo, label, "Mit KI schätzen", recipes),
+/// not only KI-Foto.
+const mealAiConsentVersion = 2;
 
-/// Whether the user allowed KI-Foto: meal photos may go to the app's server
-/// and to Anthropic's AI (Apple App Review 5.1.2(i) asks for this before any
-/// personal data goes to a third-party AI). Default: not allowed.
+/// Whether the user allowed the AI features: photos, search terms and
+/// recipe requests may go to the app's server and to Anthropic's AI (Apple
+/// App Review 5.1.2(i) asks for this before any personal data goes to a
+/// third-party AI). Default: not allowed. Asked by `ensureAiConsent`
+/// (lib/features/photo/ai_consent.dart).
 ///
 /// Stored as the version of the text the user agreed to, see
 /// [mealAiConsentVersion].

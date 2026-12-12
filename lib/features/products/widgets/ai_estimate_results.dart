@@ -12,6 +12,7 @@ import '../../../core/widgets/status_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../estimate/food_estimate.dart';
 import '../../estimate/food_estimator.dart';
+import '../../photo/ai_consent.dart';
 import '../product_repository.dart';
 import 'food_result_row.dart';
 
@@ -53,7 +54,11 @@ class AiEstimateResults extends ConsumerWidget {
       query: query,
       languageCode: l10n.localeName,
     ));
-    void start() => unawaited(ref.read(provider.notifier).start());
+    // Nothing goes to the AI without the user's permission.
+    Future<void> start() async {
+      if (!await ensureAiConsent(context, ref) || !context.mounted) return;
+      unawaited(ref.read(provider.notifier).start());
+    }
 
     Future<void> open(EstimatedFood food) async {
       final id = await ref
@@ -69,7 +74,9 @@ class AiEstimateResults extends ConsumerWidget {
     }
 
     final state = ref.watch(provider);
-    if (state == null) return _Prompt(chain: chain, onPressed: start);
+    if (state == null) {
+      return _Prompt(chain: chain, onPressed: () => unawaited(start()));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

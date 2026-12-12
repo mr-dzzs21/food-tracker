@@ -11,6 +11,7 @@ import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/core/widgets/food_label.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/add_actions.dart';
@@ -184,7 +185,7 @@ void main() {
         find.text('KI-Foto gibt es in dieser Version noch nicht.'),
         findsOneWidget,
       );
-      expect(find.text('KI-Foto erlauben?'), findsNothing);
+      expect(find.text('KI-Funktionen erlauben?'), findsNothing);
       expect(find.text('Foto aufnehmen'), findsNothing);
 
       await tester.tap(find.text('Lebensmittel suchen'));
@@ -274,12 +275,13 @@ void main() {
       await openAddFood(tester);
       await openPhoto(tester);
 
-      expect(find.text('KI-Foto erlauben?'), findsOneWidget);
+      expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
       expect(find.text('Was gesendet wird'), findsOneWidget);
       expect(
         find.text(
-          'Nur das Foto, das du aufnimmst oder auswählst – verkleinert und '
-          'ohne Ortsdaten.',
+          'Nur, was die jeweilige Funktion braucht: das Foto (verkleinert, '
+          'ohne Ortsdaten), den Suchbegriff oder deinen Rezeptwunsch '
+          '(Mahlzeit, Kalorien, Eiweiß, dein Ziel und deine Notiz).',
         ),
         findsOneWidget,
       );
@@ -292,7 +294,7 @@ void main() {
       expect(find.textContaining('Claude'), findsNothing);
       expect(find.text('Was nicht gesendet wird'), findsOneWidget);
       expect(
-        find.textContaining('Keine Einträge aus deinem Tagebuch'),
+        find.textContaining('Kein Tagebuch, keine Angaben wie Gewicht'),
         findsOneWidget,
       );
       expect(find.text('Nur Schätzungen'), findsOneWidget);
@@ -319,7 +321,7 @@ void main() {
 
       // Next time the question comes again.
       await openPhoto(tester);
-      expect(find.text('KI-Foto erlauben?'), findsOneWidget);
+      expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
     });
 
     testWidgets('"Erlauben" stores the permission with its version and shows '
@@ -330,7 +332,7 @@ void main() {
       await tester.tap(find.text('Erlauben'));
       await tester.pumpAndSettle();
 
-      expect(await storedConsent(), 1);
+      expect(await storedConsent(), mealAiConsentVersion);
       expect(find.text('Fotografier dein Essen'), findsOneWidget);
       expect(find.text('Foto aufnehmen'), findsOneWidget);
       expect(find.text('Foto auswählen'), findsOneWidget);
@@ -346,7 +348,7 @@ void main() {
       await tester.tap(find.byTooltip('Zurück'));
       await tester.pumpAndSettle();
       await openPhoto(tester);
-      expect(find.text('KI-Foto erlauben?'), findsNothing);
+      expect(find.text('KI-Funktionen erlauben?'), findsNothing);
       expect(find.text('Foto aufnehmen'), findsOneWidget);
     });
 
@@ -368,7 +370,7 @@ void main() {
       unawaited(router.push(Routes.addFoodPhoto(today, breakfastId)));
       await tester.pumpAndSettle();
 
-      expect(find.text('KI-Foto erlauben?'), findsOneWidget);
+      expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
     });
   });
 
@@ -1069,7 +1071,7 @@ void main() {
     await tester.tap(inAddFood('Take a photo'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Allow AI photo?'), findsOneWidget);
+    expect(find.text('Allow AI features?'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
     await tester.tap(find.text('Allow'));
     await tester.pumpAndSettle();

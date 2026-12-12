@@ -14,6 +14,17 @@ final appVersionProvider = Provider<String>((ref) => 'dev');
 /// which app makes the requests.
 const repositoryUrl = 'https://github.com/mr-dzzs21/food-tracker';
 
+/// The app's website (GitHub Pages from `website/` in the repository).
+const websiteUrl = 'https://mr-dzzs21.github.io/food-tracker';
+
+/// The privacy policy: German for German, English for every other language.
+Uri privacyPolicyUri(String languageCode) => Uri.parse(
+  '$websiteUrl/${languageCode == 'de' ? 'datenschutz' : 'privacy'}.html',
+);
+
+/// The legal notice (Impressum, § 5 DDG).
+final legalNoticeUri = Uri.parse('$websiteUrl/impressum.html');
+
 /// How long the app waits for a connection to a server. Then the request
 /// fails like without internet. (KI-Foto contract, docs/KI-FOTO.md; Open
 /// Food Facts requests have a 10 s limit in total anyway.)

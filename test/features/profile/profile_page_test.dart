@@ -8,6 +8,7 @@ import 'package:food_tracker/core/theme/app_theme.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
 import 'package:food_tracker/core/widgets/card_list.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/goals/goal_page.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
@@ -328,7 +329,7 @@ void main() {
 
     Finder photoSwitch() => find.descendant(
       of: find.ancestor(
-        of: find.text('KI-Foto erlaubt'),
+        of: find.text('KI-Funktionen erlaubt'),
         matching: find.byType(CardRow),
       ),
       matching: find.byType(Switch),
@@ -339,7 +340,7 @@ void main() {
 
     testWidgets('not there in a build without AI', (tester) async {
       await openProfile(tester);
-      expect(find.text('KI-Foto erlaubt'), findsNothing);
+      expect(find.text('KI-Funktionen erlaubt'), findsNothing);
     });
 
     testWidgets('switching on opens the consent page; "Erlauben" turns it on', (
@@ -348,7 +349,7 @@ void main() {
       await openProfile(tester, overrides: withAi);
       expect(switchValue(tester), isFalse);
       expect(
-        find.text('Aus – es werden keine Fotos gesendet.'),
+        find.text('Aus – es wird nichts an die KI gesendet.'),
         findsOneWidget,
       );
 
@@ -366,12 +367,14 @@ void main() {
       expect(find.byType(PhotoConsentPage), findsNothing);
       expect(switchValue(tester), isTrue);
       expect(
-        find.text('Fotos gehen zur Erkennung an den KI-Server.'),
+        find.text(
+          'Fotos, Suchbegriffe und Rezeptwünsche gehen an den KI-Server.',
+        ),
         findsOneWidget,
       );
       expect(
         await SharedPreferencesAsync().getInt('meal_ai_consent_version'),
-        1,
+        mealAiConsentVersion,
       );
     });
 
@@ -379,7 +382,7 @@ void main() {
       tester,
     ) async {
       await openProfile(tester, overrides: withAi);
-      await tester.tap(find.text('KI-Foto erlaubt'));
+      await tester.tap(find.text('KI-Funktionen erlaubt'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nicht jetzt'));
       await tester.pumpAndSettle();
@@ -407,7 +410,9 @@ void main() {
       expect(switchValue(tester), isFalse);
       expect(find.byType(AlertDialog), findsNothing);
       expect(
-        find.text('KI-Foto ist aus. Es werden keine Fotos mehr gesendet.'),
+        find.text(
+          'KI-Funktionen sind aus. Es wird nichts mehr an die KI gesendet.',
+        ),
         findsOneWidget,
       );
       expect(
@@ -420,9 +425,9 @@ void main() {
         'also in a build without AI', (tester) async {
       await openProfile(tester, intPreferences: photoConsentGiven);
       expect(switchValue(tester), isTrue);
-      await tester.tap(find.text('KI-Foto erlaubt'));
+      await tester.tap(find.text('KI-Funktionen erlaubt'));
       await tester.pumpAndSettle();
-      expect(find.text('KI-Foto erlaubt'), findsNothing);
+      expect(find.text('KI-Funktionen erlaubt'), findsNothing);
     });
 
     testWidgets('"Alle Daten löschen" takes the permission back, too', (
@@ -444,7 +449,7 @@ void main() {
       );
       // The language follows the test device (English) after deleting.
       final row = find.ancestor(
-        of: find.text('AI photo allowed'),
+        of: find.text('AI features allowed'),
         matching: find.byType(CardRow),
       );
       expect(
@@ -465,7 +470,8 @@ void main() {
       expect(
         tester.getSemantics(photoSwitch()),
         matchesSemantics(
-          label: 'KI-Foto erlaubt\nAus – es werden keine Fotos gesendet.',
+          label:
+              'KI-Funktionen erlaubt\nAus – es wird nichts an die KI gesendet.',
           hasToggledState: true,
           hasEnabledState: true,
           isEnabled: true,

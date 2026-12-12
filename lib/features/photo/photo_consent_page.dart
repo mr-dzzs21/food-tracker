@@ -75,7 +75,7 @@ class PhotoConsentView extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: PageHeader(title: l10n.photoTitle),
+      appBar: PageHeader(title: l10n.aiConsentHeader),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           Spacing.l,

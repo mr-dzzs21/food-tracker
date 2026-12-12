@@ -7,6 +7,7 @@ import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
 import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/recipes/recipe.dart';
@@ -38,6 +39,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('de'),
     FakeRecipeGenerator? generator,
+    int? aiConsentVersion = mealAiConsentVersion,
   }) async {
     tester.view.physicalSize = const Size(800, 3200);
     tester.view.devicePixelRatio = 1;
@@ -47,6 +49,7 @@ void main() {
       db: db,
       locale: locale,
       extraOverrides: [(generator ?? ai).override],
+      intPreferences: {'meal_ai_consent_version': ?aiConsentVersion},
     );
     await tester.tap(
       find.descendant(
@@ -281,6 +284,23 @@ void main() {
     unawaited(router.push(Routes.recipeIdea(2)));
     await tester.pumpAndSettle();
     expect(find.text('Dieses Rezept ist nicht mehr da.'), findsOneWidget);
+  });
+
+  testWidgets('without the AI permission: asks first; "Nicht jetzt" sends '
+      'nothing, "Erlauben" asks the AI; a permission for an older text counts '
+      'as none', (tester) async {
+    await openRecipes(tester, aiConsentVersion: mealAiConsentVersion - 1);
+
+    await suggest(tester);
+    expect(find.text('KI-Funktionen erlauben?'), findsOneWidget);
+    await tester.tap(find.text('Nicht jetzt'));
+    await tester.pumpAndSettle();
+    expect(ai.requests, isEmpty);
+
+    await suggest(tester);
+    await tester.tap(find.text('Erlauben'));
+    await tester.pumpAndSettle();
+    expect(ai.requests, hasLength(1));
   });
 
   testWidgets('a build without AI says so and sends nothing', (tester) async {

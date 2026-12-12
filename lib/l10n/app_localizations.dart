@@ -2161,6 +2161,24 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String aboutVersion(String version);
 
+  /// About page: section with the links to the privacy policy and the legal notice (website)
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & legal notice'**
+  String get aboutLegalTitle;
+
+  /// No description provided for @aboutPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get aboutPrivacyPolicy;
+
+  /// No description provided for @aboutLegalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal notice (Impressum)'**
+  String get aboutLegalNotice;
+
   /// No description provided for @aboutOpenSource.
   ///
   /// In en, this message translates to:
@@ -3076,7 +3094,7 @@ abstract class AppLocalizations {
   /// Recipes tab: what is sent to the AI.
   ///
   /// In en, this message translates to:
-  /// **'For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. None of it is stored.'**
+  /// **'For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. Our server stores none of it.'**
   String get recipesPrivacy;
 
   /// Recipes tab: while waiting for the AI.
@@ -3439,16 +3457,22 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No AI photos left today} =1{1 AI photo left today} other{{count} AI photos left today}}'**
   String photoRemainingToday(int count);
 
+  /// Header of the consent page for all AI features (KI-Foto, label, estimate, recipes)
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get aiConsentHeader;
+
   /// No description provided for @photoConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow AI photo?'**
+  /// **'Allow AI features?'**
   String get photoConsentTitle;
 
   /// No description provided for @photoConsentIntro.
   ///
   /// In en, this message translates to:
-  /// **'With AI photo you take a picture of your meal, and an AI suggests what\'s on the plate and how much.'**
+  /// **'AI photo, label reading, “Estimate with AI” and recipes use an AI: it recognises food in photos, estimates nutrition values and suggests recipes.'**
   String get photoConsentIntro;
 
   /// No description provided for @photoConsentWhatTitle.
@@ -3460,7 +3484,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentWhatText.
   ///
   /// In en, this message translates to:
-  /// **'Only the photo you take or choose – downscaled and without location data.'**
+  /// **'Only what each feature needs: the photo (downscaled, without location data), the search term or your recipe request (meal, calories, protein, your goal and your note).'**
   String get photoConsentWhatText;
 
   /// No description provided for @photoConsentWhoTitle.
@@ -3472,7 +3496,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentWhoText.
   ///
   /// In en, this message translates to:
-  /// **'To this app\'s AI server. There, the AI of an outside provider recognises the food in the photo.'**
+  /// **'To this app\'s AI server. There, the AI of an outside provider processes it.'**
   String get photoConsentWhoText;
 
   /// No description provided for @photoConsentNotTitle.
@@ -3484,7 +3508,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentNotText.
   ///
   /// In en, this message translates to:
-  /// **'No diary entries, no goals and no account data – the app has no account.'**
+  /// **'No diary entries, no details such as weight or age and no account data – the app has no account.'**
   String get photoConsentNotText;
 
   /// No description provided for @photoConsentEstimateTitle.
@@ -3508,7 +3532,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentWithdrawText.
   ///
   /// In en, this message translates to:
-  /// **'You can withdraw your permission any time in Profile under “AI photo allowed”.'**
+  /// **'You can withdraw your permission any time in Profile under “AI features allowed”.'**
   String get photoConsentWithdrawText;
 
   /// No description provided for @photoConsentAllow.
@@ -3526,25 +3550,25 @@ abstract class AppLocalizations {
   /// Switch in Profile: whether meal photos may be sent to the AI
   ///
   /// In en, this message translates to:
-  /// **'AI photo allowed'**
+  /// **'AI features allowed'**
   String get profilePhotoConsent;
 
   /// No description provided for @profilePhotoConsentOn.
   ///
   /// In en, this message translates to:
-  /// **'Photos go to the AI server to recognise the food.'**
+  /// **'Photos, search terms and recipe requests go to the AI server.'**
   String get profilePhotoConsentOn;
 
   /// No description provided for @profilePhotoConsentOff.
   ///
   /// In en, this message translates to:
-  /// **'Off – no photos are sent.'**
+  /// **'Off – nothing is sent to the AI.'**
   String get profilePhotoConsentOff;
 
   /// No description provided for @profilePhotoConsentWithdrawn.
   ///
   /// In en, this message translates to:
-  /// **'AI photo is off. No more photos will be sent.'**
+  /// **'AI features are off. Nothing more will be sent to the AI.'**
   String get profilePhotoConsentWithdrawn;
 
   /// No description provided for @aboutPrivacyPhotoText.

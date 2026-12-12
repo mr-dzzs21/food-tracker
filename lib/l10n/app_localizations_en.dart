@@ -1282,6 +1282,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aboutLegalTitle => 'Privacy & legal notice';
+
+  @override
+  String get aboutPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get aboutLegalNotice => 'Legal notice (Impressum)';
+
+  @override
   String get aboutOpenSource => 'Open source (MIT)';
 
   @override
@@ -1849,7 +1858,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipesPrivacy =>
-      'For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. None of it is stored.';
+      'For the suggestions, your goal, the open values, the meal and your wishes go to the AI server. Our server stores none of it.';
 
   @override
   String get recipesLoading => 'The AI is coming up with recipes …';
@@ -2114,32 +2123,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoConsentTitle => 'Allow AI photo?';
+  String get aiConsentHeader => 'AI features';
+
+  @override
+  String get photoConsentTitle => 'Allow AI features?';
 
   @override
   String get photoConsentIntro =>
-      'With AI photo you take a picture of your meal, and an AI suggests what\'s on the plate and how much.';
+      'AI photo, label reading, “Estimate with AI” and recipes use an AI: it recognises food in photos, estimates nutrition values and suggests recipes.';
 
   @override
   String get photoConsentWhatTitle => 'What is sent';
 
   @override
   String get photoConsentWhatText =>
-      'Only the photo you take or choose – downscaled and without location data.';
+      'Only what each feature needs: the photo (downscaled, without location data), the search term or your recipe request (meal, calories, protein, your goal and your note).';
 
   @override
   String get photoConsentWhoTitle => 'To whom';
 
   @override
   String get photoConsentWhoText =>
-      'To this app\'s AI server. There, the AI of an outside provider recognises the food in the photo.';
+      'To this app\'s AI server. There, the AI of an outside provider processes it.';
 
   @override
   String get photoConsentNotTitle => 'What is not sent';
 
   @override
   String get photoConsentNotText =>
-      'No diary entries, no goals and no account data – the app has no account.';
+      'No diary entries, no details such as weight or age and no account data – the app has no account.';
 
   @override
   String get photoConsentEstimateTitle => 'Only estimates';
@@ -2153,7 +2165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoConsentWithdrawText =>
-      'You can withdraw your permission any time in Profile under “AI photo allowed”.';
+      'You can withdraw your permission any time in Profile under “AI features allowed”.';
 
   @override
   String get photoConsentAllow => 'Allow';
@@ -2162,18 +2174,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoConsentNotNow => 'Not now';
 
   @override
-  String get profilePhotoConsent => 'AI photo allowed';
+  String get profilePhotoConsent => 'AI features allowed';
 
   @override
   String get profilePhotoConsentOn =>
-      'Photos go to the AI server to recognise the food.';
+      'Photos, search terms and recipe requests go to the AI server.';
 
   @override
-  String get profilePhotoConsentOff => 'Off – no photos are sent.';
+  String get profilePhotoConsentOff => 'Off – nothing is sent to the AI.';
 
   @override
   String get profilePhotoConsentWithdrawn =>
-      'AI photo is off. No more photos will be sent.';
+      'AI features are off. Nothing more will be sent to the AI.';
 
   @override
   String get aboutPrivacyPhotoText =>

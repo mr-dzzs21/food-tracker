@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
+import 'package:food_tracker/core/app_info.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/router.dart';
@@ -98,6 +99,30 @@ void main() {
         'Essen erkannt wird. Tagebuch-Daten werden nie gesendet.',
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('links to the privacy policy and the legal notice', (
+    tester,
+  ) async {
+    await openAbout(tester);
+    expect(find.text('Datenschutz & Impressum'), findsOneWidget);
+    expect(find.text('Datenschutzerklärung'), findsOneWidget);
+    expect(find.text('Impressum'), findsOneWidget);
+  });
+
+  test('the privacy policy in the language of the app', () {
+    expect(
+      privacyPolicyUri('de').toString(),
+      'https://mr-dzzs21.github.io/food-tracker/datenschutz.html',
+    );
+    expect(
+      privacyPolicyUri('en').toString(),
+      'https://mr-dzzs21.github.io/food-tracker/privacy.html',
+    );
+    expect(
+      legalNoticeUri.toString(),
+      'https://mr-dzzs21.github.io/food-tracker/impressum.html',
     );
   });
 

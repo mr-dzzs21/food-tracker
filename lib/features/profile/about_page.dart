@@ -64,6 +64,22 @@ class AboutPage extends ConsumerWidget {
             ),
           ),
           _Section(
+            title: l10n.aboutLegalTitle,
+            children: [
+              _LinkButton(
+                icon: Icons.privacy_tip_rounded,
+                label: l10n.aboutPrivacyPolicy,
+                onPressed: () =>
+                    openLink(context, privacyPolicyUri(l10n.localeName)),
+              ),
+              _LinkButton(
+                icon: Icons.description_rounded,
+                label: l10n.aboutLegalNotice,
+                onPressed: () => openLink(context, legalNoticeUri),
+              ),
+            ],
+          ),
+          _Section(
             title: l10n.aboutOpenSource,
             children: [
               Text(l10n.aboutOpenSourceText),
