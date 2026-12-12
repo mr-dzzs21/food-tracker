@@ -70,8 +70,11 @@ Geheime Werte (nie in eine Datei schreiben):
 | `OFF_CONTACT` | nein | E-Mail für den User-Agent, den Open Food Facts verlangt (`EssenTracker/1.0 (E-Mail)`) |
 | `OFF_BASE_URL` | nein | Zum Testen `https://world.openfoodfacts.net` (Test-Server mit eigenem Konto) |
 
-`APP_KEY` ist nur ein Notbehelf: Wer die App zerlegt, findet ihn. Vor einer Veröffentlichung im App Store
-kommt echter Schutz dazu (Apple App Attest / Google Play Integrity, noch nicht gebaut).
+`APP_KEY` ist nur ein Notbehelf: Wer die App zerlegt, findet ihn. Echter Schutz für iOS ist Apple App Attest
+(`src/attest.ts`, Ablauf in `docs/KI-FOTO.md` → „App Attest“). Eingestellt in `wrangler.jsonc`:
+`ATTEST_MODE` = `off` / `report` (nur im Log vermerken) / `require` (ohne gültige Unterschrift 401) und
+`ATTEST_APP_ID` = Team-ID + Bundle-ID. Erst `report`, im Log prüfen, dass echte iPhones `"attest":"ok"` haben,
+dann `require`. Google Play Integrity für Android ist noch nicht gebaut.
 
 ## Online stellen (Schritt für Schritt)
 

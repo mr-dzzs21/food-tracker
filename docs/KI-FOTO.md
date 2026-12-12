@@ -132,12 +132,32 @@ X-App-Version: 0.2.0+3
 X-Platform: ios | android
 X-Install-Id: <zufällige UUID, beim ersten KI-Foto erzeugt, nur lokal gespeichert>
 X-App-Key: <optional, nur wenn auf dem Server APP_KEY gesetzt ist>
-X-Attestation: <Apple App Attest Assertion bzw. Play-Integrity-Token>   ← Platzhalter, noch nicht gebaut
+X-Attest-Key: <App-Attest-Schlüssel-ID, base64>            ← nur iOS, siehe „App Attest“
+X-Attest-Assertion: <Unterschrift dieser Anfrage, base64>
 ```
 
 Die Install-ID ist mit nichts verknüpft (kein Konto). Sie dient nur zum Zählen des Tageslimits und wird bei
-„Alle Daten löschen“ neu erzeugt. App Attest braucht vorher einen Einmal-Wert vom Server
-(z. B. `GET /v1/attest/challenge`), das wird in Phase 3 festgelegt.
+„Alle Daten löschen“ neu erzeugt.
+
+### App Attest (iOS)
+
+Beweist dem Server, dass die Anfrage von dieser App auf einem echten iPhone kommt (Apple DeviceCheck,
+Prüfung in `server/src/attest.ts`). Gilt für alle KI-Adressen.
+
+1. Einmal je Installation: `POST /v1/attest/challenge` (nur `X-Install-Id`, kein Body) → `{"challenge": "…"}`,
+   5 Minuten gültig, nur für diese Install-ID. Die App erzeugt einen Schlüssel (`generateKey`) und lässt ihn
+   von Apple bestätigen: `attestKey(keyId, SHA-256(UTF-8 der Challenge))`.
+2. `POST /v1/attest/register` mit `{"keyId": "<base64>", "attestation": "<base64>", "challenge": "…"}` → 200
+   `{"ok": true}` oder 401 `attestation_failed` mit `reason` (`challenge`, `nonce`, `chain`, `key_taken`, …).
+3. Jede KI-Anfrage: `generateAssertion(keyId, SHA-256(clientData))` mit
+   `clientData = "<Pfad>\n<Install-ID klein>\n" + Body` (Bytes), z. B. `/v1/food-estimate\n0f8f…\n{"query":"…"}`.
+   Header `X-Attest-Key` + `X-Attest-Assertion`. Der Zähler muss steigen, dieselbe Unterschrift gilt nur einmal.
+
+`ATTEST_MODE` in `wrangler.jsonc`: `off` (nichts prüfen), `report` (prüfen, nur im Log als `attest` vermerken),
+`require` (ohne gültige Unterschrift 401 `attestation_failed` mit `reason`: `missing`, `unknown_key` = neu
+registrieren, `invalid` = z. B. zwei Anfragen überkreuzt → einmal neu unterschreiben). Gespeichert werden je
+Schlüssel: öffentlicher Schlüssel, Zähler, gehashte Install-ID; gelöscht 180 Tage nach der letzten Nutzung.
+Android (Play Integrity) fehlt noch: vor `require` klären.
 
 ### Antwort 200
 
@@ -297,7 +317,7 @@ Gleicher Body wie bei KI-Foto: `{"error": {"code": "<code>", "message": "<für L
 | HTTP | `code` | Bedeutung |
 |---|---|---|
 | 400 | `bad_request` | Suchbegriff fehlt/ungültig (siehe oben), Install-ID keine UUID |
-| 401 | `attestation_failed` | `X-App-Key` fehlt oder falsch |
+| 401 | `attestation_failed` | `X-App-Key` fehlt oder falsch, oder App Attest fehlt/falsch (`reason`, siehe „App Attest“) |
 | 402 | `budget_exhausted` | Monatsbudget (gemeinsam mit KI-Foto) aufgebraucht, oder Ausgabenlimit bei Anthropic |
 | 404 / 405 | `not_found` / `method_not_allowed` | falsche Adresse / nicht POST |
 | 413 | `too_large` | Body größer als 2 KB |

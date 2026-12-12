@@ -6,6 +6,11 @@
 //   ("Foto vom Etikett"). It counts like a meal photo (the same limits).
 // - POST /v1/recipe-ideas with a meal, targets and wishes: three recipes
 //   that fit the rest of the user's day ("Rezepte"), with own limits.
+// - POST /v1/attest/challenge and /v1/attest/register: App Attest. The app
+//   registers a key of the iPhone's Secure Enclave once and then signs every
+//   AI request with it (attest.ts). ATTEST_MODE says what happens to a
+//   request without a valid signature: "off" nothing, "report" only the log
+//   line notes it, "require" it is refused (401 attestation_failed).
 // - POST /v1/product-photo with a JPEG and a barcode: the photo of a
 //   product's package that has no photo yet ("Foto hinzufügen"). Claude
 //   checks that it shows exactly this product; only then it goes to Open
@@ -52,6 +57,13 @@ import {
   RECIPE_TIMEOUT_COST_USD,
   TIMEOUT_COST_USD,
 } from "./cost";
+import {
+  assertionClientData,
+  base64Bytes,
+  base64Url,
+  verifyAssertion,
+  verifyAttestation,
+} from "./attest";
 import type { UsageLimiter } from "./limits";
 import {
   fetchOffProduct,
@@ -77,6 +89,18 @@ export const RECIPE_ENDPOINT = "/v1/recipe-ideas";
 
 /** "Foto hinzufügen": a product photo for Open Food Facts. */
 export const PRODUCT_PHOTO_ENDPOINT = "/v1/product-photo";
+
+/** App Attest: a one-time value for registering a key. */
+export const ATTEST_CHALLENGE_ENDPOINT = "/v1/attest/challenge";
+
+/** App Attest: the key id and Apple's attestation of the key. */
+export const ATTEST_REGISTER_ENDPOINT = "/v1/attest/register";
+
+/** An attestation object is about 5 KB; as base64 in JSON well below this. */
+export const MAX_ATTEST_BYTES = 16 * 1024;
+
+/** An assertion is about 200 bytes. */
+const MAX_ASSERTION_LENGTH = 1024;
 
 /** EAN-8, UPC-A, EAN-13 or GTIN-14, digits only. */
 const BARCODE = /^\d{8,14}$/;
@@ -136,6 +160,8 @@ export interface WorkerOptions {
   anthropicTimeoutMs?: number;
   /** Replaces `fetch` for the requests to Open Food Facts (tests). */
   offFetch?: typeof fetch;
+  /** Replaces Apple's App Attest root certificate (DER) in tests. */
+  attestRoot?: Uint8Array;
 }
 
 /** The Worker; tests create one with a fake Anthropic and a fixed clock. */
@@ -152,7 +178,14 @@ export function createWorker(options: WorkerOptions = {}): ExportedHandler<Env> 
 
 export default createWorker();
 
-type Endpoint = "photo" | "estimate" | "label" | "recipe" | "product_photo";
+type Endpoint =
+  | "photo"
+  | "estimate"
+  | "label"
+  | "recipe"
+  | "product_photo"
+  | "attest_challenge"
+  | "attest_register";
 
 function endpointOf(pathname: string): Endpoint | null {
   if (pathname === ENDPOINT) return "photo";
@@ -160,6 +193,8 @@ function endpointOf(pathname: string): Endpoint | null {
   if (pathname === LABEL_ENDPOINT) return "label";
   if (pathname === RECIPE_ENDPOINT) return "recipe";
   if (pathname === PRODUCT_PHOTO_ENDPOINT) return "product_photo";
+  if (pathname === ATTEST_CHALLENGE_ENDPOINT) return "attest_challenge";
+  if (pathname === ATTEST_REGISTER_ENDPOINT) return "attest_register";
   return null;
 }
 
@@ -171,6 +206,8 @@ interface Handled {
   costUsd?: number;
   /** An estimate served from the cache. */
   cached?: boolean;
+  /** The App Attest check of an AI request ("ok", "missing", …); not with ATTEST_MODE off. */
+  attest?: AttestCheck;
 }
 
 async function handle(request: Request, env: Env, options: WorkerOptions): Promise<Handled> {
@@ -193,6 +230,48 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
 
   const installId = request.headers.get("X-Install-Id") ?? "";
   if (!UUID.test(installId)) return fail(400, "bad_request", "X-Install-Id must be a UUID.");
+  if (endpoint === "attest_challenge") return handleAttestChallenge(request, env, options, installId);
+  if (endpoint === "attest_register") return handleAttestRegister(request, env, options, installId);
+
+  const attest = readAttestSettings(env);
+  if (attest === null) return fail(500, "server_error", "ATTEST_MODE or ATTEST_APP_ID is invalid.");
+  if (attest.mode === "off") return handleAi(endpoint, request, env, options, installId);
+  // The signature covers the body, so it is read here (with the endpoint's
+  // limit) and handed on in a new request.
+  const body = await readBody(request, maxBodyOf(endpoint));
+  if (body === "too_large") return fail(413, "too_large", "The body is too large.");
+  const check = await checkAssertion(request, env, options, attest.appId, installId, body);
+  if (attest.mode === "require" && check !== "ok") {
+    return { ...fail(401, "attestation_failed", "App Attest failed.", { reason: check }), attest: check };
+  }
+  const again = new Request(request.url, { method: request.method, headers: request.headers, body });
+  const handled = await handleAi(endpoint, again, env, options, installId);
+  return { ...handled, attest: check };
+}
+
+/** The addresses that ask Claude. */
+type AiEndpoint = Exclude<Endpoint, "attest_challenge" | "attest_register">;
+
+function maxBodyOf(endpoint: AiEndpoint): number {
+  switch (endpoint) {
+    case "estimate":
+      return MAX_ESTIMATE_BYTES;
+    case "recipe":
+      return MAX_RECIPE_BYTES;
+    case "photo":
+    case "label":
+    case "product_photo":
+      return MAX_PHOTO_BYTES;
+  }
+}
+
+function handleAi(
+  endpoint: AiEndpoint,
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
   switch (endpoint) {
     case "photo":
       return handlePhoto(request, env, options, installId);
@@ -645,6 +724,152 @@ export function readRecipeRequest(body: Uint8Array): RecipeRequest | null {
 }
 
 // ---------------------------------------------------------------------------
+// App Attest (attest.ts)
+
+type AttestMode = "off" | "report" | "require";
+
+/**
+ * The result of checking an AI request: "ok", or why not – "missing" (no
+ * signature sent), "unknown_key" (the app has to register a new key),
+ * "invalid" (a wrong signature, a key of another installation, or a
+ * counter that did not go up). The app sees it as `reason` in a 401.
+ */
+type AttestCheck = "ok" | "missing" | "unknown_key" | "invalid";
+
+/** `null` when ATTEST_MODE is not off/report/require or report/require lack ATTEST_APP_ID. */
+function readAttestSettings(env: Env): { mode: AttestMode; appId: string } | null {
+  const mode = String(env.ATTEST_MODE ?? "off");
+  const appId = String(env.ATTEST_APP_ID ?? "");
+  if (mode !== "off" && mode !== "report" && mode !== "require") return null;
+  if (mode !== "off" && !/^[A-Z0-9]{10}\.[A-Za-z0-9.-]+$/.test(appId)) return null;
+  return { mode, appId };
+}
+
+/** The hashed installation id under which App Attest keys and challenges are kept. */
+function attestInstallKey(installId: string): Promise<string> {
+  return sha256(`attest:install:${installId.toLowerCase()}`);
+}
+
+// POST /v1/attest/challenge – `{"challenge": "…"}`, valid for 5 minutes.
+async function handleAttestChallenge(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  const now = options.now?.() ?? new Date();
+  const day = berlinDay(now);
+  const challenge = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const created = await limiterOf(env).createChallenge({
+    day,
+    challenge,
+    installKey: await attestInstallKey(installId),
+    ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, "attest-"),
+    nowMs: now.getTime(),
+  });
+  if (!created.ok) {
+    return created.code === "daily_limit"
+      ? fail(429, "daily_limit", "Too many challenges today.")
+      : fail(429, "ip_limit", "Too many challenges for this network today.");
+  }
+  return { response: Response.json({ challenge }, { headers: noStore }) };
+}
+
+// POST /v1/attest/register – `{"keyId", "attestation", "challenge"}` (base64).
+async function handleAttestRegister(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  const settings = readAttestSettings(env);
+  if (settings === null || settings.appId === "") {
+    return fail(500, "server_error", "ATTEST_APP_ID is not set.");
+  }
+  const body = await readBody(request, MAX_ATTEST_BYTES);
+  if (body === "too_large") return fail(413, "too_large", "The body is larger than 16 KB.");
+  let json: unknown;
+  try {
+    json = JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    return fail(400, "bad_request", "The body is not JSON.");
+  }
+  const fields = json as { keyId?: unknown; attestation?: unknown; challenge?: unknown } | null;
+  const keyIdText = typeof fields?.keyId === "string" ? fields.keyId : "";
+  const keyId = base64Bytes(keyIdText);
+  const attestation =
+    typeof fields?.attestation === "string" ? base64Bytes(fields.attestation) : null;
+  const challenge = typeof fields?.challenge === "string" ? fields.challenge : "";
+  if (keyId === null || keyId.length !== 32 || attestation === null || challenge === "") {
+    return fail(400, "bad_request", "keyId, attestation and challenge are required.");
+  }
+
+  const now = options.now?.() ?? new Date();
+  const installKey = await attestInstallKey(installId);
+  const limiter = limiterOf(env);
+  if (!(await limiter.takeChallenge(challenge, installKey, now.getTime()))) {
+    return fail(401, "attestation_failed", "Unknown or expired challenge.", { reason: "challenge" });
+  }
+  const result = await verifyAttestation({
+    attestation,
+    keyId,
+    challenge,
+    appId: settings.appId,
+    now,
+    ...(options.attestRoot ? { root: options.attestRoot } : {}),
+  });
+  if (!result.ok) {
+    return fail(401, "attestation_failed", "The attestation is not valid.", { reason: result.reason });
+  }
+  const registered = await limiter.registerKey({
+    keyId: keyIdText,
+    installKey,
+    publicKey: result.publicKey,
+    environment: result.environment,
+    nowMs: now.getTime(),
+  });
+  if (!registered) {
+    return fail(401, "attestation_failed", "The key is already registered.", { reason: "key_taken" });
+  }
+  return { response: Response.json({ ok: true }, { headers: noStore }) };
+}
+
+/**
+ * Checks the App Attest signature of an AI request: headers X-Attest-Key
+ * (the key id) and X-Attest-Assertion (base64). The app signs
+ * `<path>\n<installation id>\n<body>` (assertionClientData).
+ */
+async function checkAssertion(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  appId: string,
+  installId: string,
+  body: Uint8Array,
+): Promise<AttestCheck> {
+  const keyId = request.headers.get("X-Attest-Key") ?? "";
+  const assertionText = request.headers.get("X-Attest-Assertion") ?? "";
+  if (keyId === "" || assertionText === "") return "missing";
+  if (assertionText.length > MAX_ASSERTION_LENGTH || keyId.length > 64) return "invalid";
+  const assertion = base64Bytes(assertionText);
+  if (assertion === null) return "invalid";
+  const limiter = limiterOf(env);
+  const key = await limiter.attestKey(keyId);
+  if (key === null) return "unknown_key";
+  if (key.installKey !== (await attestInstallKey(installId))) return "invalid";
+  const result = await verifyAssertion({
+    assertion,
+    clientData: assertionClientData(new URL(request.url).pathname, installId, body),
+    publicKey: key.publicKey,
+    appId,
+    lastCounter: key.counter,
+  });
+  if (!result.ok) return "invalid";
+  const now = options.now?.() ?? new Date();
+  return (await limiter.advanceCounter(keyId, result.counter, now.getTime())) ? "ok" : "invalid";
+}
+
+// ---------------------------------------------------------------------------
 // Limits, budget and the paid request (all addresses)
 
 /** Which counters and limits a request uses, and its cost on a timeout. */
@@ -977,6 +1202,7 @@ function log(result: Handled, endpoint: Endpoint | null, ms: number): void {
       cache_read_tokens: usage?.cache_read_input_tokens ?? undefined,
       fallback: usage?.iterations?.some((entry) => entry.type === "fallback_message") || undefined,
       cost_usd: result.costUsd === undefined ? undefined : Number(result.costUsd.toFixed(5)),
+      attest: result.attest,
     }),
   );
 }

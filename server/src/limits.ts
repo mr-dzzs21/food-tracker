@@ -14,6 +14,11 @@
 //   term in lower case), kept 30 days so the same search costs only once.
 //   Nothing in it points to a user: no id, no IP address, no time of day
 //   beyond when the row was written.
+// - attest_challenges: one-time values for App Attest, 5 minutes, with the
+//   hashed installation id they were given to.
+// - attest_keys: per App Attest key (its id is a hash of the key) the
+//   public key, the counter of its last signature and the hashed
+//   installation id. Deleted 180 days after the key was last used.
 // Never stored: photos, answers to photos, raw ids or IP addresses.
 
 import { DurableObject } from "cloudflare:workers";
@@ -22,6 +27,32 @@ import { DurableObject } from "cloudflare:workers";
 export const ESTIMATE_CACHE_DAYS = 30;
 
 const ESTIMATE_CACHE_MS = ESTIMATE_CACHE_DAYS * 24 * 60 * 60 * 1000;
+
+/** How long an App Attest challenge can be used. */
+export const ATTEST_CHALLENGE_MS = 5 * 60 * 1000;
+
+/** An App Attest key not used for this long is deleted (the app makes a new one). */
+export const ATTEST_KEY_DAYS = 180;
+
+/** Challenges a day: per installation and per IP address (a real app needs one). */
+export const ATTEST_CHALLENGES_PER_INSTALL = 10;
+export const ATTEST_CHALLENGES_PER_IP = 50;
+
+export interface ChallengeRequest {
+  day: string;
+  challenge: string;
+  installKey: string;
+  ipKey: string | null;
+  nowMs: number;
+}
+
+/** A registered App Attest key. */
+export interface AttestKey {
+  installKey: string;
+  /** X9.62 uncompressed (65 bytes). */
+  publicKey: Uint8Array;
+  counter: number;
+}
 
 export interface ReserveRequest {
   /** Today in Europe/Berlin, `yyyy-mm-dd`. */
@@ -83,6 +114,124 @@ export class UsageLimiter extends DurableObject<Env> {
     )`);
     // For deleting expired rows without reading the whole table.
     sql.exec("CREATE INDEX IF NOT EXISTS estimate_cache_created ON estimate_cache (created_ms)");
+    sql.exec(`CREATE TABLE IF NOT EXISTS attest_challenges (
+      challenge TEXT PRIMARY KEY,
+      install_key TEXT NOT NULL,
+      expires_ms INTEGER NOT NULL
+    )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS attest_keys (
+      key_id TEXT PRIMARY KEY,
+      install_key TEXT NOT NULL,
+      public_key BLOB NOT NULL,
+      counter INTEGER NOT NULL,
+      environment TEXT NOT NULL,
+      last_used_ms INTEGER NOT NULL
+    )`);
+  }
+
+  /**
+   * Keeps a new App Attest challenge for [request.installKey], unless this
+   * installation or IP address asked for too many today.
+   */
+  createChallenge(request: ChallengeRequest): { ok: true } | { ok: false; code: "daily_limit" | "ip_limit" } {
+    this.deleteOldDays(request.day);
+    const sql = this.ctx.storage.sql;
+    const installKey = `attest:install:${request.installKey}`;
+    if (this.count(request.day, installKey) >= ATTEST_CHALLENGES_PER_INSTALL) {
+      return { ok: false, code: "daily_limit" };
+    }
+    const ipKey = request.ipKey === null ? null : `attest:ip:${request.ipKey}`;
+    if (ipKey !== null && this.count(request.day, ipKey) >= ATTEST_CHALLENGES_PER_IP) {
+      return { ok: false, code: "ip_limit" };
+    }
+    this.add(request.day, installKey, 1);
+    if (ipKey !== null) this.add(request.day, ipKey, 1);
+    sql.exec("DELETE FROM attest_challenges WHERE expires_ms <= ?", request.nowMs);
+    sql.exec(
+      "DELETE FROM attest_keys WHERE last_used_ms <= ?",
+      request.nowMs - ATTEST_KEY_DAYS * 24 * 60 * 60 * 1000,
+    );
+    sql.exec(
+      "INSERT INTO attest_challenges (challenge, install_key, expires_ms) VALUES (?, ?, ?)",
+      request.challenge,
+      request.installKey,
+      request.nowMs + ATTEST_CHALLENGE_MS,
+    );
+    return { ok: true };
+  }
+
+  /** Uses up [challenge]: true when it was given to [installKey] and is still valid. */
+  takeChallenge(challenge: string, installKey: string, nowMs: number): boolean {
+    const sql = this.ctx.storage.sql;
+    const row = sql
+      .exec<{ install_key: string; expires_ms: number }>(
+        "SELECT install_key, expires_ms FROM attest_challenges WHERE challenge = ?",
+        challenge,
+      )
+      .toArray()[0];
+    if (row === undefined) return false;
+    sql.exec("DELETE FROM attest_challenges WHERE challenge = ?", challenge);
+    return row.install_key === installKey && row.expires_ms > nowMs;
+  }
+
+  /**
+   * Keeps an attested key. False when the key id is already registered for
+   * another installation (Apple: one key, one user).
+   */
+  registerKey(request: {
+    keyId: string;
+    installKey: string;
+    publicKey: Uint8Array;
+    environment: string;
+    nowMs: number;
+  }): boolean {
+    const sql = this.ctx.storage.sql;
+    const row = sql
+      .exec<{ install_key: string }>("SELECT install_key FROM attest_keys WHERE key_id = ?", request.keyId)
+      .toArray()[0];
+    if (row !== undefined) return false;
+    sql.exec(
+      `INSERT INTO attest_keys (key_id, install_key, public_key, counter, environment, last_used_ms)
+       VALUES (?, ?, ?, 0, ?, ?)`,
+      request.keyId,
+      request.installKey,
+      request.publicKey,
+      request.environment,
+      request.nowMs,
+    );
+    return true;
+  }
+
+  /** The registered key [keyId], or `null`. */
+  attestKey(keyId: string): AttestKey | null {
+    const row = this.ctx.storage.sql
+      .exec<{ install_key: string; public_key: ArrayBuffer; counter: number }>(
+        "SELECT install_key, public_key, counter FROM attest_keys WHERE key_id = ?",
+        keyId,
+      )
+      .toArray()[0];
+    if (row === undefined) return null;
+    return { installKey: row.install_key, publicKey: new Uint8Array(row.public_key), counter: row.counter };
+  }
+
+  /**
+   * Stores the counter of a valid signature. False when it is not higher
+   * than the stored one (the same signature sent twice, or two requests
+   * that crossed): then the request does not count as signed.
+   */
+  advanceCounter(keyId: string, counter: number, nowMs: number): boolean {
+    const sql = this.ctx.storage.sql;
+    const row = sql
+      .exec<{ counter: number }>("SELECT counter FROM attest_keys WHERE key_id = ?", keyId)
+      .toArray()[0];
+    if (row === undefined || counter <= row.counter) return false;
+    sql.exec(
+      "UPDATE attest_keys SET counter = ?, last_used_ms = ? WHERE key_id = ?",
+      counter,
+      nowMs,
+      keyId,
+    );
+    return true;
   }
 
   /**

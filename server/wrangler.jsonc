@@ -31,7 +31,12 @@
     "DAILY_RECIPES_PER_IP": "20",
     // Photos, estimates and recipes of all users together may cost at most this
     // much per month (in US dollars, what Anthropic bills; 21 $ ≈ 20 €).
-    "MONTHLY_BUDGET_USD": "21"
+    "MONTHLY_BUDGET_USD": "21",
+    // App Attest (src/attest.ts): "off", "report" (only the log notes a
+    // missing or wrong signature) or "require" (such a request gets 401).
+    "ATTEST_MODE": "report",
+    // Team id + "." + bundle id of the iOS app (both are public).
+    "ATTEST_APP_ID": "QX7XLX2B86.com.diyarkaymaz.foodTracker"
   },
   "durable_objects": {
     "bindings": [{ "name": "LIMITS", "class_name": "UsageLimiter" }]
