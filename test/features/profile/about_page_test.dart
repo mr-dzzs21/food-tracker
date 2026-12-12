@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     await openAbout(tester);
-    expect(find.text('Food Tracker'), findsOneWidget);
+    expect(find.text('Mealtrack AI'), findsOneWidget);
     expect(find.text('Version 0.1.0-test'), findsOneWidget);
     expect(find.text('Open Source (MIT)'), findsOneWidget);
     expect(find.text('Quellcode auf GitHub'), findsOneWidget);

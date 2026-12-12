@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name shown in the task switcher
   ///
   /// In en, this message translates to:
-  /// **'Food Tracker'**
+  /// **'Mealtrack AI'**
   String get appTitle;
 
   /// No description provided for @tabToday.
@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// Shown when the camera permission was denied
   ///
   /// In en, this message translates to:
-  /// **'To scan, allow camera access in your device settings (Settings › Food Tracker › Camera). Until then you can use the search.'**
+  /// **'To scan, allow camera access in your device settings (Settings › Mealtrack AI › Camera). Until then you can use the search.'**
   String get scannerPermissionText;
 
   /// Shown on devices without a camera (e.g. the simulator)
@@ -3724,13 +3724,13 @@ abstract class AppLocalizations {
   /// No description provided for @remindersDeniedIos.
   ///
   /// In en, this message translates to:
-  /// **'Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.'**
+  /// **'Mealtrack AI may not send you notifications right now. You can allow them in the iPhone settings: Apps → Mealtrack AI → Notifications → “Allow Notifications”.'**
   String get remindersDeniedIos;
 
   /// No description provided for @remindersDeniedAndroid.
   ///
   /// In en, this message translates to:
-  /// **'Food Tracker may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Food Tracker → Notifications.'**
+  /// **'Mealtrack AI may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Mealtrack AI → Notifications.'**
   String get remindersDeniedAndroid;
 
   /// No description provided for @remindersOpenSettings.
@@ -3862,7 +3862,7 @@ abstract class AppLocalizations {
   /// Subtitle of the Live Activity row when Live Activities are turned off for the app in the iOS settings.
   ///
   /// In en, this message translates to:
-  /// **'Turned off in iOS Settings: Food Tracker → Live Activities'**
+  /// **'Turned off in iOS Settings: Mealtrack AI → Live Activities'**
   String get profileLiveActivityDisabled;
 
   /// Live Activity headline with a goal: kcal left today. kcal is already formatted (may be 'at most 850').

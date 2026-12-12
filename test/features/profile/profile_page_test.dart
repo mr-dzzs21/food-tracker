@@ -545,7 +545,7 @@ void main() {
       );
       expect(
         find.text(
-          'In den iOS-Einstellungen ausgeschaltet: Food Tracker → '
+          'In den iOS-Einstellungen ausgeschaltet: Mealtrack AI → '
           'Live-Aktivitäten',
         ),
         findsOneWidget,

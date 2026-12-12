@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Food Tracker';
+  String get appTitle => 'Mealtrack AI';
 
   @override
   String get tabToday => 'Today';
@@ -541,7 +541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scannerPermissionText =>
-      'To scan, allow camera access in your device settings (Settings › Food Tracker › Camera). Until then you can use the search.';
+      'To scan, allow camera access in your device settings (Settings › Mealtrack AI › Camera). Until then you can use the search.';
 
   @override
   String get scannerUnsupported => 'There is no camera here. Use the search.';
@@ -2274,11 +2274,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersDeniedIos =>
-      'Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.';
+      'Mealtrack AI may not send you notifications right now. You can allow them in the iPhone settings: Apps → Mealtrack AI → Notifications → “Allow Notifications”.';
 
   @override
   String get remindersDeniedAndroid =>
-      'Food Tracker may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Food Tracker → Notifications.';
+      'Mealtrack AI may not send you notifications right now. You can allow them in your phone\'s settings: Apps → Mealtrack AI → Notifications.';
 
   @override
   String get remindersOpenSettings => 'Open settings';
@@ -2356,7 +2356,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLiveActivityDisabled =>
-      'Turned off in iOS Settings: Food Tracker → Live Activities';
+      'Turned off in iOS Settings: Mealtrack AI → Live Activities';
 
   @override
   String liveActivityLeft(String kcal) {

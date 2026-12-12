@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Food Tracker';
+  String get appTitle => 'Mealtrack AI';
 
   @override
   String get tabToday => 'Heute';
@@ -562,7 +562,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scannerPermissionText =>
-      'Zum Scannen erlaube den Kamerazugriff in den Einstellungen deines Geräts (Einstellungen › Food Tracker › Kamera). Bis dahin kannst du die Suche nutzen.';
+      'Zum Scannen erlaube den Kamerazugriff in den Einstellungen deines Geräts (Einstellungen › Mealtrack AI › Kamera). Bis dahin kannst du die Suche nutzen.';
 
   @override
   String get scannerUnsupported =>
@@ -2316,11 +2316,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remindersDeniedIos =>
-      'Food Tracker darf dir gerade keine Mitteilungen schicken. Du kannst sie in den iPhone-Einstellungen erlauben: Apps → Food Tracker → Mitteilungen → „Mitteilungen erlauben“.';
+      'Mealtrack AI darf dir gerade keine Mitteilungen schicken. Du kannst sie in den iPhone-Einstellungen erlauben: Apps → Mealtrack AI → Mitteilungen → „Mitteilungen erlauben“.';
 
   @override
   String get remindersDeniedAndroid =>
-      'Food Tracker darf dir gerade keine Mitteilungen schicken. Du kannst sie in den Einstellungen deines Handys erlauben: Apps → Food Tracker → Benachrichtigungen.';
+      'Mealtrack AI darf dir gerade keine Mitteilungen schicken. Du kannst sie in den Einstellungen deines Handys erlauben: Apps → Mealtrack AI → Benachrichtigungen.';
 
   @override
   String get remindersOpenSettings => 'Einstellungen öffnen';
@@ -2407,7 +2407,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileLiveActivityDisabled =>
-      'In den iOS-Einstellungen ausgeschaltet: Food Tracker → Live-Aktivitäten';
+      'In den iOS-Einstellungen ausgeschaltet: Mealtrack AI → Live-Aktivitäten';
 
   @override
   String liveActivityLeft(String kcal) {

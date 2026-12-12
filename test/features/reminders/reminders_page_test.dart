@@ -164,7 +164,7 @@ void main() {
 
       expect(find.text('Mitteilungen sind aus'), findsOneWidget);
       expect(
-        find.textContaining('Apps → Food Tracker → Mitteilungen'),
+        find.textContaining('Apps → Mealtrack AI → Mitteilungen'),
         findsOneWidget,
       );
       await tester.tap(find.text('Einstellungen öffnen'));
@@ -180,7 +180,7 @@ void main() {
       await openReminders(tester, prefs: {'reminders_enabled': true});
       expect(find.text('Mitteilungen sind aus'), findsOneWidget);
       expect(
-        find.textContaining('Apps → Food Tracker → Benachrichtigungen'),
+        find.textContaining('Apps → Mealtrack AI → Benachrichtigungen'),
         findsOneWidget,
       );
       await tester.tap(find.text('Einstellungen öffnen'));

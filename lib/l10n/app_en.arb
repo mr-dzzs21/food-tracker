@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Food Tracker",
+  "appTitle": "Mealtrack AI",
   "@appTitle": {
     "description": "App name shown in the task switcher"
   },
@@ -611,7 +611,7 @@
     "description": "Tooltip of the torch button"
   },
   "scannerPermissionTitle": "No access to the camera",
-  "scannerPermissionText": "To scan, allow camera access in your device settings (Settings › Food Tracker › Camera). Until then you can use the search.",
+  "scannerPermissionText": "To scan, allow camera access in your device settings (Settings › Mealtrack AI › Camera). Until then you can use the search.",
   "@scannerPermissionText": {
     "description": "Shown when the camera permission was denied"
   },
@@ -2480,8 +2480,8 @@
   "@remindersDeniedTitle": {
     "description": "Shown when the system does not allow notifications"
   },
-  "remindersDeniedIos": "Food Tracker may not send you notifications right now. You can allow them in the iPhone settings: Apps → Food Tracker → Notifications → “Allow Notifications”.",
-  "remindersDeniedAndroid": "Food Tracker may not send you notifications right now. You can allow them in your phone's settings: Apps → Food Tracker → Notifications.",
+  "remindersDeniedIos": "Mealtrack AI may not send you notifications right now. You can allow them in the iPhone settings: Apps → Mealtrack AI → Notifications → “Allow Notifications”.",
+  "remindersDeniedAndroid": "Mealtrack AI may not send you notifications right now. You can allow them in your phone's settings: Apps → Mealtrack AI → Notifications.",
   "remindersOpenSettings": "Open settings",
   "remindersEnabledSnack": "Reminders are on. You can change them in Profile.",
   "todayRemindersCardTitle": "Turn on reminders?",
@@ -2540,7 +2540,7 @@
   "@profileLiveActivityText": {
     "description": "Subtitle of the Live Activity row."
   },
-  "profileLiveActivityDisabled": "Turned off in iOS Settings: Food Tracker → Live Activities",
+  "profileLiveActivityDisabled": "Turned off in iOS Settings: Mealtrack AI → Live Activities",
   "@profileLiveActivityDisabled": {
     "description": "Subtitle of the Live Activity row when Live Activities are turned off for the app in the iOS settings."
   },

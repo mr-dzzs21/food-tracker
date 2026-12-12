@@ -1,4 +1,4 @@
-# Food Tracker
+# Mealtrack AI
 
 <!-- Working title. The final app name is chosen before the first store release. -->
 

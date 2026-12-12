@@ -57,7 +57,7 @@ void main() {
 
       expect(find.text('Kein Zugriff auf die Kamera'), findsOneWidget);
       expect(
-        find.textContaining('Einstellungen › Food Tracker › Kamera'),
+        find.textContaining('Einstellungen › Mealtrack AI › Kamera'),
         findsOneWidget,
       );
       // Asking again is not possible, so there is no button.
