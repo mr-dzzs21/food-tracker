@@ -10,6 +10,7 @@ import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
 import '../../core/widgets/dialogs.dart';
 import '../../core/widgets/eating_disorder_help.dart';
+import '../../core/widgets/entrance.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/section_header.dart';
@@ -64,107 +65,111 @@ class ProfilePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.xl),
         children: [
-          PageHeader(title: l10n.tabProfile, large: true),
-          const _GoalCard(),
-          SectionHeader(l10n.profileSettingsTitle),
-          _Group(
-            children: [
-              // The questions of the onboarding again (also for those who
-              // skipped it).
-              CardRow(
-                leading: icon(Icons.auto_awesome_rounded, palettes[1]),
-                title: l10n.onboardingRedo,
-                subtitle: l10n.onboardingRedoText,
-                onTap: () => context.push(Routes.onboarding),
-              ),
-              CardRow(
-                leading: icon(Icons.restaurant_rounded, palettes[0]),
-                title: l10n.mealsTitle,
-                subtitle: l10n.mealsSubtitle,
-                onTap: () => context.push(Routes.meals),
-              ),
-              CardRow(
-                leading: icon(Icons.kitchen_rounded, palettes[1]),
-                title: l10n.myFoodsTitle,
-                onTap: () => context.push(Routes.myFoods),
-              ),
-              CardRow(
-                leading: icon(Icons.monitor_weight_outlined, palettes[2]),
-                title: l10n.weightTargetTitle,
-                subtitle: switch (ref.watch(targetWeightProvider).value) {
-                  final kg? => l10n.weightKg(formatKg(kg, l10n.localeName)),
-                  null => l10n.profileTargetWeightNone,
-                },
-                onTap: () => showTargetWeightSheet(context),
-              ),
-              CardRow(
-                leading: icon(Icons.notifications_rounded, palettes[3]),
-                title: l10n.profileReminders,
-                subtitle: switch (remindersOn) {
-                  true => l10n.profileRemindersOn,
-                  false => l10n.profileRemindersOff,
-                  null => null,
-                },
-                onTap: () => context.push(Routes.reminders),
-              ),
-              if (showLiveActivity)
-                _LiveActivityRow(
-                  allowedBySystem:
-                      liveActivity == LiveActivityAvailability.enabled,
-                  leading: icon(Icons.donut_large_rounded, palettes[1]),
+          // The cards glide in one after the other the first time.
+          for (final (index, child) in <Widget>[
+            PageHeader(title: l10n.tabProfile, large: true),
+            const _GoalCard(),
+            SectionHeader(l10n.profileSettingsTitle),
+            _Group(
+              children: [
+                // The questions of the onboarding again (also for those who
+                // skipped it).
+                CardRow(
+                  leading: icon(Icons.auto_awesome_rounded, palettes[1]),
+                  title: l10n.onboardingRedo,
+                  subtitle: l10n.onboardingRedoText,
+                  onTap: () => context.push(Routes.onboarding),
                 ),
-              CardRow(
-                leading: icon(Icons.dark_mode_rounded, palettes[2]),
-                title: l10n.profileTheme,
-                // "Dunkel · Abendhimmel"; light alone needs no dark design.
-                subtitle: themeMode == ThemeMode.light
-                    ? _themeLabel(themeMode, l10n)
-                    : '${_themeLabel(themeMode, l10n)} · '
-                          '${darkStyleName(darkStyle, l10n)}',
-                onTap: () => showAppearanceSheet(context),
-              ),
-              CardRow(
-                leading: icon(Icons.language_rounded, palettes[4]),
-                title: l10n.profileLanguage,
-                subtitle: language.label(l10n),
-                onTap: () => _chooseLanguage(context, ref, language),
-              ),
-              // Only in builds with an AI – and always while the permission
-              // is given, so it can be taken back at any time.
-              if (showPhotoConsent)
-                _PhotoConsentRow(
-                  allowed: photoAllowed,
-                  leading: icon(Icons.photo_camera_rounded, palettes[0]),
+                CardRow(
+                  leading: icon(Icons.restaurant_rounded, palettes[0]),
+                  title: l10n.mealsTitle,
+                  subtitle: l10n.mealsSubtitle,
+                  onTap: () => context.push(Routes.meals),
                 ),
-            ],
-          ),
-          SectionHeader(l10n.profileInfoTitle),
-          _Group(
-            children: [
-              CardRow(
-                leading: icon(Icons.support_rounded, palettes[5]),
-                title: l10n.helpEdTitle,
-                onTap: () => showEatingDisorderHelp(context),
-              ),
-              CardRow(
-                leading: icon(Icons.info_rounded, palettes[3]),
-                title: l10n.profileAbout,
-                onTap: () => context.push(Routes.about),
-              ),
-              // In the "hoch" rating colours: it cannot be undone.
-              CardRow(
-                leading: IconSquare(
-                  icon: Icons.delete_forever_rounded,
-                  background: colors.ratingHighBg,
-                  foreground: colors.ratingHigh,
+                CardRow(
+                  leading: icon(Icons.kitchen_rounded, palettes[1]),
+                  title: l10n.myFoodsTitle,
+                  onTap: () => context.push(Routes.myFoods),
                 ),
-                title: l10n.profileDeleteAll,
-                titleColor: colors.ratingHigh,
-                showChevron: false,
-                onTap: () => _deleteAllData(context, ref),
-              ),
-            ],
-          ),
+                CardRow(
+                  leading: icon(Icons.monitor_weight_outlined, palettes[2]),
+                  title: l10n.weightTargetTitle,
+                  subtitle: switch (ref.watch(targetWeightProvider).value) {
+                    final kg? => l10n.weightKg(formatKg(kg, l10n.localeName)),
+                    null => l10n.profileTargetWeightNone,
+                  },
+                  onTap: () => showTargetWeightSheet(context),
+                ),
+                CardRow(
+                  leading: icon(Icons.notifications_rounded, palettes[3]),
+                  title: l10n.profileReminders,
+                  subtitle: switch (remindersOn) {
+                    true => l10n.profileRemindersOn,
+                    false => l10n.profileRemindersOff,
+                    null => null,
+                  },
+                  onTap: () => context.push(Routes.reminders),
+                ),
+                if (showLiveActivity)
+                  _LiveActivityRow(
+                    allowedBySystem:
+                        liveActivity == LiveActivityAvailability.enabled,
+                    leading: icon(Icons.donut_large_rounded, palettes[1]),
+                  ),
+                CardRow(
+                  leading: icon(Icons.dark_mode_rounded, palettes[2]),
+                  title: l10n.profileTheme,
+                  // "Dunkel · Abendhimmel"; light alone needs no dark design.
+                  subtitle: themeMode == ThemeMode.light
+                      ? _themeLabel(themeMode, l10n)
+                      : '${_themeLabel(themeMode, l10n)} · '
+                            '${darkStyleName(darkStyle, l10n)}',
+                  onTap: () => showAppearanceSheet(context),
+                ),
+                CardRow(
+                  leading: icon(Icons.language_rounded, palettes[4]),
+                  title: l10n.profileLanguage,
+                  subtitle: language.label(l10n),
+                  onTap: () => _chooseLanguage(context, ref, language),
+                ),
+                // Only in builds with an AI – and always while the permission
+                // is given, so it can be taken back at any time.
+                if (showPhotoConsent)
+                  _PhotoConsentRow(
+                    allowed: photoAllowed,
+                    leading: icon(Icons.photo_camera_rounded, palettes[0]),
+                  ),
+              ],
+            ),
+            SectionHeader(l10n.profileInfoTitle),
+            _Group(
+              children: [
+                CardRow(
+                  leading: icon(Icons.support_rounded, palettes[5]),
+                  title: l10n.helpEdTitle,
+                  onTap: () => showEatingDisorderHelp(context),
+                ),
+                CardRow(
+                  leading: icon(Icons.info_rounded, palettes[3]),
+                  title: l10n.profileAbout,
+                  onTap: () => context.push(Routes.about),
+                ),
+                // In the "hoch" rating colours: it cannot be undone.
+                CardRow(
+                  leading: IconSquare(
+                    icon: Icons.delete_forever_rounded,
+                    background: colors.ratingHighBg,
+                    foreground: colors.ratingHigh,
+                  ),
+                  title: l10n.profileDeleteAll,
+                  titleColor: colors.ratingHigh,
+                  showChevron: false,
+                  onTap: () => _deleteAllData(context, ref),
+                ),
+              ],
+            ),
+          ].indexed)
+            Entrance(page: 'profile', index: index, child: child),
         ],
       ),
     );

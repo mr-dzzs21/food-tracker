@@ -9,6 +9,7 @@ import '../../core/clock.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/buttons.dart';
+import '../../core/widgets/entrance.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
 import '../../core/widgets/status_view.dart';
@@ -174,96 +175,100 @@ class _StatsContent extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.xl),
       children: [
-        ...top,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.l,
-            Spacing.m,
-            Spacing.l,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OnTrackCard(
-                stats: stats,
-                previous: data.previous,
-                goal: goal,
-                weights: weights,
-                onSetGoal: () => unawaited(context.push(Routes.statsGoal)),
-              ),
-              gap,
-              _BarsCard(stats: stats, goalKcal: goal?.kcal, today: today),
-              gap,
-              WeightCard(
-                period: stats.period,
-                weights: weights,
-                latest: latestWeight,
-                target: ref.watch(targetWeightProvider).value,
-                onAdd: () => unawaited(showWeightSheet(context)),
-              ),
-              gap,
-              HealthCard(stats: stats, goal: goal),
-              gap,
-              StatsCard(
-                title: l10n.statsAverageMacrosTitle,
-                child: Column(
-                  children: [
-                    for (final (nutrient, color) in [
-                      (Nutrient.protein, colors.protein),
-                      (Nutrient.carbs, colors.carbs),
-                      (Nutrient.fat, colors.fat),
-                    ])
-                      MacroAverageRow(
-                        name: nutrientName(nutrient, l10n),
-                        value: averageWithUnit(stats, nutrient, l10n),
-                        color: color,
-                      ),
-                  ],
+        // The cards glide in one after the other the first time.
+        for (final (index, child) in <Widget>[
+          ...top,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.l,
+              Spacing.m,
+              Spacing.l,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OnTrackCard(
+                  stats: stats,
+                  previous: data.previous,
+                  goal: goal,
+                  weights: weights,
+                  onSetGoal: () => unawaited(context.push(Routes.statsGoal)),
                 ),
-              ),
-              gap,
-              MealsCard(stats: stats, slots: slots),
-              gap,
-              TopFoodsCard(stats: stats),
-              gap,
-              // Both tiles get the height of the taller one (large text).
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: StatTile(
-                        icon: Icons.local_fire_department_rounded,
-                        title: l10n.statsStreakTitle,
-                        value: l10n.statsStreakValue(streak),
-                      ),
-                    ),
-                    const SizedBox(width: Spacing.m),
-                    Expanded(
-                      child: StatTile(
-                        icon: Icons.calendar_today_rounded,
-                        title: l10n.statsDaysLoggedTitle,
-                        value: l10n.statsDaysLoggedOf(
-                          '${stats.daysLogged}',
-                          '${stats.period.daysUntil(today)}',
+                gap,
+                _BarsCard(stats: stats, goalKcal: goal?.kcal, today: today),
+                gap,
+                WeightCard(
+                  period: stats.period,
+                  weights: weights,
+                  latest: latestWeight,
+                  target: ref.watch(targetWeightProvider).value,
+                  onAdd: () => unawaited(showWeightSheet(context)),
+                ),
+                gap,
+                HealthCard(stats: stats, goal: goal),
+                gap,
+                StatsCard(
+                  title: l10n.statsAverageMacrosTitle,
+                  child: Column(
+                    children: [
+                      for (final (nutrient, color) in [
+                        (Nutrient.protein, colors.protein),
+                        (Nutrient.carbs, colors.carbs),
+                        (Nutrient.fat, colors.fat),
+                      ])
+                        MacroAverageRow(
+                          name: nutrientName(nutrient, l10n),
+                          value: averageWithUnit(stats, nutrient, l10n),
+                          color: color,
+                        ),
+                    ],
+                  ),
+                ),
+                gap,
+                MealsCard(stats: stats, slots: slots),
+                gap,
+                TopFoodsCard(stats: stats),
+                gap,
+                // Both tiles get the height of the taller one (large text).
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: StatTile(
+                          icon: Icons.local_fire_department_rounded,
+                          title: l10n.statsStreakTitle,
+                          value: l10n.statsStreakValue(streak),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: Spacing.m),
+                      Expanded(
+                        child: StatTile(
+                          icon: Icons.calendar_today_rounded,
+                          title: l10n.statsDaysLoggedTitle,
+                          value: l10n.statsDaysLoggedOf(
+                            '${stats.daysLogged}',
+                            '${stats.period.daysUntil(today)}',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              gap,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-                child: Text(
-                  l10n.statsAverageNote,
-                  style: theme.textTheme.bodySmall,
+                gap,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+                  child: Text(
+                    l10n.statsAverageNote,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ].indexed)
+          Entrance(page: 'stats', index: index, child: child),
       ],
     );
   }

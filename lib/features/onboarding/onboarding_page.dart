@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPicker, FixedExtentScrollController;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
 import '../../core/format.dart';
+import '../../core/haptics.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/dark_style.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/appear.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../data/settings_repository.dart';
@@ -129,16 +130,28 @@ class OnboardingPage extends ConsumerWidget {
                   alignment: Alignment.topCenter,
                   children: [...previous, ?current],
                 ),
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0.08, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                ),
+                // On: the new screen comes from the right, the old one
+                // leaves to the left; back the other way round.
+                transitionBuilder: (child, animation) {
+                  final incoming = child.key == ValueKey(step);
+                  final side = state.forward == incoming ? 1.0 : -1.0;
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position:
+                          Tween(
+                            begin: Offset(0.12 * side, 0),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
                 child: KeyedSubtree(
                   key: ValueKey(step),
                   child: _StepView(step: step),
@@ -204,7 +217,7 @@ class _StepView extends ConsumerWidget {
     String kg(double value) => l10n.weightKg(formatKg(value, locale));
 
     void set(OnboardingAnswers Function(OnboardingAnswers) change) {
-      unawaited(HapticFeedback.selectionClick());
+      Haptics.tap();
       controller.update(change);
     }
 
@@ -473,57 +486,74 @@ class _Choices<T> extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        for (final (value, label, subtitle, icon) in options)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Spacing.s),
-            child: Semantics(
-              selected: value == selected,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.card + 2),
-                  border: Border.all(
-                    color: value == selected
-                        ? colors.brand
-                        : const Color(0x00000000),
-                    width: 2,
-                  ),
-                ),
-                child: AppCard(
-                  onTap: () => onSelected(value),
-                  child: Row(
-                    children: [
-                      IconSquare(
-                        icon: icon,
-                        background: colors.surfaceAlt,
-                        foreground: colors.ink,
-                        size: 40,
-                        iconSize: 22,
+        for (final (index, (value, label, subtitle, icon)) in options.indexed)
+          Appear(
+            index: index,
+            delay: const Duration(milliseconds: 140),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: Spacing.s),
+              child: Semantics(
+                selected: value == selected,
+                child: Pop(
+                  trigger: value == selected,
+                  child: AnimatedContainer(
+                    duration: shortAnimationDuration,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.card + 2),
+                      border: Border.all(
+                        color: value == selected
+                            ? colors.brand
+                            : const Color(0x00000000),
+                        width: 2,
                       ),
-                      const SizedBox(width: Spacing.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(label, style: theme.textTheme.titleSmall),
-                            if (subtitle != null)
-                              Text(
-                                subtitle,
-                                style: theme.textTheme.bodySmall!.copyWith(
-                                  color: colors.inkMuted,
-                                ),
+                    ),
+                    child: AppCard(
+                      onTap: () => onSelected(value),
+                      child: Row(
+                        children: [
+                          IconSquare(
+                            icon: icon,
+                            background: value == selected
+                                ? colors.brand
+                                : colors.surfaceAlt,
+                            foreground: value == selected
+                                ? colors.onCta
+                                : colors.ink,
+                            size: 40,
+                            iconSize: 22,
+                          ),
+                          const SizedBox(width: Spacing.m),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(label, style: theme.textTheme.titleSmall),
+                                if (subtitle != null)
+                                  Text(
+                                    subtitle,
+                                    style: theme.textTheme.bodySmall!.copyWith(
+                                      color: colors.inkMuted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          AnimatedScale(
+                            scale: value == selected ? 1 : 0.4,
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutBack,
+                            child: AnimatedOpacity(
+                              opacity: value == selected ? 1 : 0,
+                              duration: shortAnimationDuration,
+                              child: Icon(
+                                Icons.check_circle_rounded,
+                                color: colors.brand,
                               ),
-                          ],
-                        ),
+                            ),
+                          ),
+                        ],
                       ),
-                      AnimatedOpacity(
-                        opacity: value == selected ? 1 : 0,
-                        duration: shortAnimationDuration,
-                        child: Icon(
-                          Icons.check_circle_rounded,
-                          color: colors.brand,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -600,6 +630,9 @@ class _Welcome extends StatelessWidget {
 
   final AppLocalizations l10n;
 
+  /// The greeting comes just after the screen.
+  static const _textDelay = Duration(milliseconds: 200);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -632,50 +665,66 @@ class _Welcome extends StatelessWidget {
         children: [
           const _ScanPhoto(),
           const SizedBox(height: Spacing.xl),
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.onboardingWelcomeTitle,
-              style: theme.textTheme.headlineMedium!.copyWith(
-                fontWeight: FontWeight.w800,
+          Appear(
+            index: 0,
+            delay: _textDelay,
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.onboardingWelcomeTitle,
+                style: theme.textTheme.headlineMedium!.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
           const SizedBox(height: Spacing.s),
-          Text(
-            l10n.onboardingWelcomeText,
-            style: theme.textTheme.bodyLarge!.copyWith(color: colors.inkMuted),
+          Appear(
+            index: 1,
+            delay: _textDelay,
+            child: Text(
+              l10n.onboardingWelcomeText,
+              style: theme.textTheme.bodyLarge!.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
           ),
           const SizedBox(height: Spacing.s),
-          for (final (icon, title, text, palette) in points)
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.m),
-              child: Row(
-                children: [
-                  IconSquare(
-                    icon: icon,
-                    background: palette.background,
-                    foreground: palette.icon,
-                    gradient: context.appSurfaces.mealIcon(palette),
-                    size: 44,
-                    iconSize: 22,
-                  ),
-                  const SizedBox(width: Spacing.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: theme.textTheme.titleSmall),
-                        Text(
-                          text,
-                          style: theme.textTheme.bodySmall!.copyWith(
-                            color: colors.inkMuted,
-                          ),
-                        ),
-                      ],
+          // The points come while the labels pop up on the photo.
+          for (final (index, (icon, title, text, palette)) in points.indexed)
+            Appear(
+              index: index,
+              delay: const Duration(milliseconds: 900),
+              from: const Offset(0.15, 0),
+              child: Padding(
+                padding: const EdgeInsets.only(top: Spacing.m),
+                child: Row(
+                  children: [
+                    IconSquare(
+                      icon: icon,
+                      background: palette.background,
+                      foreground: palette.icon,
+                      gradient: context.appSurfaces.mealIcon(palette),
+                      size: 44,
+                      iconSize: 22,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: Spacing.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: theme.textTheme.titleSmall),
+                          Text(
+                            text,
+                            style: theme.textTheme.bodySmall!.copyWith(
+                              color: colors.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -699,7 +748,20 @@ class _ScanPhotoState extends State<_ScanPhoto>
   late final AnimationController _scan = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2800),
-  );
+  )..addListener(_tickLabels);
+
+  /// When label [index] starts to pop up (share of the animation).
+  static double _labelAt(int index) => 0.3 + index * 0.1;
+
+  /// Labels popped up so far: each one a soft tick.
+  int _labels = 0;
+
+  void _tickLabels() {
+    if (_labels < 4 && _scan.value >= _labelAt(_labels)) {
+      _labels++;
+      if (_scan.isAnimating) Haptics.tap();
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -791,7 +853,7 @@ class _ScanPhotoState extends State<_ScanPhoto>
                         width: size.width,
                         right: right,
                         shown: Curves.easeOutBack.transform(
-                          ((t - 0.3 - index * 0.1) / 0.25).clamp(0.0, 1.0),
+                          ((t - _labelAt(index)) / 0.25).clamp(0.0, 1.0),
                         ),
                       ),
                   ],
@@ -964,8 +1026,10 @@ class _TargetStepState extends ConsumerState<_TargetStep> {
                     (widget.answers.direction == WeightDirection.gain ? 5 : -5))
                 .clamp(30.0, 250.0),
         label: kg,
-        onChanged: (value) =>
-            controller.update((a) => a.copyWith(targetKg: value)),
+        onChanged: (value) {
+          Haptics.tap();
+          controller.update((a) => a.copyWith(targetKg: value));
+        },
       ),
     );
   }
@@ -1026,46 +1090,54 @@ class _DesignStep extends ConsumerWidget {
         crossAxisSpacing: Spacing.m,
         childAspectRatio: 0.7,
         children: [
-          for (final option in AppLook.values)
-            Semantics(
-              button: true,
-              selected: option == look,
-              label: name(option),
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: () {
-                  unawaited(HapticFeedback.selectionClick());
-                  controller.update((a) => a.copyWith(look: option));
-                },
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: AnimatedContainer(
-                        duration: shortAnimationDuration,
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Radii.l + 3),
-                          border: Border.all(
-                            color: option == look
-                                ? colors.brand
-                                : colors.border,
-                            width: 2.5,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Radii.l),
-                          child: DarkStylePreview(
-                            style: option == AppLook.light
-                                ? DarkStyle.sky
-                                : DarkStyle.values.byName(option.name),
-                            light: option == AppLook.light,
+          for (final (index, option) in AppLook.values.indexed)
+            Appear(
+              index: index,
+              delay: const Duration(milliseconds: 140),
+              child: Semantics(
+                button: true,
+                selected: option == look,
+                label: name(option),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () {
+                    Haptics.tap();
+                    controller.update((a) => a.copyWith(look: option));
+                  },
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Pop(
+                          trigger: option == look,
+                          amount: 0.035,
+                          child: AnimatedContainer(
+                            duration: shortAnimationDuration,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(Radii.l + 3),
+                              border: Border.all(
+                                color: option == look
+                                    ? colors.brand
+                                    : colors.border,
+                                width: 2.5,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(Radii.l),
+                              child: DarkStylePreview(
+                                style: option == AppLook.light
+                                    ? DarkStyle.sky
+                                    : DarkStyle.values.byName(option.name),
+                                light: option == AppLook.light,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: Spacing.s),
-                    Text(name(option), style: theme.textTheme.labelLarge),
-                  ],
+                      const SizedBox(height: Spacing.s),
+                      Text(name(option), style: theme.textTheme.labelLarge),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1118,7 +1190,8 @@ class _RemindersStep extends ConsumerWidget {
   }
 }
 
-/// "Dein Plan wird erstellt …": a ring fills, three lines tick, then the
+/// "Dein Plan wird erstellt …": a ring fills, three lines tick one after
+/// the other (each with a check that pops and a light vibration), then the
 /// result (at once with reduced motion).
 class _BuildingStep extends ConsumerStatefulWidget {
   const _BuildingStep();
@@ -1134,14 +1207,29 @@ class _BuildingStepState extends ConsumerState<_BuildingStep>
     duration: const Duration(milliseconds: 2400),
   );
 
+  /// How many of the lines are ticked.
+  int _ticked = 0;
+
+  static const _lines = 3;
+
+  /// Where along the ring line [index] ticks.
+  static double _tickAt(int index) => (index + 1) * 0.3;
+
   @override
   void initState() {
     super.initState();
-    _progress.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        ref.read(onboardingControllerProvider.notifier).next();
-      }
-    });
+    _progress
+      ..addListener(() {
+        if (_ticked < _lines && _progress.value >= _tickAt(_ticked)) {
+          setState(() => _ticked++);
+          Haptics.light();
+        }
+      })
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          ref.read(onboardingControllerProvider.notifier).next();
+        }
+      });
   }
 
   @override
@@ -1211,17 +1299,24 @@ class _BuildingStepState extends ConsumerState<_BuildingStep>
               const SizedBox(height: Spacing.l),
               for (final (index, line) in lines.indexed)
                 AnimatedOpacity(
-                  opacity: value >= (index + 1) * 0.3 ? 1 : 0.25,
+                  opacity: index < _ticked ? 1 : 0.25,
                   duration: shortAnimationDuration,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 20,
-                          color: colors.brand,
+                        AnimatedScale(
+                          scale: index < _ticked ? 1 : 0.5,
+                          duration: const Duration(milliseconds: 360),
+                          curve: Curves.easeOutBack,
+                          child: Icon(
+                            index < _ticked
+                                ? Icons.check_circle_rounded
+                                : Icons.circle_outlined,
+                            size: 20,
+                            color: colors.brand,
+                          ),
                         ),
                         const SizedBox(width: Spacing.s),
                         Flexible(
@@ -1316,6 +1411,8 @@ class _ResultStep extends ConsumerWidget {
                       ? Duration.zero
                       : springAnimationDuration,
                   curve: Curves.easeOutCubic,
+                  // The goal stands: a success vibration.
+                  onEnd: Haptics.success,
                   builder: (context, kcal, _) => Text(
                     formatKcal(kcal, locale),
                     textAlign: TextAlign.center,
@@ -1342,33 +1439,37 @@ class _ResultStep extends ConsumerWidget {
                   in macros.indexed) ...[
                 if (index > 0) const SizedBox(width: Spacing.s),
                 Expanded(
-                  child: AppCard(
-                    tone: tone,
-                    padding: const EdgeInsets.all(Spacing.m),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nutrientName(nutrient, l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium!.copyWith(
-                            color: colors.inkMuted,
+                  child: Appear(
+                    index: index,
+                    delay: const Duration(milliseconds: 300),
+                    child: AppCard(
+                      tone: tone,
+                      padding: const EdgeInsets.all(Spacing.m),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            nutrientName(nutrient, l10n),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium!.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '${formatGrams(grams, locale)} g',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: Spacing.xs),
-                        Container(
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.circular(Radii.pill),
+                          Text(
+                            '${formatGrams(grams, locale)} g',
+                            style: theme.textTheme.titleMedium,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: Spacing.xs),
+                          Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: color,
+                              borderRadius: BorderRadius.circular(Radii.pill),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

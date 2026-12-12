@@ -1,6 +1,6 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:clock/clock.dart';
 import 'package:food_tracker/core/clock.dart';
 import 'package:food_tracker/core/theme/dark_style.dart';
 import 'package:food_tracker/data/database.dart';

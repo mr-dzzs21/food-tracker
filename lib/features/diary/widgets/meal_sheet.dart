@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
+import '../../../core/haptics.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/icon_square.dart';
@@ -64,6 +65,7 @@ class _MealSheetState extends ConsumerState<MealSheet> {
     // (it has its own Scaffold) and stays on Today after the sheet closes.
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
+    Haptics.light();
     await repository.deleteEntry(entry.id);
     messenger
       ..hideCurrentSnackBar()

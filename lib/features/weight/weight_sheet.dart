@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
 import '../../core/format.dart';
+import '../../core/haptics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/buttons.dart';
 import '../../data/database.dart';
@@ -142,6 +143,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     await ref.read(weightRepositoryProvider).save(ref.read(todayProvider), kg);
+    Haptics.medium();
     navigator.pop();
     messenger.showSnackBar(SnackBar(content: Text(l10n.weightSaved)));
   }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/clock.dart';
 import '../../../core/format.dart';
+import '../../../core/haptics.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/bottom_cta_bar.dart';
@@ -187,7 +188,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     // "Heute" shows the day the entries are on – it may have moved on to
     // a new day meanwhile (midnight while the camera was open).
     if (mounted) showDayOnToday(ref, widget.day);
-    unawaited(HapticFeedback.lightImpact());
+    Haptics.medium();
     messenger.showSnackBar(
       SnackBar(
         content: Text(

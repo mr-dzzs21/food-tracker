@@ -315,6 +315,62 @@ void main() {
       expect(macroPainter(tester, 0).fraction, closeTo(0.4, 0.001));
     });
 
+    testWidgets('reaching the goal: a success vibration, once', (tester) async {
+      final haptics = recordHaptics(tester);
+      await goals.saveGoal(kcal: 1000);
+      await log(amount: 200); // 500 kcal
+      await pumpTall(tester);
+      expect(haptics, isEmpty);
+
+      Future<void> settle() async {
+        // The database stream needs a few frames to reach the page.
+        for (var i = 0; i < 10; i++) {
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+      }
+
+      await log(amount: 200, meal: 'lunch'); // 1.000 kcal: the goal
+      await settle();
+      expect(haptics, ['HapticFeedbackType.successNotification']);
+
+      // More on top: no second time.
+      await log(amount: 40, meal: 'dinner');
+      await settle();
+      expect(haptics, hasLength(1));
+    });
+
+    testWidgets('a new entry: its name glides into the meal card', (
+      tester,
+    ) async {
+      await goals.saveGoal(kcal: 2000);
+      await pumpTall(tester);
+      await log(name: 'Apfel', meal: 'lunch');
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // On the way in: half faded in.
+      final fade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: find.text('Apfel').first,
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(fade.opacity.value, inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Apfel'), findsOneWidget);
+    });
+
+    testWidgets('switching tabs gives a soft click', (tester) async {
+      final haptics = recordHaptics(tester);
+      await pumpTall(tester);
+      await tester.tap(find.text('Statistik'));
+      await tester.pumpAndSettle();
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
+    });
+
     testWidgets('the kcal bar fills from 0 when it appears', (tester) async {
       final shown = ValueNotifier(false);
       addTearDown(shown.dispose);

@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -210,4 +211,26 @@ Future<void> pumpWidgetInApp(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Records the vibrations the app asks for ("HapticFeedbackType.…"), until
+/// the test ends.
+List<String> recordHaptics(WidgetTester tester) {
+  final haptics = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        haptics.add(call.arguments as String);
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return haptics;
 }

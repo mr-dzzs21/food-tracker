@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
+import '../../../core/haptics.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/pill_choices.dart';
@@ -78,6 +79,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     await ref
         .read(diaryRepositoryProvider)
         .updateEntry(widget.entry.id, amount: amount, mealSlotId: _slotId);
+    Haptics.light();
     navigator.pop(EntrySheetResult.saved);
   }
 

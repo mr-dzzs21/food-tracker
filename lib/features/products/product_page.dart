@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/clock.dart';
 import '../../core/errors.dart';
 import '../../core/format.dart';
+import '../../core/haptics.dart';
 import '../../core/links.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
@@ -357,7 +357,7 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     }
     // "Heute" shows the day the entry is on (see showDayOnToday).
     if (mounted) showDayOnToday(ref, day);
-    unawaited(HapticFeedback.lightImpact());
+    Haptics.medium();
     messenger.showSnackBar(
       SnackBar(
         content: Text(

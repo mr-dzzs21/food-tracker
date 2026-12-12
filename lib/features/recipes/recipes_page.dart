@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
+import '../../core/widgets/entrance.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
@@ -149,196 +150,200 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.xl),
         children: [
-          if (generator.isDemo)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.l,
-                0,
-                Spacing.l,
-                Spacing.m,
-              ),
-              child: PhotoNote(
-                icon: Icons.science_rounded,
-                text: l10n.recipesDemoNote,
-              ),
-            ),
-          Padding(
-            padding: sidePadding,
-            child: _LeftCard(targets: targets),
-          ),
-          SectionHeader(l10n.recipesMealLabel),
-          Padding(
-            padding: sidePadding,
-            child: PillChoices<int>(
-              choices: [
-                for (final slot in visible)
-                  PillChoice(mealSlotName(slot, l10n), slot.id),
-              ],
-              selected: meal.id,
-              onSelected: (id) => setState(() => _mealId = id),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.m,
-              Spacing.l,
-              0,
-            ),
-            child: Text(
-              targets.protein > 0
-                  ? l10n.recipesTarget(
-                      formatKcal(targets.kcal.toDouble(), l10n.localeName),
-                      '${targets.protein}',
-                    )
-                  : l10n.recipesTargetKcalOnly(
-                      formatKcal(targets.kcal.toDouble(), l10n.localeName),
-                    ),
-              style: theme.textTheme.bodyMedium!.copyWith(
-                color: colors.inkMuted,
-              ),
-            ),
-          ),
-          SectionHeader(l10n.recipesWishesLabel),
-          Padding(
-            padding: sidePadding,
-            child: Wrap(
-              spacing: Spacing.s,
-              runSpacing: Spacing.s,
-              children: [
-                for (final wish in RecipeWish.values)
-                  Pill(
-                    label: switch (wish) {
-                      RecipeWish.vegetarian => l10n.recipesWishVegetarian,
-                      RecipeWish.quick => l10n.recipesWishQuick,
-                      RecipeWish.highProtein => l10n.recipesWishHighProtein,
-                    },
-                    selected: _wishes.contains(wish),
-                    onTap: () => setState(() {
-                      if (!_wishes.remove(wish)) _wishes.add(wish);
-                    }),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.l,
-              Spacing.l,
-              0,
-            ),
-            child: TextField(
-              controller: _note,
-              maxLength: maxRecipeNoteLength,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                labelText: l10n.recipesNoteLabel,
-                hintText: l10n.recipesNoteHint,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.s,
-              Spacing.l,
-              0,
-            ),
-            child: CtaButton(
-              label: suggestions is AsyncData
-                  ? l10n.recipesSuggestAgain
-                  : l10n.recipesSuggest,
-              icon: Icons.auto_awesome_rounded,
-              onPressed: suggestions is AsyncLoading ? null : suggest,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.l,
-              Spacing.s,
-              Spacing.l,
-              0,
-            ),
-            child: Text(
-              '${remaining == null ? l10n.recipesPerDay('$recipeDailyLimit') : l10n.recipesRemaining('$remaining', '$recipeDailyLimit')}. '
-              '${l10n.recipesPrivacy}',
-              style: muted,
-            ),
-          ),
-          ...switch (suggestions) {
-            null => const <Widget>[],
-            AsyncLoading() => [
+          // The cards glide in one after the other the first time.
+          for (final (index, child) in <Widget>[
+            if (generator.isDemo)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Spacing.l,
-                  Spacing.l,
-                  Spacing.l,
                   0,
+                  Spacing.l,
+                  Spacing.m,
                 ),
-                child: const _LoadingCard(),
+                child: PhotoNote(
+                  icon: Icons.science_rounded,
+                  text: l10n.recipesDemoNote,
+                ),
               ),
-            ],
-            AsyncError(:final error) => [
-              StatusView(
-                icon: Icons.error_outline_rounded,
-                title: recipeFailureText(error, l10n),
-                actionLabel: _canRetry(error) ? l10n.actionRetry : null,
-                onAction: _canRetry(error) ? suggest : null,
+            Padding(
+              padding: sidePadding,
+              child: _LeftCard(targets: targets),
+            ),
+            SectionHeader(l10n.recipesMealLabel),
+            Padding(
+              padding: sidePadding,
+              child: PillChoices<int>(
+                choices: [
+                  for (final slot in visible)
+                    PillChoice(mealSlotName(slot, l10n), slot.id),
+                ],
+                selected: meal.id,
+                onSelected: (id) => setState(() => _mealId = id),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.l,
+                Spacing.m,
+                Spacing.l,
+                0,
+              ),
+              child: Text(
+                targets.protein > 0
+                    ? l10n.recipesTarget(
+                        formatKcal(targets.kcal.toDouble(), l10n.localeName),
+                        '${targets.protein}',
+                      )
+                    : l10n.recipesTargetKcalOnly(
+                        formatKcal(targets.kcal.toDouble(), l10n.localeName),
+                      ),
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: colors.inkMuted,
+                ),
+              ),
+            ),
+            SectionHeader(l10n.recipesWishesLabel),
+            Padding(
+              padding: sidePadding,
+              child: Wrap(
+                spacing: Spacing.s,
+                runSpacing: Spacing.s,
+                children: [
+                  for (final wish in RecipeWish.values)
+                    Pill(
+                      label: switch (wish) {
+                        RecipeWish.vegetarian => l10n.recipesWishVegetarian,
+                        RecipeWish.quick => l10n.recipesWishQuick,
+                        RecipeWish.highProtein => l10n.recipesWishHighProtein,
+                      },
+                      selected: _wishes.contains(wish),
+                      onTap: () => setState(() {
+                        if (!_wishes.remove(wish)) _wishes.add(wish);
+                      }),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.l,
+                Spacing.l,
+                Spacing.l,
+                0,
+              ),
+              child: TextField(
+                controller: _note,
+                maxLength: maxRecipeNoteLength,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: l10n.recipesNoteLabel,
+                  hintText: l10n.recipesNoteHint,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.l,
+                Spacing.s,
+                Spacing.l,
+                0,
+              ),
+              child: CtaButton(
+                label: suggestions is AsyncData
+                    ? l10n.recipesSuggestAgain
+                    : l10n.recipesSuggest,
+                icon: Icons.auto_awesome_rounded,
+                onPressed: suggestions is AsyncLoading ? null : suggest,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.l,
+                Spacing.s,
+                Spacing.l,
+                0,
+              ),
+              child: Text(
+                '${remaining == null ? l10n.recipesPerDay('$recipeDailyLimit') : l10n.recipesRemaining('$remaining', '$recipeDailyLimit')}. '
+                '${l10n.recipesPrivacy}',
+                style: muted,
+              ),
+            ),
+            ...switch (suggestions) {
+              null => const <Widget>[],
+              AsyncLoading() => [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.l,
+                    Spacing.l,
+                    Spacing.l,
+                    0,
+                  ),
+                  child: const _LoadingCard(),
+                ),
+              ],
+              AsyncError(:final error) => [
+                StatusView(
+                  icon: Icons.error_outline_rounded,
+                  title: recipeFailureText(error, l10n),
+                  actionLabel: _canRetry(error) ? l10n.actionRetry : null,
+                  onAction: _canRetry(error) ? suggest : null,
+                  compact: true,
+                ),
+              ],
+              AsyncData(:final value) => [
+                SectionHeader(l10n.recipesIdeasTitle),
+                Padding(
+                  padding: sidePadding,
+                  child: CardGroup(
+                    children: [
+                      for (final (index, recipe) in value.recipes.indexed)
+                        RecipeRow(
+                          recipe: recipe,
+                          onTap: () => unawaited(
+                            context.push(
+                              Routes.recipeIdea(index, mealId: meal.id),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            },
+            SectionHeader(l10n.recipesSavedTitle),
+            switch (ref.watch(savedRecipesProvider)) {
+              AsyncData(:final value) when value.isEmpty => StatusView(
+                icon: Icons.bookmark_border_rounded,
+                title: l10n.recipesSavedEmpty,
                 compact: true,
               ),
-            ],
-            AsyncData(:final value) => [
-              SectionHeader(l10n.recipesIdeasTitle),
-              Padding(
+              AsyncData(:final value) => Padding(
                 padding: sidePadding,
                 child: CardGroup(
                   children: [
-                    for (final (index, recipe) in value.recipes.indexed)
+                    for (final saved in value)
                       RecipeRow(
-                        recipe: recipe,
+                        recipe: saved.recipe,
                         onTap: () => unawaited(
                           context.push(
-                            Routes.recipeIdea(index, mealId: meal.id),
+                            Routes.savedRecipe(saved.id, mealId: meal.id),
                           ),
                         ),
                       ),
                   ],
                 ),
               ),
-            ],
-          },
-          SectionHeader(l10n.recipesSavedTitle),
-          switch (ref.watch(savedRecipesProvider)) {
-            AsyncData(:final value) when value.isEmpty => StatusView(
-              icon: Icons.bookmark_border_rounded,
-              title: l10n.recipesSavedEmpty,
-              compact: true,
-            ),
-            AsyncData(:final value) => Padding(
-              padding: sidePadding,
-              child: CardGroup(
-                children: [
-                  for (final saved in value)
-                    RecipeRow(
-                      recipe: saved.recipe,
-                      onTap: () => unawaited(
-                        context.push(
-                          Routes.savedRecipe(saved.id, mealId: meal.id),
-                        ),
-                      ),
-                    ),
-                ],
+              AsyncError() => StatusView(
+                icon: Icons.error_outline_rounded,
+                title: l10n.errorGeneric,
+                compact: true,
               ),
-            ),
-            AsyncError() => StatusView(
-              icon: Icons.error_outline_rounded,
-              title: l10n.errorGeneric,
-              compact: true,
-            ),
-            _ => const SizedBox.shrink(),
-          },
+              _ => const SizedBox.shrink(),
+            },
+          ].indexed)
+            Entrance(page: 'recipes', index: index, child: child),
         ],
       ),
     );

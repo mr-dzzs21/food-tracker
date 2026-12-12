@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
+import '../../core/haptics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/appear.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/entrance.dart';
 import '../../core/widgets/page_header.dart';
@@ -258,12 +260,17 @@ class _TodayContent extends ConsumerWidget {
       const OnboardingGate(),
       Padding(
         padding: const EdgeInsets.fromLTRB(Spacing.l, Spacing.s, Spacing.l, 0),
-        child: SummaryCard(
-          child: _DaySummary(
-            day: day,
-            totals: totals,
-            ringMeals: ringMeals,
-            goal: goal,
+        child: _GoalCelebration(
+          day: day,
+          isToday: day == ref.watch(todayProvider),
+          reached: goal != null && totals.all[Nutrient.kcal].value >= goal.kcal,
+          child: SummaryCard(
+            child: _DaySummary(
+              day: day,
+              totals: totals,
+              ringMeals: ringMeals,
+              goal: goal,
+            ),
           ),
         ),
       ),
@@ -323,7 +330,7 @@ class _TodayContent extends ConsumerWidget {
           StreakMilestoneCard.pending(ref) != null)
         const Padding(
           padding: EdgeInsets.fromLTRB(Spacing.l, Spacing.m, Spacing.l, 0),
-          child: StreakMilestoneCard(),
+          child: _CelebrateOnce(child: StreakMilestoneCard()),
         ),
       if (showGoalPrompt)
         Padding(
@@ -425,6 +432,72 @@ class _TodayContent extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The day ring card: when today's food reaches the daily goal (it was
+/// below before, same day), a success vibration and a little pop.
+class _GoalCelebration extends StatefulWidget {
+  const _GoalCelebration({
+    required this.day,
+    required this.isToday,
+    required this.reached,
+    required this.child,
+  });
+
+  final String day;
+  final bool isToday;
+  final bool reached;
+  final Widget child;
+
+  @override
+  State<_GoalCelebration> createState() => _GoalCelebrationState();
+}
+
+class _GoalCelebrationState extends State<_GoalCelebration> {
+  int _celebrations = 0;
+
+  @override
+  void didUpdateWidget(_GoalCelebration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isToday &&
+        widget.day == oldWidget.day &&
+        widget.reached &&
+        !oldWidget.reached) {
+      _celebrations++;
+      Haptics.success();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Bump(count: _celebrations, amount: 0.025, child: widget.child);
+}
+
+/// A success vibration the first time [child] appears since the app started
+/// (the streak milestone).
+class _CelebrateOnce extends StatefulWidget {
+  const _CelebrateOnce({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_CelebrateOnce> createState() => _CelebrateOnceState();
+}
+
+class _CelebrateOnceState extends State<_CelebrateOnce> {
+  static bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_done) {
+      _done = true;
+      Haptics.success();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The day ring with the kcal in the middle, and the kcal bar below it.

@@ -159,10 +159,17 @@ List<OnboardingStep> stepsFor(OnboardingAnswers answers) => [
 /// Where the onboarding stands.
 @immutable
 class OnboardingState {
-  const OnboardingState({required this.answers, required this.step});
+  const OnboardingState({
+    required this.answers,
+    required this.step,
+    this.forward = true,
+  });
 
   final OnboardingAnswers answers;
   final OnboardingStep step;
+
+  /// Whether the last move went on (else back): the screens slide that way.
+  final bool forward;
 
   List<OnboardingStep> get steps => stepsFor(answers);
 
@@ -250,7 +257,11 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void update(OnboardingAnswers Function(OnboardingAnswers) change) {
     final answers = change(state.answers);
-    state = OnboardingState(answers: answers, step: state.step);
+    state = OnboardingState(
+      answers: answers,
+      step: state.step,
+      forward: state.forward,
+    );
     _showLook(answers.look);
   }
 
@@ -301,7 +312,11 @@ class OnboardingController extends Notifier<OnboardingState> {
     final steps = state.steps;
     final index = steps.indexOf(state.step);
     if (index > 0) {
-      state = OnboardingState(answers: state.answers, step: steps[index - 1]);
+      state = OnboardingState(
+        answers: state.answers,
+        step: steps[index - 1],
+        forward: false,
+      );
     }
   }
 

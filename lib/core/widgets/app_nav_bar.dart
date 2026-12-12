@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
 import '../motion.dart';
 import '../theme/app_surfaces.dart';
 import '../theme/app_theme.dart';
@@ -64,7 +65,10 @@ class AppNavBar extends StatelessWidget {
       child: _NavItem(
         destination: destinations[index],
         selected: index == selectedIndex,
-        onTap: () => onSelected(index),
+        onTap: () {
+          if (index != selectedIndex) Haptics.tap();
+          onSelected(index);
+        },
       ),
     );
     // The labels grow with the text size, but only up to 1.4×: the bar
@@ -95,7 +99,13 @@ class AppNavBar extends StatelessWidget {
                   for (var i = 0; i < half; i++) tab(i),
                   Expanded(
                     child: Center(
-                      child: _AddButton(label: addLabel, onTap: onAdd),
+                      child: _AddButton(
+                        label: addLabel,
+                        onTap: () {
+                          Haptics.light();
+                          onAdd();
+                        },
+                      ),
                     ),
                   ),
                   for (var i = half; i < destinations.length; i++) tab(i),

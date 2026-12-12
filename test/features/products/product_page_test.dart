@@ -290,8 +290,8 @@ void main() {
     );
     await tester.tap(find.byType(CtaButton));
     await tester.pumpAndSettle();
-    // A light tap in the hand confirms it.
-    expect(haptics, ['HapticFeedbackType.lightImpact']);
+    // A firm tap in the hand confirms it (something saved).
+    expect(haptics, ['HapticFeedbackType.mediumImpact']);
 
     final entry = (await db.select(db.diaryEntries).get()).single;
     expect(entry.amount, 45.5);

@@ -26,8 +26,10 @@ struct FoodLiveActivityWidget: Widget {
     } dynamicIsland: { context in
       let state = context.state
       let stale = context.isStale
-      // The island is always black: the accents of the dark design.
-      let palette = AppPalette.island(design: state.design)
+      // The island is always black (Apple): each design shows in its ring,
+      // symbol and the thin edge – the moon of the evening sky, the sun of
+      // the light design.
+      let palette = AppPalette.island(design: state.design, appearance: state.appearance)
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           LeafRing(progress: stale ? 0 : state.progress, lineWidth: 6, palette: palette)
@@ -98,7 +100,7 @@ struct FoodLiveActivityWidget: Widget {
         }
       }
       .widgetURL(openTodayURL)
-      .keylineTint(palette.ringStart)
+      .keylineTint(palette.keyline ?? palette.ringStart)
     }
   }
 }
@@ -255,7 +257,8 @@ private struct FastingRow: View {
   }
 }
 
-/// The ring with a small leaf in the middle (the app's garden theme).
+/// The ring with the design's symbol in the middle (a leaf; on the island
+/// the moon of the evening sky or the sun of the light design).
 private struct LeafRing: View {
   let progress: Double
   let lineWidth: CGFloat
@@ -265,9 +268,9 @@ private struct LeafRing: View {
     GeometryReader { geometry in
       Ring(progress: progress, lineWidth: lineWidth, palette: palette)
         .overlay(
-          Image(systemName: "leaf.fill")
+          Image(systemName: palette.symbol)
             .font(.system(size: geometry.size.width * 0.3, weight: .semibold))
-            .foregroundStyle(palette.ringStart)
+            .foregroundStyle(palette.symbolColor ?? palette.ringStart)
         )
     }
   }
@@ -331,16 +334,22 @@ private struct AppPalette {
   let gradient: [Color]
   /// A few stars in the sky ("Abendhimmel").
   let stars: Bool
-  let ink: Color
-  let inkMuted: Color
+  var ink: Color
+  var inkMuted: Color
   let track: Color
-  let ringStart: Color
-  let ringEnd: Color
+  var ringStart: Color
+  var ringEnd: Color
   let protein: Color
   let carbs: Color
   let fat: Color
   /// The fasting countdown and its bar.
-  let fasting: Color
+  var fasting: Color
+  /// The symbol in the middle of the big ring, and its colour (nil: the
+  /// ring's first colour).
+  var symbol = "leaf.fill"
+  var symbolColor: Color? = nil
+  /// The thin edge of the island.
+  var keyline: Color? = nil
 
   var background: Color { gradient.last ?? .black }
 
@@ -359,8 +368,61 @@ private struct AppPalette {
     return dark ? forDesign(design) : light
   }
 
-  /// The Dynamic Island is always black: the dark design's colours.
-  static func island(design: String?) -> AppPalette { forDesign(design) }
+  /// The Dynamic Island is always black: the dark design's colours with
+  /// its own ring, symbol and edge; the light design when the app is set to
+  /// light.
+  static func island(design: String?, appearance: String?) -> AppPalette {
+    if appearance == "light" { return islandLight }
+    switch design {
+    case "glass": return islandGlass
+    case "colorful": return islandColorful
+    default: return islandSky
+    }
+  }
+
+  /// "Abendhimmel": a golden ring like the moon, a violet edge.
+  static var islandSky: AppPalette {
+    var palette = sky
+    palette.ringStart = Color(hex: 0xFFE7A3)
+    palette.ringEnd = Color(hex: 0xFFB45C)
+    palette.symbol = "moon.stars.fill"
+    palette.symbolColor = Color(hex: 0xFFE7A3)
+    palette.keyline = Color(hex: 0x8E7CFF)
+    return palette
+  }
+
+  /// "Glas & Foto": warm greens of the photo, an olive edge.
+  static var islandGlass: AppPalette {
+    var palette = glass
+    palette.ringStart = Color(hex: 0x9ED36A)
+    palette.ringEnd = Color(hex: 0xF0D88A)
+    palette.symbolColor = Color(hex: 0xB9DE7A)
+    palette.keyline = Color(hex: 0x8FA35A)
+    return palette
+  }
+
+  /// "Farbige Karten": strong green to yellow, a green edge.
+  static var islandColorful: AppPalette {
+    var palette = colorful
+    palette.ringStart = Color(hex: 0x3FE08A)
+    palette.ringEnd = Color(hex: 0xE4FF5C)
+    palette.keyline = Color(hex: 0x3FE08A)
+    return palette
+  }
+
+  /// The light design on black: its green ring, a sun, a light edge.
+  static var islandLight: AppPalette {
+    var palette = sky
+    palette.ringStart = light.ringStart
+    palette.ringEnd = light.ringEnd
+    palette.ink = Color(hex: 0xF4F7F5)
+    palette.inkMuted = Color(hex: 0xB4C2BA)
+    palette.symbol = "sun.max.fill"
+    palette.symbolColor = Color(hex: 0xFFD25E)
+    palette.keyline = Color(hex: 0xE2E8E4)
+    palette.fasting = Color(hex: 0xC3B5FF)
+    return palette
+  }
 
   static func forDesign(_ design: String?) -> AppPalette {
     switch design {
