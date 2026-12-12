@@ -323,6 +323,12 @@ class ProductRepository {
     );
   }
 
+  /// The product photo of a stored food, after "Foto hinzufügen" put one
+  /// on Open Food Facts.
+  Future<void> setImageUrl(int id, String url) => (_db.update(
+    _db.foods,
+  )..where((f) => f.id.equals(id))).write(FoodsCompanion(imageUrl: Value(url)));
+
   /// Remembers that the product page was opened ("Zuletzt angesehen").
   Future<void> markViewed(int id) =>
       _setTimestamp(id, FoodsCompanion(lastViewedAt: Value(_clock.now())));

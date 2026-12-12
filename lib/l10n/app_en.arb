@@ -3300,5 +3300,118 @@
   "onboardingRedoText": "The questions from the start once more",
   "@onboardingRedoText": {
     "description": "Profile: subtitle"
+  },
+  "productPhotoAdd": "Add photo",
+  "@productPhotoAdd": {
+    "description": "Product page: button for a product without photo; opens the camera to add one (checked by the AI, then uploaded to Open Food Facts)"
+  },
+  "productPhotoMissing": "No photo yet",
+  "@productPhotoMissing": {
+    "description": "Product page: title of the card for a product without photo"
+  },
+  "productPhotoMissingText": "Take a photo of the front of the pack. After a quick AI check, everyone can see it.",
+  "@productPhotoMissingText": {
+    "description": "Product page: text of the card for a product without photo"
+  },
+  "productPhotoTermsTitle": "Your photo will be public",
+  "@productPhotoTermsTitle": {
+    "description": "Shown once before the first product photo"
+  },
+  "productPhotoTermsPublic": "The photo goes to Open Food Facts, a free food database. Everyone can see it there, also in other apps (licence CC BY-SA).",
+  "@productPhotoTermsPublic": {
+    "description": "Terms before the first product photo: where it goes"
+  },
+  "productPhotoTermsPack": "Only photograph the pack – no people, nothing private in the background.",
+  "@productPhotoTermsPack": {
+    "description": "Terms before the first product photo: what to photograph"
+  },
+  "productPhotoTermsCheck": "The AI first checks that it is exactly this product. If not, nothing is uploaded.",
+  "@productPhotoTermsCheck": {
+    "description": "Terms before the first product photo: the AI check"
+  },
+  "productPhotoTermsAccept": "Got it",
+  "@productPhotoTermsAccept": {
+    "description": "Button: accept the terms for product photos"
+  },
+  "productPhotoChooseTitle": "Front of the pack",
+  "@productPhotoChooseTitle": {
+    "description": "Product photo: heading above the camera buttons"
+  },
+  "productPhotoChooseText": "Hold the pack straight and in good light, so brand and variety are easy to read.",
+  "@productPhotoChooseText": {
+    "description": "Product photo: hint above the camera buttons"
+  },
+  "productPhotoDemoNote": "Test AI: nothing is uploaded.",
+  "@productPhotoDemoNote": {
+    "description": "Product photo with the test AI"
+  },
+  "productPhotoChecking": "The AI is checking that it is the right product …",
+  "@productPhotoChecking": {
+    "description": "Product photo: while the AI checks"
+  },
+  "productPhotoStepRead": "Reading the pack …",
+  "@productPhotoStepRead": {
+    "description": "Product photo: step while checking"
+  },
+  "productPhotoStepCompare": "Comparing with the product …",
+  "@productPhotoStepCompare": {
+    "description": "Product photo: step while checking"
+  },
+  "productPhotoStepUpload": "Uploading to Open Food Facts …",
+  "@productPhotoStepUpload": {
+    "description": "Product photo: step while checking"
+  },
+  "productPhotoDoneTitle": "Thanks! Your photo is now on Open Food Facts.",
+  "@productPhotoDoneTitle": {
+    "description": "Product photo: success"
+  },
+  "productPhotoDoneDemo": "Test AI: the photo was checked but not uploaded.",
+  "@productPhotoDoneDemo": {
+    "description": "Product photo: success with the test AI"
+  },
+  "productPhotoDone": "Done",
+  "@productPhotoDone": {
+    "description": "Product photo: button that closes the success page"
+  },
+  "productPhotoWrongProduct": "The photo shows “{seen}”, not “{product}”. Please photograph exactly this product.",
+  "@productPhotoWrongProduct": {
+    "description": "Product photo rejected: another product; seen = what the AI read on the pack, product = the product's name",
+    "placeholders": {
+      "seen": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "productPhotoWrongProductUnknown": "This looks like another product. Please photograph exactly “{product}”.",
+  "@productPhotoWrongProductUnknown": {
+    "description": "Product photo rejected: another product, without what the AI read",
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "productPhotoNoPackage": "No pack is readable on the photo. Photograph the front straight and in good light.",
+  "@productPhotoNoPackage": {
+    "description": "Product photo rejected: no readable pack"
+  },
+  "productPhotoFace": "A person is visible on the photo. Please only photograph the pack.",
+  "@productPhotoFace": {
+    "description": "Product photo rejected: a face is visible"
+  },
+  "productPhotoAlreadyThere": "This product has a photo by now.",
+  "@productPhotoAlreadyThere": {
+    "description": "Product photo: someone else added one meanwhile"
+  },
+  "productPhotoUnknown": "Open Food Facts does not have this product.",
+  "@productPhotoUnknown": {
+    "description": "Product photo: barcode unknown at Open Food Facts"
+  },
+  "productPhotoBack": "Back to the product",
+  "@productPhotoBack": {
+    "description": "Product photo: leave without a photo"
   }
 }

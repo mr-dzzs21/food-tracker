@@ -2990,4 +2990,95 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingRedoText => 'Die Fragen vom Start noch einmal';
+
+  @override
+  String get productPhotoAdd => 'Foto hinzufügen';
+
+  @override
+  String get productPhotoMissing => 'Noch kein Foto';
+
+  @override
+  String get productPhotoMissingText =>
+      'Fotografiere die Vorderseite der Packung. Nach einer kurzen KI-Prüfung sehen es alle.';
+
+  @override
+  String get productPhotoTermsTitle => 'Dein Foto wird öffentlich';
+
+  @override
+  String get productPhotoTermsPublic =>
+      'Das Foto kommt zu Open Food Facts, einer freien Lebensmittel-Datenbank. Dort sehen es alle, auch in anderen Apps (Lizenz CC BY-SA).';
+
+  @override
+  String get productPhotoTermsPack =>
+      'Fotografiere nur die Packung – keine Personen, nichts Privates im Hintergrund.';
+
+  @override
+  String get productPhotoTermsCheck =>
+      'Die KI prüft vorher, ob es genau dieses Produkt ist. Passt es nicht, wird nichts hochgeladen.';
+
+  @override
+  String get productPhotoTermsAccept => 'Verstanden';
+
+  @override
+  String get productPhotoChooseTitle => 'Vorderseite der Packung';
+
+  @override
+  String get productPhotoChooseText =>
+      'Halte die Packung gerade und hell, sodass Marke und Sorte gut zu lesen sind.';
+
+  @override
+  String get productPhotoDemoNote => 'Test-KI: Es wird nichts hochgeladen.';
+
+  @override
+  String get productPhotoChecking =>
+      'Die KI prüft, ob es das richtige Produkt ist …';
+
+  @override
+  String get productPhotoStepRead => 'Lese die Packung …';
+
+  @override
+  String get productPhotoStepCompare => 'Vergleiche mit dem Produkt …';
+
+  @override
+  String get productPhotoStepUpload => 'Lade zu Open Food Facts hoch …';
+
+  @override
+  String get productPhotoDoneTitle =>
+      'Danke! Dein Foto ist jetzt bei Open Food Facts.';
+
+  @override
+  String get productPhotoDoneDemo =>
+      'Test-KI: Das Foto wurde geprüft, aber nicht hochgeladen.';
+
+  @override
+  String get productPhotoDone => 'Fertig';
+
+  @override
+  String productPhotoWrongProduct(String seen, String product) {
+    return 'Auf dem Foto ist „$seen“ zu sehen, nicht „$product“. Bitte fotografiere genau dieses Produkt.';
+  }
+
+  @override
+  String productPhotoWrongProductUnknown(String product) {
+    return 'Das sieht nach einem anderen Produkt aus. Bitte fotografiere genau „$product“.';
+  }
+
+  @override
+  String get productPhotoNoPackage =>
+      'Auf dem Foto ist keine Packung gut zu lesen. Fotografiere die Vorderseite gerade und hell.';
+
+  @override
+  String get productPhotoFace =>
+      'Auf dem Foto ist eine Person zu sehen. Fotografiere bitte nur die Packung.';
+
+  @override
+  String get productPhotoAlreadyThere =>
+      'Für dieses Produkt gibt es inzwischen schon ein Foto.';
+
+  @override
+  String get productPhotoUnknown =>
+      'Dieses Produkt gibt es bei Open Food Facts nicht.';
+
+  @override
+  String get productPhotoBack => 'Zurück zum Produkt';
 }

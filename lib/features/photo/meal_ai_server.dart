@@ -37,6 +37,7 @@ class MealAiServerConfig {
   static const foodEstimatePath = '/v1/food-estimate';
   static const labelPath = '/v1/label-reading';
   static const recipePath = '/v1/recipe-ideas';
+  static const productPhotoPath = '/v1/product-photo';
 
   /// Scheme, host and port of the server; any path of the define is ignored.
   final Uri origin;
@@ -56,6 +57,9 @@ class MealAiServerConfig {
 
   /// "Rezepte": the meal, the targets and the wishes go here.
   Uri get recipeEndpoint => origin.replace(path: recipePath);
+
+  /// "Foto hinzufügen": the photo of a product's package goes here.
+  Uri get productPhotoEndpoint => origin.replace(path: productPhotoPath);
 }
 
 /// The connection to the app's AI server, shared by KI-Foto and "Mit KI
@@ -88,6 +92,9 @@ class MealAiServer {
   /// core/app_info.dart). No automatic retry: the screens offer "Nochmal
   /// versuchen" instead.
   ///
+  /// [headers] are added to the contract's headers (for example
+  /// `X-Barcode`).
+  ///
   /// Throws [MealAiConnectionFailure] when no answer arrives.
   Future<http.Response> post(
     Uri endpoint, {
@@ -95,6 +102,7 @@ class MealAiServer {
     required List<int> body,
     required String languageCode,
     required Duration timeout,
+    Map<String, String> headers = const {},
   }) async {
     final installId = await _installId.get();
     final abort = Completer<void>();
@@ -108,6 +116,7 @@ class MealAiServer {
             'X-Platform': platform,
             'X-Install-Id': installId,
             'X-App-Key': ?config.appKey,
+            ...headers,
           })
           ..bodyBytes = body;
 

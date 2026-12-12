@@ -14,6 +14,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
 import '../../core/widgets/buttons.dart';
+import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
 import '../../core/widgets/section_header.dart';
@@ -24,12 +25,14 @@ import '../../router.dart';
 import '../diary/day_label.dart';
 import '../diary/diary_repository.dart';
 import '../diary/widgets/amount_field.dart';
+
 import 'basic_foods.dart';
 import 'food_form_page.dart';
 import 'food_picture.dart';
 import 'food_source.dart';
 import 'nutrient_format.dart';
 import 'nutrients.dart';
+import 'product_photo_upload.dart';
 import 'product_repository.dart';
 import 'simple_foods_repository.dart';
 import 'widgets/food_picture_view.dart';
@@ -643,7 +646,8 @@ class _ProductHeader extends ConsumerWidget {
               ],
             ),
           ),
-          // The big picture (pack or dish); a tap opens it full screen.
+          // The big picture (pack or dish); a tap opens it full screen. A
+          // brand product without photo offers "Foto hinzufügen" instead.
           if (picture != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -653,6 +657,18 @@ class _ProductHeader extends ConsumerWidget {
                 0,
               ),
               child: FoodPictureHeader(picture: picture),
+            )
+          else if (food.source == FoodSource.openFoodFacts &&
+              food.barcode != null &&
+              ref.watch(productPhotoUploaderProvider).isAvailable)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.page,
+                Spacing.s,
+                Spacing.page,
+                0,
+              ),
+              child: _AddPhotoCard(foodId: food.id),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -727,6 +743,66 @@ class _ProductHeader extends ConsumerWidget {
                   _InfoChip(l10n.aiEstimateLabel),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A brand product without photo: "Noch kein Foto" and "Foto hinzufügen"
+/// (the AI checks the photo, then it goes to Open Food Facts).
+class _AddPhotoCard extends StatelessWidget {
+  const _AddPhotoCard({required this.foodId});
+
+  final int foodId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconSquare(
+                icon: Icons.add_a_photo_rounded,
+                background: colors.tonal,
+                foreground: colors.onTonal,
+                size: 44,
+                iconSize: 24,
+              ),
+              const SizedBox(width: Spacing.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.productPhotoMissing,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: Spacing.xs),
+                    Text(
+                      l10n.productPhotoMissingText,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.m),
+          TonalButton(
+            label: l10n.productPhotoAdd,
+            icon: Icons.photo_camera_rounded,
+            onPressed: () =>
+                unawaited(GoRouter.of(context).push(Routes.foodPhoto(foodId))),
           ),
         ],
       ),

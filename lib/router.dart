@@ -19,6 +19,7 @@ import 'features/photo/meal_photo_page.dart';
 import 'features/photo/photo_consent_page.dart';
 import 'features/products/food_form_page.dart';
 import 'features/products/product_page.dart';
+import 'features/products/product_photo_page.dart';
 import 'features/profile/about_page.dart';
 import 'features/profile/meals_settings_page.dart';
 import 'features/profile/my_foods_page.dart';
@@ -112,6 +113,11 @@ abstract final class Routes {
 
   static String food(int id, {String? day, int? mealId}) =>
       _withTarget('/food/$id', day, mealId);
+
+  /// "Foto hinzufügen" for a stored product without photo. Its own page
+  /// (not below '/food/:id'), so pushing it does not stack a second
+  /// product page.
+  static String foodPhoto(int id) => '/food-photo/$id';
 
   static String newFood({String? barcode, String? day, int? mealId}) =>
       _withQuery('/food/new', {
@@ -342,6 +348,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           mealId: _mealParam(state),
           fromSearch: state.uri.queryParameters['from'] == 'search',
         ),
+      ),
+      GoRoute(
+        path: '/food-photo/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            ProductPhotoPage(foodId: int.parse(state.pathParameters['id']!)),
       ),
       // '/food/new' must come before '/food/:id', otherwise "new" would be
       // read as an id.

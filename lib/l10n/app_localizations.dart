@@ -4710,6 +4710,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The questions from the start once more'**
   String get onboardingRedoText;
+
+  /// Product page: button for a product without photo; opens the camera to add one (checked by the AI, then uploaded to Open Food Facts)
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get productPhotoAdd;
+
+  /// Product page: title of the card for a product without photo
+  ///
+  /// In en, this message translates to:
+  /// **'No photo yet'**
+  String get productPhotoMissing;
+
+  /// Product page: text of the card for a product without photo
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of the front of the pack. After a quick AI check, everyone can see it.'**
+  String get productPhotoMissingText;
+
+  /// Shown once before the first product photo
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo will be public'**
+  String get productPhotoTermsTitle;
+
+  /// Terms before the first product photo: where it goes
+  ///
+  /// In en, this message translates to:
+  /// **'The photo goes to Open Food Facts, a free food database. Everyone can see it there, also in other apps (licence CC BY-SA).'**
+  String get productPhotoTermsPublic;
+
+  /// Terms before the first product photo: what to photograph
+  ///
+  /// In en, this message translates to:
+  /// **'Only photograph the pack – no people, nothing private in the background.'**
+  String get productPhotoTermsPack;
+
+  /// Terms before the first product photo: the AI check
+  ///
+  /// In en, this message translates to:
+  /// **'The AI first checks that it is exactly this product. If not, nothing is uploaded.'**
+  String get productPhotoTermsCheck;
+
+  /// Button: accept the terms for product photos
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get productPhotoTermsAccept;
+
+  /// Product photo: heading above the camera buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Front of the pack'**
+  String get productPhotoChooseTitle;
+
+  /// Product photo: hint above the camera buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the pack straight and in good light, so brand and variety are easy to read.'**
+  String get productPhotoChooseText;
+
+  /// Product photo with the test AI
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: nothing is uploaded.'**
+  String get productPhotoDemoNote;
+
+  /// Product photo: while the AI checks
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is checking that it is the right product …'**
+  String get productPhotoChecking;
+
+  /// Product photo: step while checking
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the pack …'**
+  String get productPhotoStepRead;
+
+  /// Product photo: step while checking
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing with the product …'**
+  String get productPhotoStepCompare;
+
+  /// Product photo: step while checking
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading to Open Food Facts …'**
+  String get productPhotoStepUpload;
+
+  /// Product photo: success
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your photo is now on Open Food Facts.'**
+  String get productPhotoDoneTitle;
+
+  /// Product photo: success with the test AI
+  ///
+  /// In en, this message translates to:
+  /// **'Test AI: the photo was checked but not uploaded.'**
+  String get productPhotoDoneDemo;
+
+  /// Product photo: button that closes the success page
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get productPhotoDone;
+
+  /// Product photo rejected: another product; seen = what the AI read on the pack, product = the product's name
+  ///
+  /// In en, this message translates to:
+  /// **'The photo shows “{seen}”, not “{product}”. Please photograph exactly this product.'**
+  String productPhotoWrongProduct(String seen, String product);
+
+  /// Product photo rejected: another product, without what the AI read
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like another product. Please photograph exactly “{product}”.'**
+  String productPhotoWrongProductUnknown(String product);
+
+  /// Product photo rejected: no readable pack
+  ///
+  /// In en, this message translates to:
+  /// **'No pack is readable on the photo. Photograph the front straight and in good light.'**
+  String get productPhotoNoPackage;
+
+  /// Product photo rejected: a face is visible
+  ///
+  /// In en, this message translates to:
+  /// **'A person is visible on the photo. Please only photograph the pack.'**
+  String get productPhotoFace;
+
+  /// Product photo: someone else added one meanwhile
+  ///
+  /// In en, this message translates to:
+  /// **'This product has a photo by now.'**
+  String get productPhotoAlreadyThere;
+
+  /// Product photo: barcode unknown at Open Food Facts
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts does not have this product.'**
+  String get productPhotoUnknown;
+
+  /// Product photo: leave without a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the product'**
+  String get productPhotoBack;
 }
 
 class _AppLocalizationsDelegate
