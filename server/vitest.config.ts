@@ -9,7 +9,9 @@ export default defineConfig({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         // A placeholder, not a key: the fake fetch never checks it.
-        bindings: { ANTHROPIC_API_KEY: "test-key-not-real" },
+        // App Attest is off for the feature tests; attest.test.ts sets
+        // each mode itself.
+        bindings: { ANTHROPIC_API_KEY: "test-key-not-real", ATTEST_MODE: "off" },
       },
     }),
   ],

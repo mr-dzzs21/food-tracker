@@ -34,7 +34,9 @@
     "MONTHLY_BUDGET_USD": "21",
     // App Attest (src/attest.ts): "off", "report" (only the log notes a
     // missing or wrong signature) or "require" (such a request gets 401).
-    "ATTEST_MODE": "report",
+    // "require" since 2026-12-12 (a real iPhone was "ok" in report mode).
+    // The simulator and Android (no Play Integrity yet) then get no AI.
+    "ATTEST_MODE": "require",
     // Team id + "." + bundle id of the iOS app (both are public).
     "ATTEST_APP_ID": "QX7XLX2B86.com.diyarkaymaz.foodTracker"
   },

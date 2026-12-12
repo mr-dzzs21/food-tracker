@@ -157,7 +157,8 @@ Prüfung in `server/src/attest.ts`). Gilt für alle KI-Adressen.
 `require` (ohne gültige Unterschrift 401 `attestation_failed` mit `reason`: `missing`, `unknown_key` = neu
 registrieren, `invalid` = z. B. zwei Anfragen überkreuzt → einmal neu unterschreiben). Gespeichert werden je
 Schlüssel: öffentlicher Schlüssel, Zähler, gehashte Install-ID; gelöscht 180 Tage nach der letzten Nutzung.
-Android (Play Integrity) fehlt noch: vor `require` klären.
+Seit 2026-12-12 `require` (ein echtes iPhone war vorher in `report` „ok“). Simulator und Android (Play Integrity
+fehlt noch) bekommen damit keine KI-Antworten.
 
 ### Antwort 200
 
