@@ -106,6 +106,16 @@ void main() {
     );
   });
 
+  testWidgets('Mealtrack AI Pro, monthly chosen', (tester) async {
+    await show(tester, brightness: Brightness.dark);
+    await tester.tap(find.text('Monatlich'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('out/pro-5-monatlich.png'),
+    );
+  });
+
   testWidgets('Mealtrack AI Pro, light', (tester) async {
     await show(tester, brightness: Brightness.light);
     await expectLater(
