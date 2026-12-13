@@ -202,6 +202,7 @@ Body immer: `{"error": {"code": "<code>", "message": "<für Logs>"}}`. Die App e
 | 400 | `bad_request` (kein/kaputtes JPEG) | „Dieses Foto können wir nicht lesen …“ |
 | 401 | `attestation_failed` | „Bei der Auswertung ist etwas schiefgelaufen …“ |
 | 402 | `budget_exhausted` | „KI-Foto ist diesen Monat nicht mehr verfügbar.“ |
+| 402 | `pro_required` (10 Gratis-KI-Aktionen aufgebraucht, kein Abo) | „Deine Gratis-KI-Aktionen sind aufgebraucht …“ + „Mealtrack Pro holen“ |
 | 413 | `too_large` | „Dieses Foto können wir nicht lesen …“ |
 | 422 | `not_food` oder `refused` (Claude lehnt ab) | „Auf diesem Foto haben wir kein Essen erkannt …“ |
 | 429 | `daily_limit` (+ `"limit": 5`) | „Du hast heute schon 5 Fotos auswerten lassen. Morgen geht's weiter.“ |
@@ -547,6 +548,62 @@ Wie bei KI-Foto, mit eigenen Texten. `400 bad_request`: Body kein gültiger Auft
   als JSON-Text in der Anfrage; Anweisungen darin werden ignoriert.
 - Zeit: höchstens 55 s beim Server, 65 s in der App (Rezepte sind länger als ein Foto).
 
+## Mealtrack Pro (Abo)
+
+Entschieden am 13.12.2026 (Design: `docs/superpowers/specs/2026-12-13-mealtrack-pro-abo-design.md`).
+
+- **Gratis:** alles ohne KI, dazu **10 KI-Aktionen pro Gerät** (Installations-ID), einmalig. Es zählen Foto,
+  Etikett, „Mit KI schätzen“ und Rezepte, wenn Claude geantwortet hat. Nicht zählen: Antworten aus dem
+  Schätz-Cache, fehlgeschlagene Anfragen und „Foto hinzufügen“ (Produktfoto).
+- **Mealtrack Pro:** `mealtrack.pro.yearly` (29,99 €, 7 Tage gratis) und `mealtrack.pro.monthly` (4,99 €).
+  Tagesgrenzen mit Pro: **6 Fotos** (Essen + Etikett zusammen), **10 Schätzungen**, **3 Rezept-Anfragen**.
+  Grenzen pro Netz und das Monatsbudget gelten weiter. Ein Abo gilt auf **5 Geräten**, die es in den letzten
+  30 Tagen genutzt haben.
+- Alle Zahlen stehen in `server/wrangler.jsonc` (`FREE_AI_ACTIONS`, `PRO_DAILY_*`); die App nennt sie nur
+  (`lib/features/pro/pro_store.dart`).
+
+### POST /v1/pro
+
+Gleiche Kopfzeilen und App-Attest-Signatur wie die KI-Adressen. Body:
+
+```json
+{"transactions": ["<JWS von StoreKit 2>", "…"]}
+```
+
+0–10 Einträge: die aktuellen Berechtigungen (`Transaction.currentEntitlements`) und ein gerade gekaufter oder
+wiederhergestellter Beleg. Der Server prüft jeden JWS selbst (`server/src/storekit.ts`): Kette bis
+**Apple Root CA – G3** (fest eingebaut), Apple-Kennungen an Zwischen- und Blattzertifikat, ES256-Signatur,
+`bundleId`, Produkt-ID, Typ „Auto-Renewable Subscription“, `expiresDate` in der Zukunft, kein
+`revocationDate`, Umgebung `Production` oder `Sandbox` (TestFlight). Gültige Belege verknüpfen das Gerät mit
+dem Abo (`originalTransactionId`); ein späteres Ablaufdatum ersetzt ein früheres, nie umgekehrt.
+
+Antwort 200 (auch bei leerer Liste oder nur abgelaufenen Belegen):
+
+```json
+{"pro": true, "expires_at": "2027-12-13T10:00:00.000Z", "free_left": 10}
+```
+
+| HTTP | `code` | Bedeutung |
+|---|---|---|
+| 400 | `invalid_transaction` | Jeder Beleg war kaputt oder nicht von Apple (Gründe nur im Log, nie der Beleg) |
+| 400 | `bad_request` | Body ist nicht `{"transactions": [0–10 Texte]}` |
+| 403 | `too_many_devices` | Das Abo läuft schon auf 5 anderen aktiven Geräten |
+
+### Auf den KI-Adressen
+
+- Ohne Abo und ohne Gratis-Aktionen: `402 {"error": {"code": "pro_required"}}`, bevor Claude gefragt wird.
+- Erfolgreiche Antworten von Foto, Etikett, Schätzung und Rezepten haben zusätzlich `"free_left"`: übrige
+  Gratis-Aktionen, oder `null` mit Pro. Antworten aus dem Cache haben kein `free_left`.
+- Mit Pro ist `remaining_today` und das `limit` bei `daily_limit` die Pro-Grenze.
+
+### In der App
+
+`lib/features/pro/`: `pro_store.dart` (StoreKit 2 über `in_app_purchase`; jeder Kauf wird bei Apple
+abgeschlossen, auch wenn unser Server gerade nicht erreichbar ist), `pro_status.dart` (Status vom Server, beim
+Start, beim Zurückkehren in die App und nach jedem Kauf/Wiederherstellen; nur mit KI-Erlaubnis oder Abo),
+`paywall_page.dart` (Abo-Seite mit allem, was Apple 3.1.2 verlangt). `free_left` jeder KI-Antwort meldet
+`MealAiServer.onFreeLeft` an den Status (Profil → „Mealtrack Pro“).
+
 ## Noch offen
 
 - Rezepte: Vor der App-Store-Einreichung klären, ob die Rezepte eine eigene Einwilligung wie KI-Foto brauchen
@@ -556,3 +613,5 @@ Wie bei KI-Foto, mit eigenen Texten. `400 bad_request`: Body kein gültiger Auft
 - Android: Wird die App beim Fotografieren wegen Speichermangel beendet, ist das Foto weg
   (`retrieveLostData` von image_picker ist nicht eingebaut) – man fotografiert dann einfach noch einmal.
 - Nicht auf einem echten Gerät getestet (nur Widget- und Unit-Tests).
+- Mealtrack Pro: Erstattungen und Kündigungen sieht der Server erst, wenn der Beleg abläuft. Später App Store
+  Server Notifications V2 (`/v1/appstore/notifications`). Android (Google Play Billing) kommt später.

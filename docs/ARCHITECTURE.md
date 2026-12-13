@@ -107,6 +107,18 @@ the estimate only for dishes no list knows (stored as `FoodSource.aiEstimate`, n
 before anything is logged. Consent is stored with a version in the settings. Details and the server contract:
 [KI-FOTO.md](KI-FOTO.md).
 
+## Mealtrack Pro (subscription)
+
+The AI features need the server, and the server counts: 10 free AI actions per installation, then
+`402 pro_required`. `features/pro/` sells „Mealtrack Pro“ with StoreKit 2 (`in_app_purchase`, no third-party
+service): `ProStore` (`AppStoreProStore` on iOS, nothing elsewhere) turns Apple's purchase stream into
+events and finishes every transaction; `proStatusProvider` sends Apple's signed transactions (JWS) to
+`POST /v1/pro`, where the Worker verifies them against Apple Root CA – G3 (`server/src/storekit.ts`) and keeps
+subscription, devices (max. 5) and free counter in the `UsageLimiter` Durable Object. The server is the only
+judge; the app shows the paywall (`paywall_page.dart`, opened from Profil and from every `*ProRequired`
+failure) and the status. Contract: [KI-FOTO.md](KI-FOTO.md#mealtrack-pro-abo); App Store Connect set-up:
+[APP-STORE.md](APP-STORE.md).
+
 ## Reminders (local notifications)
 
 `features/reminders/` talks to the phone only through `NotificationService` (`notificationServiceProvider`;
