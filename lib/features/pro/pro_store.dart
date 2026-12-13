@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
-/// The two plans of Mealtrack Pro (App Store Connect, group „Mealtrack Pro“).
+/// The two plans of Mealtrack AI Pro (App Store Connect, group „Mealtrack AI Pro“).
 enum ProPlan { yearly, monthly }
 
 /// The App Store product ids of the plans.
@@ -79,7 +79,7 @@ class ProPurchaseError extends ProPurchaseEvent {
   final String message;
 }
 
-/// Buying and restoring Mealtrack Pro. [AppStoreProStore] on iOS; tests use
+/// Buying and restoring Mealtrack AI Pro. [AppStoreProStore] on iOS; tests use
 /// a fake.
 abstract class ProStore {
   /// The plans for sale; empty when the store is not reachable.

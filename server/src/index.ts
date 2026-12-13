@@ -17,7 +17,7 @@
 //   Food Facts as the product's front photo (public, CC BY-SA). Counts like
 //   a meal photo.
 // - POST /v1/pro with the App Store transactions of the app (StoreKit 2,
-//   signed by Apple): links the device to its Mealtrack Pro subscription
+//   signed by Apple): links the device to its Mealtrack AI Pro subscription
 //   and answers the status. Without Pro a device has 10 free AI actions
 //   (photo, label, estimate, recipes; never a cached estimate or a product
 //   photo), then the AI addresses answer 402 pro_required. With Pro the
@@ -97,7 +97,7 @@ export const RECIPE_ENDPOINT = "/v1/recipe-ideas";
 /** "Foto hinzufügen": a product photo for Open Food Facts. */
 export const PRODUCT_PHOTO_ENDPOINT = "/v1/product-photo";
 
-/** Mealtrack Pro: the App Store transactions → the device's Pro status. */
+/** Mealtrack AI Pro: the App Store transactions → the device's Pro status. */
 export const PRO_ENDPOINT = "/v1/pro";
 
 /** Transactions per /v1/pro request (the app sends its current entitlements). */
@@ -159,7 +159,7 @@ export type ErrorCode =
   | "server_error"
   | "not_found"
   | "method_not_allowed"
-  // Mealtrack Pro:
+  // Mealtrack AI Pro:
   | "pro_required"
   | "invalid_transaction"
   | "too_many_devices"

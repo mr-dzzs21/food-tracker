@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/core/theme/app_theme.dart';
+import 'package:food_tracker/core/widgets/app_card.dart';
 import 'package:food_tracker/core/widgets/app_nav_bar.dart';
 import 'package:food_tracker/core/widgets/card_list.dart';
 import 'package:food_tracker/data/database.dart';
@@ -328,7 +329,7 @@ void main() {
     expect(await db.select(db.userGoal).get(), hasLength(1));
   });
 
-  group('Mealtrack Pro', () {
+  group('Mealtrack AI Pro', () {
     testWidgets('free: the free AI actions left; opens the paywall', (
       tester,
     ) async {
@@ -339,11 +340,33 @@ void main() {
           status: FakeProStatus(const ProStatus(pro: false, freeLeft: 7)),
         ),
       );
-      expect(find.text('Mealtrack Pro'), findsOneWidget);
+      expect(find.text('Mealtrack AI Pro'), findsOneWidget);
       expect(find.text('Noch 7 von 10 KI-Aktionen gratis'), findsOneWidget);
-      await tester.tap(find.text('Mealtrack Pro'));
+      await tester.tap(find.text('Mealtrack AI Pro'));
       await tester.pumpAndSettle();
       expect(find.byType(PaywallPage), findsOneWidget);
+    });
+
+    testWidgets('has room to the goal card above it', (tester) async {
+      await openProfile(
+        tester,
+        overrides: proOverrides(
+          store: FakeProStore(),
+          status: FakeProStatus(const ProStatus(pro: false, freeLeft: 7)),
+        ),
+      );
+      final goalBottom = tester.getRect(find.byType(SummaryCard)).bottom;
+      final proTop = tester
+          .getRect(
+            find
+                .ancestor(
+                  of: find.text('Mealtrack AI Pro'),
+                  matching: find.byType(CardGroup),
+                )
+                .first,
+          )
+          .top;
+      expect(proTop - goalBottom, greaterThanOrEqualTo(12));
     });
 
     testWidgets('all used up', (tester) async {
@@ -372,7 +395,7 @@ void main() {
 
     testWidgets('not there in a build without the AI server', (tester) async {
       await openProfile(tester);
-      expect(find.text('Mealtrack Pro'), findsNothing);
+      expect(find.text('Mealtrack AI Pro'), findsNothing);
     });
   });
 

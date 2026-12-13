@@ -312,7 +312,7 @@ class RecipeBudgetExhausted extends RecipeFailure {
   const RecipeBudgetExhausted();
 }
 
-/// The free AI actions of this device are used up: Mealtrack Pro is needed.
+/// The free AI actions of this device are used up: Mealtrack AI Pro is needed.
 class RecipeProRequired extends RecipeFailure {
   const RecipeProRequired();
 }

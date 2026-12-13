@@ -3391,9 +3391,9 @@
   "@aboutFoodPicturesText": {
     "description": "About page: says that the pictures of the simple foods are AI-made examples"
   },
-  "aiProRequired": "Your free AI actions are used up. Mealtrack Pro keeps them going.",
-  "proGetPro": "Get Mealtrack Pro",
-  "proTitle": "Mealtrack Pro",
+  "aiProRequired": "Your free AI actions are used up. Mealtrack AI Pro keeps them going.",
+  "proGetPro": "Get Mealtrack AI Pro",
+  "proTitle": "Mealtrack AI Pro",
   "proTagline": "Every AI feature, every day.",
   "proBenefitPhoto": "AI photo: snap your meal, see the calories",
   "proBenefitLabel": "Let AI read nutrition labels",
@@ -3435,8 +3435,8 @@
   "proTooManyDevices": "Your subscription is already used on {count} other devices. A device frees its place after 30 days without use.",
   "proNothingToRestore": "We found no active subscription for your Apple ID.",
   "proStoreUnavailable": "The App Store cannot be reached right now. Please try again later.",
-  "proThanks": "Thank you! Mealtrack Pro is now active.",
-  "proActiveTitle": "Mealtrack Pro is active",
+  "proThanks": "Thank you! Mealtrack AI Pro is now active.",
+  "proActiveTitle": "Mealtrack AI Pro is active",
   "proActiveUntil": "Current period until {date}",
   "proManage": "Manage subscription",
   "profileProFree": "{count, plural, =0{Free AI actions used up} =1{1 of {total} free AI actions left} other{{count} of {total} free AI actions left}}",

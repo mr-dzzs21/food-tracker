@@ -1,4 +1,4 @@
-// POST /v1/pro and Mealtrack Pro on the AI addresses: 10 free AI actions per
+// POST /v1/pro and Mealtrack AI Pro on the AI addresses: 10 free AI actions per
 // device, then 402 pro_required; a device linked to a valid App Store
 // subscription gets the Pro daily limits. StoreKit transactions are signed
 // with a test chain (attest-helpers.ts), never by Apple.

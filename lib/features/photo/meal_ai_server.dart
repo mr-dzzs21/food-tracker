@@ -65,7 +65,7 @@ class MealAiServerConfig {
   /// "Foto hinzufügen": the photo of a product's package goes here.
   Uri get productPhotoEndpoint => origin.replace(path: productPhotoPath);
 
-  /// Mealtrack Pro: the App Store transactions go here, the status comes back.
+  /// Mealtrack AI Pro: the App Store transactions go here, the status comes back.
   Uri get proEndpoint => origin.replace(path: proPath);
 }
 

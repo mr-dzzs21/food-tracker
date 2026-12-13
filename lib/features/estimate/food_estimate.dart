@@ -101,7 +101,7 @@ class EstimateBudgetExhausted extends FoodEstimateFailure {
   const EstimateBudgetExhausted();
 }
 
-/// The free AI actions of this device are used up: Mealtrack Pro is needed.
+/// The free AI actions of this device are used up: Mealtrack AI Pro is needed.
 class EstimateProRequired extends FoodEstimateFailure {
   const EstimateProRequired();
 }

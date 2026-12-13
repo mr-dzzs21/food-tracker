@@ -23,7 +23,7 @@ class ProSyncOffline extends ProSyncFailure {
   const ProSyncOffline();
 }
 
-/// Mealtrack Pro as the server sees this device.
+/// Mealtrack AI Pro as the server sees this device.
 class ProStatus {
   const ProStatus({
     required this.pro,

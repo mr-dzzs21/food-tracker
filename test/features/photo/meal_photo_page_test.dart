@@ -829,19 +829,19 @@ void main() {
       expect(find.byType(AddFoodPage), findsOneWidget);
     });
 
-    testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+    testWidgets('free AI actions used up: „Mealtrack AI Pro holen“ opens the '
         'paywall', (tester) async {
       await failWith(tester, const MealAiProRequired());
       expect(
         find.text(
-          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack Pro geht's "
+          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack AI Pro geht's "
           'weiter.',
         ),
         findsOneWidget,
       );
       expect(find.text('Nochmal versuchen'), findsNothing);
       expect(find.text('Anderes Foto'), findsNothing);
-      await tester.tap(find.text('Mealtrack Pro holen'));
+      await tester.tap(find.text('Mealtrack AI Pro holen'));
       await tester.pumpAndSettle();
       expect(find.byType(PaywallPage), findsOneWidget);
     });

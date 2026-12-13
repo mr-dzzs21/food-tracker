@@ -1,9 +1,9 @@
-# App Store Connect: Mealtrack Pro einrichten
+# App Store Connect: Mealtrack AI Pro einrichten
 
 Diese Schritte macht Diyar selbst im Browser auf <https://appstoreconnect.apple.com>. Die Namen der Menüs
 können sich bei Apple leicht ändern; gemeint ist immer derselbe Bereich.
 
-Stand: 13.12.2026. App-Code und Server sind fertig (siehe `docs/KI-FOTO.md`, Abschnitt „Mealtrack Pro“).
+Stand: 13.12.2026. App-Code und Server sind fertig (siehe `docs/KI-FOTO.md`, Abschnitt „Mealtrack AI Pro“).
 
 ## 0. Reihenfolge und eine Warnung
 
@@ -49,12 +49,12 @@ Taucht die Bundle-ID nicht in der Liste auf: <https://developer.apple.com/accoun
 Profiles → Identifiers → „+“ → App IDs → Bundle-ID `com.diyarkaymaz.foodTracker` (explizit) anlegen. In-App
 Purchase ist bei jeder App-ID automatisch an.
 
-## 3. Abo-Gruppe „Mealtrack Pro“
+## 3. Abo-Gruppe „Mealtrack AI Pro“
 
 In der App → **Monetarisierung → Abonnements** → **Abonnementgruppe erstellen**:
 
-- Referenzname: `Mealtrack Pro`
-- Lokalisierung der Gruppe: Deutsch und Englisch, Anzeigename jeweils **Mealtrack Pro**.
+- Referenzname: `Mealtrack AI Pro`
+- Lokalisierung der Gruppe: Deutsch und Englisch, Anzeigename jeweils **Mealtrack AI Pro**.
 
 ## 4. Die zwei Abos
 
@@ -74,10 +74,10 @@ Je Abo die **Lokalisierung** (App-Store-Informationen):
 
 | Sprache | Anzeigename | Beschreibung |
 |---|---|---|
-| Deutsch | Mealtrack Pro – Jahr | Alle KI-Funktionen, jeden Tag. |
-| Deutsch | Mealtrack Pro – Monat | Alle KI-Funktionen, jeden Tag. |
-| Englisch | Mealtrack Pro – Year | Every AI feature, every day. |
-| Englisch | Mealtrack Pro – Month | Every AI feature, every day. |
+| Deutsch | Mealtrack AI Pro – Jahr | Alle KI-Funktionen, jeden Tag. |
+| Deutsch | Mealtrack AI Pro – Monat | Alle KI-Funktionen, jeden Tag. |
+| Englisch | Mealtrack AI Pro – Year | Every AI feature, every day. |
+| Englisch | Mealtrack AI Pro – Month | Every AI feature, every day. |
 
 **Prüfinformationen** je Abo:
 
@@ -104,7 +104,7 @@ Länge „7 Tage“ steht als Text in der App (`proTrialBadge`, `proStartTrial`,
   (erst nach dem Online-Schalten der Webseite erreichbar).
 - **Beschreibung** (am Ende, Deutsch):
 
-  > Mealtrack Pro: 4,99 € pro Monat oder 29,99 € pro Jahr (mit 7 Tagen gratis). Das Abo verlängert sich
+  > Mealtrack AI Pro: 4,99 € pro Monat oder 29,99 € pro Jahr (mit 7 Tagen gratis). Das Abo verlängert sich
   > automatisch, wenn es nicht spätestens 24 Stunden vor Ende des Zeitraums gekündigt wird; kündbar in den
   > Einstellungen → dein Name → Abonnements.
   > Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -112,10 +112,10 @@ Länge „7 Tage“ steht als Text in der App (`proTrialBadge`, `proStartTrial`,
 
 - **Hinweise für die Prüfung** (App-Review-Informationen → Notizen, Englisch):
 
-  > Mealtrack Pro is an auto-renewable subscription (group "Mealtrack Pro": mealtrack.pro.yearly with a 7-day
+  > Mealtrack AI Pro is an auto-renewable subscription (group "Mealtrack AI Pro": mealtrack.pro.yearly with a 7-day
   > free trial, mealtrack.pro.monthly) that unlocks the AI features (meal photo, nutrition label, AI estimate,
   > recipe ideas). Everything else is free. Every device gets 10 free AI actions; after that the AI screens
-  > show "Get Mealtrack Pro". The subscription page can be opened at any time from Profile → "Mealtrack Pro".
+  > show "Get Mealtrack AI Pro". The subscription page can be opened at any time from Profile → "Mealtrack AI Pro".
   > It shows price and period of both plans, the trial and the price after it, the auto-renewal terms,
   > "Restore purchase", and links to the Terms of Use (Apple's standard EULA) and our Privacy Policy.
   > The AI features ask for consent first (Profile → "KI-Funktionen erlaubt").
@@ -127,7 +127,7 @@ Länge „7 Tage“ steht als Text in der App (`proTrialBadge`, `proStartTrial`,
 - Im Test verlängert sich ein Abo viel schneller als in echt (Apple kürzt die Zeiträume), damit man
   Verlängerungen sieht.
 - Neue oder geänderte Abos brauchen bis zu **1 Stunde**, bis sie im Test erscheinen.
-- In der App: Profil → **Mealtrack Pro** → „7 Tage gratis testen“. Danach steht im Profil „Pro bis …“.
+- In der App: Profil → **Mealtrack AI Pro** → „7 Tage gratis testen“. Danach steht im Profil „Pro bis …“.
 - Prüfen: „Kauf wiederherstellen“ auf einem zweiten Gerät; Abbrechen des Apple-Fensters lässt die Seite benutzbar.
 
 ## 8. Server ausrollen
@@ -138,7 +138,7 @@ Erst wenn Schritt 7 klappt:
 cd ~/projects/food_tracker/server && npx wrangler deploy
 ```
 
-Prüfen: in der App Profil → Mealtrack Pro zeigt „Noch … von 10 KI-Aktionen gratis“ bzw. „Pro bis …“.
+Prüfen: in der App Profil → Mealtrack AI Pro zeigt „Noch … von 10 KI-Aktionen gratis“ bzw. „Pro bis …“.
 
 ## Später
 

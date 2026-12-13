@@ -4828,19 +4828,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiProRequired.
   ///
   /// In en, this message translates to:
-  /// **'Your free AI actions are used up. Mealtrack Pro keeps them going.'**
+  /// **'Your free AI actions are used up. Mealtrack AI Pro keeps them going.'**
   String get aiProRequired;
 
   /// No description provided for @proGetPro.
   ///
   /// In en, this message translates to:
-  /// **'Get Mealtrack Pro'**
+  /// **'Get Mealtrack AI Pro'**
   String get proGetPro;
 
   /// No description provided for @proTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mealtrack Pro'**
+  /// **'Mealtrack AI Pro'**
   String get proTitle;
 
   /// No description provided for @proTagline.
@@ -4996,13 +4996,13 @@ abstract class AppLocalizations {
   /// No description provided for @proThanks.
   ///
   /// In en, this message translates to:
-  /// **'Thank you! Mealtrack Pro is now active.'**
+  /// **'Thank you! Mealtrack AI Pro is now active.'**
   String get proThanks;
 
   /// No description provided for @proActiveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mealtrack Pro is active'**
+  /// **'Mealtrack AI Pro is active'**
   String get proActiveTitle;
 
   /// No description provided for @proActiveUntil.

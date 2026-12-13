@@ -278,7 +278,7 @@ void main() {
     expect(find.textContaining('keine Rezepte ein'), findsOneWidget);
   });
 
-  testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+  testWidgets('free AI actions used up: „Mealtrack AI Pro holen“ opens the '
       'paywall', (tester) async {
     ai.failure = const RecipeProRequired();
     await openRecipes(tester);
@@ -288,7 +288,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Nochmal versuchen'), findsNothing);
-    await tester.tap(find.text('Mealtrack Pro holen'));
+    await tester.tap(find.text('Mealtrack AI Pro holen'));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsOneWidget);
   });

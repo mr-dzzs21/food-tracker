@@ -168,7 +168,7 @@ class PhotoAccessDenied extends MealPhotoFailure {
   final bool camera;
 }
 
-/// The free AI actions of this device are used up: Mealtrack Pro is needed
+/// The free AI actions of this device are used up: Mealtrack AI Pro is needed
 /// (server answer `pro_required`).
 class MealAiProRequired extends MealPhotoFailure {
   const MealAiProRequired();

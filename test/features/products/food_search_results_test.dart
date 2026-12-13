@@ -315,7 +315,7 @@ void main() {
       expect(find.text('Nochmal versuchen'), findsNothing);
     });
 
-    testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+    testWidgets('free AI actions used up: „Mealtrack AI Pro holen“ opens the '
         'paywall', (tester) async {
       final fake = FakeFoodEstimator(failure: const EstimateProRequired());
       await pumpResults(tester, estimator: fake);
@@ -323,13 +323,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.text(
-          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack Pro geht's "
+          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack AI Pro geht's "
           'weiter.',
         ),
         findsOneWidget,
       );
       expect(find.text('Nochmal versuchen'), findsNothing);
-      await tester.tap(find.text('Mealtrack Pro holen'));
+      await tester.tap(find.text('Mealtrack AI Pro holen'));
       await tester.pumpAndSettle();
       expect(find.byType(PaywallPage), findsOneWidget);
     });

@@ -75,12 +75,19 @@ class ProfilePage extends ConsumerWidget {
             PageHeader(title: l10n.tabProfile, large: true),
             const _GoalCard(),
             if (showPro)
-              _Group(
-                children: [
-                  _ProRow(
-                    leading: icon(Icons.workspace_premium_rounded, palettes[1]),
-                  ),
-                ],
+              // Its own card, with air to the goal card above.
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.l),
+                child: _Group(
+                  children: [
+                    _ProRow(
+                      leading: icon(
+                        Icons.workspace_premium_rounded,
+                        palettes[1],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             SectionHeader(l10n.profileSettingsTitle),
             _Group(
@@ -435,7 +442,7 @@ String _macroText(UserGoalRow goal, AppLocalizations l10n) => [
       ),
 ].join(' · ');
 
-/// „Mealtrack Pro“: the free AI actions left, or until when Pro runs.
+/// „Mealtrack AI Pro“: the free AI actions left, or until when Pro runs.
 class _ProRow extends ConsumerWidget {
   const _ProRow({required this.leading});
 

@@ -24,7 +24,7 @@ final manageSubscriptionsUri = Uri.parse(
   'https://apps.apple.com/account/subscriptions',
 );
 
-/// Opens the Mealtrack Pro page over everything (tabs included).
+/// Opens the Mealtrack AI Pro page over everything (tabs included).
 Future<void> openPaywall(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
@@ -43,7 +43,7 @@ enum _Note {
   nothingToRestore,
 }
 
-/// Mealtrack Pro: what it gives, the two plans with Apple's prices, and
+/// Mealtrack AI Pro: what it gives, the two plans with Apple's prices, and
 /// everything Apple's guideline 3.1.2 asks for (price and period, the trial
 /// and the price after it, automatic renewal and how to cancel, restore,
 /// terms and privacy policy). With Pro it shows until when and „Abo

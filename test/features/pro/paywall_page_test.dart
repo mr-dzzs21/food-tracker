@@ -23,7 +23,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  /// Starts the app and opens Profil → „Mealtrack Pro“.
+  /// Starts the app and opens Profil → „Mealtrack AI Pro“.
   Future<void> openPaywall(
     WidgetTester tester, {
     Locale locale = const Locale('de'),
@@ -48,9 +48,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Mealtrack Pro'));
+    await tester.ensureVisible(find.text('Mealtrack AI Pro'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mealtrack Pro'));
+    await tester.tap(find.text('Mealtrack AI Pro'));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsOneWidget);
   }
@@ -154,7 +154,7 @@ void main() {
     status.set(ProStatus(pro: true, expiresAt: DateTime.utc(2027, 12, 20)));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsNothing);
-    expect(find.text('Danke! Mealtrack Pro ist jetzt aktiv.'), findsOneWidget);
+    expect(find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'), findsOneWidget);
   });
 
   testWidgets('a purchase the server could not confirm yet says so', (
@@ -203,7 +203,7 @@ void main() {
     await tester.tap(find.text('Kauf wiederherstellen'));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsNothing);
-    expect(find.text('Danke! Mealtrack Pro ist jetzt aktiv.'), findsOneWidget);
+    expect(find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'), findsOneWidget);
   });
 
   testWidgets('without offers: the store is not reachable', (tester) async {
@@ -222,7 +222,7 @@ void main() {
       ProStatus(pro: true, expiresAt: DateTime.utc(2027, 12, 13, 10)),
     );
     await openPaywall(tester);
-    expect(find.text('Mealtrack Pro ist aktiv'), findsOneWidget);
+    expect(find.text('Mealtrack AI Pro ist aktiv'), findsOneWidget);
     expect(find.textContaining('13.12.2027'), findsWidgets);
     expect(find.text('Abo verwalten'), findsOneWidget);
     expect(find.text('7 Tage gratis testen'), findsNothing);

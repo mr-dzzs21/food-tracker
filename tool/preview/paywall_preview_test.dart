@@ -1,4 +1,4 @@
-// Not part of the normal test run. Draws the Mealtrack Pro page (dark
+// Not part of the normal test run. Draws the Mealtrack AI Pro page (dark
 // "Abendhimmel" and light) with the real widgets into tool/preview/out/:
 //
 //   flutter test tool/preview/paywall_preview_test.dart --update-goldens
@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Mealtrack Pro, dark', (tester) async {
+  testWidgets('Mealtrack AI Pro, dark', (tester) async {
     await show(tester, brightness: Brightness.dark);
     await expectLater(
       find.byType(MaterialApp),
@@ -106,7 +106,7 @@ void main() {
     );
   });
 
-  testWidgets('Mealtrack Pro, light', (tester) async {
+  testWidgets('Mealtrack AI Pro, light', (tester) async {
     await show(tester, brightness: Brightness.light);
     await expectLater(
       find.byType(MaterialApp),
@@ -114,7 +114,7 @@ void main() {
     );
   });
 
-  testWidgets('Mealtrack Pro, active', (tester) async {
+  testWidgets('Mealtrack AI Pro, active', (tester) async {
     await show(
       tester,
       brightness: Brightness.dark,

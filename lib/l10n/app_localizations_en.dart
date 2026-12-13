@@ -2998,13 +2998,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiProRequired =>
-      'Your free AI actions are used up. Mealtrack Pro keeps them going.';
+      'Your free AI actions are used up. Mealtrack AI Pro keeps them going.';
 
   @override
-  String get proGetPro => 'Get Mealtrack Pro';
+  String get proGetPro => 'Get Mealtrack AI Pro';
 
   @override
-  String get proTitle => 'Mealtrack Pro';
+  String get proTitle => 'Mealtrack AI Pro';
 
   @override
   String get proTagline => 'Every AI feature, every day.';
@@ -3098,10 +3098,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The App Store cannot be reached right now. Please try again later.';
 
   @override
-  String get proThanks => 'Thank you! Mealtrack Pro is now active.';
+  String get proThanks => 'Thank you! Mealtrack AI Pro is now active.';
 
   @override
-  String get proActiveTitle => 'Mealtrack Pro is active';
+  String get proActiveTitle => 'Mealtrack AI Pro is active';
 
   @override
   String proActiveUntil(Object date) {
