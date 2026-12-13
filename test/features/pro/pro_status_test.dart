@@ -37,9 +37,11 @@ void main() {
   late FakeProStore store;
   late FutureOr<http.Response> Function(http.Request request) answer;
 
-  setUp(() {
+  setUp(() async {
     useInMemoryPreferences();
     preferences = SharedPreferencesAsync();
+    // The user allowed the AI features (most tests).
+    await preferences.setInt('meal_ai_consent_version', mealAiConsentVersion);
     requests = [];
     store = FakeProStore();
     answer = (_) => json(freeBody, 200);
@@ -157,6 +159,36 @@ void main() {
     // null (Pro or a product photo) changes nothing.
     c.read(proStatusProvider.notifier).updateFreeLeft(null);
     expect(c.read(proStatusProvider).value!.freeLeft, 6);
+  });
+
+  test('without AI permission and without a subscription nothing is sent',
+      () async {
+    await preferences.remove('meal_ai_consent_version');
+    final c = container();
+    final status = await c.read(proStatusProvider.future);
+    expect(requests, isEmpty);
+    expect(status.pro, isFalse);
+    expect(status.freeLeft, isNull);
+    await c.read(proStatusProvider.notifier).sync();
+    expect(requests, isEmpty);
+
+    // A subscription is reason enough (the user bought it).
+    store.entitlements = ['jws-1'];
+    answer = (_) => json(proBody, 200);
+    await c.read(proStatusProvider.notifier).sync();
+    expect(sentTransactions(requests.single), ['jws-1']);
+    expect(c.read(proStatusProvider).value!.pro, isTrue);
+  });
+
+  test('allowing the AI features later asks the server', () async {
+    await preferences.remove('meal_ai_consent_version');
+    final c = container();
+    await c.read(proStatusProvider.future);
+    expect(requests, isEmpty);
+    await c.read(mealAiConsentProvider.notifier).allow();
+    final status = await c.read(proStatusProvider.future);
+    expect(requests, hasLength(1));
+    expect(status.freeLeft, 7);
   });
 
   test('without an AI server there is nothing to sync', () async {

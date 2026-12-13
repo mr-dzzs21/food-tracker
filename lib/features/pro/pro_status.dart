@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/settings_repository.dart';
 import '../photo/meal_ai_server.dart';
 import '../photo/meal_recognizer.dart';
 import 'pro_store.dart';
@@ -80,6 +81,8 @@ class ProStatusNotifier extends AsyncNotifier<ProStatus> {
     if (ref.watch(mealAiServerProvider) == null) {
       return const ProStatus.unknown();
     }
+    // Allowing the AI features later builds this again and asks the server.
+    await ref.watch(mealAiConsentProvider.future);
     return _fetch(const ProStatus.unknown());
   }
 
@@ -131,6 +134,12 @@ class ProStatusNotifier extends AsyncNotifier<ProStatus> {
       }.take(maxTransactions).toList();
     } on Exception {
       return last.withFailure(const ProSyncOffline());
+    }
+    // Nothing goes to the server for someone who neither allowed the AI
+    // features nor has a subscription: there is nothing to unlock or count.
+    if (transactions.isEmpty &&
+        !(ref.read(mealAiConsentProvider).value ?? false)) {
+      return last;
     }
     try {
       final response = await server.post(

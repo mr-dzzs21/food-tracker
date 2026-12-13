@@ -86,6 +86,7 @@ void main() {
   );
 
   test('the app server hands free_left to the Pro status', () async {
+    await preferences.setInt('meal_ai_consent_version', mealAiConsentVersion);
     answer = (request) => request.url.path == '/v1/pro'
         ? json({'pro': false, 'expires_at': null, 'free_left': 9}, 200)
         : json({'foods': <Object>[], 'free_left': 3}, 200);
