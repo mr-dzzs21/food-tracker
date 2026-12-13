@@ -39,6 +39,7 @@ class MealAiServerConfig {
   static const labelPath = '/v1/label-reading';
   static const recipePath = '/v1/recipe-ideas';
   static const productPhotoPath = '/v1/product-photo';
+  static const proPath = '/v1/pro';
   static const attestChallengePath = '/v1/attest/challenge';
   static const attestRegisterPath = '/v1/attest/register';
 
@@ -63,6 +64,9 @@ class MealAiServerConfig {
 
   /// "Foto hinzufügen": the photo of a product's package goes here.
   Uri get productPhotoEndpoint => origin.replace(path: productPhotoPath);
+
+  /// Mealtrack Pro: the App Store transactions go here, the status comes back.
+  Uri get proEndpoint => origin.replace(path: proPath);
 }
 
 /// The connection to the app's AI server, shared by KI-Foto and "Mit KI

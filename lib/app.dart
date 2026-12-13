@@ -12,6 +12,7 @@ import 'data/settings_repository.dart';
 import 'features/fasting/fasting_alerts.dart';
 import 'features/live_activity/live_activities.dart';
 import 'features/onboarding/onboarding_controller.dart';
+import 'features/pro/pro_status.dart';
 import 'features/reminders/reminders.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
@@ -39,6 +40,9 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
         ref.read(remindersProvider).requestSync();
         ref.invalidate(liveActivityAvailabilityProvider);
         ref.read(liveActivitiesProvider).appOpened();
+        // A renewal, a refund or a purchase that reached Apple while our
+        // server was not reachable: ask the server again.
+        unawaited(ref.read(proStatusProvider.notifier).sync());
       },
     );
     // After the first frame (the router exists then): a tapped notification
@@ -65,6 +69,9 @@ class _FoodTrackerAppState extends ConsumerState<FoodTrackerApp> {
       ..watch(remindersProvider)
       ..watch(liveActivitiesProvider)
       ..watch(fastingAlertsProvider);
+    // Keeps the Pro status alive from the start: it listens to Apple's
+    // purchases (also those that finish while the app starts) and syncs.
+    ref.listen(proStatusProvider, (_, _) {});
     // While the settings are still loading, follow the system. A look picked
     // in the onboarding shows at once, before it is saved.
     final preview = ref.watch(lookPreviewProvider);
