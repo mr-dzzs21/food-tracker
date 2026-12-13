@@ -64,7 +64,7 @@ function derSignature(raw: Uint8Array): Uint8Array {
 // ---------------------------------------------------------------------------
 // Certificates
 
-type Curve = "P-256" | "P-384";
+export type Curve = "P-256" | "P-384";
 
 export interface TestCa {
   der: Uint8Array;
@@ -73,14 +73,14 @@ export interface TestCa {
   name: string;
 }
 
-async function newKeys(curve: Curve): Promise<CryptoKeyPair> {
+export async function newKeys(curve: Curve): Promise<CryptoKeyPair> {
   return (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: curve }, true, [
     "sign",
     "verify",
   ])) as CryptoKeyPair;
 }
 
-async function certificate(options: {
+export async function certificate(options: {
   subject: string;
   publicKey: CryptoKey;
   issuer: { name: string; keys: CryptoKeyPair; curve: Curve };
@@ -264,4 +264,82 @@ export function toBase64(bytes: Uint8Array): string {
   let text = "";
   for (const byte of bytes) text += String.fromCharCode(byte);
   return btoa(text);
+}
+
+// ---------------------------------------------------------------------------
+// StoreKit 2: Apple-signed transactions (JWS with the chain in x5c)
+
+/** The intermediate CA's marker (Apple Worldwide Developer Relations). */
+export const STOREKIT_INTERMEDIATE_OID = "1.2.840.113635.100.6.2.1";
+/** The signing certificate's marker (App Store receipt signing). */
+export const STOREKIT_LEAF_OID = "1.2.840.113635.100.6.11.1";
+
+export interface StoreKitChain {
+  root: TestCa;
+  intermediate: TestCa;
+  leaf: TestCa;
+}
+
+/**
+ * A chain like Apple's for StoreKit: root and intermediate P-384, the
+ * signing certificate P-256. Valid from [validFrom] to [validTo] (a year
+ * around [now] by default).
+ */
+export async function storeKitChain(
+  now: Date,
+  options: { leafOid?: boolean; intermediateOid?: boolean; validFrom?: Date; validTo?: Date } = {},
+): Promise<StoreKitChain> {
+  const from = options.validFrom ?? new Date(now.getTime() - YEAR_MS);
+  const to = options.validTo ?? new Date(now.getTime() + YEAR_MS);
+  const nullValue = new Uint8Array([0x05, 0x00]);
+  const root: TestCa = { keys: await newKeys("P-384"), curve: "P-384", name: "Test Root CA - G3", der: new Uint8Array() };
+  root.der = await certificate({ subject: root.name, publicKey: root.keys.publicKey, issuer: root, notBefore: from, notAfter: to });
+  const intermediate: TestCa = { keys: await newKeys("P-384"), curve: "P-384", name: "Test WWDR CA - G6", der: new Uint8Array() };
+  intermediate.der = await certificate({
+    subject: intermediate.name,
+    publicKey: intermediate.keys.publicKey,
+    issuer: root,
+    notBefore: from,
+    notAfter: to,
+    extensions: options.intermediateOid === false ? [] : [{ oid: STOREKIT_INTERMEDIATE_OID, value: nullValue }],
+  });
+  const leaf: TestCa = { keys: await newKeys("P-256"), curve: "P-256", name: "Test Receipt Signing", der: new Uint8Array() };
+  leaf.der = await certificate({
+    subject: leaf.name,
+    publicKey: leaf.keys.publicKey,
+    issuer: intermediate,
+    notBefore: from,
+    notAfter: to,
+    extensions: options.leafOid === false ? [] : [{ oid: STOREKIT_LEAF_OID, value: nullValue }],
+  });
+  return { root, intermediate, leaf };
+}
+
+function base64UrlText(text: string): string {
+  return toBase64(new TextEncoder().encode(text)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * [payload] signed like App Store's JWSTransaction: header ES256 with the
+ * chain in x5c (leaf, intermediate, root), signature r ‖ s over
+ * "header.payload". [header] replaces fields of the header.
+ */
+export async function signedTransaction(
+  payload: Record<string, unknown>,
+  chain: StoreKitChain,
+  header: Record<string, unknown> = {},
+): Promise<string> {
+  const head = base64UrlText(
+    JSON.stringify({ alg: "ES256", x5c: [chain.leaf.der, chain.intermediate.der, chain.root.der].map(toBase64), ...header }),
+  );
+  const body = base64UrlText(JSON.stringify(payload));
+  const signature = new Uint8Array(
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      chain.leaf.keys.privateKey,
+      new TextEncoder().encode(`${head}.${body}`),
+    ),
+  );
+  const signatureText = toBase64(signature).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${head}.${body}.${signatureText}`;
 }

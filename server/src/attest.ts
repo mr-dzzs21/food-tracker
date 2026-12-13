@@ -269,7 +269,7 @@ function nonceOf(extension: Uint8Array): Uint8Array {
 // ---------------------------------------------------------------------------
 // X.509 certificates (only what App Attest needs: EC keys, ECDSA)
 
-interface Certificate {
+export interface Certificate {
   /** The signed part, as DER. */
   tbs: Uint8Array;
   hash: "SHA-256" | "SHA-384";
@@ -355,7 +355,7 @@ export function parseCertificate(der: Uint8Array): Certificate {
 }
 
 /** Whether [issuer]'s key signed [cert]. */
-async function signedBy(cert: Certificate, issuer: Certificate): Promise<boolean> {
+export async function signedBy(cert: Certificate, issuer: Certificate): Promise<boolean> {
   const key = await crypto.subtle.importKey(
     "spki",
     issuer.spki,
