@@ -19,6 +19,12 @@
 // - attest_keys: per App Attest key (its id is a hash of the key) the
 //   public key, the counter of its last signature and the hashed
 //   installation id. Deleted 180 days after the key was last used.
+// - pro_subscriptions: per App Store subscription (its original
+//   transaction id) the product, until when it runs and the environment.
+//   Deleted 30 days after it ran out, with its devices.
+// - pro_devices: per hashed device id the subscription it uses and when it
+//   last used it (at most 5 devices used in the last 30 days).
+// - free_uses: per hashed device id how many of the free AI actions it used.
 // Never stored: photos, answers to photos, raw ids or IP addresses.
 
 import { DurableObject } from "cloudflare:workers";
@@ -37,6 +43,15 @@ export const ATTEST_KEY_DAYS = 180;
 /** Challenges a day: per installation and per IP address (a real app needs one). */
 export const ATTEST_CHALLENGES_PER_INSTALL = 10;
 export const ATTEST_CHALLENGES_PER_IP = 50;
+
+/** One subscription works on this many devices … */
+export const PRO_DEVICE_LIMIT = 5;
+/** … counting those that used it within this many days. */
+export const PRO_DEVICE_ACTIVE_DAYS = 30;
+
+const PRO_DEVICE_ACTIVE_MS = PRO_DEVICE_ACTIVE_DAYS * 24 * 60 * 60 * 1000;
+/** A subscription that ran out is kept this long (a late renewal links again). */
+const PRO_KEEP_EXPIRED_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface ChallengeRequest {
   day: string;
@@ -66,17 +81,49 @@ export interface ReserveRequest {
   /** 0 = no limit per IP address. */
   ipLimit: number;
   budgetUsd: number;
+  /** The hashed device id: Pro and the free actions belong to it. */
+  deviceKey: string;
+  nowMs: number;
+  /** Free AI actions per device, for its whole life. */
+  freeActions: number;
+  /** The daily limit per installation for a device with Pro. */
+  proInstallLimit: number;
 }
 
 export type ReserveResult =
-  | { ok: true; remainingToday: number }
-  | { ok: false; code: "daily_limit" | "ip_limit" | "budget_exhausted" };
+  | {
+      ok: true;
+      remainingToday: number;
+      pro: boolean;
+      /** Free actions left after this one; `null` with Pro. */
+      freeLeft: number | null;
+    }
+  | { ok: false; code: "daily_limit" | "ip_limit" | "budget_exhausted" | "pro_required" };
+
+export interface LinkRequest {
+  deviceKey: string;
+  originalTransactionId: string;
+  productId: string;
+  expiresMs: number;
+  environment: string;
+  nowMs: number;
+}
+
+export interface ProStatus {
+  pro: boolean;
+  /** When Pro ends; `null` without Pro. */
+  expiresMs: number | null;
+  freeLeft: number;
+}
 
 export interface SettleRequest {
   day: string;
   month: string;
   installKey: string;
   ipKey: string | null;
+  deviceKey: string;
+  /** What reserve answered: a free action is given back only without Pro. */
+  pro: boolean;
   /**
    * True when Claude answered (the request cost money): the reserved slot is
    * kept. False gives it back – failed requests do not count.
@@ -127,6 +174,86 @@ export class UsageLimiter extends DurableObject<Env> {
       environment TEXT NOT NULL,
       last_used_ms INTEGER NOT NULL
     )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS pro_subscriptions (
+      original_transaction_id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      expires_ms INTEGER NOT NULL,
+      environment TEXT NOT NULL
+    )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS pro_devices (
+      device_key TEXT PRIMARY KEY,
+      original_transaction_id TEXT NOT NULL,
+      last_used_ms INTEGER NOT NULL
+    )`);
+    sql.exec("CREATE INDEX IF NOT EXISTS pro_devices_subscription ON pro_devices (original_transaction_id)");
+    sql.exec(`CREATE TABLE IF NOT EXISTS free_uses (
+      device_key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL
+    )`);
+  }
+
+  /**
+   * Keeps a verified subscription and links [request.deviceKey] to it. The
+   * later expiry wins, so an old transaction never shortens a renewal.
+   * Devices not used for 30 days lose their place; a new device beyond
+   * five active ones is refused.
+   */
+  linkSubscription(request: LinkRequest): { ok: true } | { ok: false; code: "too_many_devices" } {
+    const sql = this.ctx.storage.sql;
+    sql.exec(
+      `INSERT INTO pro_subscriptions (original_transaction_id, product_id, expires_ms, environment)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT (original_transaction_id) DO UPDATE SET
+         product_id = excluded.product_id,
+         expires_ms = excluded.expires_ms,
+         environment = excluded.environment
+       WHERE excluded.expires_ms > pro_subscriptions.expires_ms`,
+      request.originalTransactionId,
+      request.productId,
+      request.expiresMs,
+      request.environment,
+    );
+    const current = sql
+      .exec<{ original_transaction_id: string }>(
+        "SELECT original_transaction_id FROM pro_devices WHERE device_key = ?",
+        request.deviceKey,
+      )
+      .toArray()[0];
+    if (current?.original_transaction_id !== request.originalTransactionId) {
+      sql.exec(
+        "DELETE FROM pro_devices WHERE original_transaction_id = ? AND last_used_ms <= ?",
+        request.originalTransactionId,
+        request.nowMs - PRO_DEVICE_ACTIVE_MS,
+      );
+      const others = sql
+        .exec<{ n: number }>(
+          "SELECT COUNT(*) AS n FROM pro_devices WHERE original_transaction_id = ? AND device_key <> ?",
+          request.originalTransactionId,
+          request.deviceKey,
+        )
+        .one().n;
+      if (others >= PRO_DEVICE_LIMIT) return { ok: false, code: "too_many_devices" };
+    }
+    sql.exec(
+      `INSERT INTO pro_devices (device_key, original_transaction_id, last_used_ms) VALUES (?, ?, ?)
+       ON CONFLICT (device_key) DO UPDATE SET
+         original_transaction_id = excluded.original_transaction_id,
+         last_used_ms = MAX(last_used_ms, excluded.last_used_ms)`,
+      request.deviceKey,
+      request.originalTransactionId,
+      request.nowMs,
+    );
+    return { ok: true };
+  }
+
+  /** Whether [deviceKey] has Pro now, until when, and its free actions left. */
+  proStatus(request: { deviceKey: string; nowMs: number; freeActions: number }): ProStatus {
+    const expiresMs = this.proUntil(request.deviceKey, request.nowMs);
+    return {
+      pro: expiresMs !== null,
+      expiresMs,
+      freeLeft: Math.max(0, request.freeActions - this.freeUsed(request.deviceKey)),
+    };
   }
 
   /**
@@ -134,7 +261,7 @@ export class UsageLimiter extends DurableObject<Env> {
    * installation or IP address asked for too many today.
    */
   createChallenge(request: ChallengeRequest): { ok: true } | { ok: false; code: "daily_limit" | "ip_limit" } {
-    this.deleteOldDays(request.day);
+    this.deleteOldDays(request.day, request.nowMs);
     const sql = this.ctx.storage.sql;
     const installKey = `attest:install:${request.installKey}`;
     if (this.count(request.day, installKey) >= ATTEST_CHALLENGES_PER_INSTALL) {
@@ -240,13 +367,17 @@ export class UsageLimiter extends DurableObject<Env> {
    * come with different keys, so each has its own counters.
    */
   reserve(request: ReserveRequest): ReserveResult {
-    this.deleteOldDays(request.day);
+    this.deleteOldDays(request.day, request.nowMs);
     if (this.spent(request.month) >= request.budgetUsd) {
       return { ok: false, code: "budget_exhausted" };
     }
+    const pro = this.proUntil(request.deviceKey, request.nowMs) !== null;
+    const freeUsed = pro ? 0 : this.freeUsed(request.deviceKey);
+    if (!pro && freeUsed >= request.freeActions) return { ok: false, code: "pro_required" };
+    const installLimit = pro ? request.proInstallLimit : request.installLimit;
     const installKey = `install:${request.installKey}`;
     const used = this.count(request.day, installKey);
-    if (used >= request.installLimit) return { ok: false, code: "daily_limit" };
+    if (used >= installLimit) return { ok: false, code: "daily_limit" };
     const ipKey = request.ipKey === null ? null : `ip:${request.ipKey}`;
     if (ipKey !== null && request.ipLimit > 0) {
       if (this.count(request.day, ipKey) >= request.ipLimit) {
@@ -255,7 +386,21 @@ export class UsageLimiter extends DurableObject<Env> {
     }
     this.add(request.day, installKey, 1);
     if (ipKey !== null) this.add(request.day, ipKey, 1);
-    return { ok: true, remainingToday: request.installLimit - used - 1 };
+    if (pro) {
+      this.ctx.storage.sql.exec(
+        "UPDATE pro_devices SET last_used_ms = MAX(last_used_ms, ?) WHERE device_key = ?",
+        request.nowMs,
+        request.deviceKey,
+      );
+    } else {
+      this.addFreeUse(request.deviceKey, 1);
+    }
+    return {
+      ok: true,
+      remainingToday: installLimit - used - 1,
+      pro,
+      freeLeft: pro ? null : request.freeActions - freeUsed - 1,
+    };
   }
 
   /** Books the cost and gives the slot back if the request does not count. */
@@ -263,6 +408,7 @@ export class UsageLimiter extends DurableObject<Env> {
     if (!request.counted) {
       this.add(request.day, `install:${request.installKey}`, -1);
       if (request.ipKey !== null) this.add(request.day, `ip:${request.ipKey}`, -1);
+      if (!request.pro) this.addFreeUse(request.deviceKey, -1);
     }
     if (request.costUsd > 0) {
       this.ctx.storage.sql.exec(
@@ -311,6 +457,37 @@ export class UsageLimiter extends DurableObject<Env> {
     return { month, spentUsd: this.spent(month) };
   }
 
+  /** When the subscription of [deviceKey] ends, or `null` without Pro now. */
+  private proUntil(deviceKey: string, nowMs: number): number | null {
+    const row = this.ctx.storage.sql
+      .exec<{ expires_ms: number }>(
+        `SELECT s.expires_ms FROM pro_devices d
+         JOIN pro_subscriptions s ON s.original_transaction_id = d.original_transaction_id
+         WHERE d.device_key = ? AND s.expires_ms > ?`,
+        deviceKey,
+        nowMs,
+      )
+      .toArray()[0];
+    return row?.expires_ms ?? null;
+  }
+
+  private freeUsed(deviceKey: string): number {
+    const row = this.ctx.storage.sql
+      .exec<{ count: number }>("SELECT count FROM free_uses WHERE device_key = ?", deviceKey)
+      .toArray()[0];
+    return row?.count ?? 0;
+  }
+
+  private addFreeUse(deviceKey: string, delta: number): void {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO free_uses (device_key, count) VALUES (?, MAX(?, 0))
+       ON CONFLICT (device_key) DO UPDATE SET count = MAX(count + ?, 0)`,
+      deviceKey,
+      delta,
+      delta,
+    );
+  }
+
   private spent(month: string): number {
     const row = this.ctx.storage.sql
       .exec<{ usd: number }>("SELECT usd FROM monthly_spend WHERE month = ?", month)
@@ -340,10 +517,21 @@ export class UsageLimiter extends DurableObject<Env> {
     );
   }
 
-  /** Yesterday's counts are no longer needed: delete them once per day. */
-  private deleteOldDays(day: string): void {
+  /**
+   * Yesterday's counts are no longer needed: delete them once per day,
+   * with subscriptions that ran out more than 30 days ago (and their devices).
+   */
+  private deleteOldDays(day: string, nowMs: number): void {
     if (this.cleanedDay === day) return;
-    this.ctx.storage.sql.exec("DELETE FROM daily_counts WHERE day <> ?", day);
+    const sql = this.ctx.storage.sql;
+    sql.exec("DELETE FROM daily_counts WHERE day <> ?", day);
+    const cutoff = nowMs - PRO_KEEP_EXPIRED_MS;
+    sql.exec(
+      `DELETE FROM pro_devices WHERE original_transaction_id IN
+         (SELECT original_transaction_id FROM pro_subscriptions WHERE expires_ms <= ?)`,
+      cutoff,
+    );
+    sql.exec("DELETE FROM pro_subscriptions WHERE expires_ms <= ?", cutoff);
     this.cleanedDay = day;
   }
 }

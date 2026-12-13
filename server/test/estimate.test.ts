@@ -339,6 +339,8 @@ describe("the cache", () => {
       month: "2028-04",
       installKey: "test",
       ipKey: null,
+      deviceKey: "test",
+      pro: true,
       counted: true,
       costUsd: 21,
     });
@@ -567,6 +569,8 @@ describe("limits and budget", () => {
       month: "2028-05",
       installKey: "test",
       ipKey: null,
+      deviceKey: "test",
+      pro: true,
       counted: true,
       costUsd: 21,
     });

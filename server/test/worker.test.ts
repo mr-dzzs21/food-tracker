@@ -396,6 +396,8 @@ describe("limits and budget", () => {
       month: "2027-03",
       installKey: "test",
       ipKey: null,
+      deviceKey: "test",
+      pro: true,
       counted: true,
       costUsd: 21,
     });

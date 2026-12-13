@@ -407,6 +407,8 @@ describe("errors, limits and budget", () => {
       month: "2028-11",
       installKey: "test",
       ipKey: null,
+      deviceKey: "test",
+      pro: true,
       counted: true,
       costUsd: 21,
     });

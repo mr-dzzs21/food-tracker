@@ -143,6 +143,8 @@ export type ErrorCode =
   | "server_error"
   | "not_found"
   | "method_not_allowed"
+  // Mealtrack Pro:
+  | "pro_required"
   // "Foto hinzufügen":
   | "product_not_found"
   | "has_photo"
@@ -913,12 +915,19 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     installKey: await sha256(`${quota.keyPrefix}install:${context.installId.toLowerCase()}`),
     ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, quota.keyPrefix, env.ANTHROPIC_API_KEY),
   };
+  const deviceKey = await sha256(`pro-device:${context.installId.toLowerCase()}`);
   const limiter = limiterOf(env);
+  // Pro and the free actions are wired up in the next step; until then
+  // nobody runs out of free actions and Pro has the normal limits.
   const reserved = await limiter.reserve({
     ...keys,
     installLimit: quota.installLimit,
     ipLimit: quota.ipLimit,
     budgetUsd: settings.budgetUsd,
+    deviceKey,
+    nowMs: context.now.getTime(),
+    freeActions: Number.MAX_SAFE_INTEGER,
+    proInstallLimit: quota.installLimit,
   });
   if (!reserved.ok) {
     switch (reserved.code) {
@@ -931,8 +940,11 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
         };
       case "ip_limit":
         return { ok: false, handled: fail(429, "ip_limit", "Daily limit for this network reached.") };
+      case "pro_required":
+        return { ok: false, handled: fail(402, "pro_required", "The free AI actions are used up.") };
     }
   }
+  const slot = { deviceKey, pro: reserved.pro };
 
   const client = new Anthropic({
     apiKey: env.ANTHROPIC_API_KEY,
@@ -953,13 +965,13 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     // a request cut off by the time limit may still have cost something.
     const failure = anthropicFailure(error);
     const cost = failure.code === "upstream_timeout" ? quota.timeoutCostUsd : 0;
-    await limiter.settle({ ...keys, counted: false, costUsd: cost });
+    await limiter.settle({ ...keys, ...slot, counted: false, costUsd: cost });
     return { ok: false, handled: { ...fail(failure.status, failure.code, failure.message), costUsd: cost } };
   }
 
   // Claude answered, so the request cost money and counts.
   const cost = costUsd(outcome.usage);
-  await limiter.settle({ ...keys, counted: true, costUsd: cost });
+  await limiter.settle({ ...keys, ...slot, counted: true, costUsd: cost });
   return {
     ok: true,
     outcome,
