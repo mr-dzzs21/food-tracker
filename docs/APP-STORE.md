@@ -145,15 +145,15 @@ Prüfen: in der App Profil → Mealtrack AI Pro zeigt „Noch … von 10 KI-Akti
 Eigene Freischalt-Codes in der App erlaubt Apple nicht (Regel 3.1.1), dafür gibt es Apples **Angebotscodes**
 ([Apple: Angebotscodes einrichten](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/)):
 
-1. Jahresabo → **Angebotscodes** → neues Angebot: **Kostenlos**, Dauer **1 Jahr** (länger geht nicht),
-   Länder: alle.
+1. Jahresabo → **Angebotscodes** → neues Angebot „Kostenlos, 3 Monate“: **Kostenlos**, Dauer **3 Monate**
+   (Diyars Wahl am 13.12.2026; höchstens 1 Jahr geht), Länder: alle.
 2. Darin einen **eigenen Code** anlegen, z. B. `MEALFREUNDE`, mit **Einlösungslimit** = Zahl der Freunde und
    einem Ablaufdatum. (Einmal-Codes gibt es nur ab 500 Stück pro Paket.)
 3. Den Code nur deinen Freunden schicken. Sie öffnen in der App Profil → **Mealtrack AI Pro** →
    **„Code einlösen“** und geben ihn in Apples Fenster ein.
 4. Beim Anlegen des Angebots den Haken **„Abo nach Ablauf dieses Angebotscodes nicht automatisch verlängern“**
-   setzen und bei Einführungsangeboten **„Nein, nur dieser Angebotscode“** wählen: Dann endet das Abo nach dem
-   Gratisjahr, niemand zahlt etwas und die 7 Tage gratis kommen nicht obendrauf.
+   setzen und bei Einführungsangeboten **„Nein, nur dieser Angebotscode“** wählen: Dann endet das Abo nach den
+   3 Monaten, niemand zahlt etwas und die 7 Tage gratis kommen nicht obendrauf.
 
 Die App braucht dafür keine Änderung: Ein eingelöster Code kommt wie ein Kauf an, der Server behandelt ihn wie
 die 7 Tage gratis. **Android / Play Store:** Dort gibt es noch kein Abo in der App (Google Play Billing ist ein
