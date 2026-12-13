@@ -4,6 +4,7 @@ import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/estimate/food_estimate.dart';
 import 'package:food_tracker/features/estimate/food_estimator.dart';
+import 'package:food_tracker/features/pro/paywall_page.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_picture.dart';
 import 'package:food_tracker/features/products/food_source.dart';
@@ -312,6 +313,25 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Nochmal versuchen'), findsNothing);
+    });
+
+    testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+        'paywall', (tester) async {
+      final fake = FakeFoodEstimator(failure: const EstimateProRequired());
+      await pumpResults(tester, estimator: fake);
+      await tester.tap(button());
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack Pro geht's "
+          'weiter.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Nochmal versuchen'), findsNothing);
+      await tester.tap(find.text('Mealtrack Pro holen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaywallPage), findsOneWidget);
     });
 
     testWidgets('not food: friendly text', (tester) async {

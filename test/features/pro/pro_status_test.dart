@@ -78,7 +78,10 @@ void main() {
     answer = (_) => json(proBody, 200);
     final status = await container().read(proStatusProvider.future);
     expect(requests.single.url.path, '/v1/pro');
-    expect(requests.single.headers['Content-Type'], startsWith('application/json'));
+    expect(
+      requests.single.headers['Content-Type'],
+      startsWith('application/json'),
+    );
     expect(sentTransactions(requests.single), ['jws-1']);
     expect(status.pro, isTrue);
     expect(status.expiresAt, DateTime.utc(2027, 12, 13, 10));
@@ -125,7 +128,9 @@ void main() {
     answer = (_) => json(proBody, 200);
     final c = container();
     await c.read(proStatusProvider.future);
-    answer = (_) => json({'error': {'code': 'server_error'}}, 500);
+    answer = (_) => json({
+      'error': {'code': 'server_error'},
+    }, 500);
     await c.read(proStatusProvider.notifier).sync();
     final status = c.read(proStatusProvider).value!;
     expect(status.pro, isTrue);
@@ -134,7 +139,9 @@ void main() {
 
   test('too many devices becomes TooManyDevices', () async {
     store.entitlements = ['jws-1'];
-    answer = (_) => json({'error': {'code': 'too_many_devices', 'message': 'x'}}, 403);
+    answer = (_) => json({
+      'error': {'code': 'too_many_devices', 'message': 'x'},
+    }, 403);
     final status = await container().read(proStatusProvider.future);
     expect(status.failure, isA<TooManyDevices>());
     expect(status.pro, isFalse);

@@ -18,6 +18,7 @@ import '../../../data/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../diary/day_label.dart';
 import '../../diary/diary_repository.dart';
+import '../../pro/paywall_page.dart';
 import '../meal_photo.dart';
 import '../meal_recognition.dart';
 import 'photo_scan.dart';
@@ -408,6 +409,7 @@ class PhotoFailureView extends StatelessWidget {
     MealAiTimeout() => Icons.hourglass_empty_rounded,
     DailyPhotoLimitReached() ||
     MonthlyBudgetExhausted() => Icons.event_busy_rounded,
+    MealAiProRequired() => Icons.workspace_premium_rounded,
     NoFoodOnPhoto() || UnreadablePhoto() => Icons.image_not_supported_rounded,
     PhotoAccessDenied() || NoCameraAvailable() => Icons.no_photography_rounded,
     MealAiNotConfigured() || MealAiServerError() => Icons.cloud_off_rounded,
@@ -435,6 +437,14 @@ class PhotoFailureView extends StatelessWidget {
             liveRegion: true,
             child: StatusView(icon: _iconFor(failure), title: message),
           ),
+          if (failure is MealAiProRequired) ...[
+            CtaButton(
+              label: l10n.proGetPro,
+              icon: Icons.workspace_premium_rounded,
+              onPressed: () => openPaywall(context),
+            ),
+            const SizedBox(height: Spacing.s),
+          ],
           if (retry) ...[
             CtaButton(
               label: l10n.actionRetry,

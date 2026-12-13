@@ -86,7 +86,14 @@ class MealAiServer {
     required this.platform,
     this._attest,
     this._now = DateTime.now,
+    this.onFreeLeft,
   });
+
+  /// Gets the free AI actions left that an AI answer reports (`free_left`,
+  /// a number only without Pro; 0 for `pro_required`). The answers to
+  /// [MealAiServerConfig.proPath] are not reported here: the Pro status
+  /// reads them itself.
+  final void Function(int freeLeft)? onFreeLeft;
 
   final http.Client _client;
   final MealAiInstallId _installId;
@@ -126,6 +133,41 @@ class MealAiServer {
   ///
   /// Throws [MealAiConnectionFailure] when no answer arrives.
   Future<http.Response> post(
+    Uri endpoint, {
+    required String contentType,
+    required List<int> body,
+    required String languageCode,
+    required Duration timeout,
+    Map<String, String> headers = const {},
+  }) async {
+    final response = await _post(
+      endpoint,
+      contentType: contentType,
+      body: body,
+      languageCode: languageCode,
+      timeout: timeout,
+      headers: headers,
+    );
+    final onFreeLeft = this.onFreeLeft;
+    if (onFreeLeft != null && endpoint.path != MealAiServerConfig.proPath) {
+      if (_freeLeftOf(response) case final freeLeft?) onFreeLeft(freeLeft);
+    }
+    return response;
+  }
+
+  /// `free_left` of a successful answer, or 0 for `pro_required`.
+  static int? _freeLeftOf(http.Response response) {
+    final status = response.statusCode;
+    if (status != 200 && status != 402) return null;
+    final json = decodeMealAiJson(response.bodyBytes);
+    if (status == 402) {
+      return readMealAiError(json).code == 'pro_required' ? 0 : null;
+    }
+    final freeLeft = json?['free_left'];
+    return freeLeft is int && freeLeft >= 0 ? freeLeft : null;
+  }
+
+  Future<http.Response> _post(
     Uri endpoint, {
     required String contentType,
     required List<int> body,

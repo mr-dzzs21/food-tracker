@@ -14,6 +14,14 @@ const proProductIds = {
   ProPlan.monthly: 'mealtrack.pro.monthly',
 };
 
+/// What the server grants (server/wrangler.jsonc and server/src/limits.ts);
+/// the app only names it.
+const proFreeActions = 10;
+const proDailyPhotos = 6;
+const proDailyEstimates = 10;
+const proDailyRecipes = 3;
+const proDeviceLimit = 5;
+
 /// A plan as the store sells it in the user's country.
 class ProOffer {
   const ProOffer({
@@ -98,8 +106,7 @@ class AppStoreProStore implements ProStore {
     this._store, {
     Future<bool> Function(String productId)? introEligible,
     Future<List<String>> Function()? entitlements,
-  }) : _introEligible =
-           introEligible ?? SK2Product.isIntroductoryOfferEligible,
+  }) : _introEligible = introEligible ?? SK2Product.isIntroductoryOfferEligible,
        _entitlements = entitlements ?? _storeKitEntitlements {
     _subscription = _store.purchaseStream.listen(_onPurchases);
   }

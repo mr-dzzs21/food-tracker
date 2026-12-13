@@ -13,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../estimate/food_estimate.dart';
 import '../../estimate/food_estimator.dart';
 import '../../photo/ai_consent.dart';
+import '../../pro/paywall_page.dart';
 import '../product_repository.dart';
 import 'food_result_row.dart';
 
@@ -205,11 +206,20 @@ class _ErrorView extends StatelessWidget {
         EstimateDailyLimit() ||
         EstimateNetworkLimit() ||
         EstimateBudgetExhausted() => Icons.hourglass_empty_rounded,
+        EstimateProRequired() => Icons.workspace_premium_rounded,
         EstimateServerError() => Icons.error_outline_rounded,
       },
       title: foodEstimateFailureMessage(failure, l10n),
-      actionLabel: failure.canRetry ? l10n.actionRetry : null,
-      onAction: failure.canRetry ? onRetry : null,
+      actionLabel: switch (failure) {
+        EstimateProRequired() => l10n.proGetPro,
+        _ when failure.canRetry => l10n.actionRetry,
+        _ => null,
+      },
+      onAction: switch (failure) {
+        EstimateProRequired() => () => openPaywall(context),
+        _ when failure.canRetry => onRetry,
+        _ => null,
+      },
       compact: true,
     );
   }

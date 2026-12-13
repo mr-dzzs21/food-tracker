@@ -2995,4 +2995,142 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutFoodPicturesText =>
       'The pictures of the simple foods (for example “Bread roll”) are example pictures made with AI, not photos of the real products.';
+
+  @override
+  String get aiProRequired =>
+      'Your free AI actions are used up. Mealtrack Pro keeps them going.';
+
+  @override
+  String get proGetPro => 'Get Mealtrack Pro';
+
+  @override
+  String get proTitle => 'Mealtrack Pro';
+
+  @override
+  String get proTagline => 'Every AI feature, every day.';
+
+  @override
+  String get proBenefitPhoto => 'AI photo: snap your meal, see the calories';
+
+  @override
+  String get proBenefitLabel => 'Let AI read nutrition labels';
+
+  @override
+  String get proBenefitEstimate => 'AI estimates when the search finds nothing';
+
+  @override
+  String get proBenefitRecipes => 'Recipe ideas that fit your day';
+
+  @override
+  String proFairUse(int photos, int estimates, int recipes, int devices) {
+    return 'Fair use: up to $photos photos, $estimates estimates and $recipes recipe requests a day, on up to $devices devices.';
+  }
+
+  @override
+  String get proPlanYearly => 'Yearly';
+
+  @override
+  String get proPlanMonthly => 'Monthly';
+
+  @override
+  String proPerYear(Object price) {
+    return '$price / year';
+  }
+
+  @override
+  String proPerMonth(Object price) {
+    return '$price / month';
+  }
+
+  @override
+  String get proTrialBadge => '7 days free';
+
+  @override
+  String get proStartTrial => 'Try 7 days free';
+
+  @override
+  String get proBuy => 'Get Pro';
+
+  @override
+  String proTrialTerms(Object price) {
+    return '7 days free, then $price a year.';
+  }
+
+  @override
+  String get proRenewal =>
+      'The subscription renews automatically at the same price unless you cancel it at least 24 hours before the end of the period. You can cancel at any time in your iPhone\'s Settings (your name → Subscriptions). Payment is charged to your Apple ID.';
+
+  @override
+  String get proRestore => 'Restore purchase';
+
+  @override
+  String get proTermsLink => 'Terms of Use (EULA)';
+
+  @override
+  String get proPrivacyLink => 'Privacy Policy';
+
+  @override
+  String get proPending =>
+      'The purchase is still waiting for approval (for example Ask to Buy). Pro unlocks as soon as it is approved.';
+
+  @override
+  String get proPurchaseFailed =>
+      'The purchase did not go through. Please try again.';
+
+  @override
+  String get proActivating => 'Activating Pro …';
+
+  @override
+  String get proOfflineAfterPurchase =>
+      'Your purchase reached Apple. Pro unlocks as soon as the app reaches the server again.';
+
+  @override
+  String proTooManyDevices(Object count) {
+    return 'Your subscription is already used on $count other devices. A device frees its place after 30 days without use.';
+  }
+
+  @override
+  String get proNothingToRestore =>
+      'We found no active subscription for your Apple ID.';
+
+  @override
+  String get proStoreUnavailable =>
+      'The App Store cannot be reached right now. Please try again later.';
+
+  @override
+  String get proThanks => 'Thank you! Mealtrack Pro is now active.';
+
+  @override
+  String get proActiveTitle => 'Mealtrack Pro is active';
+
+  @override
+  String proActiveUntil(Object date) {
+    return 'Current period until $date';
+  }
+
+  @override
+  String get proManage => 'Manage subscription';
+
+  @override
+  String profileProFree(num count, Object total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $total free AI actions left',
+      one: '1 of $total free AI actions left',
+      zero: 'Free AI actions used up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileProUntil(Object date) {
+    return 'Pro until $date';
+  }
+
+  @override
+  String get profileProUnknown => 'Unlock every AI feature';
+
+  @override
+  String get proOffline => 'No connection. Please try again in a moment.';
 }

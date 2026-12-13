@@ -182,6 +182,7 @@ void main() {
         failureOf(402, error('budget_exhausted')),
         isA<RecipeBudgetExhausted>(),
       );
+      expect(failureOf(402, error('pro_required')), isA<RecipeProRequired>());
       expect(failureOf(422, error('not_food')), isA<RecipeNotPossible>());
       expect(failureOf(422, error('refused')), isA<RecipeNotPossible>());
       expect(

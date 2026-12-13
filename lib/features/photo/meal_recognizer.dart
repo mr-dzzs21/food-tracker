@@ -203,7 +203,19 @@ final mealAiServerProvider = Provider<MealAiServer?>((ref) {
     appVersion: ref.watch(appVersionProvider),
     platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
     attest: ref.watch(appAttestProvider),
+    // Every AI answer tells how many free actions are left (Profil shows
+    // it). Through its own channel: the Pro status needs this server, so
+    // the server must not read the Pro status.
+    onFreeLeft: ref.watch(freeLeftReportsProvider).add,
   );
+});
+
+/// The free AI actions left, as AI answers report them (see
+/// [MealAiServer.onFreeLeft]); the Pro status listens.
+final freeLeftReportsProvider = Provider<StreamController<int>>((ref) {
+  final reports = StreamController<int>.broadcast();
+  ref.onDispose(reports.close);
+  return reports;
 });
 
 /// The recognizer the app uses (see [MealRecognizer]). Tests override it

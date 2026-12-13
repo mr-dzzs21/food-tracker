@@ -72,6 +72,11 @@ class ProStatusNotifier extends AsyncNotifier<ProStatus> {
   Future<ProStatus> build() async {
     final subscription = ref.watch(proStoreProvider).events.listen(_onEvent);
     ref.onDispose(subscription.cancel);
+    final reports = ref
+        .watch(freeLeftReportsProvider)
+        .stream
+        .listen(updateFreeLeft);
+    ref.onDispose(reports.cancel);
     if (ref.watch(mealAiServerProvider) == null) {
       return const ProStatus.unknown();
     }

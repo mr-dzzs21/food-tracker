@@ -4824,6 +4824,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The pictures of the simple foods (for example “Bread roll”) are example pictures made with AI, not photos of the real products.'**
   String get aboutFoodPicturesText;
+
+  /// No description provided for @aiProRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free AI actions are used up. Mealtrack Pro keeps them going.'**
+  String get aiProRequired;
+
+  /// No description provided for @proGetPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Mealtrack Pro'**
+  String get proGetPro;
+
+  /// No description provided for @proTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mealtrack Pro'**
+  String get proTitle;
+
+  /// No description provided for @proTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Every AI feature, every day.'**
+  String get proTagline;
+
+  /// No description provided for @proBenefitPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo: snap your meal, see the calories'**
+  String get proBenefitPhoto;
+
+  /// No description provided for @proBenefitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Let AI read nutrition labels'**
+  String get proBenefitLabel;
+
+  /// No description provided for @proBenefitEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimates when the search finds nothing'**
+  String get proBenefitEstimate;
+
+  /// No description provided for @proBenefitRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe ideas that fit your day'**
+  String get proBenefitRecipes;
+
+  /// No description provided for @proFairUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair use: up to {photos} photos, {estimates} estimates and {recipes} recipe requests a day, on up to {devices} devices.'**
+  String proFairUse(int photos, int estimates, int recipes, int devices);
+
+  /// No description provided for @proPlanYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get proPlanYearly;
+
+  /// No description provided for @proPlanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get proPlanMonthly;
+
+  /// No description provided for @proPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String proPerYear(Object price);
+
+  /// No description provided for @proPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String proPerMonth(Object price);
+
+  /// No description provided for @proTrialBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days free'**
+  String get proTrialBadge;
+
+  /// No description provided for @proStartTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Try 7 days free'**
+  String get proStartTrial;
+
+  /// No description provided for @proBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Pro'**
+  String get proBuy;
+
+  /// No description provided for @proTrialTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days free, then {price} a year.'**
+  String proTrialTerms(Object price);
+
+  /// No description provided for @proRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription renews automatically at the same price unless you cancel it at least 24 hours before the end of the period. You can cancel at any time in your iPhone\'s Settings (your name → Subscriptions). Payment is charged to your Apple ID.'**
+  String get proRenewal;
+
+  /// No description provided for @proRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get proRestore;
+
+  /// No description provided for @proTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use (EULA)'**
+  String get proTermsLink;
+
+  /// No description provided for @proPrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get proPrivacyLink;
+
+  /// No description provided for @proPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase is still waiting for approval (for example Ask to Buy). Pro unlocks as soon as it is approved.'**
+  String get proPending;
+
+  /// No description provided for @proPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase did not go through. Please try again.'**
+  String get proPurchaseFailed;
+
+  /// No description provided for @proActivating.
+  ///
+  /// In en, this message translates to:
+  /// **'Activating Pro …'**
+  String get proActivating;
+
+  /// No description provided for @proOfflineAfterPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase reached Apple. Pro unlocks as soon as the app reaches the server again.'**
+  String get proOfflineAfterPurchase;
+
+  /// No description provided for @proTooManyDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is already used on {count} other devices. A device frees its place after 30 days without use.'**
+  String proTooManyDevices(Object count);
+
+  /// No description provided for @proNothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'We found no active subscription for your Apple ID.'**
+  String get proNothingToRestore;
+
+  /// No description provided for @proStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The App Store cannot be reached right now. Please try again later.'**
+  String get proStoreUnavailable;
+
+  /// No description provided for @proThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Mealtrack Pro is now active.'**
+  String get proThanks;
+
+  /// No description provided for @proActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mealtrack Pro is active'**
+  String get proActiveTitle;
+
+  /// No description provided for @proActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period until {date}'**
+  String proActiveUntil(Object date);
+
+  /// No description provided for @proManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get proManage;
+
+  /// No description provided for @profileProFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Free AI actions used up} =1{1 of {total} free AI actions left} other{{count} of {total} free AI actions left}}'**
+  String profileProFree(num count, Object total);
+
+  /// No description provided for @profileProUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro until {date}'**
+  String profileProUntil(Object date);
+
+  /// No description provided for @profileProUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock every AI feature'**
+  String get profileProUnknown;
+
+  /// No description provided for @proOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Please try again in a moment.'**
+  String get proOffline;
 }
 
 class _AppLocalizationsDelegate

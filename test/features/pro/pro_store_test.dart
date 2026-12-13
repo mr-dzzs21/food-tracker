@@ -94,10 +94,7 @@ void main() {
   });
 
   test('no trial when Apple says the user had it', () async {
-    final used = AppStoreProStore(
-      iap,
-      introEligible: (id) async => false,
-    );
+    final used = AppStoreProStore(iap, introEligible: (id) async => false);
     addTearDown(used.dispose);
     expect((await used.offers()).first.freeTrial, isFalse);
   });

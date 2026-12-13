@@ -168,6 +168,15 @@ class PhotoAccessDenied extends MealPhotoFailure {
   final bool camera;
 }
 
+/// The free AI actions of this device are used up: Mealtrack Pro is needed
+/// (server answer `pro_required`).
+class MealAiProRequired extends MealPhotoFailure {
+  const MealAiProRequired();
+
+  @override
+  bool get canTryOtherPhoto => false;
+}
+
 /// The device has no camera (for example the iOS simulator).
 class NoCameraAvailable extends MealPhotoFailure {
   const NoCameraAvailable();
@@ -184,6 +193,7 @@ String mealPhotoFailureMessage(
     MealAiTimeout() => l10n.photoFailureTimeout,
     DailyPhotoLimitReached(:final limit) => l10n.photoFailureDailyLimit(limit),
     MonthlyBudgetExhausted() => l10n.photoFailureBudget,
+    MealAiProRequired() => l10n.aiProRequired,
     NoFoodOnPhoto() => l10n.photoFailureNotFood,
     UnreadablePhoto() => l10n.photoFailureUnreadable,
     MealAiServerError() => l10n.photoFailureServer,

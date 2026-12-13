@@ -22,6 +22,7 @@ import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/photo/widgets/photo_review.dart';
 import 'package:food_tracker/features/photo/widgets/photo_scan.dart';
+import 'package:food_tracker/features/pro/paywall_page.dart';
 import 'package:food_tracker/features/products/basic_foods.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
@@ -826,6 +827,23 @@ void main() {
       await tester.tap(find.text('Lebensmittel suchen'));
       await tester.pumpAndSettle();
       expect(find.byType(AddFoodPage), findsOneWidget);
+    });
+
+    testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+        'paywall', (tester) async {
+      await failWith(tester, const MealAiProRequired());
+      expect(
+        find.text(
+          "Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack Pro geht's "
+          'weiter.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Nochmal versuchen'), findsNothing);
+      expect(find.text('Anderes Foto'), findsNothing);
+      await tester.tap(find.text('Mealtrack Pro holen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaywallPage), findsOneWidget);
     });
 
     testWidgets('monthly budget used up', (tester) async {

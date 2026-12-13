@@ -13,3 +13,8 @@ attribution required. Resized to 1200 × 800 px and saved as JPEG (quality 78) f
 The same bowl of salad (Unsplash photo id `1512621776951-a57141f2eefd`, Unsplash License as
 above), downloaded 2400 px wide, cut to the middle 1600 × 1600 and saved 1200 × 1200 as JPEG
 (quality 78): sharp over the whole width of a phone at 3×.
+
+## `app_icon_light.png`, `app_icon_dark.png` – the app icon on the Mealtrack Pro page
+
+The app's own icon (`ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png` and
+`AppIcon-Dark.png`, Diyar's design), scaled to 192 × 192 px with `sips -Z 192`.

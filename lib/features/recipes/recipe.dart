@@ -312,6 +312,11 @@ class RecipeBudgetExhausted extends RecipeFailure {
   const RecipeBudgetExhausted();
 }
 
+/// The free AI actions of this device are used up: Mealtrack Pro is needed.
+class RecipeProRequired extends RecipeFailure {
+  const RecipeProRequired();
+}
+
 /// No recipe fits (the note asked for something that is no food).
 class RecipeNotPossible extends RecipeFailure {
   const RecipeNotPossible();

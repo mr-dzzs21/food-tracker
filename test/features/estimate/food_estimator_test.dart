@@ -294,6 +294,7 @@ void main() {
         (error(400, 'bad_request'), isA<EstimateServerError>()),
         (error(401, 'attestation_failed'), isA<EstimateServerError>()),
         (error(402, 'budget_exhausted'), isA<EstimateBudgetExhausted>()),
+        (error(402, 'pro_required'), isA<EstimateProRequired>()),
         (error(422, 'not_food'), isA<EstimateNotFood>()),
         (error(422, 'refused'), isA<EstimateNotFood>()),
         (error(429, 'ip_limit'), isA<EstimateNetworkLimit>()),

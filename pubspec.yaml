@@ -104,6 +104,8 @@ flutter:
     - assets/images/meal_photo_tile.jpg
     - assets/images/welcome_bowl.jpg
     - assets/images/backdrop_glass.jpg
+    - assets/images/app_icon_light.png
+    - assets/images/app_icon_dark.png
     # Pictures of the simple foods (made with an AI), one <key>.jpg each:
     # assets/food_pictures/README.md.
     - assets/food_pictures/

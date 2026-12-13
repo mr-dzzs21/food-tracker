@@ -107,6 +107,7 @@ FoodEstimateFailure foodEstimateFailureForError(
     'daily_limit' => EstimateDailyLimit(limit: limit ?? 20),
     'ip_limit' => const EstimateNetworkLimit(),
     'budget_exhausted' => const EstimateBudgetExhausted(),
+    'pro_required' => const EstimateProRequired(),
     // "refused": the AI declined to answer – for a search term that is
     // almost always something that is no food.
     'not_food' || 'refused' => const EstimateNotFood(),

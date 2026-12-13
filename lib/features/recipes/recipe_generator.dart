@@ -247,6 +247,7 @@ RecipeFailure recipeFailureForError(int status, String? code, {int? limit}) {
     'daily_limit' => RecipeDailyLimit(limit: limit ?? recipeDailyLimit),
     'ip_limit' => const RecipeNetworkLimit(),
     'budget_exhausted' => const RecipeBudgetExhausted(),
+    'pro_required' => const RecipeProRequired(),
     'not_food' || 'refused' => const RecipeNotPossible(),
     'bad_request' ||
     'attestation_failed' ||

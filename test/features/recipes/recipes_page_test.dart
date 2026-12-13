@@ -9,6 +9,7 @@ import 'package:food_tracker/core/widgets/buttons.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
+import 'package:food_tracker/features/pro/paywall_page.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/recipes/recipe.dart';
 import 'package:food_tracker/features/recipes/recipe_page.dart';
@@ -275,6 +276,21 @@ void main() {
     await tester.tap(find.text('3 Rezepte vorschlagen'));
     await tester.pumpAndSettle();
     expect(find.textContaining('keine Rezepte ein'), findsOneWidget);
+  });
+
+  testWidgets('free AI actions used up: „Mealtrack Pro holen“ opens the '
+      'paywall', (tester) async {
+    ai.failure = const RecipeProRequired();
+    await openRecipes(tester);
+    await suggest(tester);
+    expect(
+      find.textContaining('Gratis-KI-Aktionen sind aufgebraucht'),
+      findsOneWidget,
+    );
+    expect(find.text('Nochmal versuchen'), findsNothing);
+    await tester.tap(find.text('Mealtrack Pro holen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaywallPage), findsOneWidget);
   });
 
   testWidgets('a suggestion that is gone (new session) says so', (

@@ -24,6 +24,7 @@ import '../diary/diary_repository.dart';
 import '../goals/goals_repository.dart';
 import '../photo/ai_consent.dart';
 import '../photo/widgets/photo_widgets.dart';
+import '../pro/paywall_page.dart';
 import 'recipe.dart';
 import 'recipe_generator.dart';
 import 'recipe_repository.dart';
@@ -289,13 +290,22 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
                 ),
               ],
               AsyncError(:final error) => [
-                StatusView(
-                  icon: Icons.error_outline_rounded,
-                  title: recipeFailureText(error, l10n),
-                  actionLabel: _canRetry(error) ? l10n.actionRetry : null,
-                  onAction: _canRetry(error) ? suggest : null,
-                  compact: true,
-                ),
+                if (error is RecipeProRequired)
+                  StatusView(
+                    icon: Icons.workspace_premium_rounded,
+                    title: recipeFailureText(error, l10n),
+                    actionLabel: l10n.proGetPro,
+                    onAction: () => openPaywall(context),
+                    compact: true,
+                  )
+                else
+                  StatusView(
+                    icon: Icons.error_outline_rounded,
+                    title: recipeFailureText(error, l10n),
+                    actionLabel: _canRetry(error) ? l10n.actionRetry : null,
+                    onAction: _canRetry(error) ? suggest : null,
+                    compact: true,
+                  ),
               ],
               AsyncData(:final value) => [
                 SectionHeader(l10n.recipesIdeasTitle),
@@ -359,6 +369,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
     RecipeDailyLimit() ||
     RecipeNetworkLimit() ||
     RecipeBudgetExhausted() ||
+    RecipeProRequired() ||
     RecipeNotConfigured() => false,
     _ => true,
   };
@@ -371,6 +382,7 @@ String recipeFailureText(Object error, AppLocalizations l10n) =>
       RecipeDailyLimit(:final limit) => l10n.recipesErrorDailyLimit('$limit'),
       RecipeNetworkLimit() => l10n.recipesErrorNetworkLimit,
       RecipeBudgetExhausted() => l10n.recipesErrorBudget,
+      RecipeProRequired() => l10n.aiProRequired,
       RecipeNotPossible() => l10n.recipesErrorNotPossible,
       RecipeNotConfigured() => l10n.recipesUnavailableTitle,
       _ => l10n.recipesErrorServer,

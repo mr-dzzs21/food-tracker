@@ -302,6 +302,7 @@ void main() {
         (error(400, 'bad_request'), isA<UnreadablePhoto>()),
         (error(401, 'attestation_failed'), isA<MealAiServerError>()),
         (error(402, 'budget_exhausted'), isA<MonthlyBudgetExhausted>()),
+        (error(402, 'pro_required'), isA<MealAiProRequired>()),
         (error(413, 'too_large'), isA<UnreadablePhoto>()),
         (error(422, 'not_food'), isA<NoFoodOnPhoto>()),
         (error(422, 'refused'), isA<NoFoodOnPhoto>()),

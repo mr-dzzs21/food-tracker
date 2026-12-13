@@ -3049,4 +3049,144 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aboutFoodPicturesText =>
       'Die Bilder der einfachen Lebensmittel (zum Beispiel „Brötchen“) sind mit KI erstellte Beispielbilder, keine Fotos der echten Produkte.';
+
+  @override
+  String get aiProRequired =>
+      'Deine Gratis-KI-Aktionen sind aufgebraucht. Mit Mealtrack Pro geht\'s weiter.';
+
+  @override
+  String get proGetPro => 'Mealtrack Pro holen';
+
+  @override
+  String get proTitle => 'Mealtrack Pro';
+
+  @override
+  String get proTagline => 'Alle KI-Funktionen, jeden Tag.';
+
+  @override
+  String get proBenefitPhoto =>
+      'KI-Foto: Mahlzeit fotografieren, Kalorien sehen';
+
+  @override
+  String get proBenefitLabel => 'Nährwerte vom Etikett lesen lassen';
+
+  @override
+  String get proBenefitEstimate =>
+      'Mit KI schätzen, wenn die Suche nichts findet';
+
+  @override
+  String get proBenefitRecipes => 'Rezept-Ideen, die zu deinem Tag passen';
+
+  @override
+  String proFairUse(int photos, int estimates, int recipes, int devices) {
+    return 'Faire Nutzung: bis zu $photos Fotos, $estimates Schätzungen und $recipes Rezept-Anfragen pro Tag, auf bis zu $devices Geräten.';
+  }
+
+  @override
+  String get proPlanYearly => 'Jährlich';
+
+  @override
+  String get proPlanMonthly => 'Monatlich';
+
+  @override
+  String proPerYear(Object price) {
+    return '$price / Jahr';
+  }
+
+  @override
+  String proPerMonth(Object price) {
+    return '$price / Monat';
+  }
+
+  @override
+  String get proTrialBadge => '7 Tage gratis';
+
+  @override
+  String get proStartTrial => '7 Tage gratis testen';
+
+  @override
+  String get proBuy => 'Pro holen';
+
+  @override
+  String proTrialTerms(Object price) {
+    return '7 Tage gratis, danach $price pro Jahr.';
+  }
+
+  @override
+  String get proRenewal =>
+      'Das Abo verlängert sich automatisch zum gleichen Preis, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums kündigst. Kündigen kannst du jederzeit in den Einstellungen deines iPhones (dein Name → Abonnements). Bezahlt wird über deine Apple-ID.';
+
+  @override
+  String get proRestore => 'Kauf wiederherstellen';
+
+  @override
+  String get proTermsLink => 'Nutzungsbedingungen (EULA)';
+
+  @override
+  String get proPrivacyLink => 'Datenschutzerklärung';
+
+  @override
+  String get proPending =>
+      'Der Kauf wartet noch auf Bestätigung (zum Beispiel „Kaufen anfragen“). Pro wird frei, sobald er bestätigt ist.';
+
+  @override
+  String get proPurchaseFailed =>
+      'Der Kauf hat nicht geklappt. Versuch es bitte noch mal.';
+
+  @override
+  String get proActivating => 'Pro wird freigeschaltet …';
+
+  @override
+  String get proOfflineAfterPurchase =>
+      'Dein Kauf ist bei Apple angekommen. Pro wird frei, sobald die App den Server wieder erreicht.';
+
+  @override
+  String proTooManyDevices(Object count) {
+    return 'Dein Abo wird schon auf $count anderen Geräten genutzt. Ein Gerät gibt seinen Platz frei, wenn es 30 Tage lang nicht genutzt wurde.';
+  }
+
+  @override
+  String get proNothingToRestore =>
+      'Wir haben kein aktives Abo zu deiner Apple-ID gefunden.';
+
+  @override
+  String get proStoreUnavailable =>
+      'Der App Store ist gerade nicht erreichbar. Versuch es später noch mal.';
+
+  @override
+  String get proThanks => 'Danke! Mealtrack Pro ist jetzt aktiv.';
+
+  @override
+  String get proActiveTitle => 'Mealtrack Pro ist aktiv';
+
+  @override
+  String proActiveUntil(Object date) {
+    return 'Aktueller Zeitraum bis $date';
+  }
+
+  @override
+  String get proManage => 'Abo verwalten';
+
+  @override
+  String profileProFree(num count, Object total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count von $total KI-Aktionen gratis',
+      one: 'Noch 1 von $total KI-Aktionen gratis',
+      zero: 'Gratis-KI-Aktionen aufgebraucht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileProUntil(Object date) {
+    return 'Pro bis $date';
+  }
+
+  @override
+  String get profileProUnknown => 'Alle KI-Funktionen freischalten';
+
+  @override
+  String get proOffline => 'Keine Verbindung. Versuch es gleich noch mal.';
 }

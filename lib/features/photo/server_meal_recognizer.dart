@@ -68,6 +68,7 @@ MealPhotoFailure mealPhotoFailureForError(
   return switch (code) {
     'bad_request' || 'too_large' => const UnreadablePhoto(),
     'budget_exhausted' => const MonthlyBudgetExhausted(),
+    'pro_required' => const MealAiProRequired(),
     'not_food' || 'refused' => const NoFoodOnPhoto(),
     // ip_limit: too many photos from one network today (rare, see
     // server/README.md); for the user the same as the daily limit.

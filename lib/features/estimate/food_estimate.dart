@@ -101,6 +101,11 @@ class EstimateBudgetExhausted extends FoodEstimateFailure {
   const EstimateBudgetExhausted();
 }
 
+/// The free AI actions of this device are used up: Mealtrack Pro is needed.
+class EstimateProRequired extends FoodEstimateFailure {
+  const EstimateProRequired();
+}
+
 /// The search term is no food or drink (or the AI declined to answer).
 class EstimateNotFood extends FoodEstimateFailure {
   const EstimateNotFood();
@@ -125,6 +130,7 @@ String foodEstimateFailureMessage(
     EstimateDailyLimit(:final limit) => l10n.estimateFailureDailyLimit(limit),
     EstimateNetworkLimit() => l10n.estimateFailureNetworkLimit,
     EstimateBudgetExhausted() => l10n.estimateFailureBudget,
+    EstimateProRequired() => l10n.aiProRequired,
     EstimateNotFood() => l10n.estimateFailureNotFood,
     EstimateServerError() => l10n.estimateFailureServer,
   };

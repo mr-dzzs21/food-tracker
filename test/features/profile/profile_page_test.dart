@@ -16,13 +16,17 @@ import 'package:food_tracker/features/live_activity/live_activities.dart';
 import 'package:food_tracker/features/live_activity/live_activity_service.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/photo/photo_consent_page.dart';
+import 'package:food_tracker/features/pro/paywall_page.dart';
+import 'package:food_tracker/features/pro/pro_status.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/profile/profile_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_live_activity.dart';
+import '../../helpers/fake_pro_store.dart';
 import '../../helpers/photo_helpers.dart';
+import '../../helpers/pro_helpers.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -322,6 +326,54 @@ void main() {
     await tester.tap(find.text('Abbrechen'));
     await tester.pumpAndSettle();
     expect(await db.select(db.userGoal).get(), hasLength(1));
+  });
+
+  group('Mealtrack Pro', () {
+    testWidgets('free: the free AI actions left; opens the paywall', (
+      tester,
+    ) async {
+      await openProfile(
+        tester,
+        overrides: proOverrides(
+          store: FakeProStore(),
+          status: FakeProStatus(const ProStatus(pro: false, freeLeft: 7)),
+        ),
+      );
+      expect(find.text('Mealtrack Pro'), findsOneWidget);
+      expect(find.text('Noch 7 von 10 KI-Aktionen gratis'), findsOneWidget);
+      await tester.tap(find.text('Mealtrack Pro'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaywallPage), findsOneWidget);
+    });
+
+    testWidgets('all used up', (tester) async {
+      await openProfile(
+        tester,
+        overrides: proOverrides(
+          store: FakeProStore(),
+          status: FakeProStatus(const ProStatus(pro: false, freeLeft: 0)),
+        ),
+      );
+      expect(find.text('Gratis-KI-Aktionen aufgebraucht'), findsOneWidget);
+    });
+
+    testWidgets('Pro: until when', (tester) async {
+      await openProfile(
+        tester,
+        overrides: proOverrides(
+          store: FakeProStore(),
+          status: FakeProStatus(
+            ProStatus(pro: true, expiresAt: DateTime.utc(2027, 12, 13, 10)),
+          ),
+        ),
+      );
+      expect(find.text('Pro bis 13.12.2027'), findsOneWidget);
+    });
+
+    testWidgets('not there in a build without the AI server', (tester) async {
+      await openProfile(tester);
+      expect(find.text('Mealtrack Pro'), findsNothing);
+    });
   });
 
   group('KI-Foto switch', () {

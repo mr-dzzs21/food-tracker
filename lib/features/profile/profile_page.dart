@@ -23,6 +23,9 @@ import '../goals/goals_repository.dart';
 import '../live_activity/live_activities.dart';
 import '../live_activity/live_activity_service.dart';
 import '../photo/meal_recognizer.dart';
+import '../pro/paywall_page.dart';
+import '../pro/pro_status.dart';
+import '../pro/pro_store.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
 import '../reminders/reminder_settings.dart';
@@ -45,6 +48,8 @@ class ProfilePage extends ConsumerWidget {
     final photoAllowed = ref.watch(mealAiConsentProvider).value ?? false;
     final showPhotoConsent =
         ref.watch(mealRecognizerProvider).isAvailable || photoAllowed;
+    // Only builds with the AI server sell Pro (it unlocks the server's AI).
+    final showPro = ref.watch(mealAiServerProvider) != null;
     final remindersOn = ref.watch(reminderSettingsProvider).value?.enabled;
     // Only on iPhones with iOS 16.2 or newer.
     final liveActivity = ref.watch(liveActivityAvailabilityProvider).value;
@@ -69,6 +74,14 @@ class ProfilePage extends ConsumerWidget {
           for (final (index, child) in <Widget>[
             PageHeader(title: l10n.tabProfile, large: true),
             const _GoalCard(),
+            if (showPro)
+              _Group(
+                children: [
+                  _ProRow(
+                    leading: icon(Icons.workspace_premium_rounded, palettes[1]),
+                  ),
+                ],
+              ),
             SectionHeader(l10n.profileSettingsTitle),
             _Group(
               children: [
@@ -421,3 +434,32 @@ String _macroText(UserGoalRow goal, AppLocalizations l10n) => [
         l10n.unitGrams(formatGrams(grams, l10n.localeName)),
       ),
 ].join(' · ');
+
+/// „Mealtrack Pro“: the free AI actions left, or until when Pro runs.
+class _ProRow extends ConsumerWidget {
+  const _ProRow({required this.leading});
+
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final status = ref.watch(proStatusProvider).value;
+    return CardRow(
+      leading: leading,
+      title: l10n.proTitle,
+      subtitle: switch (status) {
+        ProStatus(pro: true, :final expiresAt?) => l10n.profileProUntil(
+          formatProDate(expiresAt, l10n.localeName),
+        ),
+        ProStatus(pro: true) => l10n.proActiveTitle,
+        ProStatus(:final freeLeft?) => l10n.profileProFree(
+          freeLeft,
+          proFreeActions,
+        ),
+        _ => l10n.profileProUnknown,
+      },
+      onTap: () => openPaywall(context),
+    );
+  }
+}
