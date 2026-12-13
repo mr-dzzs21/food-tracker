@@ -806,6 +806,7 @@
   "proTrialTerms": "7 Tage gratis, danach {price} pro Jahr.",
   "proRenewal": "Das Abo verlängert sich automatisch zum gleichen Preis, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums kündigst. Kündigen kannst du jederzeit in den Einstellungen deines iPhones (dein Name → Abonnements). Bezahlt wird über deine Apple-ID.",
   "proRestore": "Kauf wiederherstellen",
+  "proRedeemCode": "Code einlösen",
   "proTermsLink": "Nutzungsbedingungen (EULA)",
   "proPrivacyLink": "Datenschutzerklärung",
   "proPending": "Der Kauf wartet noch auf Bestätigung (zum Beispiel „Kaufen anfragen“). Pro wird frei, sobald er bestätigt ist.",

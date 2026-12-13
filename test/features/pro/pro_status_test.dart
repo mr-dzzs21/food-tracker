@@ -161,24 +161,26 @@ void main() {
     expect(c.read(proStatusProvider).value!.freeLeft, 6);
   });
 
-  test('without AI permission and without a subscription nothing is sent',
-      () async {
-    await preferences.remove('meal_ai_consent_version');
-    final c = container();
-    final status = await c.read(proStatusProvider.future);
-    expect(requests, isEmpty);
-    expect(status.pro, isFalse);
-    expect(status.freeLeft, isNull);
-    await c.read(proStatusProvider.notifier).sync();
-    expect(requests, isEmpty);
+  test(
+    'without AI permission and without a subscription nothing is sent',
+    () async {
+      await preferences.remove('meal_ai_consent_version');
+      final c = container();
+      final status = await c.read(proStatusProvider.future);
+      expect(requests, isEmpty);
+      expect(status.pro, isFalse);
+      expect(status.freeLeft, isNull);
+      await c.read(proStatusProvider.notifier).sync();
+      expect(requests, isEmpty);
 
-    // A subscription is reason enough (the user bought it).
-    store.entitlements = ['jws-1'];
-    answer = (_) => json(proBody, 200);
-    await c.read(proStatusProvider.notifier).sync();
-    expect(sentTransactions(requests.single), ['jws-1']);
-    expect(c.read(proStatusProvider).value!.pro, isTrue);
-  });
+      // A subscription is reason enough (the user bought it).
+      store.entitlements = ['jws-1'];
+      answer = (_) => json(proBody, 200);
+      await c.read(proStatusProvider.notifier).sync();
+      expect(sentTransactions(requests.single), ['jws-1']);
+      expect(c.read(proStatusProvider).value!.pro, isTrue);
+    },
+  );
 
   test('allowing the AI features later asks the server', () async {
     await preferences.remove('meal_ai_consent_version');

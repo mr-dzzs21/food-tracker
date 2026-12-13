@@ -3064,6 +3064,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proRestore => 'Restore purchase';
 
   @override
+  String get proRedeemCode => 'Redeem code';
+
+  @override
   String get proTermsLink => 'Terms of Use (EULA)';
 
   @override

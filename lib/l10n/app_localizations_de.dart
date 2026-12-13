@@ -3120,6 +3120,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get proRestore => 'Kauf wiederherstellen';
 
   @override
+  String get proRedeemCode => 'Code einlösen';
+
+  @override
   String get proTermsLink => 'Nutzungsbedingungen (EULA)';
 
   @override

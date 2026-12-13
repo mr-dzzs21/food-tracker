@@ -94,6 +94,14 @@ abstract class ProStore {
   /// Apple's signed transactions of the subscriptions the user has now.
   Future<List<String>> currentEntitlements();
 
+  /// Whether [redeemCode] can open a sheet for offer codes.
+  bool get canRedeemCodes;
+
+  /// Opens Apple's sheet for an offer code (for example a free year for
+  /// friends, made in App Store Connect). A redeemed code arrives in
+  /// [events] like a purchase.
+  Future<void> redeemCode();
+
   Stream<ProPurchaseEvent> get events;
 }
 
@@ -106,14 +114,17 @@ class AppStoreProStore implements ProStore {
     this._store, {
     Future<bool> Function(String productId)? introEligible,
     Future<List<String>> Function()? entitlements,
+    Future<void> Function()? redeemSheet,
   }) : _introEligible = introEligible ?? SK2Product.isIntroductoryOfferEligible,
-       _entitlements = entitlements ?? _storeKitEntitlements {
+       _entitlements = entitlements ?? _storeKitEntitlements,
+       _redeemSheet = redeemSheet ?? AppStore().presentOfferCodeRedeemSheet {
     _subscription = _store.purchaseStream.listen(_onPurchases);
   }
 
   final InAppPurchase _store;
   final Future<bool> Function(String productId) _introEligible;
   final Future<List<String>> Function() _entitlements;
+  final Future<void> Function() _redeemSheet;
   final _events = StreamController<ProPurchaseEvent>.broadcast();
   late final StreamSubscription<List<PurchaseDetails>> _subscription;
   final _products = <ProPlan, ProductDetails>{};
@@ -182,6 +193,18 @@ class AppStoreProStore implements ProStore {
   @override
   Future<List<String>> currentEntitlements() => _entitlements();
 
+  @override
+  bool get canRedeemCodes => true;
+
+  @override
+  Future<void> redeemCode() async {
+    try {
+      await _redeemSheet();
+    } on Exception {
+      // The sheet did not open (no App Store account): nothing changes.
+    }
+  }
+
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
       final jws = purchase.verificationData.serverVerificationData;
@@ -221,6 +244,12 @@ class UnavailableProStore implements ProStore {
 
   @override
   Future<List<String>> currentEntitlements() async => const [];
+
+  @override
+  bool get canRedeemCodes => false;
+
+  @override
+  Future<void> redeemCode() async {}
 
   @override
   Stream<ProPurchaseEvent> get events => const Stream.empty();

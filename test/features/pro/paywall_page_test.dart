@@ -154,7 +154,10 @@ void main() {
     status.set(ProStatus(pro: true, expiresAt: DateTime.utc(2027, 12, 20)));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsNothing);
-    expect(find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'), findsOneWidget);
+    expect(
+      find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a purchase the server could not confirm yet says so', (
@@ -171,6 +174,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('bei Apple angekommen'), findsOneWidget);
     expect(find.byType(PaywallPage), findsOneWidget);
+  });
+
+  testWidgets('„Code einlösen“ opens Apple\'s sheet; a redeemed code thanks '
+      'and closes', (tester) async {
+    await openPaywall(tester);
+    await tester.tap(find.text('Code einlösen'));
+    await tester.pump();
+    expect(store.codeSheets, 1);
+    store.emit(const ProPurchased('jws-code'));
+    await tester.pump();
+    status.set(ProStatus(pro: true, expiresAt: DateTime.utc(2028)));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaywallPage), findsNothing);
+    expect(
+      find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no „Code einlösen“ where the store has no codes', (
+    tester,
+  ) async {
+    store = FakeProStore()..redeemable = false;
+    await openPaywall(tester);
+    expect(find.text('Code einlösen'), findsNothing);
   });
 
   testWidgets('shows too many devices', (tester) async {
@@ -203,7 +231,10 @@ void main() {
     await tester.tap(find.text('Kauf wiederherstellen'));
     await tester.pumpAndSettle();
     expect(find.byType(PaywallPage), findsNothing);
-    expect(find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'), findsOneWidget);
+    expect(
+      find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('without offers: the store is not reachable', (tester) async {
@@ -233,6 +264,7 @@ void main() {
     expect(find.text('29,99 € / year'), findsOneWidget);
     expect(cta(tester).label, 'Try 7 days free');
     expect(find.text('Restore purchase'), findsOneWidget);
+    expect(find.text('Redeem code'), findsOneWidget);
     expect(find.text('Terms of Use (EULA)'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
   });

@@ -140,6 +140,29 @@ void main() {
     expect(iap.completed, [bought, restored, cancelled, failed]);
   });
 
+  test('„Code einlösen“ opens Apple\'s sheet for offer codes', () async {
+    var sheets = 0;
+    final withSheet = AppStoreProStore(
+      iap,
+      introEligible: (id) async => true,
+      redeemSheet: () async => sheets++,
+    );
+    addTearDown(withSheet.dispose);
+    expect(withSheet.canRedeemCodes, isTrue);
+    await withSheet.redeemCode();
+    expect(sheets, 1);
+    // A redeemed code arrives like a purchase.
+    final events = <ProPurchaseEvent>[];
+    withSheet.events.listen(events.add);
+    iap.purchases.add([purchase(PurchaseStatus.purchased)]);
+    await pumpEventQueue();
+    expect(events.single, isA<ProPurchased>());
+  });
+
+  test('without a store there are no codes to redeem', () {
+    expect(const UnavailableProStore().canRedeemCodes, isFalse);
+  });
+
   test('restore asks Apple; entitlements come from StoreKit', () async {
     await store.restore();
     expect(iap.restores, 1);

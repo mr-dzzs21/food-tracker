@@ -140,6 +140,24 @@ cd ~/projects/food_tracker/server && npx wrangler deploy
 
 Prüfen: in der App Profil → Mealtrack AI Pro zeigt „Noch … von 10 KI-Aktionen gratis“ bzw. „Pro bis …“.
 
+## 9. Freunde gratis (nach dem Start im App Store)
+
+Eigene Freischalt-Codes in der App erlaubt Apple nicht (Regel 3.1.1), dafür gibt es Apples **Angebotscodes**
+([Apple: Angebotscodes einrichten](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/)):
+
+1. Jahresabo → **Angebotscodes** → neues Angebot: **Kostenlos**, Dauer **1 Jahr** (länger geht nicht),
+   Länder: alle.
+2. Darin einen **eigenen Code** anlegen, z. B. `MEALFREUNDE`, mit **Einlösungslimit** = Zahl der Freunde und
+   einem Ablaufdatum. (Einmal-Codes gibt es nur ab 500 Stück pro Paket.)
+3. Den Code nur deinen Freunden schicken. Sie öffnen in der App Profil → **Mealtrack AI Pro** →
+   **„Code einlösen“** und geben ihn in Apples Fenster ein.
+4. Sag ihnen: Nach dem Gratisjahr verlängert sich das Abo zum normalen Preis, wenn sie es nicht vorher in den
+   Einstellungen kündigen.
+
+Die App braucht dafür keine Änderung: Ein eingelöster Code kommt wie ein Kauf an, der Server behandelt ihn wie
+die 7 Tage gratis. **Android / Play Store:** Dort gibt es noch kein Abo in der App (Google Play Billing ist ein
+eigener späterer Schritt); Google hat dafür später Promo-Codes.
+
 ## Später
 
 - Erstattungen und Kündigungen sofort sehen: App Store Server Notifications V2 (eigener Schritt).

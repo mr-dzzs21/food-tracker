@@ -4939,6 +4939,12 @@ abstract class AppLocalizations {
   /// **'Restore purchase'**
   String get proRestore;
 
+  /// No description provided for @proRedeemCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem code'**
+  String get proRedeemCode;
+
   /// No description provided for @proTermsLink.
   ///
   /// In en, this message translates to:

@@ -20,6 +20,10 @@ class FakeProStore implements ProStore {
 
   final bought = <ProPlan>[];
   var restores = 0;
+  var codeSheets = 0;
+
+  /// Whether this store can redeem offer codes (Apple's sheet).
+  bool redeemable = true;
   final _events = StreamController<ProPurchaseEvent>.broadcast();
 
   void emit(ProPurchaseEvent event) => _events.add(event);
@@ -32,6 +36,12 @@ class FakeProStore implements ProStore {
 
   @override
   Future<void> restore() async => restores++;
+
+  @override
+  bool get canRedeemCodes => redeemable;
+
+  @override
+  Future<void> redeemCode() async => codeSheets++;
 
   @override
   Future<List<String>> currentEntitlements() async => [...entitlements];

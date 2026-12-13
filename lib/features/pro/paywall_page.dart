@@ -240,7 +240,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                 _SmallPrint(l10n.proRenewal),
               ],
               const SizedBox(height: Spacing.m),
-              _Links(busy: _busy, showRestore: !pro, onRestore: _restore),
+              _Links(
+                busy: _busy,
+                showRestore: !pro,
+                onRestore: _restore,
+                onRedeemCode: !pro && ref.watch(proStoreProvider).canRedeemCodes
+                    ? () => ref.read(proStoreProvider).redeemCode()
+                    : null,
+              ),
             ],
           ),
           bottomNavigationBar: showBuy
@@ -544,11 +551,15 @@ class _Links extends StatelessWidget {
     required this.busy,
     required this.showRestore,
     required this.onRestore,
+    required this.onRedeemCode,
   });
 
   final bool busy;
   final bool showRestore;
   final VoidCallback onRestore;
+
+  /// „Code einlösen“ (Apple's offer codes); `null` hides it.
+  final VoidCallback? onRedeemCode;
 
   @override
   Widget build(BuildContext context) {
@@ -560,6 +571,11 @@ class _Links extends StatelessWidget {
           TextButton(
             onPressed: busy ? null : onRestore,
             child: Text(l10n.proRestore),
+          ),
+        if (onRedeemCode case final redeem?)
+          TextButton(
+            onPressed: busy ? null : redeem,
+            child: Text(l10n.proRedeemCode),
           ),
         TextButton(
           onPressed: () => openLink(context, appleEulaUri),
