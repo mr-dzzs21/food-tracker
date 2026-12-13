@@ -84,8 +84,12 @@ export interface ReserveRequest {
   /** The hashed device id: Pro and the free actions belong to it. */
   deviceKey: string;
   nowMs: number;
-  /** Free AI actions per device, for its whole life. */
-  freeActions: number;
+  /**
+   * Free AI actions per device, for its whole life. `null` for a request
+   * that is no Pro feature (a product photo): it never needs Pro and never
+   * uses a free action.
+   */
+  freeActions: number | null;
   /** The daily limit per installation for a device with Pro. */
   proInstallLimit: number;
 }
@@ -95,10 +99,11 @@ export type ReserveResult =
       ok: true;
       remainingToday: number;
       pro: boolean;
-      /** Free actions left after this one; `null` with Pro. */
+      /** Free actions left after this one; `null` when none was taken (Pro, or no Pro feature). */
       freeLeft: number | null;
     }
-  | { ok: false; code: "daily_limit" | "ip_limit" | "budget_exhausted" | "pro_required" };
+  | { ok: false; code: "daily_limit"; limit: number }
+  | { ok: false; code: "ip_limit" | "budget_exhausted" | "pro_required" };
 
 export interface LinkRequest {
   deviceKey: string;
@@ -122,8 +127,8 @@ export interface SettleRequest {
   installKey: string;
   ipKey: string | null;
   deviceKey: string;
-  /** What reserve answered: a free action is given back only without Pro. */
-  pro: boolean;
+  /** Whether reserve took a free action (its freeLeft was not null): it is given back too. */
+  freeTaken: boolean;
   /**
    * True when Claude answered (the request cost money): the reserved slot is
    * kept. False gives it back – failed requests do not count.
@@ -372,12 +377,13 @@ export class UsageLimiter extends DurableObject<Env> {
       return { ok: false, code: "budget_exhausted" };
     }
     const pro = this.proUntil(request.deviceKey, request.nowMs) !== null;
-    const freeUsed = pro ? 0 : this.freeUsed(request.deviceKey);
-    if (!pro && freeUsed >= request.freeActions) return { ok: false, code: "pro_required" };
+    const takesFree = !pro && request.freeActions !== null;
+    const freeUsed = takesFree ? this.freeUsed(request.deviceKey) : 0;
+    if (takesFree && freeUsed >= request.freeActions!) return { ok: false, code: "pro_required" };
     const installLimit = pro ? request.proInstallLimit : request.installLimit;
     const installKey = `install:${request.installKey}`;
     const used = this.count(request.day, installKey);
-    if (used >= installLimit) return { ok: false, code: "daily_limit" };
+    if (used >= installLimit) return { ok: false, code: "daily_limit", limit: installLimit };
     const ipKey = request.ipKey === null ? null : `ip:${request.ipKey}`;
     if (ipKey !== null && request.ipLimit > 0) {
       if (this.count(request.day, ipKey) >= request.ipLimit) {
@@ -392,14 +398,14 @@ export class UsageLimiter extends DurableObject<Env> {
         request.nowMs,
         request.deviceKey,
       );
-    } else {
+    } else if (takesFree) {
       this.addFreeUse(request.deviceKey, 1);
     }
     return {
       ok: true,
       remainingToday: installLimit - used - 1,
       pro,
-      freeLeft: pro ? null : request.freeActions - freeUsed - 1,
+      freeLeft: takesFree ? request.freeActions! - freeUsed - 1 : null,
     };
   }
 
@@ -408,7 +414,7 @@ export class UsageLimiter extends DurableObject<Env> {
     if (!request.counted) {
       this.add(request.day, `install:${request.installKey}`, -1);
       if (request.ipKey !== null) this.add(request.day, `ip:${request.ipKey}`, -1);
-      if (!request.pro) this.addFreeUse(request.deviceKey, -1);
+      if (request.freeTaken) this.addFreeUse(request.deviceKey, -1);
     }
     if (request.costUsd > 0) {
       this.ctx.storage.sql.exec(

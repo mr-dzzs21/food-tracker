@@ -58,7 +58,7 @@ async function use(deviceKey: string, more: Partial<ReserveRequest> = {}) {
       installKey: r.installKey,
       ipKey: r.ipKey,
       deviceKey,
-      pro: reserved.pro,
+      freeTaken: reserved.freeLeft !== null,
       counted: true,
       costUsd: 0,
     });
@@ -147,6 +147,13 @@ describe("Pro", () => {
     expect(await use(fresh("device"))).toMatchObject({ ok: true, freeLeft: 9 });
   });
 
+  it("a product photo never needs Pro or a free action", async () => {
+    const device = fresh("device");
+    for (let n = 0; n < 10; n++) await use(device);
+    expect(await use(device)).toEqual({ ok: false, code: "pro_required" });
+    expect(await use(device, { freeActions: null })).toMatchObject({ ok: true, pro: false, freeLeft: null });
+  });
+
   it("a failed request gives the free action back", async () => {
     const device = fresh("device");
     const r = request(device);
@@ -158,7 +165,7 @@ describe("Pro", () => {
       installKey: r.installKey,
       ipKey: r.ipKey,
       deviceKey: device,
-      pro: false,
+      freeTaken: true,
       counted: false,
       costUsd: 0,
     });
@@ -171,7 +178,7 @@ describe("Pro", () => {
     for (let n = 0; n < 6; n++) {
       expect(await use(device, { installLimit: 2 })).toMatchObject({ ok: true, pro: true, freeLeft: null });
     }
-    expect(await use(device, { installLimit: 2 })).toEqual({ ok: false, code: "daily_limit" });
+    expect(await use(device, { installLimit: 2 })).toEqual({ ok: false, code: "daily_limit", limit: 6 });
     expect(await limiter().proStatus({ deviceKey: device, nowMs, freeActions: 10 })).toMatchObject({ freeLeft: 10 });
   });
 
@@ -191,7 +198,7 @@ describe("Pro", () => {
       installKey: "budget",
       ipKey: null,
       deviceKey: "budget",
-      pro: true,
+      freeTaken: false,
       counted: true,
       costUsd: 50,
     });

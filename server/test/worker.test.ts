@@ -136,7 +136,7 @@ describe("a photo with food", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     const json = await body(response);
-    expect(json).toEqual({ items: burgerMeal.items, remaining_today: 4 });
+    expect(json).toEqual({ items: burgerMeal.items, remaining_today: 4, free_left: 999_999 });
   });
 
   it("sends Claude the photo, the fixed prompt and the structured-output schema", async () => {
@@ -397,7 +397,7 @@ describe("limits and budget", () => {
       installKey: "test",
       ipKey: null,
       deviceKey: "test",
-      pro: true,
+      freeTaken: false,
       counted: true,
       costUsd: 21,
     });

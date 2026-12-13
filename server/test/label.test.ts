@@ -33,7 +33,7 @@ describe("a photo of a nutrition table", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     const { is_label: _, ...label } = barLabel;
-    expect(await body(response)).toEqual({ label, remaining_today: 4 });
+    expect(await body(response)).toEqual({ label, remaining_today: 4, free_left: 999_999 });
   });
 
   it("sends Claude the photo, the label prompt and its schema", async () => {

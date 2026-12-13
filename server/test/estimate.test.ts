@@ -154,6 +154,8 @@ describe("a search term with foods", () => {
       foods: boerekFoods.foods,
       cached: false,
       remaining_today: 19,
+      // The feature tests run with 1,000,000 free AI actions (vitest.config.ts).
+      free_left: 999_999,
     });
   });
 
@@ -340,7 +342,7 @@ describe("the cache", () => {
       installKey: "test",
       ipKey: null,
       deviceKey: "test",
-      pro: true,
+      freeTaken: false,
       counted: true,
       costUsd: 21,
     });
@@ -570,7 +572,7 @@ describe("limits and budget", () => {
       installKey: "test",
       ipKey: null,
       deviceKey: "test",
-      pro: true,
+      freeTaken: false,
       counted: true,
       costUsd: 21,
     });

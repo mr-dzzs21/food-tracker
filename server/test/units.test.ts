@@ -274,7 +274,16 @@ describe("helpers", () => {
       recipeInstallLimit: 5,
       recipeIpLimit: 20,
       budgetUsd: 21,
+      bundleId: "com.diyarkaymaz.foodTracker",
+      productIds: new Set(["mealtrack.pro.yearly", "mealtrack.pro.monthly"]),
+      // wrangler.jsonc says 10; the tests run with more (vitest.config.ts).
+      freeActions: 1_000_000,
+      proPhotoLimit: 6,
+      proEstimateLimit: 10,
+      proRecipeLimit: 3,
     });
+    expect(readSettings({ ...testEnv, FREE_AI_ACTIONS: "10" } as unknown as Env)?.freeActions).toBe(10);
+    expect(readSettings({ ...testEnv, FREE_AI_ACTIONS: "0" } as unknown as Env)?.freeActions).toBe(0);
     for (const wrong of [
       { EFFORT: "xhigh" },
       { THINKING: "disabled" },
@@ -287,6 +296,15 @@ describe("helpers", () => {
       { DAILY_RECIPES_PER_INSTALL: "0" },
       { DAILY_RECIPES_PER_IP: "-1" },
       { MONTHLY_BUDGET_USD: "twenty" },
+      { BUNDLE_ID: "" },
+      { BUNDLE_ID: "com.example/../x" },
+      { PRO_PRODUCT_IDS: "" },
+      { PRO_PRODUCT_IDS: " , " },
+      { FREE_AI_ACTIONS: "-1" },
+      { FREE_AI_ACTIONS: "ten" },
+      { PRO_DAILY_PHOTOS: "0" },
+      { PRO_DAILY_ESTIMATES: "1.5" },
+      { PRO_DAILY_RECIPES: "" },
     ]) {
       expect(readSettings({ ...testEnv, ...wrong } as Env)).toBeNull();
     }

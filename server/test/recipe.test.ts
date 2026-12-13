@@ -146,7 +146,7 @@ describe("a request with recipes", () => {
     const response = await send(recipeRequest(), { anthropicFetch: claude.fetch, now: evening });
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(await body(response)).toEqual({ recipes: expectedRecipes, remaining_today: 4 });
+    expect(await body(response)).toEqual({ recipes: expectedRecipes, remaining_today: 4, free_left: 999_999 });
   });
 
   it("sends Claude the fixed prompt, the schema and the request as plain lines", async () => {
@@ -408,7 +408,7 @@ describe("errors, limits and budget", () => {
       installKey: "test",
       ipKey: null,
       deviceKey: "test",
-      pro: true,
+      freeTaken: false,
       counted: true,
       costUsd: 21,
     });

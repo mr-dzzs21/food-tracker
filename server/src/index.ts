@@ -16,6 +16,12 @@
 //   checks that it shows exactly this product; only then it goes to Open
 //   Food Facts as the product's front photo (public, CC BY-SA). Counts like
 //   a meal photo.
+// - POST /v1/pro with the App Store transactions of the app (StoreKit 2,
+//   signed by Apple): links the device to its Mealtrack Pro subscription
+//   and answers the status. Without Pro a device has 10 free AI actions
+//   (photo, label, estimate, recipes; never a cached estimate or a product
+//   photo), then the AI addresses answer 402 pro_required. With Pro the
+//   daily limits PRO_DAILY_* apply.
 // The contract with the app is in docs/KI-FOTO.md.
 //
 // Order of the checks: cheap ones first (address, app key, headers, body),
@@ -65,6 +71,7 @@ import {
   verifyAttestation,
 } from "./attest";
 import type { UsageLimiter } from "./limits";
+import { APPLE_ROOT_CA_G3, verifyTransaction } from "./storekit";
 import {
   fetchOffProduct,
   offAccountOf,
@@ -89,6 +96,15 @@ export const RECIPE_ENDPOINT = "/v1/recipe-ideas";
 
 /** "Foto hinzufügen": a product photo for Open Food Facts. */
 export const PRODUCT_PHOTO_ENDPOINT = "/v1/product-photo";
+
+/** Mealtrack Pro: the App Store transactions → the device's Pro status. */
+export const PRO_ENDPOINT = "/v1/pro";
+
+/** Transactions per /v1/pro request (the app sends its current entitlements). */
+export const MAX_PRO_TRANSACTIONS = 10;
+
+/** A StoreKit transaction JWS is about 4 KB; ten of them fit well. */
+export const MAX_PRO_BYTES = 64 * 1024;
 
 /** App Attest: a one-time value for registering a key. */
 export const ATTEST_CHALLENGE_ENDPOINT = "/v1/attest/challenge";
@@ -145,6 +161,8 @@ export type ErrorCode =
   | "method_not_allowed"
   // Mealtrack Pro:
   | "pro_required"
+  | "invalid_transaction"
+  | "too_many_devices"
   // "Foto hinzufügen":
   | "product_not_found"
   | "has_photo"
@@ -164,6 +182,8 @@ export interface WorkerOptions {
   offFetch?: typeof fetch;
   /** Replaces Apple's App Attest root certificate (DER) in tests. */
   attestRoot?: Uint8Array;
+  /** Replaces Apple Root CA – G3 for StoreKit transactions (DER) in tests. */
+  storeKitRoots?: Uint8Array[];
 }
 
 /** The Worker; tests create one with a fake Anthropic and a fixed clock. */
@@ -186,6 +206,7 @@ type Endpoint =
   | "label"
   | "recipe"
   | "product_photo"
+  | "pro"
   | "attest_challenge"
   | "attest_register";
 
@@ -195,6 +216,7 @@ function endpointOf(pathname: string): Endpoint | null {
   if (pathname === LABEL_ENDPOINT) return "label";
   if (pathname === RECIPE_ENDPOINT) return "recipe";
   if (pathname === PRODUCT_PHOTO_ENDPOINT) return "product_photo";
+  if (pathname === PRO_ENDPOINT) return "pro";
   if (pathname === ATTEST_CHALLENGE_ENDPOINT) return "attest_challenge";
   if (pathname === ATTEST_REGISTER_ENDPOINT) return "attest_register";
   return null;
@@ -210,6 +232,8 @@ interface Handled {
   cached?: boolean;
   /** The App Attest check of an AI request ("ok", "missing", …); not with ATTEST_MODE off. */
   attest?: AttestCheck;
+  /** Why StoreKit transactions were refused (never the transactions). */
+  reasons?: string[];
 }
 
 async function handle(request: Request, env: Env, options: WorkerOptions): Promise<Handled> {
@@ -251,7 +275,7 @@ async function handle(request: Request, env: Env, options: WorkerOptions): Promi
   return { ...handled, attest: check };
 }
 
-/** The addresses that ask Claude. */
+/** The addresses that ask Claude (and /v1/pro, signed like them). */
 type AiEndpoint = Exclude<Endpoint, "attest_challenge" | "attest_register">;
 
 function maxBodyOf(endpoint: AiEndpoint): number {
@@ -260,6 +284,8 @@ function maxBodyOf(endpoint: AiEndpoint): number {
       return MAX_ESTIMATE_BYTES;
     case "recipe":
       return MAX_RECIPE_BYTES;
+    case "pro":
+      return MAX_PRO_BYTES;
     case "photo":
     case "label":
     case "product_photo":
@@ -285,7 +311,107 @@ function handleAi(
       return handleRecipes(request, env, options, installId);
     case "product_photo":
       return handleProductPhoto(request, env, options, installId);
+    case "pro":
+      return handlePro(request, env, options, installId);
   }
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/pro
+
+/**
+ * `{"transactions": ["<JWS>", …]}`: every transaction Apple signed for a
+ * live subscription of this app links the device to it. Answers the status
+ * `{"pro", "expires_at", "free_left"}`; an empty list only asks for it.
+ * Transactions that ran out are no error (the answer says pro: false); 400
+ * only when every one is broken or not from Apple, 403 when the
+ * subscription is already used on five other devices.
+ */
+async function handlePro(
+  request: Request,
+  env: Env,
+  options: WorkerOptions,
+  installId: string,
+): Promise<Handled> {
+  if (!(request.headers.get("Content-Type") ?? "").toLowerCase().startsWith("application/json")) {
+    return fail(400, "bad_request", "Content-Type must be application/json.");
+  }
+  const body = await readBody(request, MAX_PRO_BYTES);
+  if (body === "too_large") return fail(413, "too_large", "The body is too large.");
+  const transactions = readTransactions(body);
+  if (transactions === null) {
+    return fail(400, "bad_request", `The body must be {"transactions": [0–${MAX_PRO_TRANSACTIONS} strings]}.`);
+  }
+  const settings = readSettings(env);
+  if (settings === null) return fail(500, "server_error", "A setting in wrangler.jsonc is invalid.");
+
+  const nowMs = (options.now?.() ?? new Date()).getTime();
+  const deviceKey = await proDeviceKey(installId);
+  const limiter = limiterOf(env);
+  const reasons: string[] = [];
+  let linked = false;
+  let tooManyDevices = false;
+  for (const jws of transactions) {
+    const result = await verifyTransaction(jws, {
+      roots: options.storeKitRoots ?? [APPLE_ROOT_CA_G3],
+      bundleId: settings.bundleId,
+      productIds: settings.productIds,
+      nowMs,
+    });
+    if (!result.ok) {
+      reasons.push(result.reason);
+      continue;
+    }
+    const link = await limiter.linkSubscription({
+      deviceKey,
+      originalTransactionId: result.originalTransactionId,
+      productId: result.productId,
+      expiresMs: result.expiresMs,
+      environment: result.environment,
+      nowMs,
+    });
+    if (link.ok) linked = true;
+    else tooManyDevices = true;
+  }
+  if (tooManyDevices && !linked) {
+    return { ...fail(403, "too_many_devices", "This subscription is used on too many devices."), reasons };
+  }
+  const broken = reasons.filter((reason) => reason !== "expired");
+  if (transactions.length > 0 && broken.length === transactions.length) {
+    return { ...fail(400, "invalid_transaction", "No valid App Store transaction."), reasons };
+  }
+  const status = await limiter.proStatus({ deviceKey, nowMs, freeActions: settings.freeActions });
+  return {
+    response: Response.json(
+      {
+        pro: status.pro,
+        expires_at: status.expiresMs === null ? null : new Date(status.expiresMs).toISOString(),
+        free_left: status.freeLeft,
+      },
+      { headers: noStore },
+    ),
+    ...(reasons.length > 0 ? { reasons } : {}),
+  };
+}
+
+/** The JWS strings of a body like `{"transactions": ["…"]}`, or `null`. */
+function readTransactions(body: Uint8Array): string[] | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body));
+  } catch {
+    return null;
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  const transactions: unknown = (data as Record<string, unknown>).transactions;
+  if (!Array.isArray(transactions) || transactions.length > MAX_PRO_TRANSACTIONS) return null;
+  if (!transactions.every((jws) => typeof jws === "string" && jws.length > 0)) return null;
+  return transactions as string[];
+}
+
+/** The hashed device id that Pro and the free actions belong to. */
+function proDeviceKey(installId: string): Promise<string> {
+  return sha256(`pro-device:${installId.toLowerCase()}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -317,7 +443,7 @@ async function handlePhoto(
     case "items":
       return {
         response: Response.json(
-          { items: outcome.items, remaining_today: paid.remainingToday },
+          { items: outcome.items, remaining_today: paid.remainingToday, free_left: paid.freeLeft },
           { headers: noStore },
         ),
         ...billed,
@@ -357,6 +483,8 @@ function photoContext(
     quota: {
       keyPrefix: "",
       installLimit: settings.installLimit,
+      proInstallLimit: settings.proPhotoLimit,
+      freeActions: settings.freeActions as number | null,
       ipLimit: settings.ipLimit,
       timeoutMs: ANTHROPIC_TIMEOUT_MS,
       timeoutCostUsd: TIMEOUT_COST_USD,
@@ -402,11 +530,14 @@ async function handleProductPhoto(
     });
   }
 
+  // Shares the photo counters, but is no Pro feature: never needs Pro and
+  // never uses a free action.
+  const context = photoContext(request, installId, settings, options);
   const paid = await askClaude(
     request,
     env,
     options,
-    photoContext(request, installId, settings, options),
+    { ...context, quota: { ...context.quota, freeActions: null } },
     (client, call) => checkProductPhoto(client, photo, { barcode, ...product }, call),
   );
   if (!paid.ok) return paid.handled;
@@ -479,7 +610,7 @@ async function handleLabel(
     case "label":
       return {
         response: Response.json(
-          { label: outcome.label, remaining_today: paid.remainingToday },
+          { label: outcome.label, remaining_today: paid.remainingToday, free_left: paid.freeLeft },
           { headers: noStore },
         ),
         ...billed,
@@ -545,6 +676,8 @@ async function handleEstimate(
       quota: {
         keyPrefix: "estimate-",
         installLimit: settings.estimateInstallLimit,
+        proInstallLimit: settings.proEstimateLimit,
+        freeActions: settings.freeActions,
         ipLimit: settings.estimateIpLimit,
         timeoutMs: ANTHROPIC_TIMEOUT_MS,
         timeoutCostUsd: ESTIMATE_TIMEOUT_COST_USD,
@@ -562,7 +695,12 @@ async function handleEstimate(
       await limiter.storeEstimate(cacheKey, JSON.stringify(outcome.foods), now.getTime());
       return {
         response: Response.json(
-          { foods: outcome.foods, cached: false, remaining_today: paid.remainingToday },
+          {
+            foods: outcome.foods,
+            cached: false,
+            remaining_today: paid.remainingToday,
+            free_left: paid.freeLeft,
+          },
           { headers: noStore },
         ),
         ...billed,
@@ -653,6 +791,8 @@ async function handleRecipes(
       quota: {
         keyPrefix: "recipe-",
         installLimit: settings.recipeInstallLimit,
+        proInstallLimit: settings.proRecipeLimit,
+        freeActions: settings.freeActions,
         ipLimit: settings.recipeIpLimit,
         timeoutMs: RECIPE_TIMEOUT_MS,
         timeoutCostUsd: RECIPE_TIMEOUT_COST_USD,
@@ -668,7 +808,7 @@ async function handleRecipes(
     case "recipes":
       return {
         response: Response.json(
-          { recipes: outcome.recipes, remaining_today: paid.remainingToday },
+          { recipes: outcome.recipes, remaining_today: paid.remainingToday, free_left: paid.freeLeft },
           { headers: noStore },
         ),
         ...billed,
@@ -882,6 +1022,10 @@ interface Quota {
    */
   keyPrefix: string;
   installLimit: number;
+  /** The daily limit per installation with Pro. */
+  proInstallLimit: number;
+  /** Free AI actions per device; `null` for a request that is no Pro feature. */
+  freeActions: number | null;
   /** 0 = no limit per IP address. */
   ipLimit: number;
   /** How long Claude may take, over both tries (tests may set less). */
@@ -893,7 +1037,14 @@ interface Quota {
 type Billed = { usage: Anthropic.Beta.BetaUsage; costUsd: number };
 
 type Paid<T> =
-  | { ok: true; outcome: T; remainingToday: number; billed: Billed }
+  | {
+      ok: true;
+      outcome: T;
+      remainingToday: number;
+      /** Free AI actions left; `null` with Pro (and for product photos). */
+      freeLeft: number | null;
+      billed: Billed;
+    }
   | { ok: false; handled: Handled };
 
 /**
@@ -915,10 +1066,8 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     installKey: await sha256(`${quota.keyPrefix}install:${context.installId.toLowerCase()}`),
     ipKey: await ipKey(request.headers.get("CF-Connecting-IP"), day, quota.keyPrefix, env.ANTHROPIC_API_KEY),
   };
-  const deviceKey = await sha256(`pro-device:${context.installId.toLowerCase()}`);
+  const deviceKey = await proDeviceKey(context.installId);
   const limiter = limiterOf(env);
-  // Pro and the free actions are wired up in the next step; until then
-  // nobody runs out of free actions and Pro has the normal limits.
   const reserved = await limiter.reserve({
     ...keys,
     installLimit: quota.installLimit,
@@ -926,8 +1075,8 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     budgetUsd: settings.budgetUsd,
     deviceKey,
     nowMs: context.now.getTime(),
-    freeActions: Number.MAX_SAFE_INTEGER,
-    proInstallLimit: quota.installLimit,
+    freeActions: quota.freeActions,
+    proInstallLimit: quota.proInstallLimit,
   });
   if (!reserved.ok) {
     switch (reserved.code) {
@@ -936,7 +1085,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
       case "daily_limit":
         return {
           ok: false,
-          handled: fail(429, "daily_limit", "Daily limit reached.", { limit: quota.installLimit }),
+          handled: fail(429, "daily_limit", "Daily limit reached.", { limit: reserved.limit }),
         };
       case "ip_limit":
         return { ok: false, handled: fail(429, "ip_limit", "Daily limit for this network reached.") };
@@ -944,7 +1093,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
         return { ok: false, handled: fail(402, "pro_required", "The free AI actions are used up.") };
     }
   }
-  const slot = { deviceKey, pro: reserved.pro };
+  const slot = { deviceKey, freeTaken: reserved.freeLeft !== null };
 
   const client = new Anthropic({
     apiKey: env.ANTHROPIC_API_KEY,
@@ -976,6 +1125,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     ok: true,
     outcome,
     remainingToday: reserved.remainingToday,
+    freeLeft: reserved.freeLeft,
     billed: { usage: outcome.usage, costUsd: cost },
   };
 }
@@ -1041,6 +1191,12 @@ interface Settings {
   recipeInstallLimit: number;
   recipeIpLimit: number;
   budgetUsd: number;
+  bundleId: string;
+  productIds: ReadonlySet<string>;
+  freeActions: number;
+  proPhotoLimit: number;
+  proEstimateLimit: number;
+  proRecipeLimit: number;
 }
 
 /** `null` when a value is not allowed (then nothing is sent to Claude). */
@@ -1054,6 +1210,17 @@ export function readSettings(env: Env): Settings | null {
   const recipeInstallLimit = Number(env.DAILY_RECIPES_PER_INSTALL);
   const recipeIpLimit = Number(env.DAILY_RECIPES_PER_IP);
   const budgetUsd = Number(env.MONTHLY_BUDGET_USD);
+  const bundleId = String(env.BUNDLE_ID ?? "");
+  const productIds = new Set(
+    String(env.PRO_PRODUCT_IDS ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => id !== ""),
+  );
+  const freeActions = Number(env.FREE_AI_ACTIONS);
+  const proPhotoLimit = Number(env.PRO_DAILY_PHOTOS);
+  const proEstimateLimit = Number(env.PRO_DAILY_ESTIMATES);
+  const proRecipeLimit = Number(env.PRO_DAILY_RECIPES);
   if (effort !== "low" && effort !== "medium" && effort !== "high") return null;
   if (thinking !== "adaptive" && thinking !== "between_tools") return null;
   if (!Number.isInteger(installLimit) || installLimit < 1) return null;
@@ -1063,6 +1230,11 @@ export function readSettings(env: Env): Settings | null {
   if (!Number.isInteger(recipeInstallLimit) || recipeInstallLimit < 1) return null;
   if (!Number.isInteger(recipeIpLimit) || recipeIpLimit < 0) return null;
   if (!Number.isFinite(budgetUsd) || budgetUsd < 0) return null;
+  if (!/^[A-Za-z0-9.-]+$/.test(bundleId) || productIds.size === 0) return null;
+  if (!Number.isInteger(freeActions) || freeActions < 0) return null;
+  for (const limit of [proPhotoLimit, proEstimateLimit, proRecipeLimit]) {
+    if (!Number.isInteger(limit) || limit < 1) return null;
+  }
   return {
     effort,
     thinking,
@@ -1073,6 +1245,12 @@ export function readSettings(env: Env): Settings | null {
     recipeInstallLimit,
     recipeIpLimit,
     budgetUsd,
+    bundleId,
+    productIds,
+    freeActions,
+    proPhotoLimit,
+    proEstimateLimit,
+    proRecipeLimit,
   };
 }
 
@@ -1233,6 +1411,7 @@ function log(result: Handled, endpoint: Endpoint | null, ms: number): void {
       fallback: usage?.iterations?.some((entry) => entry.type === "fallback_message") || undefined,
       cost_usd: result.costUsd === undefined ? undefined : Number(result.costUsd.toFixed(5)),
       attest: result.attest,
+      reasons: result.reasons,
     }),
   );
 }

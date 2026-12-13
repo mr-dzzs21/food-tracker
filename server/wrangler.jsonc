@@ -35,6 +35,18 @@
     // Photos, estimates and recipes of all users together may cost at most this
     // much per month (in US dollars, what Anthropic bills; 21 $ ≈ 20 €).
     "MONTHLY_BUDGET_USD": "21",
+    // Mealtrack Pro (POST /v1/pro, src/storekit.ts): the App Store products
+    // of the subscription and the app they belong to.
+    "PRO_PRODUCT_IDS": "mealtrack.pro.yearly,mealtrack.pro.monthly",
+    "BUNDLE_ID": "com.diyarkaymaz.foodTracker",
+    // AI actions (photo, label, estimate, recipes) a device gets for free,
+    // once. Answers from the estimate cache and product photos do not count.
+    "FREE_AI_ACTIONS": "10",
+    // Daily limits per installation with Pro (instead of the ones above;
+    // the limits per IP address and the budget stay).
+    "PRO_DAILY_PHOTOS": "6",
+    "PRO_DAILY_ESTIMATES": "10",
+    "PRO_DAILY_RECIPES": "3",
     // App Attest (src/attest.ts): "off", "report" (only the log notes a
     // missing or wrong signature) or "require" (such a request gets 401).
     // "require" since 2026-12-12 (a real iPhone was "ok" in report mode).
