@@ -17,4 +17,6 @@ above), downloaded 2400 px wide, cut to the middle 1600 × 1600 and saved 1200 �
 ## `app_icon_light.png`, `app_icon_dark.png` – the app icon on the Mealtrack Pro page
 
 The app's own icon (`ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png` and
-`AppIcon-Dark.png`, Diyar's design), scaled to 192 × 192 px with `sips -Z 192`.
+`AppIcon-Dark.png`), scaled to 192 × 192 px with `sips -z 192 192`. Since 2026-12-14 a flat strawberry,
+made with Recraft V4.1 (ElevenLabs) and chosen by Diyar (draft „C1“); the dark version is the same
+strawberry on a night-blue gradient (light background replaced from the borders, edges un-mixed).
