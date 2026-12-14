@@ -402,8 +402,8 @@ void main() {
         for (final MapEntry(:key, :value) in ids.entries)
           if (key.$1 == NotificationKind.meal || key.$3 == 1) value,
       };
-      // 3 days × (3 meals + 4 other kinds).
-      expect(distinct, hasLength(3 * 7));
+      // 3 days × (3 meals + every other kind but "Fasten geschafft").
+      expect(distinct, hasLength(3 * (3 + NotificationKind.values.length - 2)));
       // Android needs 32-bit ids.
       expect(ids.values.every((id) => id > 0 && id < 0x7fffffff), isTrue);
     });

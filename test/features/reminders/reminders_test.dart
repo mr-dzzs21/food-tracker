@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/add_food_page.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
+import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/reminders/reminder_plan.dart';
@@ -73,6 +75,9 @@ void main() {
     WidgetTester tester, {
     double kcal = 250,
     double protein = 10,
+    double? fat,
+    double? sugars,
+    double? salt,
     String meal = 'breakfast',
     String day = '2026-11-14',
   }) async {
@@ -84,6 +89,9 @@ void main() {
             name: 'Essen',
             kcal: Value(kcal),
             protein: Value(protein),
+            fat: Value(fat),
+            sugars: Value(sugars),
+            salt: Value(salt),
             createdAt: testNow,
           ),
         );
@@ -259,6 +267,209 @@ void main() {
       await log(tester, kcal: 100, protein: 0, meal: 'lunch');
       await log(tester, kcal: 2500, protein: 0, day: '2026-11-13');
       expect(notifications.shown, isEmpty);
+    });
+  });
+
+  group('a meal reminder that was already shown', () {
+    testWidgets('disappears when the meal is logged', (tester) async {
+      await start(tester);
+      // Saturday 12:00: the breakfast reminder of 10:00 is already shown.
+      final breakfast = notificationId(
+        NotificationKind.meal,
+        '2026-11-14',
+        mealSlotId: await slotId('breakfast'),
+      );
+      expect(notifications.scheduled.containsKey(breakfast), isFalse);
+      expect(notifications.cancelled, isNot(contains(breakfast)));
+
+      await log(tester);
+      expect(notifications.cancelled, contains(breakfast));
+      // Only once, not on every later change.
+      await log(tester, kcal: 100);
+      expect(
+        notifications.cancelled.where((id) => id == breakfast),
+        hasLength(1),
+      );
+    });
+
+    testWidgets('not for another day or a meal without entries', (
+      tester,
+    ) async {
+      await start(tester);
+      await log(tester, day: '2026-11-13');
+      final dinner = notificationId(
+        NotificationKind.meal,
+        '2026-11-14',
+        mealSlotId: await slotId('dinner'),
+      );
+      final breakfast = notificationId(
+        NotificationKind.meal,
+        '2026-11-14',
+        mealSlotId: await slotId('breakfast'),
+      );
+      expect(notifications.cancelled, isNot(contains(breakfast)));
+      expect(notifications.cancelled, isNot(contains(dinner)));
+    });
+  });
+
+  group('Tipps zu deinem Tag', () {
+    Future<void> setGoal({
+      int kcal = 2000,
+      double? fat = 77,
+      GoalType? goalType = GoalType.lose,
+    }) => GoalsRepository(
+      db,
+      Clock.fixed(testNow),
+    ).saveGoal(kcal: kcal, protein: 100, fat: fat, goalType: goalType);
+
+    testWidgets('„Achte auf dein Fett“ once when an entry reaches 90 %', (
+      tester,
+    ) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 300, protein: 0, fat: 60);
+      expect(notifications.shown, isEmpty);
+      await log(tester, kcal: 300, protein: 0, fat: 10, meal: 'lunch');
+      expect(notifications.shown.map((n) => n.title), ['Achte auf dein Fett']);
+      expect(
+        notifications.shown.single.body,
+        'Noch 7 g bis zu deinen 77 g Fett heute.',
+      );
+      await log(tester, kcal: 100, protein: 0, fat: 5, meal: 'dinner');
+      expect(notifications.shown, hasLength(1));
+    });
+
+    testWidgets('above the goal at once: says the goal is reached', (
+      tester,
+    ) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 300, protein: 0, fat: 90);
+      expect(notifications.shown.single.title, 'Achte auf dein Fett');
+      expect(
+        notifications.shown.single.body,
+        'Dein Ziel von 77 g Fett ist für heute erreicht.',
+      );
+    });
+
+    testWidgets('sugar and salt use the EU values, also without a goal', (
+      tester,
+    ) async {
+      await start(tester);
+      await log(tester, kcal: 300, protein: 0, sugars: 85, salt: 5.5);
+      expect(notifications.shown.map((n) => n.title), [
+        'Achte auf deinen Zucker',
+        'Achte auf dein Salz',
+      ]);
+      expect(
+        notifications.shown.first.body,
+        'Noch 5 g bis zum Richtwert von 90 g Zucker am Tag.',
+      );
+      expect(
+        notifications.shown.last.body,
+        'Noch 0,5 g bis zum Richtwert von 6 g Salz am Tag.',
+      );
+    });
+
+    testWidgets('kcal: „Fast am Kalorienziel“ between 90 and 100 %', (
+      tester,
+    ) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 1700, protein: 0);
+      expect(notifications.shown, isEmpty);
+      await log(tester, kcal: 150, protein: 0, meal: 'lunch');
+      expect(notifications.shown.map((n) => n.title), ['Fast am Kalorienziel']);
+      expect(notifications.shown.single.body, 'Noch 150 kcal für heute übrig.');
+    });
+
+    testWidgets('kcal straight over the goal: only „Ziel erreicht“', (
+      tester,
+    ) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 2100, protein: 0);
+      expect(notifications.shown.map((n) => n.title), [
+        'Kalorienziel erreicht',
+      ]);
+    });
+
+    testWidgets('nothing when „Tipps zu deinem Tag“ is off', (tester) async {
+      await setGoal();
+      await pumpFoodTrackerApp(
+        tester,
+        db: db,
+        notifications: notifications,
+        boolPreferences: {
+          'reminders_enabled': true,
+          'reminders_day_tips': false,
+        },
+      );
+      await settle(tester);
+      await log(tester, kcal: 1900, protein: 0, fat: 80, sugars: 95);
+      expect(notifications.shown, isEmpty);
+      expect(
+        notifications.planned.where(
+          (n) => n.kind == NotificationKind.bigMorning,
+        ),
+        isEmpty,
+      );
+    });
+
+    testWidgets('„Kräftiger Start“ before lunch after a big morning, gone '
+        'once lunch is logged', (tester) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 900, protein: 0);
+      final tip = notifications.planned
+          .where((n) => n.kind == NotificationKind.bigMorning)
+          .single;
+      expect(tip.title, 'Kräftiger Start in den Tag');
+      expect(
+        tip.body,
+        'Bis jetzt 900 kcal – für den Rest des Tages bleiben dir 1.100 kcal. '
+        'Bleib an deinem Ziel dran 💪',
+      );
+      // 30 minutes before the lunch reminder (14:00).
+      expect((tip.time!.hour, tip.time!.minute), (13, 30));
+
+      await log(tester, kcal: 500, protein: 0, meal: 'lunch');
+      expect(
+        notifications.planned.where(
+          (n) => n.kind == NotificationKind.bigMorning,
+        ),
+        isEmpty,
+      );
+    });
+
+    testWidgets('„Kräftiger Start“ names the target weight', (tester) async {
+      await setGoal();
+      await start(tester);
+      await containerOf(tester).read(targetWeightProvider.notifier).set(55);
+      await settle(tester);
+      await log(tester, kcal: 900, protein: 0);
+      expect(
+        notifications.planned
+            .singleWhere((n) => n.kind == NotificationKind.bigMorning)
+            .body,
+        'Bis jetzt 900 kcal – für den Rest des Tages bleiben dir 1.100 kcal. '
+        'Du bist auf dem Weg zu 55 kg 💪',
+      );
+    });
+
+    testWidgets('no „Kräftiger Start“ below 40 %, when gaining or without a '
+        'goal', (tester) async {
+      await setGoal();
+      await start(tester);
+      await log(tester, kcal: 700, protein: 0);
+      bool planned() => notifications.planned.any(
+        (n) => n.kind == NotificationKind.bigMorning,
+      );
+      expect(planned(), isFalse);
+
+      await setGoal(goalType: GoalType.gainSlow);
+      await log(tester, kcal: 500, protein: 0);
+      expect(planned(), isFalse);
     });
   });
 

@@ -3443,5 +3443,65 @@
   "profileProFree": "{count, plural, =0{Free AI actions used up} =1{1 of {total} free AI actions left} other{{count} of {total} free AI actions left}}",
   "profileProUntil": "Pro until {date}",
   "profileProUnknown": "Unlock every AI feature",
-  "proOffline": "No connection. Please try again in a moment."
+  "proOffline": "No connection. Please try again in a moment.",
+  "remindersTipsTitle": "Tips for your day",
+  "remindersTipsText": "When you are close to your daily fat, sugar, salt or calories, and before lunch after a big morning.",
+  "notificationChannelTips": "Tips for your day",
+  "notificationChannelTipsText": "Notes on fat, sugar, salt and calories",
+  "notificationLimitKcalTitle": "Almost at your calorie goal",
+  "notificationLimitKcalBody": "{kcal} kcal left for today.",
+  "notificationLimitFatTitle": "Watch your fat",
+  "notificationLimitFatLeft": "{left} g left until your {goal} g of fat today.",
+  "@notificationLimitFatLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationLimitFatReached": "You have reached your goal of {goal} g of fat for today.",
+  "notificationLimitSugarsTitle": "Watch your sugar",
+  "notificationLimitSugarsLeft": "{left} g left until the reference of {goal} g of sugar a day.",
+  "@notificationLimitSugarsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationLimitSugarsReached": "You have reached the reference of {goal} g of sugar for today.",
+  "notificationLimitSaltTitle": "Watch your salt",
+  "notificationLimitSaltLeft": "{left} g left until the reference of {goal} g of salt a day.",
+  "@notificationLimitSaltLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationLimitSaltReached": "You have reached the reference of {goal} g of salt for today.",
+  "notificationBigMorningTitle": "A hearty start to the day",
+  "notificationBigMorningBody": "{eaten} kcal so far – {left} kcal left for the rest of the day.",
+  "@notificationBigMorningBody": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationBigMorningAllEaten": "{eaten} kcal so far – that already reaches your daily goal. Light meals suit the rest of today.",
+  "notificationBigMorningWeight": "You are on your way to {kg} kg 💪",
+  "notificationBigMorningKeepGoing": "Stick with your goal 💪"
 }

@@ -11,7 +11,9 @@ import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
+import '../goals/goal_enums.dart';
 import '../goals/goals_repository.dart';
+import '../goals/reference_intake.dart';
 import '../products/nutrients.dart';
 import 'notification_service.dart';
 import 'reminder_plan.dart';
@@ -40,7 +42,12 @@ final remindersProvider = Provider<Reminders>((ref) {
       reminders.checkGoals();
       reminders.requestSync();
     })
-    ..listen(goalProvider, (_, _) => reminders.checkGoals())
+    ..listen(goalProvider, (_, _) {
+      reminders.checkGoals();
+      // "Kräftiger Start" depends on the goal.
+      reminders.requestSync();
+    })
+    ..listen(targetWeightProvider, plan)
     ..onDispose(reminders.dispose);
   return reminders;
 });
@@ -65,6 +72,10 @@ class Reminders {
 
   /// Today's totals at the last diary change (for "Ziel erreicht").
   _DayProgress? _baseline;
+
+  /// Meal reminders of a logged meal that this app instance already removed
+  /// (also from the notification centre, when they were shown already).
+  final _clearedShown = <int>{};
 
   NotificationService get _service => _ref.read(notificationServiceProvider);
 
@@ -130,21 +141,59 @@ class Reminders {
       if (settings.enabled) {
         final location = await service.localLocation();
         if (_disposed) return;
-        plan = planReminders(
+        final now = wallClockIn(location, _ref.read(clockProvider).now());
+        final l10n = _l10n();
+        final goal = _ref.read(goalProvider).value;
+        final today = _ref.read(todayProvider);
+        final morningTip = planMorningTip(
           settings: settings,
-          now: wallClockIn(location, _ref.read(clockProvider).now()),
+          now: now,
           slots: slots,
-          loggedSlotsByDay: loggedSlotsByDay(entries),
-          l10n: _l10n(),
+          todayEntries: [
+            for (final entry in entries)
+              if (entry.day == today) entry,
+          ],
+          kcalGoal: goal?.kcal.toDouble(),
+          gaining: goal?.goalType == GoalType.gainSlow,
+          losing:
+              goal?.goalType == GoalType.lose ||
+              goal?.goalType == GoalType.loseSlow,
+          targetWeightKg: _ref.read(targetWeightProvider).value,
+          l10n: l10n,
         );
+        plan = [
+          ...planReminders(
+            settings: settings,
+            now: now,
+            slots: slots,
+            loggedSlotsByDay: loggedSlotsByDay(entries),
+            l10n: l10n,
+          ),
+          ?morningTip,
+        ];
       }
       final pending = await service.pendingIds();
       final wanted = {for (final n in plan) n.id: n};
+      final cancelled = <int>{};
       for (final id in pending) {
         // "Fasten geschafft" belongs to FastingAlerts.
         if (wanted.containsKey(id) || id == fastingNotificationId) continue;
         await service.cancel(id);
+        cancelled.add(id);
         _scheduled.remove(id);
+      }
+      // A meal reminder that was already shown goes away once the meal is
+      // logged (cancel also removes it from the notification centre).
+      final today = _ref.read(todayProvider);
+      for (final slotId in loggedSlotsByDay(entries)[today] ?? const <int>{}) {
+        final id = notificationId(
+          NotificationKind.meal,
+          today,
+          mealSlotId: slotId,
+        );
+        if (_clearedShown.add(id) && !cancelled.contains(id)) {
+          await service.cancel(id);
+        }
       }
       for (final notification in plan) {
         final unchanged =
@@ -180,15 +229,21 @@ class Reminders {
       day: today,
       kcalGoal: goal?.kcal.toDouble(),
       proteinGoal: goal?.protein,
+      fatGoal: goal?.fat,
       kcal: totals[Nutrient.kcal].value,
       protein: totals[Nutrient.protein].value,
+      fat: totals[Nutrient.fat].value,
+      sugars: totals[Nutrient.sugars].value,
+      salt: totals[Nutrient.salt].value,
     );
     final before = _baseline;
     _baseline = now;
     // A new day or a changed goal is no entry that reached the goal.
     if (!_started || before == null || !before.sameDayAndGoal(now)) return;
     final settings = _ref.read(reminderSettingsProvider).value;
-    if (settings == null || !settings.enabled || !settings.goalReached) return;
+    if (settings == null || !settings.enabled) return;
+    if (settings.dayTips) _checkLimits(before, now);
+    if (!settings.goalReached) return;
 
     if (goalJustReached(
       before: before.kcal,
@@ -203,6 +258,64 @@ class Reminders {
       goal: now.proteinGoal,
     )) {
       unawaited(_notifyGoal(NotificationKind.goalProtein, today));
+    }
+  }
+
+  /// "Achte auf …" when the last diary change brought kcal, fat, sugar or
+  /// salt to 90 % of the daily value – kcal only below the goal ("Ziel
+  /// erreicht" says the rest), kcal and fat only with an own goal, sugar
+  /// and salt with the EU reference intakes.
+  void _checkLimits(_DayProgress before, _DayProgress now) {
+    final due = <(NotificationKind, double, double)>[
+      if (limitJustNear(
+            before: before.kcal,
+            after: now.kcal,
+            limit: now.kcalGoal,
+          ) &&
+          now.kcal < now.kcalGoal!)
+        (NotificationKind.limitKcal, now.kcal, now.kcalGoal!),
+      if (limitJustNear(before: before.fat, after: now.fat, limit: now.fatGoal))
+        (NotificationKind.limitFat, now.fat, now.fatGoal!),
+      if (limitJustNear(
+        before: before.sugars,
+        after: now.sugars,
+        limit: ReferenceIntake.sugars,
+      ))
+        (NotificationKind.limitSugars, now.sugars, ReferenceIntake.sugars),
+      if (limitJustNear(
+        before: before.salt,
+        after: now.salt,
+        limit: ReferenceIntake.salt,
+      ))
+        (NotificationKind.limitSalt, now.salt, ReferenceIntake.salt),
+    ];
+    if (due.isNotEmpty) unawaited(_notifyLimits(now.day, due));
+  }
+
+  /// Shows each "Achte auf …" of [due] – at most once per day and kind.
+  Future<void> _notifyLimits(
+    String day,
+    List<(NotificationKind, double, double)> due,
+  ) async {
+    try {
+      final prefs = _ref.read(sharedPreferencesProvider);
+      for (final (kind, total, limit) in due) {
+        final key = 'tip_${kind.name}_day';
+        if (await prefs.getString(key) == day || _disposed) continue;
+        await prefs.setString(key, day);
+        if (_disposed) return;
+        await _service.show(
+          limitNotification(
+            kind,
+            day,
+            total: total,
+            limit: limit,
+            l10n: _l10n(),
+          ),
+        );
+      }
+    } on Object catch (error, stack) {
+      _report(error, stack);
     }
   }
 
@@ -252,6 +365,7 @@ class Reminders {
   /// "Alle Daten löschen": removes every planned and shown notification.
   Future<void> clearAll() async {
     _scheduled.clear();
+    _clearedShown.clear();
     _baseline = null;
     try {
       await _service.cancelAll();
@@ -298,18 +412,27 @@ class _DayProgress {
     required this.day,
     required this.kcalGoal,
     required this.proteinGoal,
+    required this.fatGoal,
     required this.kcal,
     required this.protein,
+    required this.fat,
+    required this.sugars,
+    required this.salt,
   });
 
   final String day;
   final double? kcalGoal;
   final double? proteinGoal;
+  final double? fatGoal;
   final double kcal;
   final double protein;
+  final double fat;
+  final double sugars;
+  final double salt;
 
   bool sameDayAndGoal(_DayProgress other) =>
       other.day == day &&
       other.kcalGoal == kcalGoal &&
-      other.proteinGoal == proteinGoal;
+      other.proteinGoal == proteinGoal &&
+      other.fatGoal == fatGoal;
 }

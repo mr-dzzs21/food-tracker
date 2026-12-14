@@ -201,6 +201,14 @@ class _RemindersList extends ConsumerWidget {
                 notifier.change((s) => s.copyWith(goalReached: on)),
             children: const [],
           ),
+          const SizedBox(height: Spacing.m),
+          _KindCard(
+            title: l10n.remindersTipsTitle,
+            subtitle: l10n.remindersTipsText,
+            value: settings.dayTips,
+            onChanged: (on) => notifier.change((s) => s.copyWith(dayTips: on)),
+            children: const [],
+          ),
         ],
       ],
     );

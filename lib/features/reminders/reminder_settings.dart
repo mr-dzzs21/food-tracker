@@ -19,6 +19,7 @@ class ReminderSettings {
     this.evening = true,
     this.weekly = true,
     this.goalReached = true,
+    this.dayTips = true,
     this.eveningMinute = defaultEveningMinute,
     this.weeklyMinute = defaultWeeklyMinute,
     this.mealMinutes = const {},
@@ -46,6 +47,10 @@ class ReminderSettings {
   /// "Ziel erreicht" (kcal or protein goal of the day).
   final bool goalReached;
 
+  /// "Tipps zu deinem Tag": "Achte auf …" near the daily value of kcal,
+  /// fat, sugar or salt, and "Kräftiger Start" after a big morning.
+  final bool dayTips;
+
   /// Minutes after midnight (0–1439).
   final int eveningMinute;
   final int weeklyMinute;
@@ -66,6 +71,7 @@ class ReminderSettings {
     bool? evening,
     bool? weekly,
     bool? goalReached,
+    bool? dayTips,
     int? eveningMinute,
     int? weeklyMinute,
     Map<int, int?>? mealMinutes,
@@ -75,6 +81,7 @@ class ReminderSettings {
     evening: evening ?? this.evening,
     weekly: weekly ?? this.weekly,
     goalReached: goalReached ?? this.goalReached,
+    dayTips: dayTips ?? this.dayTips,
     eveningMinute: eveningMinute ?? this.eveningMinute,
     weeklyMinute: weeklyMinute ?? this.weeklyMinute,
     mealMinutes: mealMinutes ?? this.mealMinutes,
@@ -88,6 +95,7 @@ class ReminderSettings {
       other.evening == evening &&
       other.weekly == weekly &&
       other.goalReached == goalReached &&
+      other.dayTips == dayTips &&
       other.eveningMinute == eveningMinute &&
       other.weeklyMinute == weeklyMinute &&
       mapEquals(other.mealMinutes, mealMinutes);
@@ -99,6 +107,7 @@ class ReminderSettings {
     evening,
     weekly,
     goalReached,
+    dayTips,
     eveningMinute,
     weeklyMinute,
     Object.hashAllUnordered(
@@ -124,6 +133,7 @@ class ReminderSettingsNotifier extends AsyncNotifier<ReminderSettings> {
   static const _evening = 'reminders_evening';
   static const _weekly = 'reminders_weekly';
   static const _goalReached = 'reminders_goal_reached';
+  static const _dayTips = 'reminders_day_tips';
   static const _eveningMinute = 'reminders_evening_minute';
   static const _weeklyMinute = 'reminders_weekly_minute';
   static const _mealMinutes = 'reminders_meal_minutes';
@@ -138,6 +148,7 @@ class ReminderSettingsNotifier extends AsyncNotifier<ReminderSettings> {
       evening: await prefs.getBool(_evening) ?? defaults.evening,
       weekly: await prefs.getBool(_weekly) ?? defaults.weekly,
       goalReached: await prefs.getBool(_goalReached) ?? defaults.goalReached,
+      dayTips: await prefs.getBool(_dayTips) ?? defaults.dayTips,
       eveningMinute: _minuteOr(
         await prefs.getInt(_eveningMinute),
         defaults.eveningMinute,
@@ -163,6 +174,7 @@ class ReminderSettingsNotifier extends AsyncNotifier<ReminderSettings> {
     await prefs.setBool(_evening, next.evening);
     await prefs.setBool(_weekly, next.weekly);
     await prefs.setBool(_goalReached, next.goalReached);
+    await prefs.setBool(_dayTips, next.dayTips);
     await prefs.setInt(_eveningMinute, next.eveningMinute);
     await prefs.setInt(_weeklyMinute, next.weeklyMinute);
     await prefs.setString(_mealMinutes, _encodeMealMinutes(next.mealMinutes));
@@ -177,6 +189,7 @@ class ReminderSettingsNotifier extends AsyncNotifier<ReminderSettings> {
       evening: true,
       weekly: true,
       goalReached: true,
+      dayTips: true,
     ),
   );
 

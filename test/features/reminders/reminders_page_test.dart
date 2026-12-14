@@ -128,6 +128,7 @@ void main() {
       expect(settings.enabled, isTrue);
       expect(settings.meals && settings.evening, isTrue);
       expect(settings.weekly && settings.goalReached, isTrue);
+      expect(settings.dayTips, isTrue);
       expect(await SharedPreferencesAsync().getBool('reminders_enabled'), true);
 
       for (final text in [
@@ -135,6 +136,7 @@ void main() {
         'Abend-Erinnerung',
         'Wochenrückblick',
         'Ziel erreicht',
+        'Tipps zu deinem Tag',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -239,6 +241,27 @@ void main() {
       expect(
         notifications.planned.where((n) => n.payload.startsWith('meal:')),
         isEmpty,
+      );
+    });
+
+    testWidgets('„Tipps zu deinem Tag“ can be switched off', (tester) async {
+      notifications.permission = true;
+      await openReminders(tester, prefs: {'reminders_enabled': true});
+      await tester.scrollUntilVisible(
+        find.text('Tipps zu deinem Tag'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.textContaining('Fett, Zucker, Salz oder Kalorien'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Tipps zu deinem Tag'));
+      await settle(tester);
+      expect(settingsOf(tester).dayTips, isFalse);
+      expect(
+        await SharedPreferencesAsync().getBool('reminders_day_tips'),
+        false,
       );
     });
 

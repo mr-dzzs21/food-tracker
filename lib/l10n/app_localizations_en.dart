@@ -3136,4 +3136,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proOffline => 'No connection. Please try again in a moment.';
+
+  @override
+  String get remindersTipsTitle => 'Tips for your day';
+
+  @override
+  String get remindersTipsText =>
+      'When you are close to your daily fat, sugar, salt or calories, and before lunch after a big morning.';
+
+  @override
+  String get notificationChannelTips => 'Tips for your day';
+
+  @override
+  String get notificationChannelTipsText =>
+      'Notes on fat, sugar, salt and calories';
+
+  @override
+  String get notificationLimitKcalTitle => 'Almost at your calorie goal';
+
+  @override
+  String notificationLimitKcalBody(Object kcal) {
+    return '$kcal kcal left for today.';
+  }
+
+  @override
+  String get notificationLimitFatTitle => 'Watch your fat';
+
+  @override
+  String notificationLimitFatLeft(String left, String goal) {
+    return '$left g left until your $goal g of fat today.';
+  }
+
+  @override
+  String notificationLimitFatReached(Object goal) {
+    return 'You have reached your goal of $goal g of fat for today.';
+  }
+
+  @override
+  String get notificationLimitSugarsTitle => 'Watch your sugar';
+
+  @override
+  String notificationLimitSugarsLeft(String left, String goal) {
+    return '$left g left until the reference of $goal g of sugar a day.';
+  }
+
+  @override
+  String notificationLimitSugarsReached(Object goal) {
+    return 'You have reached the reference of $goal g of sugar for today.';
+  }
+
+  @override
+  String get notificationLimitSaltTitle => 'Watch your salt';
+
+  @override
+  String notificationLimitSaltLeft(String left, String goal) {
+    return '$left g left until the reference of $goal g of salt a day.';
+  }
+
+  @override
+  String notificationLimitSaltReached(Object goal) {
+    return 'You have reached the reference of $goal g of salt for today.';
+  }
+
+  @override
+  String get notificationBigMorningTitle => 'A hearty start to the day';
+
+  @override
+  String notificationBigMorningBody(String eaten, String left) {
+    return '$eaten kcal so far – $left kcal left for the rest of the day.';
+  }
+
+  @override
+  String notificationBigMorningAllEaten(Object eaten) {
+    return '$eaten kcal so far – that already reaches your daily goal. Light meals suit the rest of today.';
+  }
+
+  @override
+  String notificationBigMorningWeight(Object kg) {
+    return 'You are on your way to $kg kg 💪';
+  }
+
+  @override
+  String get notificationBigMorningKeepGoing => 'Stick with your goal 💪';
 }

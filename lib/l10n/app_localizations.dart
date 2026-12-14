@@ -5046,6 +5046,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection. Please try again in a moment.'**
   String get proOffline;
+
+  /// No description provided for @remindersTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips for your day'**
+  String get remindersTipsTitle;
+
+  /// No description provided for @remindersTipsText.
+  ///
+  /// In en, this message translates to:
+  /// **'When you are close to your daily fat, sugar, salt or calories, and before lunch after a big morning.'**
+  String get remindersTipsText;
+
+  /// No description provided for @notificationChannelTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips for your day'**
+  String get notificationChannelTips;
+
+  /// No description provided for @notificationChannelTipsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes on fat, sugar, salt and calories'**
+  String get notificationChannelTipsText;
+
+  /// No description provided for @notificationLimitKcalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost at your calorie goal'**
+  String get notificationLimitKcalTitle;
+
+  /// No description provided for @notificationLimitKcalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal left for today.'**
+  String notificationLimitKcalBody(Object kcal);
+
+  /// No description provided for @notificationLimitFatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch your fat'**
+  String get notificationLimitFatTitle;
+
+  /// No description provided for @notificationLimitFatLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} g left until your {goal} g of fat today.'**
+  String notificationLimitFatLeft(String left, String goal);
+
+  /// No description provided for @notificationLimitFatReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached your goal of {goal} g of fat for today.'**
+  String notificationLimitFatReached(Object goal);
+
+  /// No description provided for @notificationLimitSugarsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch your sugar'**
+  String get notificationLimitSugarsTitle;
+
+  /// No description provided for @notificationLimitSugarsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} g left until the reference of {goal} g of sugar a day.'**
+  String notificationLimitSugarsLeft(String left, String goal);
+
+  /// No description provided for @notificationLimitSugarsReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the reference of {goal} g of sugar for today.'**
+  String notificationLimitSugarsReached(Object goal);
+
+  /// No description provided for @notificationLimitSaltTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch your salt'**
+  String get notificationLimitSaltTitle;
+
+  /// No description provided for @notificationLimitSaltLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} g left until the reference of {goal} g of salt a day.'**
+  String notificationLimitSaltLeft(String left, String goal);
+
+  /// No description provided for @notificationLimitSaltReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the reference of {goal} g of salt for today.'**
+  String notificationLimitSaltReached(Object goal);
+
+  /// No description provided for @notificationBigMorningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A hearty start to the day'**
+  String get notificationBigMorningTitle;
+
+  /// No description provided for @notificationBigMorningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} kcal so far – {left} kcal left for the rest of the day.'**
+  String notificationBigMorningBody(String eaten, String left);
+
+  /// No description provided for @notificationBigMorningAllEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} kcal so far – that already reaches your daily goal. Light meals suit the rest of today.'**
+  String notificationBigMorningAllEaten(Object eaten);
+
+  /// No description provided for @notificationBigMorningWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on your way to {kg} kg 💪'**
+  String notificationBigMorningWeight(Object kg);
+
+  /// No description provided for @notificationBigMorningKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stick with your goal 💪'**
+  String get notificationBigMorningKeepGoing;
 }
 
 class _AppLocalizationsDelegate

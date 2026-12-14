@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/clock.dart';
+import '../../core/format.dart';
 import '../../data/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
+import '../products/nutrients.dart';
 import 'reminder_settings.dart';
 
 // Which notifications the phone should show in the next days – pure Dart,
@@ -34,6 +36,21 @@ enum NotificationKind {
   /// The protein goal of the day was reached (shown at once, not planned).
   goalProtein,
 
+  /// "Fast am Kalorienziel": 90 % of the kcal goal (shown at once).
+  limitKcal,
+
+  /// "Achte auf dein Fett": 90 % of the fat goal (shown at once).
+  limitFat,
+
+  /// "Achte auf deinen Zucker": 90 % of the EU reference (shown at once).
+  limitSugars,
+
+  /// "Achte auf dein Salz": 90 % of the EU reference (shown at once).
+  limitSalt,
+
+  /// "Kräftiger Start in den Tag": before lunch after a big morning.
+  bigMorning,
+
   /// "Fasten geschafft": the planned fasting time is over (planned by
   /// `FastingAlerts`, always with [fastingNotificationId]).
   fastingDone;
@@ -43,6 +60,7 @@ enum NotificationKind {
   String get channelId => switch (this) {
     meal || evening || weekly => 'reminders',
     goalKcal || goalProtein => 'goals',
+    limitKcal || limitFat || limitSugars || limitSalt || bigMorning => 'tips',
     fastingDone => 'fasting',
   };
 }
@@ -123,7 +141,8 @@ class AppNotification {
 
 /// A notification id that stays the same for the same [day] and kind:
 /// `days since 2000 (last 4 digits) × 1000 + code`. Codes: 1 evening,
-/// 2 weekly, 3 kcal goal, 4 protein goal, 100–999 one meal ([mealSlotId]).
+/// 2 weekly, 3 kcal goal, 4 protein goal, 5–8 "Achte auf …" (kcal, fat,
+/// sugars, salt), 9 "Kräftiger Start", 100–999 one meal ([mealSlotId]).
 /// Fits easily into the 32-bit ids Android needs.
 int notificationId(NotificationKind kind, String day, {int? mealSlotId}) {
   final date = parseDayKey(day);
@@ -137,6 +156,11 @@ int notificationId(NotificationKind kind, String day, {int? mealSlotId}) {
     NotificationKind.weekly => 2,
     NotificationKind.goalKcal => 3,
     NotificationKind.goalProtein => 4,
+    NotificationKind.limitKcal => 5,
+    NotificationKind.limitFat => 6,
+    NotificationKind.limitSugars => 7,
+    NotificationKind.limitSalt => 8,
+    NotificationKind.bigMorning => 9,
     // Meal ids only grow; two meals would only share a code 900 ids apart.
     NotificationKind.meal => 100 + (mealSlotId ?? 0) % 900,
     NotificationKind.fastingDone => throw ArgumentError.value(
@@ -348,5 +372,158 @@ AppNotification goalReachedNotification(
     payload: NotificationPayload.today,
     channelName: l10n.notificationChannelGoals,
     channelDescription: l10n.notificationChannelGoalsText,
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Tips for the day
+
+/// Share of a daily value from which "Achte auf …" is shown.
+const limitTipShare = 0.9;
+
+/// Share of the kcal goal eaten before lunch that counts as a big morning.
+const bigMorningShare = 0.4;
+
+/// "Kräftiger Start" comes this long before the lunch reminder …
+const bigMorningLead = Duration(minutes: 30);
+
+/// … or at 12:00 when lunch has no reminder time.
+const bigMorningFallbackMinute = 12 * 60;
+
+/// Whether a total went from below 90 % of [limit] to 90 % or more – then
+/// "Achte auf …" is due (once per day, see `Reminders`).
+bool limitJustNear({
+  required double before,
+  required double after,
+  required double? limit,
+}) =>
+    limit != null &&
+    limit > 0 &&
+    before < limit * limitTipShare &&
+    after >= limit * limitTipShare;
+
+/// "Achte auf …" for [kind] (limitKcal, limitFat, limitSugars or limitSalt)
+/// on [day]: how much is left until [limit], or that it is reached.
+AppNotification limitNotification(
+  NotificationKind kind,
+  String day, {
+  required double total,
+  required double limit,
+  required AppLocalizations l10n,
+}) {
+  final locale = l10n.localeName;
+  final left = limit - total;
+  final reached = left <= 0;
+  String grams(double value) => kind == NotificationKind.limitSalt
+      ? formatSalt(value, locale)
+      : formatGrams(value, locale);
+  final (title, body) = switch (kind) {
+    NotificationKind.limitKcal => (
+      l10n.notificationLimitKcalTitle,
+      l10n.notificationLimitKcalBody(formatKcal(left < 0 ? 0 : left, locale)),
+    ),
+    NotificationKind.limitFat => (
+      l10n.notificationLimitFatTitle,
+      reached
+          ? l10n.notificationLimitFatReached(grams(limit))
+          : l10n.notificationLimitFatLeft(grams(left), grams(limit)),
+    ),
+    NotificationKind.limitSugars => (
+      l10n.notificationLimitSugarsTitle,
+      reached
+          ? l10n.notificationLimitSugarsReached(grams(limit))
+          : l10n.notificationLimitSugarsLeft(grams(left), grams(limit)),
+    ),
+    NotificationKind.limitSalt => (
+      l10n.notificationLimitSaltTitle,
+      reached
+          ? l10n.notificationLimitSaltReached(grams(limit))
+          : l10n.notificationLimitSaltLeft(grams(left), grams(limit)),
+    ),
+    _ => throw ArgumentError.value(kind, 'kind', 'is no limit tip'),
+  };
+  return AppNotification(
+    id: notificationId(kind, day),
+    kind: kind,
+    title: title,
+    body: body,
+    payload: NotificationPayload.today,
+    channelName: l10n.notificationChannelTips,
+    channelDescription: l10n.notificationChannelTipsText,
+  );
+}
+
+/// "Kräftiger Start in den Tag" for today, or `null`:
+///
+/// - only with an own kcal goal ([kcalGoal]) and not while gaining weight
+///   ([gaining]),
+/// - only while lunch (the built-in meal) has no entry today,
+/// - when the meals before lunch ([todayEntries] of meals with a lower
+///   position) have at least 40 % of the goal,
+/// - planned 30 minutes before the lunch reminder (12:00 without one), and
+///   only while that time is still ahead.
+///
+/// It names the target weight ([targetWeightKg]) while losing weight
+/// ([losing]); otherwise it encourages to stick with the goal.
+AppNotification? planMorningTip({
+  required ReminderSettings settings,
+  required tz.TZDateTime now,
+  required List<MealSlot> slots,
+  required List<DiaryEntry> todayEntries,
+  required double? kcalGoal,
+  required bool gaining,
+  required bool losing,
+  required double? targetWeightKg,
+  required AppLocalizations l10n,
+}) {
+  if (!settings.enabled || !settings.dayTips) return null;
+  if (kcalGoal == null || kcalGoal <= 0 || gaining) return null;
+  final lunch = slots.where((s) => s.builtIn == 'lunch' && !s.isHidden);
+  if (lunch.isEmpty) return null;
+  final lunchSlot = lunch.first;
+  if (todayEntries.any((e) => e.mealSlotId == lunchSlot.id)) return null;
+  final before = {
+    for (final slot in slots)
+      if (slot.position < lunchSlot.position) slot.id,
+  };
+  final eaten = todayEntries
+      .where((e) => before.contains(e.mealSlotId))
+      .fold<double>(0, (sum, e) => sum + (e.nutrients.kcal ?? 0));
+  if (eaten < kcalGoal * bigMorningShare) return null;
+  final minute = settings.mealMinute(lunchSlot);
+  final at = minute == null
+      ? tz.TZDateTime(
+          now.location,
+          now.year,
+          now.month,
+          now.day,
+        ).add(const Duration(minutes: bigMorningFallbackMinute))
+      : tz.TZDateTime(
+          now.location,
+          now.year,
+          now.month,
+          now.day,
+        ).add(Duration(minutes: minute) - bigMorningLead);
+  if (!at.isAfter(now)) return null;
+  final locale = l10n.localeName;
+  final left = kcalGoal - eaten;
+  final first = left > 0
+      ? l10n.notificationBigMorningBody(
+          formatKcal(eaten, locale),
+          formatKcal(left, locale),
+        )
+      : l10n.notificationBigMorningAllEaten(formatKcal(eaten, locale));
+  final second = losing && targetWeightKg != null
+      ? l10n.notificationBigMorningWeight(formatKg(targetWeightKg, locale))
+      : l10n.notificationBigMorningKeepGoing;
+  return AppNotification(
+    id: notificationId(NotificationKind.bigMorning, dayKeyOf(now)),
+    kind: NotificationKind.bigMorning,
+    title: l10n.notificationBigMorningTitle,
+    body: '$first $second',
+    payload: NotificationPayload.today,
+    channelName: l10n.notificationChannelTips,
+    channelDescription: l10n.notificationChannelTipsText,
+    time: at,
   );
 }

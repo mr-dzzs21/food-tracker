@@ -3192,4 +3192,86 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get proOffline => 'Keine Verbindung. Versuch es gleich noch mal.';
+
+  @override
+  String get remindersTipsTitle => 'Tipps zu deinem Tag';
+
+  @override
+  String get remindersTipsText =>
+      'Wenn du bei Fett, Zucker, Salz oder Kalorien fast am Tageswert bist, und vor dem Mittagessen nach einem kräftigen Morgen.';
+
+  @override
+  String get notificationChannelTips => 'Tipps zu deinem Tag';
+
+  @override
+  String get notificationChannelTipsText =>
+      'Hinweise zu Fett, Zucker, Salz und Kalorien';
+
+  @override
+  String get notificationLimitKcalTitle => 'Fast am Kalorienziel';
+
+  @override
+  String notificationLimitKcalBody(Object kcal) {
+    return 'Noch $kcal kcal für heute übrig.';
+  }
+
+  @override
+  String get notificationLimitFatTitle => 'Achte auf dein Fett';
+
+  @override
+  String notificationLimitFatLeft(String left, String goal) {
+    return 'Noch $left g bis zu deinen $goal g Fett heute.';
+  }
+
+  @override
+  String notificationLimitFatReached(Object goal) {
+    return 'Dein Ziel von $goal g Fett ist für heute erreicht.';
+  }
+
+  @override
+  String get notificationLimitSugarsTitle => 'Achte auf deinen Zucker';
+
+  @override
+  String notificationLimitSugarsLeft(String left, String goal) {
+    return 'Noch $left g bis zum Richtwert von $goal g Zucker am Tag.';
+  }
+
+  @override
+  String notificationLimitSugarsReached(Object goal) {
+    return 'Du hast den Richtwert von $goal g Zucker für heute erreicht.';
+  }
+
+  @override
+  String get notificationLimitSaltTitle => 'Achte auf dein Salz';
+
+  @override
+  String notificationLimitSaltLeft(String left, String goal) {
+    return 'Noch $left g bis zum Richtwert von $goal g Salz am Tag.';
+  }
+
+  @override
+  String notificationLimitSaltReached(Object goal) {
+    return 'Du hast den Richtwert von $goal g Salz für heute erreicht.';
+  }
+
+  @override
+  String get notificationBigMorningTitle => 'Kräftiger Start in den Tag';
+
+  @override
+  String notificationBigMorningBody(String eaten, String left) {
+    return 'Bis jetzt $eaten kcal – für den Rest des Tages bleiben dir $left kcal.';
+  }
+
+  @override
+  String notificationBigMorningAllEaten(Object eaten) {
+    return 'Bis jetzt $eaten kcal – damit ist dein Tagesziel schon erreicht. Leichte Mahlzeiten passen heute gut.';
+  }
+
+  @override
+  String notificationBigMorningWeight(Object kg) {
+    return 'Du bist auf dem Weg zu $kg kg 💪';
+  }
+
+  @override
+  String get notificationBigMorningKeepGoing => 'Bleib an deinem Ziel dran 💪';
 }
