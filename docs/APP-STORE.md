@@ -102,13 +102,9 @@ Länge „7 Tage“ steht als Text in der App (`proTrialBadge`, `proStartTrial`,
 - **App-Informationen → Lizenzvereinbarung:** Apples Standard-EULA lassen (nichts eintragen).
 - **App-Datenschutz → URL der Datenschutzrichtlinie:** `https://mr-dzzs21.github.io/food-tracker/datenschutz.html`
   (erst nach dem Online-Schalten der Webseite erreichbar).
-- **Beschreibung** (am Ende, Deutsch):
-
-  > Mealtrack AI Pro: 4,99 € pro Monat oder 29,99 € pro Jahr (mit 7 Tagen gratis). Das Abo verlängert sich
-  > automatisch, wenn es nicht spätestens 24 Stunden vor Ende des Zeitraums gekündigt wird; kündbar in den
-  > Einstellungen → dein Name → Abonnements.
-  > Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-  > Datenschutz: https://mr-dzzs21.github.io/food-tracker/datenschutz.html
+- **Name, Untertitel, Beschreibung, Schlüsselwörter, Kategorie, Altersfreigabe, Datenschutz-Etikett:** alles zum
+  Kopieren in [APP-STORE-SEITE.md](APP-STORE-SEITE.md). Die Beschreibung endet dort mit den Abo-Bedingungen und den
+  Links zu Nutzungsbedingungen und Datenschutz (Pflicht nach 3.1.2).
 
 - **Hinweise für die Prüfung** (App-Review-Informationen → Notizen, Englisch):
 
