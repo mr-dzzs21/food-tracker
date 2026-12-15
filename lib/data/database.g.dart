@@ -708,7 +708,9 @@ class Food extends DataClass implements Insertable<Food> {
   final double? protein;
   final double? salt;
 
-  /// Nutri-Score grade "A" … "E" as reported by Open Food Facts.
+  /// Nutri-Score grade "A" … "E" from Open Food Facts. Neither filled nor
+  /// shown since 2026-12-15 (protected trademark); kept so the table needs
+  /// no rebuild. Old rows may still hold a grade.
   final String? nutriScore;
   final int? novaGroup;
 

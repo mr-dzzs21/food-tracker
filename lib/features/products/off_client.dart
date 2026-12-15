@@ -45,8 +45,8 @@ class OpenFoodFactsClient {
       'generic_name_de,abbreviated_product_name,brands,quantity,'
       'product_quantity,product_quantity_unit,serving_size,serving_quantity,'
       'serving_quantity_unit,nutrition_data_per,image_front_small_url,'
-      'image_front_thumb_url,nutriments,nutrient_levels,nutriscore_grade,'
-      'nutriscore_version,nova_group,categories_tags,lang,completeness,'
+      'image_front_thumb_url,nutriments,nutrient_levels,nova_group,'
+      'categories_tags,lang,completeness,'
       'states_tags,product_type';
 
   /// `nutriments` holds the kcal of most hits (in 2026-11 the search
@@ -54,10 +54,12 @@ class OpenFoodFactsClient {
   /// `nutriscore_data` stays as a second source of the energy. The names in
   /// German and English are asked for separately: `product_name` is the
   /// name in the product's main language, for example Bulgarian for a Lidl
-  /// product that also has a German name.
+  /// product that also has a German name. The Nutri-Score grade itself is
+  /// not asked for: the app does not show it (protected trademark, owner
+  /// decision 2026-12-15).
   static const searchFields =
       'code,product_name,product_name_de,product_name_en,brands,quantity,'
-      'image_front_small_url,nutriscore_grade,nutriscore_data,nutriments,'
+      'image_front_small_url,nutriscore_data,nutriments,'
       'completeness';
 
   /// Text searches only find products sold in Germany (owner decision: the

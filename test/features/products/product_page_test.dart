@@ -106,8 +106,10 @@ void main() {
     db.mealSlots,
   )..where((s) => s.builtIn.equals(builtIn))).getSingle();
 
-  testWidgets('rated product: levels with icon, word and value; Nutri-Score '
-      'as text', (tester) async {
+  testWidgets('rated product: levels with icon, word and value; no '
+      'Nutri-Score (protected trademark, owner decision 2026-12-15)', (
+    tester,
+  ) async {
     await open(tester, Routes.product(crisps));
 
     expect(find.text('chipsfrisch ungarisch'), findsOneWidget);
@@ -144,7 +146,7 @@ void main() {
     expect(sugars.top, greaterThan(fat.bottom));
     expect(find.bySemanticsLabel('Zucker: niedrig, 2,5 g'), findsOneWidget);
     expect(find.text('Ballaststoffquelle · 4,5 g'), findsOneWidget);
-    expect(find.text('Nutri-Score: D (laut Open Food Facts)'), findsOneWidget);
+    expect(find.textContaining('Nutri-Score'), findsNothing);
 
     // Nutrition table per 100 g and per portion. No footer with sources:
     // they are on "Über die App & Lizenzen" (owner wish 2026-12-12).

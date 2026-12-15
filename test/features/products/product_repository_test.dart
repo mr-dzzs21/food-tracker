@@ -82,7 +82,8 @@ void main() {
       expect(food.name, 'chipsfrisch ungarisch');
       expect(food.kcal, 533);
       expect(food.servingSize, 30);
-      expect(food.nutriScore, 'D');
+      // The grade is not stored any more (protected trademark, 2026-12-15).
+      expect(food.nutriScore, isNull);
       expect(
         food.categories,
         startsWith('en:plant-based-foods-and-beverages,'),

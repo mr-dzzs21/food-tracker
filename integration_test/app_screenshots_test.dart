@@ -50,7 +50,6 @@ FoodsCompanion _food(
   required double protein,
   required double salt,
   String? categories,
-  String? nutriScore,
   bool isLiquid = false,
   String? quantityLabel,
   double? servingSize,
@@ -71,7 +70,6 @@ FoodsCompanion _food(
     protein: Value(protein),
     salt: Value(salt),
     categories: Value(categories),
-    nutriScore: Value(nutriScore),
     isLiquid: Value(isLiquid),
     quantityLabel: Value(quantityLabel),
     servingSize: Value(servingSize),
@@ -101,7 +99,6 @@ Future<int> _seed(AppDatabase db) async {
       protein: 13.5,
       salt: 0.02,
       categories: 'en:cereals-and-potatoes,en:breakfast-cereals',
-      nutriScore: 'A',
       isFavourite: true,
     ),
   );
@@ -116,7 +113,6 @@ Future<int> _seed(AppDatabase db) async {
       protein: 3.4,
       salt: 0.13,
       categories: 'en:beverages,en:dairies,en:milks',
-      nutriScore: 'A',
       isLiquid: true,
     ),
   );
@@ -148,7 +144,6 @@ Future<int> _seed(AppDatabase db) async {
       protein: 13,
       salt: 0.01,
       categories: 'en:pastas',
-      nutriScore: 'A',
     ),
   );
   final sauce = await add(
@@ -163,7 +158,6 @@ Future<int> _seed(AppDatabase db) async {
       protein: 1.6,
       salt: 0.9,
       categories: 'en:sauces,en:tomato-sauces',
-      nutriScore: 'B',
     ),
   );
   final crisps = await add(
@@ -179,7 +173,6 @@ Future<int> _seed(AppDatabase db) async {
       protein: 6.3,
       salt: 1.6,
       categories: 'en:snacks,en:salty-snacks,en:crisps',
-      nutriScore: 'D',
       quantityLabel: '175 g',
       servingSize: 30,
       servingLabel: '1 Handvoll (30 g)',

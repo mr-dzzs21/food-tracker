@@ -746,12 +746,6 @@ abstract class AppLocalizations {
   /// **'{label} · {value}'**
   String plusPointRow(String label, String value);
 
-  /// Plain text only, no logo or colours
-  ///
-  /// In en, this message translates to:
-  /// **'Nutri-Score: {grade} (according to Open Food Facts)'**
-  String productNutriScore(String grade);
-
   /// Licence caption of a product photo
   ///
   /// In en, this message translates to:

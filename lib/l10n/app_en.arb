@@ -466,15 +466,6 @@
       }
     }
   },
-  "productNutriScore": "Nutri-Score: {grade} (according to Open Food Facts)",
-  "@productNutriScore": {
-    "description": "Plain text only, no logo or colours",
-    "placeholders": {
-      "grade": {
-        "type": "String"
-      }
-    }
-  },
   "productImageCaption": "Photo: Open Food Facts contributors, CC BY-SA",
   "@productImageCaption": {
     "description": "Licence caption of a product photo"

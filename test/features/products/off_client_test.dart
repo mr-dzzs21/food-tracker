@@ -372,6 +372,18 @@ void main() {
       );
     });
 
+    test('never asks for the Nutri-Score grade (protected trademark, not '
+        'shown since 2026-12-15)', () {
+      for (final list in [
+        OpenFoodFactsClient.productFields,
+        OpenFoodFactsClient.searchFields,
+      ]) {
+        final fields = list.split(',');
+        expect(fields, isNot(contains('nutriscore_grade')));
+        expect(fields, isNot(contains('nutriscore_version')));
+      }
+    });
+
     test(
       'quotes and colons in the text cannot break the country filter',
       () async {

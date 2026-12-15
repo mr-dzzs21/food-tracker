@@ -27,8 +27,8 @@ calculator. No account, no ads, no tracking.
   cached on the device.
 - **Plain-language rating:** fat, saturates, sugars and salt are rated low / medium / high per 100 g (or
   100 ml for drinks) with the UK front-of-pack thresholds – always icon + word, never colour alone. Fibre
-  and protein earn plus points. The Nutri-Score is shown as plain text when Open Food Facts has one. There is
-  deliberately **no single overall score**.
+  and protein earn plus points. There is deliberately **no single overall score** and no Nutri-Score (a
+  protected trademark; removed 2026-12-15).
 - **Own foods, favourites and recently eaten** for logging in a few taps.
 - **Goals:** estimate your daily need (Mifflin-St Jeor × activity level) or enter a goal yourself. The
   calculator never suggests less than max(1,200 kcal, your basal metabolic rate). It asks whether you want
@@ -166,8 +166,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A German beginner tour of th
 
 ## Before the first store release
 
-- [ ] **Nutri-Score:** the app shows the grade as plain text. Before publishing, ask RAL (the German licence
-      partner of Santé publique France, nutri-score@ral.de) for permission – or remove it.
+- [x] **Nutri-Score:** removed (2026-12-15) instead of asking RAL for permission.
 - [ ] Fill in the Open Food Facts API usage form and decide on a contact for the User-Agent.
 - [ ] Final app name (check it is free), app icon, splash screen.
 - [ ] Localised iOS camera permission text (German `InfoPlist.strings`).

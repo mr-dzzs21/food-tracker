@@ -31,7 +31,6 @@ void main() {
           salt: 1.5,
         ),
       );
-      expect(p.nutriScore, 'D');
       expect(p.novaGroup, 4);
       expect(p.categories, contains('en:potato-crisps'));
       expect(p.imageUrl, endsWith('front_de.63.200.jpg'));
@@ -54,7 +53,6 @@ void main() {
       expect(p.nutrients.kcal, 44);
       expect(p.nutrients.sugars, 10.9);
       expect(p.nutrients.fibre, isNull); // not declared → unknown, not 0
-      expect(p.nutriScore, 'E');
       // Non-normalised tags are kept as they are (only exact matches count).
       expect(p.categories, contains('pt:bebidas cafeína'));
     });
@@ -75,7 +73,6 @@ void main() {
       expect(p.nutrients.fibre, isNull);
       expect(p.nutrients.salt, 0.12);
       expect(p.servingSize, 250);
-      expect(p.nutriScore, 'B');
       expect(p.completeness, 0.675);
     });
 
@@ -85,7 +82,6 @@ void main() {
       expect(p.brand, isNull);
       expect(p.imageUrl, isNull);
       expect(p.categories, isEmpty);
-      expect(p.nutriScore, isNull); // "unknown"
       expect(p.novaGroup, isNull);
       expect(p.nutrients.kcal, 67);
       expect(p.nutrients.salt, isNull);
@@ -215,9 +211,7 @@ void main() {
       expect(parse({}).servingSize, isNull);
     });
 
-    test('Nutri-Score only A–E, NOVA only 1–4', () {
-      expect(parse({'nutriscore_grade': 'b'}).nutriScore, 'B');
-      expect(parse({'nutriscore_grade': 'not-applicable'}).nutriScore, isNull);
+    test('NOVA only 1–4', () {
       expect(parse({'nova_group': 5}).novaGroup, isNull);
       expect(parse({'nova_group': 2.5}).novaGroup, isNull);
       expect(parse({'nova_group': '3'}).novaGroup, 3);

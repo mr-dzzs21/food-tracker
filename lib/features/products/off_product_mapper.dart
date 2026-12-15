@@ -24,7 +24,6 @@ class OffProduct {
     this.servingSize,
     this.servingLabel,
     this.nutrients = Nutrients.unknown,
-    this.nutriScore,
     this.novaGroup,
     this.categories = const [],
     this.imageUrl,
@@ -56,9 +55,6 @@ class OffProduct {
 
   /// Values per 100 g (or 100 ml).
   final Nutrients nutrients;
-
-  /// "A" … "E", or `null` when OFF has no grade.
-  final String? nutriScore;
 
   /// NOVA group 1–4 (how processed a food is), or `null`.
   final int? novaGroup;
@@ -138,7 +134,6 @@ OffProduct parseOffProduct(
       categories,
       nutriScoreData: nutriScoreData,
     ),
-    nutriScore: _readNutriScore(json['nutriscore_grade']),
     novaGroup: _readNovaGroup(json['nova_group']),
     categories: categories,
     imageUrl:
@@ -236,14 +231,6 @@ String? _pickName(Map<String, Object?> json, String languageCode) {
 
 /// A letter that is not Latin (Cyrillic, Greek, Arabic, …).
 final _nonLatinLetter = RegExp(r'(?=\p{L})\P{Script=Latin}', unicode: true);
-
-String? _readNutriScore(Object? value) {
-  final grade = _readText(value)?.toLowerCase();
-  // OFF also sends "unknown" and "not-applicable": no grade to show.
-  return const ['a', 'b', 'c', 'd', 'e'].contains(grade)
-      ? grade!.toUpperCase()
-      : null;
-}
 
 int? _readNovaGroup(Object? value) {
   final group = _readNum(value);

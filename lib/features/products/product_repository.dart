@@ -193,7 +193,6 @@ class ProductRepository {
         fibre: Value(nutrients.fibre),
         protein: Value(nutrients.protein),
         salt: Value(nutrients.salt),
-        nutriScore: Value(product.nutriScore),
         novaGroup: Value(product.novaGroup),
         categories: Value(
           product.categories.isEmpty ? null : product.categories.join(','),
@@ -382,7 +381,7 @@ class ProductRepository {
       protein: Value(nutrients.protein),
       salt: Value(nutrients.salt),
       // Data that only Open Food Facts provides no longer fits the user's
-      // values (a Nutri-Score for other nutrients would be wrong).
+      // values. (nutriScore: an old grade from before 2026-12-15.)
       quantityLabel: const Value(null),
       nutriScore: const Value(null),
       novaGroup: const Value(null),

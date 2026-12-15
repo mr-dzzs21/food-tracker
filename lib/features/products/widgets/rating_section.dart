@@ -12,8 +12,8 @@ import '../nutrients.dart';
 /// The "Bewertung" part of the product page (brief R1–R7): a 2 × 2 grid of
 /// tinted tiles (fat, saturates, sugars, salt) with nutrient, icon + value
 /// and word, then plus points, and notes when the product is not rated or
-/// its values look wrong. There is no overall score on purpose. (The
-/// Nutri-Score is shown as plain text in the page header.)
+/// its values look wrong. There is no overall score on purpose, and no
+/// Nutri-Score (protected trademark, owner decision 2026-12-15).
 class RatingSection extends StatelessWidget {
   const RatingSection({super.key, required this.food});
 

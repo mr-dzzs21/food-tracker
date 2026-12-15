@@ -423,11 +423,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String productNutriScore(String grade) {
-    return 'Nutri-Score: $grade (according to Open Food Facts)';
-  }
-
-  @override
   String get productImageCaption =>
       'Photo: Open Food Facts contributors, CC BY-SA';
 

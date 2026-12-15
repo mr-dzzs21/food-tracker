@@ -501,7 +501,7 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
 
 /// The top of the product page on the cream background: round back,
 /// favourite (and edit for own foods) buttons, name, brand · package size,
-/// the photo and white info chips ("pro 100 g", Nutri-Score as plain text).
+/// the photo and white info chips ("pro 100 g", …).
 class _ProductHeader extends ConsumerWidget {
   const _ProductHeader({required this.food});
 
@@ -526,7 +526,6 @@ class _ProductHeader extends ConsumerWidget {
     final tileSize = showFoodThumbs(context) ? 88.0 : 64.0;
     final brand = food.brand;
     final quantity = food.quantityLabel;
-    final nutriScore = food.nutriScore;
     final subtitleStyle = theme.textTheme.bodySmall;
 
     return SafeArea(
@@ -639,10 +638,6 @@ class _ProductHeader extends ConsumerWidget {
                 _InfoChip(
                   food.isLiquid ? l10n.productPer100ml : l10n.productPer100g,
                 ),
-                // Plain text only: no logo, no colour strip (owner
-                // decision, Nutri-Score trademark rules).
-                if (nutriScore != null && 'ABCDE'.contains(nutriScore))
-                  _InfoChip(l10n.productNutriScore(nutriScore)),
                 // Basic and simple foods have no brand: say what the values
                 // are.
                 if (food.source.isBundled) _InfoChip(l10n.productAverageChip),

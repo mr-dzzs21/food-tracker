@@ -64,7 +64,9 @@ class Foods extends Table {
   RealColumn get protein => real().nullable()();
   RealColumn get salt => real().nullable()();
 
-  /// Nutri-Score grade "A" … "E" as reported by Open Food Facts.
+  /// Nutri-Score grade "A" … "E" from Open Food Facts. Neither filled nor
+  /// shown since 2026-12-15 (protected trademark); kept so the table needs
+  /// no rebuild. Old rows may still hold a grade.
   TextColumn get nutriScore => text().nullable()();
   IntColumn get novaGroup => integer().nullable()();
 
