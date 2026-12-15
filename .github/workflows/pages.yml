@@ -1,0 +1,48 @@
+# Publishes website/ (Datenschutz, Impressum, Kontakt) to GitHub Pages:
+# https://mr-dzzs21.github.io/food-tracker/ — the app links there
+# (privacyPolicyUri in lib/core/app_info.dart).
+#
+# Started only by hand for now (Actions → Website → Run workflow), because the
+# pages still have placeholders. The first step stops the run while any are
+# left, so nothing half-finished goes online. Once the pages are complete, add
+#   push: { branches: [main], paths: ['website/**'] }
+# under `on:` so every change goes online by itself.
+#
+# Needs once: Settings → Pages → Source: "GitHub Actions".
+name: Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deployment halfway; a newer one waits.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish website/
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: No placeholders left
+        run: |
+          if grep -n 'class="todo"\|FORMSPREE_ID' website/*.html; then
+            echo "::error::website/ still has placeholders (listed above)."
+            exit 1
+          fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: website
+      - id: deployment
+        uses: actions/deploy-pages@v5
