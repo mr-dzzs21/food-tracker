@@ -1223,7 +1223,7 @@ export function readSettings(env: Env): Settings | null {
   const proEstimateLimit = Number(env.PRO_DAILY_ESTIMATES);
   const proRecipeLimit = Number(env.PRO_DAILY_RECIPES);
   if (effort !== "low" && effort !== "medium" && effort !== "high") return null;
-  if (thinking !== "adaptive" && thinking !== "between_tools") return null;
+  if (thinking !== "adaptive" && thinking !== "disabled") return null;
   if (!Number.isInteger(installLimit) || installLimit < 1) return null;
   if (!Number.isInteger(ipLimit) || ipLimit < 0) return null;
   if (!Number.isInteger(estimateInstallLimit) || estimateInstallLimit < 1) return null;

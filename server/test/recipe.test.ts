@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   cleanRecipe,
-  FALLBACK_BETA,
   MODEL,
   RECIPE_MAX_TOKENS,
   RECIPE_SCHEMA,
@@ -154,14 +153,15 @@ describe("a request with recipes", () => {
     await send(recipeRequest(), { anthropicFetch: claude.fetch, now: evening });
 
     const [sent] = claude.sent;
-    expect(sent!.headers.get("anthropic-beta")).toBe(FALLBACK_BETA);
+    // Claude Haiku 5.5 has no server-side refusal fallback: no beta header.
+    expect(sent!.headers.get("anthropic-beta")).toBeNull();
     const request = sent!.body;
     expect(request.model).toBe(MODEL);
     expect(request.max_tokens).toBe(RECIPE_MAX_TOKENS);
-    expect(request.fallbacks).toBe("default");
+    expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(RECIPE_SYSTEM_PROMPT);
     expect(request.output_config).toEqual({
-      effort: "low",
+      effort: "medium",
       format: { type: "json_schema", schema: RECIPE_SCHEMA },
     });
     expect(request).not.toHaveProperty("thinking");

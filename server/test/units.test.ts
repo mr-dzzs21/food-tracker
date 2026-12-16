@@ -207,7 +207,8 @@ describe("costUsd", () => {
       cache_creation_input_tokens: 1_000_000,
       cache_read_input_tokens: 1_000_000,
     } as never);
-    expect(cost).toBeCloseTo(2 + 10 + 2.5 + 0.1, 9);
+    // Claude Haiku 5.5 prices per million tokens.
+    expect(cost).toBeCloseTo(0.1 + 0.5 + 0.125 + 0.01, 9);
   });
 });
 
@@ -265,7 +266,7 @@ describe("helpers", () => {
 
   it("reads the settings of wrangler.jsonc and rejects wrong ones", () => {
     expect(readSettings(testEnv)).toEqual({
-      effort: "low",
+      effort: "medium",
       thinking: "adaptive",
       installLimit: 5,
       ipLimit: 30,
@@ -286,7 +287,7 @@ describe("helpers", () => {
     expect(readSettings({ ...testEnv, FREE_AI_ACTIONS: "0" } as unknown as Env)?.freeActions).toBe(0);
     for (const wrong of [
       { EFFORT: "xhigh" },
-      { THINKING: "disabled" },
+      { THINKING: "between_tools" },
       { DAILY_LIMIT_PER_INSTALL: "0" },
       { DAILY_LIMIT_PER_IP: "-1" },
       { DAILY_ESTIMATES_PER_INSTALL: "0" },

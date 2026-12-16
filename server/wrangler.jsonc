@@ -15,10 +15,11 @@
     "logs": { "invocation_logs": false }
   },
   "vars": {
-    // How much the model thinks: "low" (start), "medium" or "high".
-    "EFFORT": "low",
-    // "adaptive" (the model may think briefly) or "between_tools" (no
-    // thinking at all). See README.md.
+    // How much the model thinks: "low", "medium" (since 2026-12-16: in the
+    // photo test clearly better than "low" for little more) or "high".
+    "EFFORT": "medium",
+    // "adaptive" (the model may think briefly) or "disabled" (no thinking
+    // at all; only with EFFORT up to "high"). See README.md.
     "THINKING": "adaptive",
     // Photos per installation and day (day in Europe/Berlin).
     "DAILY_LIMIT_PER_INSTALL": "5",

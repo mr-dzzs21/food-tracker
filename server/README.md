@@ -5,7 +5,7 @@ und der KI steht:
 
 1. Die App schickt ihm das Essensfoto (verkleinert, ohne Ortsdaten).
 2. Er prüft das Tageslimit (5 Fotos pro Installation) und das Monatsbudget (20 €).
-3. Er fragt **Claude Sonnet 5.5** (Anthropic), was auf dem Foto ist und wie viel.
+3. Er fragt **Claude Haiku 5.5** (Anthropic), was auf dem Foto ist und wie viel.
 4. Er schickt die Vorschläge an die App zurück. Dort prüft man sie, bevor etwas eingetragen wird.
 
 Dazu kommt **„Mit KI schätzen“**: Findet die Lebensmittelsuche der App zu wenig (Backwaren, lose Ware), schickt
@@ -36,10 +36,11 @@ Der Vertrag zwischen App und Server (Anfrage, Antwort, Fehlercodes) steht in
 ## Kosten
 
 - **Cloudflare:** Der kostenlose Workers-Plan reicht für den Anfang (er enthält Durable Objects mit SQLite).
-- **Anthropic:** etwa 1–2 Cent pro Foto (2 $ / 10 $ pro Million Token Ein-/Ausgabe). Der Server zählt nach
+- **Anthropic:** etwa 0,05–0,1 Cent pro Foto (Claude Haiku 5.5: 0,10 $ / 0,50 $ pro Million Token
+  Ein-/Ausgabe; vor dem 16.12.2026 Sonnet 5.5 mit 1–2 Cent pro Foto). Der Server zählt nach
   jedem Foto die echten Kosten und nimmt keine Fotos mehr an, wenn im Monat `MONTHLY_BUDGET_USD` erreicht ist
   (Standard 21 $ ≈ 20 €). Ab dem 1. des nächsten Monats geht es weiter.
-- **KI-Schätzung:** nur Text, deshalb billiger, etwa 0,5–1 Cent pro neuem Suchbegriff (höchstens gut 2 Cent).
+- **KI-Schätzung:** nur Text, deshalb billiger, etwa 0,03–0,05 Cent pro neuem Suchbegriff (höchstens gut 0,1 Cent).
   Antworten aus dem Zwischenspeicher kosten nichts. Fotos und Schätzungen teilen sich dasselbe Monatsbudget.
 - **Zweites Sicherheitsnetz:** Im Anthropic-Konto unter
   [platform.claude.com/settings/spend-limits](https://platform.claude.com/settings/spend-limits) ebenfalls ein
@@ -56,8 +57,8 @@ In [`wrangler.jsonc`](wrangler.jsonc) unter `vars` (nach einer Änderung neu ver
 | `DAILY_ESTIMATES_PER_INSTALL` | `20` | KI-Schätzungen („Mit KI schätzen“) pro Installation und Tag, getrennt von den Fotos |
 | `DAILY_ESTIMATES_PER_IP` | `60` | KI-Schätzungen pro IP-Adresse und Tag (`0` = aus) |
 | `MONTHLY_BUDGET_USD` | `21` | Höchstens so viele Dollar pro Monat für alle Nutzer zusammen (Fotos und Schätzungen) |
-| `EFFORT` | `low` | Wie gründlich die KI nachdenkt: `low`, `medium` oder `high` (höher = teurer, langsamer) |
-| `THINKING` | `adaptive` | `adaptive` (die KI darf kurz nachdenken) oder `between_tools` (gar nicht) |
+| `EFFORT` | `medium` | Wie gründlich die KI nachdenkt: `low`, `medium` oder `high` (höher = teurer, langsamer) |
+| `THINKING` | `adaptive` | `adaptive` (die KI darf kurz nachdenken) oder `disabled` (gar nicht) |
 
 Geheime Werte (nie in eine Datei schreiben):
 
