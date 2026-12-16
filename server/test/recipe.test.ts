@@ -161,7 +161,7 @@ describe("a request with recipes", () => {
     expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(RECIPE_SYSTEM_PROMPT);
     expect(request.output_config).toEqual({
-      effort: "low",
+      effort: "medium",
       format: { type: "json_schema", schema: RECIPE_SCHEMA },
     });
     expect(request).not.toHaveProperty("thinking");

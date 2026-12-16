@@ -266,7 +266,7 @@ describe("helpers", () => {
 
   it("reads the settings of wrangler.jsonc and rejects wrong ones", () => {
     expect(readSettings(testEnv)).toEqual({
-      effort: "low",
+      effort: "medium",
       thinking: "adaptive",
       installLimit: 5,
       ipLimit: 30,

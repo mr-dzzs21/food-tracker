@@ -155,7 +155,7 @@ describe("a photo with food", () => {
     expect(request.model).toBe("claude-haiku-5-5");
     expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(SYSTEM_PROMPT);
-    expect(request.output_config.effort).toBe("low");
+    expect(request.output_config.effort).toBe("medium");
     expect(request.output_config.format.type).toBe("json_schema");
     expect(request.output_config.format.schema.required).toEqual(["is_food", "items"]);
     // Adaptive thinking is the default: no thinking field. Nothing the model

@@ -172,7 +172,7 @@ describe("a search term with foods", () => {
     expect(request.max_tokens).toBe(ESTIMATE_MAX_TOKENS);
     expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(ESTIMATE_SYSTEM_PROMPT);
-    expect(request.output_config.effort).toBe("low");
+    expect(request.output_config.effort).toBe("medium");
     expect(request.output_config.format).toEqual({ type: "json_schema", schema: ESTIMATE_SCHEMA });
     // Same rules as for photos: adaptive thinking by default, nothing the
     // model rejects.

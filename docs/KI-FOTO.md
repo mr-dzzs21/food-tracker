@@ -230,11 +230,13 @@ Fehlgeschlagene Anfragen zählen **nicht** zum Tageslimit.
   `minimum` kann das Schema nicht, die prüft der Server selbst). Kein erzwungenes `tool_choice`, kein
   Assistant-Prefill, kein `temperature` (gibt bei Haiku 5.5 einen Fehler 400).
 - `stop_reason` prüfen, bevor man den Inhalt liest: `"refusal"` → 422 `refused`; `"max_tokens"` → 5xx.
-- `output_config.effort`: `low` (Standard bei Haiku 5.5 wäre `medium`, das kostet mehr Denk-Token).
+- `output_config.effort`: `medium` (seit 16.12.2026; Foto-Test mit 20 Nutrition5k-Gerichten: Kalorien-Fehler
+  im Schnitt 36 % statt 41 % mit `low`, Median 21 %; Sonnet 5.5 `low` 32 %, Median 24 %; Kosten 0,07 statt
+  0,05 Cent pro Foto, Sonnet 0,71 Cent).
   `max_tokens` großzügig setzen (Denken zählt mit).
 - Kein serverseitiger Fallback bei Ablehnung: Haiku 5.5 hat keinen. Lehnen Claudes Sicherheitsfilter ein Foto
   ab, bekommt die App 422 `refused`. Bei Essensfotos kommt das praktisch nie vor.
-- Denken: Der Server lässt es adaptiv (kurz, mit `effort: low`); `THINKING=disabled` in
+- Denken: Der Server lässt es adaptiv (mit `effort: medium`); `THINKING=disabled` in
   `server/wrangler.jsonc` schaltet es ganz ab (nur bis `EFFORT=high`).
 - Umgesetzt in `server/src/claude.ts` (Anweisung, Schema, Prüfung der Antwort) und `server/src/index.ts`.
 - Die Anweisung (System-Prompt) bleibt immer gleich, damit Prompt-Caching greifen kann.

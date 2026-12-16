@@ -57,7 +57,7 @@ In [`wrangler.jsonc`](wrangler.jsonc) unter `vars` (nach einer Änderung neu ver
 | `DAILY_ESTIMATES_PER_INSTALL` | `20` | KI-Schätzungen („Mit KI schätzen“) pro Installation und Tag, getrennt von den Fotos |
 | `DAILY_ESTIMATES_PER_IP` | `60` | KI-Schätzungen pro IP-Adresse und Tag (`0` = aus) |
 | `MONTHLY_BUDGET_USD` | `21` | Höchstens so viele Dollar pro Monat für alle Nutzer zusammen (Fotos und Schätzungen) |
-| `EFFORT` | `low` | Wie gründlich die KI nachdenkt: `low`, `medium` oder `high` (höher = teurer, langsamer) |
+| `EFFORT` | `medium` | Wie gründlich die KI nachdenkt: `low`, `medium` oder `high` (höher = teurer, langsamer) |
 | `THINKING` | `adaptive` | `adaptive` (die KI darf kurz nachdenken) oder `disabled` (gar nicht) |
 
 Geheime Werte (nie in eine Datei schreiben):
