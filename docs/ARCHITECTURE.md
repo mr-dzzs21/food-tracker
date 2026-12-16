@@ -100,7 +100,7 @@ timeouts/network errors and pauses all requests to a server (search or product A
 has none (`NotConfiguredMealRecognizer`: the "Foto" button is hidden); `--dart-define=MEAL_AI=demo` uses a test
 AI with fixed answers; `MEAL_AI=server` + `MEAL_AI_URL` uses `ServerMealRecognizer`, which calls the app's own
 server (`server/`, a Cloudflare Worker that holds the Anthropic API key, counts the daily limit and the monthly
-budget in a Durable Object, and asks `claude-sonnet-5-5` with structured outputs). Connection, headers and
+budget in a Durable Object, and asks `claude-haiku-5-5` with structured outputs). Connection, headers and
 install id are shared with "Mit KI schätzen" (`photo/meal_ai_server.dart`, `mealAiServerProvider`). The AI suggests names,
 amounts and an estimate of the nutrients; the review screen matches single foods to simple/BLS foods and keeps
 the estimate only for dishes no list knows (stored as `FoodSource.aiEstimate`, never rated). The user confirms

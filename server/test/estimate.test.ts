@@ -9,7 +9,6 @@ import {
   ESTIMATE_MAX_TOKENS,
   ESTIMATE_SCHEMA,
   ESTIMATE_SYSTEM_PROMPT,
-  FALLBACK_BETA,
   MODEL,
 } from "../src/claude";
 import { ESTIMATE_TIMEOUT_COST_USD } from "../src/cost";
@@ -166,11 +165,12 @@ describe("a search term with foods", () => {
 
     const [sent] = claude.sent;
     expect(sent!.url).toBe("https://api.anthropic.com/v1/messages");
-    expect(sent!.headers.get("anthropic-beta")).toBe(FALLBACK_BETA);
+    // Claude Haiku 5.5 has no server-side refusal fallback: no beta header.
+    expect(sent!.headers.get("anthropic-beta")).toBeNull();
     const request = sent!.body;
     expect(request.model).toBe(MODEL);
     expect(request.max_tokens).toBe(ESTIMATE_MAX_TOKENS);
-    expect(request.fallbacks).toBe("default");
+    expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(ESTIMATE_SYSTEM_PROMPT);
     expect(request.output_config.effort).toBe("low");
     expect(request.output_config.format).toEqual({ type: "json_schema", schema: ESTIMATE_SCHEMA });
@@ -216,14 +216,14 @@ describe("a search term with foods", () => {
     expect(text.split("\n")[0]).toBe(`Search term: ${JSON.stringify(query)}`);
   });
 
-  it("switches thinking off with THINKING=between_tools", async () => {
+  it("switches thinking off with THINKING=disabled", async () => {
     const claude = fakeAnthropic(claudeMessage(boerekFoods));
     await send(estimateRequest({ query: uniqueQuery() }), {
       anthropicFetch: claude.fetch,
       now: noon,
-      env: { THINKING: "between_tools" as Env["THINKING"], EFFORT: "medium" as Env["EFFORT"] },
+      env: { THINKING: "disabled" as Env["THINKING"], EFFORT: "medium" as Env["EFFORT"] },
     });
-    expect(claude.sent[0]!.body.thinking).toEqual({ type: "between_tools" });
+    expect(claude.sent[0]!.body.thinking).toEqual({ type: "disabled" });
     expect(claude.sent[0]!.body.output_config.effort).toBe("medium");
   });
 
@@ -563,8 +563,8 @@ describe("limits and budget", () => {
     const estimates = fakeAnthropic(claudeMessage(boerekFoods));
     await send(photoRequest(), { anthropicFetch: photos.fetch, now });
     await send(estimateRequest({ query: uniqueQuery() }), { anthropicFetch: estimates.fetch, now });
-    // Twice 1,800 input tokens × $2 + 400 output tokens × $10, per million.
-    expect((await limiter().summary("2028-05")).spentUsd).toBeCloseTo(2 * 0.0076, 6);
+    // Twice 1,800 input tokens × $0.10 + 400 output tokens × $0.50, per million.
+    expect((await limiter().summary("2028-05")).spentUsd).toBeCloseTo(2 * 0.00038, 8);
 
     await limiter().settle({
       day: "2028-05-05",

@@ -15,13 +15,16 @@
 
 import type Anthropic from "@anthropic-ai/sdk";
 
-/** The model the owner chose (docs/KI-FOTO.md). */
-export const MODEL = "claude-sonnet-5-5";
+/**
+ * The model the owner chose (docs/KI-FOTO.md): Claude Haiku 5.5 since
+ * 2026-12-16 (before: Claude Sonnet 5.5, 20 times the price).
+ */
+export const MODEL = "claude-haiku-5-5";
 
 /**
  * Upper limit for thinking plus the JSON answer. The answer for a full
  * table is about 1,000 tokens; the rest leaves room for short thinking. It
- * also caps the cost of one photo (4,096 × $10 per million ≈ 4 cents).
+ * also caps the cost of one photo (4,096 × $0.50 per million ≈ 0.2 cents).
  */
 export const MAX_TOKENS = 4096;
 
@@ -29,16 +32,14 @@ export const MAX_TOKENS = 4096;
 export const ANTHROPIC_TIMEOUT_MS = 25_000;
 
 /**
- * Server-side refusal fallback: if Claude's safety classifiers decline a
- * photo, Anthropic re-runs it on its recommended fallback model within the
- * same request ("default" routes by refusal category). Food photos should
- * practically never trigger this; without it a decline simply ends as 422.
+ * No refusal fallback: Claude Haiku 5.5 has none on Anthropic's side. If its
+ * safety classifiers decline a request (food photos should practically never
+ * do that), the answer is "refused" and the app gets 422.
  */
-export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
-/** How much the model may think. `between_tools` = no thinking at all. */
+/** How much the model may think. `disabled` = no thinking at all. */
 export type Effort = "low" | "medium" | "high";
-export type Thinking = "adaptive" | "between_tools";
+export type Thinking = "adaptive" | "disabled";
 
 /** The languages the app is translated into. */
 export type Language = "de" | "en";
@@ -188,13 +189,11 @@ export async function recognizeMeal(
     {
       model: MODEL,
       max_tokens: MAX_TOKENS,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: SYSTEM_PROMPT,
       // Adaptive thinking is the model's default (no `thinking` field);
-      // `between_tools` switches thinking off (allowed up to effort high).
-      ...(options.thinking === "between_tools"
-        ? { thinking: { type: "between_tools" as const } }
+      // `disabled` switches thinking off (allowed up to effort high).
+      ...(options.thinking === "disabled"
+        ? { thinking: { type: "disabled" as const } }
         : {}),
       output_config: {
         effort: options.effort,
@@ -335,7 +334,7 @@ function cleanPer100(raw: unknown): Per100 {
 /**
  * Upper limit for thinking plus the JSON answer for one search term. Six
  * foods are about 600 tokens of JSON; the rest leaves room for short
- * thinking. It also caps the cost (2,048 × $10 per million ≈ 2 cents).
+ * thinking. It also caps the cost (2,048 × $0.50 per million ≈ 0.1 cents).
  */
 export const ESTIMATE_MAX_TOKENS = 2048;
 
@@ -420,11 +419,9 @@ export async function estimateFood(
     {
       model: MODEL,
       max_tokens: ESTIMATE_MAX_TOKENS,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: ESTIMATE_SYSTEM_PROMPT,
-      ...(options.thinking === "between_tools"
-        ? { thinking: { type: "between_tools" as const } }
+      ...(options.thinking === "disabled"
+        ? { thinking: { type: "disabled" as const } }
         : {}),
       output_config: {
         effort: options.effort,
@@ -507,8 +504,8 @@ export function cleanFood(raw: unknown, language: Language): EstimatedFood | nul
 
 /**
  * Upper limit for thinking plus the JSON answer. One table is about 200
- * tokens of JSON; the rest leaves room for short thinking (2,048 × $10 per
- * million ≈ 2 cents).
+ * tokens of JSON; the rest leaves room for short thinking (2,048 × $0.50 per
+ * million ≈ 0.1 cents).
  */
 export const LABEL_MAX_TOKENS = 2048;
 
@@ -601,11 +598,9 @@ export async function readLabel(
     {
       model: MODEL,
       max_tokens: LABEL_MAX_TOKENS,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: LABEL_SYSTEM_PROMPT,
-      ...(options.thinking === "between_tools"
-        ? { thinking: { type: "between_tools" as const } }
+      ...(options.thinking === "disabled"
+        ? { thinking: { type: "disabled" as const } }
         : {}),
       output_config: {
         effort: options.effort,
@@ -690,7 +685,7 @@ export function cleanLabel(raw: Record<string, unknown>): LabelValues | null {
 /**
  * Upper limit for thinking plus the JSON answer. Three recipes with about
  * eight ingredients each are about 2,000 tokens of JSON; the rest leaves
- * room for thinking. It also caps the cost (6,144 × $10 per million ≈ 6
+ * room for thinking. It also caps the cost (6,144 × $0.50 per million ≈ 0.3
  * cents).
  */
 export const RECIPE_MAX_TOKENS = 6144;
@@ -862,11 +857,9 @@ export async function suggestRecipes(
     {
       model: MODEL,
       max_tokens: RECIPE_MAX_TOKENS,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: RECIPE_SYSTEM_PROMPT,
-      ...(options.thinking === "between_tools"
-        ? { thinking: { type: "between_tools" as const } }
+      ...(options.thinking === "disabled"
+        ? { thinking: { type: "disabled" as const } }
         : {}),
       output_config: {
         effort: options.effort,
@@ -1031,11 +1024,9 @@ export async function checkProductPhoto(
     {
       model: MODEL,
       max_tokens: PRODUCT_PHOTO_MAX_TOKENS,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: PRODUCT_PHOTO_SYSTEM_PROMPT,
-      ...(options.thinking === "between_tools"
-        ? { thinking: { type: "between_tools" as const } }
+      ...(options.thinking === "disabled"
+        ? { thinking: { type: "disabled" as const } }
         : {}),
       output_config: {
         effort: options.effort,

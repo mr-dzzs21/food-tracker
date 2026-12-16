@@ -18,7 +18,8 @@ Woher die Nährwerte kommen („Beides“, entschieden am 01.12.2026):
 | 3 | Server (Cloudflare Worker, Ordner `server/`) mit API-Schlüssel, Limits, Budget + App-Anbindung | gebaut und getestet, noch nicht online (Konten fehlen); App Attest / Play Integrity offen |
 | 4 | Datenschutzerklärung, Store-Angaben, Release | offen |
 
-Entscheidungen: Modell **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **5 Fotos pro Nutzer und Tag**,
+Entscheidungen: Modell **Claude Haiku 5.5** (`claude-haiku-5-5`, seit 16.12.2026; vorher Claude Sonnet 5.5 zum
+20-fachen Preis), **5 Fotos pro Nutzer und Tag**,
 **20 € Budget pro Monat**. Limit und Budget prüft der Server (`server/`, Anleitung in `server/README.md`); die
 App zeigt die passenden Meldungen.
 
@@ -222,28 +223,27 @@ Fehlgeschlagene Anfragen zählen **nicht** zum Tageslimit.
 
 ### Was der Server mit Claude macht
 
-- **Messages API** (`POST /v1/messages`), Modell `claude-sonnet-5-5`, Bild als Inhaltsblock
+- **Messages API** (`POST /v1/messages`), Modell `claude-haiku-5-5`, Bild als Inhaltsblock
   `{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": …}}` vor der Anweisung.
 - **Structured Outputs**: `output_config: {format: {type: "json_schema", schema: …}}` mit genau dem Schema von
   `items` oben (jedes Objekt `additionalProperties: false`, alle Felder `required`; Zahlen-Grenzen wie
-  `minimum` kann das Schema nicht, die prüft der Server selbst). **Kein** erzwungenes `tool_choice` (gibt bei
-  Sonnet 5.5 einen Fehler 400), kein Assistant-Prefill, kein `temperature`.
+  `minimum` kann das Schema nicht, die prüft der Server selbst). Kein erzwungenes `tool_choice`, kein
+  Assistant-Prefill, kein `temperature` (gibt bei Haiku 5.5 einen Fehler 400).
 - `stop_reason` prüfen, bevor man den Inhalt liest: `"refusal"` → 422 `refused`; `"max_tokens"` → 5xx.
-- `output_config.effort` im Modell-Test (Phase 2) messen, mit `low` anfangen (Standard bei Sonnet 5.5 ist
-  `high`, das kostet mehr Denk-Token). `max_tokens` großzügig setzen (Denken zählt mit).
-- Serverseitiger Fallback bei Ablehnung ist eingebaut (`fallbacks: "default"`, Beta-Header
-  `server-side-fallback-2026-07-01`): lehnen Claudes Sicherheitsfilter ein Foto ab, versucht Anthropic es im
-  selben Aufruf mit dem empfohlenen Ersatzmodell. Bei Essensfotos kommt das praktisch nie vor.
-- Denken: Bei Sonnet 5.5 lässt sich Denken nicht einfach abschalten. Der Server lässt es adaptiv (kurz, mit
-  `effort: low`); `THINKING=between_tools` in `server/wrangler.jsonc` schaltet es ganz ab.
+- `output_config.effort`: `low` (Standard bei Haiku 5.5 wäre `medium`, das kostet mehr Denk-Token).
+  `max_tokens` großzügig setzen (Denken zählt mit).
+- Kein serverseitiger Fallback bei Ablehnung: Haiku 5.5 hat keinen. Lehnen Claudes Sicherheitsfilter ein Foto
+  ab, bekommt die App 422 `refused`. Bei Essensfotos kommt das praktisch nie vor.
+- Denken: Der Server lässt es adaptiv (kurz, mit `effort: low`); `THINKING=disabled` in
+  `server/wrangler.jsonc` schaltet es ganz ab (nur bis `EFFORT=high`).
 - Umgesetzt in `server/src/claude.ts` (Anweisung, Schema, Prüfung der Antwort) und `server/src/index.ts`.
 - Die Anweisung (System-Prompt) bleibt immer gleich, damit Prompt-Caching greifen kann.
 - Der Server **speichert keine Fotos** und loggt nur Zähler (Install-ID gehasht, Datum, Kosten). Im
   Anthropic-Konto zusätzlich ein Ausgabenlimit setzen.
 
-Kosten (Preise 11/2026: 2 $ / 10 $ pro Million Token Ein-/Ausgabe): ein Foto mit 1024 px sind gut 1.000
-Eingabe-Token, mit Anweisung etwa 1.500; die Antwort mit kurzem Denken einige hundert Token. Das ergibt etwa
-0,8–1,8 Cent pro Foto, also grob 1.100–2.500 Fotos für 20 €. Die echten Kosten stehen nach jedem Foto im Log
+Kosten (Haiku 5.5, Preise 12/2026: 0,10 $ / 0,50 $ pro Million Token Ein-/Ausgabe): ein Foto mit 1024 px sind
+gut 1.000 Eingabe-Token, mit Anweisung etwa 1.500; die Antwort mit kurzem Denken einige hundert Token. Das ergibt
+etwa 0,04–0,09 Cent pro Foto (mit Sonnet 5.5 waren es 0,8–1,8 Cent). Die echten Kosten stehen nach jedem Foto im Log
 des Servers (`cost_usd`), und der Server zählt sie gegen das Monatsbudget.
 
 ## KI-Schätzung per Suchbegriff („Mit KI schätzen“)
@@ -337,16 +337,15 @@ Fotos und Schätzungen haben getrennte Zähler: Fünf Fotos am Tag nehmen keine 
 
 ### Was der Server mit Claude macht
 
-- Gleiches Modell (`claude-sonnet-5-5`), gleiche `effort`-/Denk-Einstellung und gleicher Fallback
-  (`fallbacks: "default"`) wie bei KI-Foto; `max_tokens` 2.048; Structured Outputs mit `is_food` + `foods`.
+- Gleiches Modell (`claude-haiku-5-5`) und gleiche `effort`-/Denk-Einstellung wie bei KI-Foto; `max_tokens` 2.048; Structured Outputs mit `is_food` + `foods`.
 - Feste Anweisung (System-Prompt, englisch, `ESTIMATE_SYSTEM_PROMPT` in `server/src/claude.ts`): Lebensmittel,
   wie man sie in Deutschland kauft oder isst (Bäckerei, Supermarkt, Imbiss, Restaurant-Kette, selbst gekocht);
   allgemeine Namen ohne Supermarkt-Marken, Ketten mit Namen in Klammern; erster Eintrag = einfache Form genau des Suchbegriffs; weitere nur echte Varianten; realistische
   Portion; Nährwerte in sich stimmig (kcal ≈ 4 × Eiweiß + 4 × Kohlenhydrate + 9 × Fett, ± 15 %, Alkohol 7 kcal/g).
 - Der Suchbegriff steht nur in der Nutzer-Nachricht, als JSON-Text (`Search term: "Börekstange"`), damit er
   nicht als Anweisung gelesen wird.
-- Kosten: ein neuer Suchbegriff etwa 0,5–1 Cent; bei Zeitüberschreitung bucht der Server den schlimmsten Fall
-  (gut 2 Cent) aufs Budget.
+- Kosten: ein neuer Suchbegriff etwa 0,03–0,05 Cent; bei Zeitüberschreitung bucht der Server den schlimmsten
+  Fall (gut 0,1 Cent) aufs Budget.
 
 ## Foto vom Etikett
 

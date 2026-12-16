@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   cleanLabel,
-  FALLBACK_BETA,
   LABEL_MAX_TOKENS,
   LABEL_SCHEMA,
   LABEL_SYSTEM_PROMPT,
@@ -45,11 +44,12 @@ describe("a photo of a nutrition table", () => {
     });
 
     const [sent] = claude.sent;
-    expect(sent!.headers.get("anthropic-beta")).toBe(FALLBACK_BETA);
+    // Claude Haiku 5.5 has no server-side refusal fallback: no beta header.
+    expect(sent!.headers.get("anthropic-beta")).toBeNull();
     const request = sent!.body;
     expect(request.model).toBe(MODEL);
     expect(request.max_tokens).toBe(LABEL_MAX_TOKENS);
-    expect(request.fallbacks).toBe("default");
+    expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(LABEL_SYSTEM_PROMPT);
     expect(request.output_config.format).toEqual({ type: "json_schema", schema: LABEL_SCHEMA });
     expect(request).not.toHaveProperty("tool_choice");

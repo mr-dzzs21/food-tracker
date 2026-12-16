@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { FALLBACK_BETA, MODEL, SYSTEM_PROMPT } from "../src/claude";
+import { MODEL, SYSTEM_PROMPT } from "../src/claude";
 import { TIMEOUT_COST_USD } from "../src/cost";
 import { MAX_PHOTO_BYTES } from "../src/index";
 import type { UsageLimiter } from "../src/limits";
@@ -148,11 +148,12 @@ describe("a photo with food", () => {
     expect(sent!.url).toBe("https://api.anthropic.com/v1/messages");
     // SDK 1.x sends the key as a bearer token.
     expect(sent!.headers.get("authorization")).toBe("Bearer test-key-not-real");
-    expect(sent!.headers.get("anthropic-beta")).toBe(FALLBACK_BETA);
+    // Claude Haiku 5.5 has no server-side refusal fallback: no beta header.
+    expect(sent!.headers.get("anthropic-beta")).toBeNull();
     const request = sent!.body;
     expect(request.model).toBe(MODEL);
-    expect(request.model).toBe("claude-sonnet-5-5");
-    expect(request.fallbacks).toBe("default");
+    expect(request.model).toBe("claude-haiku-5-5");
+    expect(request).not.toHaveProperty("fallbacks");
     expect(request.system).toBe(SYSTEM_PROMPT);
     expect(request.output_config.effort).toBe("low");
     expect(request.output_config.format.type).toBe("json_schema");
@@ -180,14 +181,14 @@ describe("a photo with food", () => {
     expect(claude.sent[0]!.body.messages[0].content[1].text).toBe("Write the names in English.");
   });
 
-  it("switches thinking off with THINKING=between_tools", async () => {
+  it("switches thinking off with THINKING=disabled", async () => {
     const claude = fakeAnthropic(claudeMessage(burgerMeal));
     await send(photoRequest(), {
       anthropicFetch: claude.fetch,
       now: noon,
-      env: { THINKING: "between_tools" as Env["THINKING"], EFFORT: "medium" as Env["EFFORT"] },
+      env: { THINKING: "disabled" as Env["THINKING"], EFFORT: "medium" as Env["EFFORT"] },
     });
-    expect(claude.sent[0]!.body.thinking).toEqual({ type: "between_tools" });
+    expect(claude.sent[0]!.body.thinking).toEqual({ type: "disabled" });
     expect(claude.sent[0]!.body.output_config.effort).toBe("medium");
   });
 
@@ -208,8 +209,8 @@ describe("a photo with food", () => {
     const month = new Date("2027-01-15T10:00:00Z");
     const claude = fakeAnthropic(claudeMessage(burgerMeal));
     await send(photoRequest(), { anthropicFetch: claude.fetch, now: () => month });
-    // 1,800 input tokens × $2 + 400 output tokens × $10, per million.
-    expect((await limiter().summary("2027-01")).spentUsd).toBeCloseTo(0.0076, 6);
+    // 1,800 input tokens × $0.10 + 400 output tokens × $0.50, per million.
+    expect((await limiter().summary("2027-01")).spentUsd).toBeCloseTo(0.00038, 8);
   });
 
   it("never logs the photo or the answer", async () => {
@@ -444,8 +445,8 @@ describe("limits and budget", () => {
     );
     const response = await send(photoRequest(), { anthropicFetch: claude.fetch, now: () => month });
     expect(response.status).toBe(200);
-    // (1,800 + 1,800) × $2 + (100 + 500) × $10, per million.
-    expect((await limiter().summary("2027-05")).spentUsd).toBeCloseTo(0.0132, 6);
+    // (1,800 + 1,800) × $0.10 + (100 + 500) × $0.50, per million.
+    expect((await limiter().summary("2027-05")).spentUsd).toBeCloseTo(0.00066, 8);
   });
 });
 
