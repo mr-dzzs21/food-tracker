@@ -21,7 +21,9 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
+import 'package:food_tracker/core/motion.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/streak.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
@@ -282,13 +284,17 @@ void main() {
     await prefs.setString('locale', locale);
     await prefs.setString('theme_mode', theme);
     await prefs.setBool('goal_card_dismissed', true);
+    // AI features already allowed: no consent page in the screenshots.
+    await prefs.setInt('meal_ai_consent_version', mealAiConsentVersion);
     // Remove a previous app first, so its settings are read again.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
         overrides: overrides,
-        child: const FoodTrackerApp(),
+        // Twinkling stars and the pulsing "+" never stop: without this,
+        // pumpAndSettle waits forever (as in the widget tests).
+        child: const AmbientMotion(enabled: false, child: FoodTrackerApp()),
       ),
     );
     await tester.pumpAndSettle();
