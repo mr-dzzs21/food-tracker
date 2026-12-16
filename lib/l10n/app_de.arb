@@ -794,7 +794,7 @@
   "proBenefitLabel": "Nährwerte vom Etikett lesen lassen",
   "proBenefitEstimate": "Mit KI schätzen, wenn die Suche nichts findet",
   "proBenefitRecipes": "Rezept-Ideen, die zu deinem Tag passen",
-  "proFairUse": "Faire Nutzung: bis zu {photos} Fotos, {estimates} Schätzungen und {recipes} Rezept-Anfragen pro Tag, auf bis zu {devices} Geräten.",
+  "proFairUse": "Faire Nutzung: bis zu {photos} Fotos, {estimates} Schätzungen und {recipes} Rezept-Anfragen pro Tag, zusammen auf bis zu {devices} Geräten.",
   "proPlanYearly": "Jährlich",
   "proPlanMonthly": "Monatlich",
   "proPerYear": "{price} / Jahr",

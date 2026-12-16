@@ -42,7 +42,8 @@ function request(deviceKey: string, more: Partial<ReserveRequest> = {}): Reserve
     deviceKey,
     nowMs,
     freeActions: 10,
-    proInstallLimit: 6,
+    kind: "",
+    proLimit: 6,
     ...more,
   };
 }
@@ -55,7 +56,7 @@ async function use(deviceKey: string, more: Partial<ReserveRequest> = {}) {
     await limiter().settle({
       day: r.day,
       month: r.month,
-      installKey: r.installKey,
+      counterKey: reserved.counterKey,
       ipKey: r.ipKey,
       deviceKey,
       freeTaken: reserved.freeLeft !== null,
@@ -159,10 +160,11 @@ describe("Pro", () => {
     const r = request(device);
     const reserved = await limiter().reserve(r);
     expect(reserved).toMatchObject({ ok: true, freeLeft: 9 });
+    if (!reserved.ok) throw new Error("not reserved");
     await limiter().settle({
       day: r.day,
       month: r.month,
-      installKey: r.installKey,
+      counterKey: reserved.counterKey,
       ipKey: r.ipKey,
       deviceKey: device,
       freeTaken: true,
@@ -182,6 +184,45 @@ describe("Pro", () => {
     expect(await limiter().proStatus({ deviceKey: device, nowMs, freeActions: 10 })).toMatchObject({ freeLeft: 10 });
   });
 
+  it("Pro counts the daily limit per subscription, on all its devices together", async () => {
+    const tx = fresh("tx");
+    const phone = fresh("device");
+    const tablet = fresh("device");
+    await link(phone, tx, nowMs + 30 * DAY_MS);
+    await link(tablet, tx, nowMs + 30 * DAY_MS);
+    for (let n = 0; n < 4; n++) expect(await use(phone)).toMatchObject({ ok: true, pro: true });
+    expect(await use(tablet)).toMatchObject({ ok: true, remainingToday: 1 });
+    expect(await use(tablet)).toMatchObject({ ok: true, remainingToday: 0 });
+    expect(await use(tablet)).toEqual({ ok: false, code: "daily_limit", limit: 6 });
+    expect(await use(phone)).toEqual({ ok: false, code: "daily_limit", limit: 6 });
+    // Each kind of request (photos, estimates, recipes) has its own counter.
+    expect(await use(tablet, { kind: "estimate-" })).toMatchObject({ ok: true, remainingToday: 5 });
+    // Another subscription is not touched.
+    const other = fresh("device");
+    await link(other, fresh("tx"), nowMs + 30 * DAY_MS);
+    expect(await use(other)).toMatchObject({ ok: true, remainingToday: 5 });
+  });
+
+  it("a failed Pro request gives the subscription's slot back", async () => {
+    const device = fresh("device");
+    await link(device, fresh("tx"), nowMs + 30 * DAY_MS);
+    const r = request(device);
+    const reserved = await limiter().reserve(r);
+    expect(reserved).toMatchObject({ ok: true, remainingToday: 5 });
+    if (!reserved.ok) throw new Error("not reserved");
+    await limiter().settle({
+      day: r.day,
+      month: r.month,
+      counterKey: reserved.counterKey,
+      ipKey: r.ipKey,
+      deviceKey: device,
+      freeTaken: false,
+      counted: false,
+      costUsd: 0,
+    });
+    expect(await use(device)).toMatchObject({ ok: true, remainingToday: 5 });
+  });
+
   it("the budget and IP limits still apply to Pro", async () => {
     const device = fresh("device");
     await link(device, fresh("tx"), nowMs + 30 * DAY_MS);
@@ -195,7 +236,7 @@ describe("Pro", () => {
     await limiter().settle({
       day,
       month,
-      installKey: "budget",
+      counterKey: "install:budget",
       ipKey: null,
       deviceKey: "budget",
       freeTaken: false,

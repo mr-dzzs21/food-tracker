@@ -405,7 +405,7 @@ describe("errors, limits and budget", () => {
     await limiter().settle({
       day: "2028-11-05",
       month: "2028-11",
-      installKey: "test",
+      counterKey: "install:test",
       ipKey: null,
       deviceKey: "test",
       freeTaken: false,

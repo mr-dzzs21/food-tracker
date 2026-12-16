@@ -4870,7 +4870,7 @@ abstract class AppLocalizations {
   /// No description provided for @proFairUse.
   ///
   /// In en, this message translates to:
-  /// **'Fair use: up to {photos} photos, {estimates} estimates and {recipes} recipe requests a day, on up to {devices} devices.'**
+  /// **'Fair use: up to {photos} photos, {estimates} estimates and {recipes} recipe requests a day, shared across up to {devices} devices.'**
   String proFairUse(int photos, int estimates, int recipes, int devices);
 
   /// No description provided for @proPlanYearly.

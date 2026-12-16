@@ -109,6 +109,24 @@ describe("POST /v1/pro", () => {
     expect(await body(status)).toMatchObject({ pro: true, free_left: 10 });
   });
 
+  it("shares the Pro daily limit among all devices of one subscription", async () => {
+    const originalTransactionId = `orig-${crypto.randomUUID()}`;
+    const phone = crypto.randomUUID();
+    const tablet = crypto.randomUUID();
+    for (const install of [phone, tablet]) {
+      const linked = await send(proRequest(install, { transactions: [await transaction({ originalTransactionId })] }), options());
+      expect(await body(linked)).toMatchObject({ pro: true });
+    }
+
+    const statuses: number[] = [];
+    for (const install of [phone, phone, phone, tablet, tablet, tablet, tablet, phone]) {
+      statuses.push((await send(photo(install), options())).status);
+    }
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 429, 429]);
+    // Estimates have their own counter.
+    expect((await send(estimate(tablet), options(fakeAnthropic(claudeMessage(boerekFoods))))).status).toBe(200);
+  });
+
   it("answers pro_required after 10 free actions", async () => {
     const install = crypto.randomUUID();
     const photos = fakeAnthropic(claudeMessage(burgerMeal));

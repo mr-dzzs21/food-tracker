@@ -339,7 +339,7 @@ describe("the cache", () => {
     await limiter().settle({
       day: "2028-04-03",
       month: "2028-04",
-      installKey: "test",
+      counterKey: "install:test",
       ipKey: null,
       deviceKey: "test",
       freeTaken: false,
@@ -569,7 +569,7 @@ describe("limits and budget", () => {
     await limiter().settle({
       day: "2028-05-05",
       month: "2028-05",
-      installKey: "test",
+      counterKey: "install:test",
       ipKey: null,
       deviceKey: "test",
       freeTaken: false,

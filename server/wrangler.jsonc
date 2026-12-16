@@ -42,8 +42,8 @@
     // AI actions (photo, label, estimate, recipes) a device gets for free,
     // once. Answers from the estimate cache and product photos do not count.
     "FREE_AI_ACTIONS": "10",
-    // Daily limits per installation with Pro (instead of the ones above;
-    // the limits per IP address and the budget stay).
+    // Daily limits per subscription with Pro, for all its devices together
+    // (instead of the ones above; the limits per IP address and the budget stay).
     "PRO_DAILY_PHOTOS": "6",
     "PRO_DAILY_ESTIMATES": "10",
     "PRO_DAILY_RECIPES": "3",

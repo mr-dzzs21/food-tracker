@@ -483,7 +483,7 @@ function photoContext(
     quota: {
       keyPrefix: "",
       installLimit: settings.installLimit,
-      proInstallLimit: settings.proPhotoLimit,
+      proLimit: settings.proPhotoLimit,
       freeActions: settings.freeActions as number | null,
       ipLimit: settings.ipLimit,
       timeoutMs: ANTHROPIC_TIMEOUT_MS,
@@ -676,7 +676,7 @@ async function handleEstimate(
       quota: {
         keyPrefix: "estimate-",
         installLimit: settings.estimateInstallLimit,
-        proInstallLimit: settings.proEstimateLimit,
+        proLimit: settings.proEstimateLimit,
         freeActions: settings.freeActions,
         ipLimit: settings.estimateIpLimit,
         timeoutMs: ANTHROPIC_TIMEOUT_MS,
@@ -791,7 +791,7 @@ async function handleRecipes(
       quota: {
         keyPrefix: "recipe-",
         installLimit: settings.recipeInstallLimit,
-        proInstallLimit: settings.proRecipeLimit,
+        proLimit: settings.proRecipeLimit,
         freeActions: settings.freeActions,
         ipLimit: settings.recipeIpLimit,
         timeoutMs: RECIPE_TIMEOUT_MS,
@@ -1022,8 +1022,8 @@ interface Quota {
    */
   keyPrefix: string;
   installLimit: number;
-  /** The daily limit per installation with Pro. */
-  proInstallLimit: number;
+  /** The daily limit per subscription with Pro (all its devices together). */
+  proLimit: number;
   /** Free AI actions per device; `null` for a request that is no Pro feature. */
   freeActions: number | null;
   /** 0 = no limit per IP address. */
@@ -1076,7 +1076,8 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     deviceKey,
     nowMs: context.now.getTime(),
     freeActions: quota.freeActions,
-    proInstallLimit: quota.proInstallLimit,
+    kind: quota.keyPrefix,
+    proLimit: quota.proLimit,
   });
   if (!reserved.ok) {
     switch (reserved.code) {
@@ -1093,7 +1094,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
         return { ok: false, handled: fail(402, "pro_required", "The free AI actions are used up.") };
     }
   }
-  const slot = { deviceKey, freeTaken: reserved.freeLeft !== null };
+  const slot = { deviceKey, freeTaken: reserved.freeLeft !== null, counterKey: reserved.counterKey };
 
   const client = new Anthropic({
     apiKey: env.ANTHROPIC_API_KEY,

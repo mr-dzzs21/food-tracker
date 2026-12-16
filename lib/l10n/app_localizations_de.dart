@@ -3074,7 +3074,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String proFairUse(int photos, int estimates, int recipes, int devices) {
-    return 'Faire Nutzung: bis zu $photos Fotos, $estimates Schätzungen und $recipes Rezept-Anfragen pro Tag, auf bis zu $devices Geräten.';
+    return 'Faire Nutzung: bis zu $photos Fotos, $estimates Schätzungen und $recipes Rezept-Anfragen pro Tag, zusammen auf bis zu $devices Geräten.';
   }
 
   @override

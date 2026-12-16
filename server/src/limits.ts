@@ -90,8 +90,13 @@ export interface ReserveRequest {
    * uses a free action.
    */
   freeActions: number | null;
-  /** The daily limit per installation for a device with Pro. */
-  proInstallLimit: number;
+  /**
+   * Keeps the counters of a subscription apart: "" for photos, "estimate-"
+   * for estimates, "recipe-" for recipes.
+   */
+  kind: string;
+  /** The daily limit per subscription, for all its devices together. */
+  proLimit: number;
 }
 
 export type ReserveResult =
@@ -99,6 +104,8 @@ export type ReserveResult =
       ok: true;
       remainingToday: number;
       pro: boolean;
+      /** The daily counter this request took a slot from: give it to settle. */
+      counterKey: string;
       /** Free actions left after this one; `null` when none was taken (Pro, or no Pro feature). */
       freeLeft: number | null;
     }
@@ -124,7 +131,8 @@ export interface ProStatus {
 export interface SettleRequest {
   day: string;
   month: string;
-  installKey: string;
+  /** The counterKey that reserve returned. */
+  counterKey: string;
   ipKey: string | null;
   deviceKey: string;
   /** Whether reserve took a free action (its freeLeft was not null): it is given back too. */
@@ -368,29 +376,34 @@ export class UsageLimiter extends DurableObject<Env> {
 
   /**
    * Checks budget and limits and, if all is fine, takes one slot for the
-   * installation (and the IP address) right away. Photos and estimates
-   * come with different keys, so each has its own counters.
+   * installation (and the IP address) right away. With Pro the slot belongs
+   * to the subscription instead, so all its devices share one daily limit.
+   * Photos, estimates and recipes come with different keys, so each has its
+   * own counters.
    */
   reserve(request: ReserveRequest): ReserveResult {
     this.deleteOldDays(request.day, request.nowMs);
     if (this.spent(request.month) >= request.budgetUsd) {
       return { ok: false, code: "budget_exhausted" };
     }
-    const pro = this.proUntil(request.deviceKey, request.nowMs) !== null;
+    const subscription = this.proSubscription(request.deviceKey, request.nowMs);
+    const pro = subscription !== null;
     const takesFree = !pro && request.freeActions !== null;
     const freeUsed = takesFree ? this.freeUsed(request.deviceKey) : 0;
     if (takesFree && freeUsed >= request.freeActions!) return { ok: false, code: "pro_required" };
-    const installLimit = pro ? request.proInstallLimit : request.installLimit;
-    const installKey = `install:${request.installKey}`;
-    const used = this.count(request.day, installKey);
-    if (used >= installLimit) return { ok: false, code: "daily_limit", limit: installLimit };
+    const limit = pro ? request.proLimit : request.installLimit;
+    const counterKey = pro
+      ? `pro:${request.kind}${subscription.originalTransactionId}`
+      : `install:${request.installKey}`;
+    const used = this.count(request.day, counterKey);
+    if (used >= limit) return { ok: false, code: "daily_limit", limit };
     const ipKey = request.ipKey === null ? null : `ip:${request.ipKey}`;
     if (ipKey !== null && request.ipLimit > 0) {
       if (this.count(request.day, ipKey) >= request.ipLimit) {
         return { ok: false, code: "ip_limit" };
       }
     }
-    this.add(request.day, installKey, 1);
+    this.add(request.day, counterKey, 1);
     if (ipKey !== null) this.add(request.day, ipKey, 1);
     if (pro) {
       this.ctx.storage.sql.exec(
@@ -403,8 +416,9 @@ export class UsageLimiter extends DurableObject<Env> {
     }
     return {
       ok: true,
-      remainingToday: installLimit - used - 1,
+      remainingToday: limit - used - 1,
       pro,
+      counterKey,
       freeLeft: takesFree ? request.freeActions! - freeUsed - 1 : null,
     };
   }
@@ -412,7 +426,7 @@ export class UsageLimiter extends DurableObject<Env> {
   /** Books the cost and gives the slot back if the request does not count. */
   settle(request: SettleRequest): void {
     if (!request.counted) {
-      this.add(request.day, `install:${request.installKey}`, -1);
+      this.add(request.day, request.counterKey, -1);
       if (request.ipKey !== null) this.add(request.day, `ip:${request.ipKey}`, -1);
       if (request.freeTaken) this.addFreeUse(request.deviceKey, -1);
     }
@@ -465,16 +479,24 @@ export class UsageLimiter extends DurableObject<Env> {
 
   /** When the subscription of [deviceKey] ends, or `null` without Pro now. */
   private proUntil(deviceKey: string, nowMs: number): number | null {
+    return this.proSubscription(deviceKey, nowMs)?.expiresMs ?? null;
+  }
+
+  /** The valid subscription [deviceKey] is linked to, or `null` without Pro now. */
+  private proSubscription(
+    deviceKey: string,
+    nowMs: number,
+  ): { originalTransactionId: string; expiresMs: number } | null {
     const row = this.ctx.storage.sql
-      .exec<{ expires_ms: number }>(
-        `SELECT s.expires_ms FROM pro_devices d
+      .exec<{ original_transaction_id: string; expires_ms: number }>(
+        `SELECT s.original_transaction_id, s.expires_ms FROM pro_devices d
          JOIN pro_subscriptions s ON s.original_transaction_id = d.original_transaction_id
          WHERE d.device_key = ? AND s.expires_ms > ?`,
         deviceKey,
         nowMs,
       )
       .toArray()[0];
-    return row?.expires_ms ?? null;
+    return row ? { originalTransactionId: row.original_transaction_id, expiresMs: row.expires_ms } : null;
   }
 
   private freeUsed(deviceKey: string): number {

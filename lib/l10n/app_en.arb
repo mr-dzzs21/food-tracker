@@ -3390,7 +3390,7 @@
   "proBenefitLabel": "Let AI read nutrition labels",
   "proBenefitEstimate": "AI estimates when the search finds nothing",
   "proBenefitRecipes": "Recipe ideas that fit your day",
-  "proFairUse": "Fair use: up to {photos} photos, {estimates} estimates and {recipes} recipe requests a day, on up to {devices} devices.",
+  "proFairUse": "Fair use: up to {photos} photos, {estimates} estimates and {recipes} recipe requests a day, shared across up to {devices} devices.",
   "@proFairUse": {
     "placeholders": {
       "photos": {
