@@ -200,9 +200,9 @@ selbst („You are not responsible for disclosing data collected by Apple“).
 Stand 2026-12-18, fertig: je **8 Bilder** Deutsch und English (U.K.), 1320 × 2868 px (iPhone „6,9 Zoll“), PNG ohne
 Transparenz. Apple braucht nur diese größte iPhone-Größe; die ersten drei Bilder erscheinen in den Suchergebnissen.
 
-**Gestaltung** (Diyars Wahl): zartes Erdbeer-Rosa, App-Icon oben, Überschrift mit einem roten Schlüsselwort, die
+**Gestaltung** (Diyars Wahl): heller Grau-Grün-Hintergrund wie in der App (#F1F4F2), App-Icon oben, Überschrift mit einem roten Schlüsselwort, die
 Salatschüssel schaut abwechselnd links und rechts hinter dem iPhone hervor, ein Schild mit grünem Punkt hebt die
-wichtigste Zahl hervor. Bewusst keine großen Rot-Weiß-Flächen (wirkte wie Bank-Werbung).
+wichtigste Zahl hervor. Bewusst keine großen Rot-Weiß-Flächen (wirkte wie Bank-Werbung) und kein Rosa.
 
 | # | Bildschirm | Deutsch | English (U.K.) |
 |---|---|---|---|
