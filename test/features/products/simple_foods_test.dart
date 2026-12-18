@@ -436,6 +436,25 @@ void main() {
         expect(names('döner').first, 'Döner Kebab');
       });
 
+      test('the food itself before a dish with it, also in English', () {
+        // The KI-Foto takes the first hit: "Avocado" must not become
+        // "Avocado toast" (186 instead of 132 kcal per 100 g).
+        for (final (query, language, first) in [
+          ('avocado', 'de', 'Avocado'),
+          ('avocado', 'en', 'Avocado'),
+          ('chickpeas', 'en', 'Chickpeas (canned)'),
+          ('sweet potato', 'en', 'Sweet potato'),
+          ('bell pepper', 'en', 'Bell pepper'),
+          ('cherry tomatoes', 'en', 'Tomato'),
+        ]) {
+          expect(
+            names(query, language: language).first,
+            first,
+            reason: '$query ($language)',
+          );
+        }
+      });
+
       test('the English UI searches the English names (and the German)', () {
         expect(names('rice', language: 'en').take(2), [
           'Rice, cooked',

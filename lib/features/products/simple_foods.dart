@@ -232,8 +232,11 @@ List<SimpleFood> parseSimpleFoods(String text) {
 /// by a search word. A search word (or the name in the other language) that
 /// matches completely counts 3 points more – "huhn" finds "Hähnchenbrust"
 /// (search word "Huhn") before "Hühnersuppe" (name only starts with it).
-/// An English user typing "Brötchen" still finds "Bread roll". Equally good
-/// hits keep the order of the list – it starts with basic foods, so
+/// An English user typing "Brötchen" still finds "Bread roll". A name that
+/// is exactly the query counts 1 point more: English names have
+/// spaces where German ones are one word ("Avocado toast", "Avocadotoast"),
+/// so "avocado" would score the same for "Avocado" and "Avocado toast".
+/// Equally good hits keep the order of the list – it starts with basic foods, so
 /// "Reis gekocht" comes before "Milchreis".
 class SimpleFoodIndex {
   SimpleFoodIndex(List<SimpleFood> foods)
@@ -263,6 +266,7 @@ class SimpleFoodIndex {
   }) {
     final queryWords = [for (final token in searchTokens(query)) token.text];
     if (queryWords.isEmpty) return const [];
+    final wholeQuery = queryWords.join(' ');
 
     final entries = _entries.putIfAbsent(
       languageCode,
@@ -279,7 +283,9 @@ class SimpleFoodIndex {
         }
         score += wordScore;
       }
-      if (score > 0) hits.add((food: entry.food, score: score, index: index));
+      if (score == 0) continue;
+      if (entry.wholeName == wholeQuery) score += _exactNameBonus;
+      hits.add((food: entry.food, score: score, index: index));
     }
     // Equal scores keep the list order.
     hits.sort((a, b) {
@@ -296,6 +302,7 @@ const _compoundEnd = 3;
 const _wordStart = 2;
 const _mainPartBonus = 4;
 const _wholeSearchWordBonus = 3;
+const _exactNameBonus = 1;
 
 /// A simple food prepared for searching in one language.
 class _SimpleEntry {
@@ -314,6 +321,11 @@ class _SimpleEntry {
 
   /// The words of the name in the UI language (they get the bonus).
   final List<SearchToken> nameTokens;
+
+  /// The whole name as searched ("avocado toast"), to recognise a query
+  /// that is exactly the name.
+  late final String wholeName = [for (final token in nameTokens) token.text]
+      .join(' ');
 
   /// Search words and the name in the other language.
   final List<SearchToken> otherTokens;
