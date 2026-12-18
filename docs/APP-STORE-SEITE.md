@@ -46,7 +46,7 @@ Fotografiere deinen Teller: Die KI schlägt vor, was darauf ist und wie viel. Du
 
 SCANNEN UND FINDEN
 • Barcode scannen: Produkte aus der freien Datenbank Open Food Facts
-• Einfach suchen: „Skyr“ findet „Skyr natur“, „Skyr Vanille“, „Skyr Frucht“ – rund 400 Alltags-Lebensmittel mit normalen Namen, auch offline
+• Einfach suchen: „Skyr“ findet „Skyr natur“, „Skyr Vanille“, „Skyr Frucht“ – rund 800 Alltags-Lebensmittel mit normalen Namen, auch offline
 • Mit KI schätzen: für Gerichte, die in keiner Datenbank stehen
 • Eigene Lebensmittel, Favoriten und zuletzt Gegessenes mit wenigen Tipps eintragen
 
@@ -110,7 +110,7 @@ Take a photo of your plate and the AI suggests what is on it and how much. You c
 
 SCAN AND FIND
 • Scan a barcode: products from the free Open Food Facts database
-• Simple search: "Skyr" finds plain, vanilla and fruit skyr – about 400 everyday foods with normal names, even offline
+• Simple search: "Skyr" finds plain, vanilla and fruit skyr – about 800 everyday foods with normal names, even offline
 • Estimate with AI: for dishes that are in no database
 • Log your own foods, favourites and recently eaten in a few taps
 
