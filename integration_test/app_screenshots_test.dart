@@ -91,7 +91,10 @@ FoodsCompanion _food(
 }
 
 /// Fills [db] with a realistic week and returns the id of the crisps.
-Future<int> _seed(AppDatabase db) async {
+/// [english]: the foods get English names (for the English store pictures).
+Future<int> _seed(AppDatabase db, {bool english = false}) async {
+  String n(String de, String en) => english ? en : de;
+
   Future<Food> add(FoodsCompanion food) async {
     final id = await db.into(db.foods).insert(food);
     return (db.select(db.foods)..where((f) => f.id.equals(id))).getSingle();
@@ -99,7 +102,7 @@ Future<int> _seed(AppDatabase db) async {
 
   final oats = await add(
     _food(
-      'Haferflocken, zart',
+      n('Haferflocken, zart', 'Rolled oats'),
       kcal: 372,
       fat: 7,
       saturatedFat: 1.3,
@@ -114,7 +117,7 @@ Future<int> _seed(AppDatabase db) async {
   );
   final milk = await add(
     _food(
-      'Fettarme Milch 1,5 %',
+      n('Fettarme Milch 1,5 %', 'Semi-skimmed milk 1.5%'),
       kcal: 47,
       fat: 1.5,
       saturatedFat: 1.0,
@@ -128,7 +131,7 @@ Future<int> _seed(AppDatabase db) async {
   );
   final banana = await add(
     _food(
-      'Banane',
+      n('Banane', 'Banana'),
       kcal: 93,
       fat: 0.2,
       saturatedFat: 0.1,
@@ -139,12 +142,12 @@ Future<int> _seed(AppDatabase db) async {
       salt: 0,
       source: FoodSource.user,
       servingSize: 120,
-      servingLabel: '1 Stück (120 g)',
+      servingLabel: n('1 Stück (120 g)', '1 piece (120 g)'),
     ),
   );
   final pasta = await add(
     _food(
-      'Vollkorn-Spaghetti',
+      n('Vollkorn-Spaghetti', 'Wholewheat spaghetti'),
       kcal: 352,
       fat: 2.5,
       saturatedFat: 0.5,
@@ -158,7 +161,7 @@ Future<int> _seed(AppDatabase db) async {
   );
   final sauce = await add(
     _food(
-      'Tomatensoße Basilikum',
+      n('Tomatensoße Basilikum', 'Tomato & basil sauce'),
       kcal: 45,
       fat: 1.2,
       saturatedFat: 0.2,
@@ -172,8 +175,8 @@ Future<int> _seed(AppDatabase db) async {
   );
   final crisps = await add(
     _food(
-      'Kartoffelchips Paprika',
-      brand: 'Beispielmarke',
+      n('Kartoffelchips Paprika', 'Paprika crisps'),
+      brand: n('Beispielmarke', 'Sample brand'),
       kcal: 536,
       fat: 32,
       saturatedFat: 3.1,
@@ -185,7 +188,7 @@ Future<int> _seed(AppDatabase db) async {
       categories: 'en:snacks,en:salty-snacks,en:crisps',
       quantityLabel: '175 g',
       servingSize: 30,
-      servingLabel: '1 Handvoll (30 g)',
+      servingLabel: n('1 Handvoll (30 g)', '1 handful (30 g)'),
       isFavourite: true,
     ),
   );
@@ -273,10 +276,11 @@ class _BowlRecognizer extends MealRecognizer {
     required String languageCode,
   }) async {
     await _gate.future;
-    return const MealRecognition(
+    final en = languageCode == 'en';
+    return MealRecognition(
       items: [
         RecognizedFood(
-          name: 'Cherrytomaten',
+          name: en ? 'Cherry tomatoes' : 'Cherrytomaten',
           grams: 100,
           minGrams: 80,
           maxGrams: 120,
@@ -284,14 +288,14 @@ class _BowlRecognizer extends MealRecognizer {
           position: Offset(0.49, 0.24),
         ),
         RecognizedFood(
-          name: 'Kichererbsen',
+          name: en ? 'Chickpeas' : 'Kichererbsen',
           grams: 80,
           minGrams: 60,
           maxGrams: 100,
           position: Offset(0.57, 0.5),
         ),
         RecognizedFood(
-          name: 'Süßkartoffel',
+          name: en ? 'Sweet potato' : 'Süßkartoffel',
           grams: 120,
           minGrams: 90,
           maxGrams: 150,
@@ -306,14 +310,15 @@ class _BowlRecognizer extends MealRecognizer {
           position: Offset(0.41, 0.79),
         ),
         RecognizedFood(
-          name: 'Paprika',
+          name: en ? 'Bell pepper' : 'Paprika',
           grams: 60,
           minGrams: 40,
           maxGrams: 80,
-          position: Offset(0.24, 0.26),
+          // Lower in English: "Bell pepper" is wider and would cover the tomatoes.
+          position: en ? const Offset(0.22, 0.4) : const Offset(0.24, 0.26),
         ),
         RecognizedFood(
-          name: 'Joghurt-Dressing',
+          name: en ? 'Yoghurt dressing' : 'Joghurt-Dressing',
           grams: 30,
           minGrams: 20,
           maxGrams: 45,
@@ -573,6 +578,77 @@ void main() {
     final appEn = await startApp(tester, db: db, locale: 'en');
     appEn.go(Routes.today);
     await shot(tester, '14-today-english');
+  });
+
+  // The screens of the English store pictures (UK App Store), with English
+  // example foods – the same screens as the German store pictures.
+  testWidgets('store screenshots, English', (tester) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    final crispsId = await _seed(db, english: true);
+    final bowl = (await rootBundle.load(welcomePhotoAsset)).buffer
+        .asUint8List();
+    final bowlAi = _BowlRecognizer();
+    final app = await startApp(
+      tester,
+      db: db,
+      locale: 'en',
+      extra: [
+        mealRecognizerProvider.overrideWithValue(bowlAi),
+        mealPhotoPickerProvider.overrideWithValue(_BowlPicker(bowl)),
+      ],
+    );
+
+    await shot(tester, 'en-01-today');
+    app.go(Routes.food(crispsId));
+    await shot(tester, 'en-03-product');
+    app.go(Routes.addFood('2026-11-14', 3));
+    await shot(tester, 'en-05-add-food');
+
+    app.go(Routes.addFoodPhoto('2026-11-14', 2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take photo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    bowlAi.release();
+    await shot(tester, 'en-05f-photo-review');
+
+    app.go(Routes.recipes);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('High protein'));
+    await tester.ensureVisible(find.text('Suggest 3 recipes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suggest 3 recipes'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Chicken and broccoli pan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chicken and broccoli pan'));
+    await shot(tester, 'en-06c-recipe');
+
+    app.go(Routes.stats);
+    await shot(tester, 'en-07-stats');
+
+    // 60 → 55 kg, keeping muscle with strength training (as in German).
+    app.go(Routes.goal);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Weight'), '60');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Target weight (optional)'),
+      '55',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Yes, with strength training'));
+    await tester.tap(find.text('Yes, with strength training'));
+    await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Your result')),
+      alignment: 0.02,
+    );
+    await shot(tester, 'en-09c-goal-result');
+
+    final dark = await startApp(tester, db: db, locale: 'en', theme: 'dark');
+    dark.go(Routes.today);
+    await shot(tester, 'en-11-today-dark');
   });
 }
 
