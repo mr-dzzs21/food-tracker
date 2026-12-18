@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Nutzungsbedingungen (EULA)'), findsOneWidget);
     expect(find.text('Datenschutzerklärung'), findsOneWidget);
     // The fair daily limits are named, not hidden.
-    expect(find.textContaining('bis zu 6 Fotos'), findsOneWidget);
+    expect(find.textContaining('bis zu 10 Fotos'), findsOneWidget);
   });
 
   testWidgets('buying calls the store with the chosen plan', (tester) async {

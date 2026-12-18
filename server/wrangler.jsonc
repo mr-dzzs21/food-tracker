@@ -45,7 +45,7 @@
     "FREE_AI_ACTIONS": "10",
     // Daily limits per subscription with Pro, for all its devices together
     // (instead of the ones above; the limits per IP address and the budget stay).
-    "PRO_DAILY_PHOTOS": "6",
+    "PRO_DAILY_PHOTOS": "10",
     "PRO_DAILY_ESTIMATES": "10",
     "PRO_DAILY_RECIPES": "3",
     // App Attest (src/attest.ts): "off", "report" (only the log notes a

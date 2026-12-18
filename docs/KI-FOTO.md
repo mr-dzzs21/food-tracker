@@ -557,7 +557,7 @@ Entschieden am 13.12.2026 (Design: `docs/superpowers/specs/2026-12-13-mealtrack-
   Etikett, „Mit KI schätzen“ und Rezepte, wenn Claude geantwortet hat. Nicht zählen: Antworten aus dem
   Schätz-Cache, fehlgeschlagene Anfragen und „Foto hinzufügen“ (Produktfoto).
 - **Mealtrack AI Pro:** `mealtrack.pro.yearly` (29,99 €, 7 Tage gratis) und `mealtrack.pro.monthly` (4,99 €).
-  Tagesgrenzen mit Pro: **6 Fotos** (Essen + Etikett zusammen), **10 Schätzungen**, **3 Rezept-Anfragen**,
+  Tagesgrenzen mit Pro: **10 Fotos** (Essen + Etikett zusammen; bis 18.12.2026: 6), **10 Schätzungen**, **3 Rezept-Anfragen**,
   **pro Abo** (alle Geräte des Abos zusammen, seit 16.12.2026; vorher pro Gerät, dann hätte ein Abo auf
   5 Geräten das Fünffache kosten können). Grenzen pro Netz und das Monatsbudget gelten weiter. Ein Abo gilt auf **5 Geräten**, die es in den letzten
   30 Tagen genutzt haben.

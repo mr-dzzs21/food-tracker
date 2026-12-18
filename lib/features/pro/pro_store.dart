@@ -17,7 +17,7 @@ const proProductIds = {
 /// What the server grants (server/wrangler.jsonc and server/src/limits.ts);
 /// the app only names it.
 const proFreeActions = 10;
-const proDailyPhotos = 6;
+const proDailyPhotos = 10;
 const proDailyEstimates = 10;
 const proDailyRecipes = 3;
 const proDeviceLimit = 5;

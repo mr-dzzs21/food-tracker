@@ -279,7 +279,7 @@ describe("helpers", () => {
       productIds: new Set(["mealtrack.pro.yearly", "mealtrack.pro.monthly"]),
       // wrangler.jsonc says 10; the tests run with more (vitest.config.ts).
       freeActions: 1_000_000,
-      proPhotoLimit: 6,
+      proPhotoLimit: 10,
       proEstimateLimit: 10,
       proRecipeLimit: 3,
     });

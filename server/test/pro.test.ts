@@ -96,15 +96,15 @@ describe("POST /v1/pro", () => {
     expect(response.status).toBe(200);
     expect(await body(response)).toEqual({ pro: true, expires_at: new Date(expires).toISOString(), free_left: 10 });
 
-    // Photos now use the Pro limit (6 a day), not the free actions.
+    // Photos now use the Pro limit (10 a day), not the free actions.
     const statuses: number[] = [];
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < 11; n++) {
       const answer = await send(photo(install), options());
       statuses.push(answer.status);
       if (answer.status === 200) expect((await body(answer)).free_left).toBeNull();
-      else expect((await body(answer)).error).toMatchObject({ code: "daily_limit", limit: 6 });
+      else expect((await body(answer)).error).toMatchObject({ code: "daily_limit", limit: 10 });
     }
-    expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 429]);
+    expect(statuses).toEqual([...Array<number>(10).fill(200), 429]);
     const status = await send(proRequest(install, { transactions: [] }), options());
     expect(await body(status)).toMatchObject({ pro: true, free_left: 10 });
   });
@@ -119,10 +119,9 @@ describe("POST /v1/pro", () => {
     }
 
     const statuses: number[] = [];
-    for (const install of [phone, phone, phone, tablet, tablet, tablet, tablet, phone]) {
-      statuses.push((await send(photo(install), options())).status);
-    }
-    expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 429, 429]);
+    const turns = [...Array<string>(5).fill(phone), ...Array<string>(6).fill(tablet), phone];
+    for (const install of turns) statuses.push((await send(photo(install), options())).status);
+    expect(statuses).toEqual([...Array<number>(10).fill(200), 429, 429]);
     // Estimates have their own counter.
     expect((await send(estimate(tablet), options(fakeAnthropic(claudeMessage(boerekFoods))))).status).toBe(200);
   });
