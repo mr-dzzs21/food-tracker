@@ -197,8 +197,11 @@ selbst („You are not responsible for disclosing data collected by Apple“).
 
 ## 7. Screenshots
 
-Stand 2026-12-18, fertig: je **8 Bilder** Deutsch und English (U.K.), 1320 × 2868 px (iPhone „6,9 Zoll“), PNG ohne
-Transparenz. Apple braucht nur diese größte iPhone-Größe; die ersten drei Bilder erscheinen in den Suchergebnissen.
+Stand 2026-12-18, fertig: je **8 Bilder** Deutsch und English (U.K.), **1206 × 2622 px**, PNG ohne Transparenz.
+App Store Connect zeigt (Dez. 2026) als Pflicht-Kategorie „iPhone mit Dynamic Island (mittleres Display)“, und die
+nimmt laut Apples „Screenshot specifications“ nur 1179 × 2556 oder 1206 × 2622 an – 1320 × 2868 wurde dort mit
+„Dateiabmessungen ungültig“ abgelehnt. Die Vorlage rendert 1320 × 2868 (out/), `hochladen/` enthält die verkleinerten
+Bilder. Bis zu 10 Bilder; die ersten drei erscheinen in den Suchergebnissen.
 
 **Gestaltung** (Diyars Wahl): heller Grau-Grün-Hintergrund wie in der App (#F1F4F2), App-Icon oben, Überschrift mit einem roten Schlüsselwort, die
 Salatschüssel schaut abwechselnd links und rechts hinter dem iPhone hervor, ein Schild mit grünem Punkt hebt die
@@ -217,7 +220,8 @@ wichtigste Zahl hervor. Bewusst keine großen Rot-Weiß-Flächen (wirkte wie Ban
 
 **Hochladen** (App Store Connect → Apps → Mealtrack AI → iOS-App, Version 1.0 → Bereich für Vorschauen und Screenshots; Menünamen nicht nachgeprüft):
 
-1. Oben rechts die Sprache **Deutsch** wählen, Größe **iPhone 6,9"**, die 8 Bilder aus dem Ordner `Deutsch`
+1. Oben rechts die Sprache **Deutsch** wählen, Reiter **„App-Vorschauen und Bildschirmfotos“**, Gerät **„iPhone mit
+   Dynamic Island (mittleres Display)“**, die 8 Bilder aus dem Ordner `Deutsch`
    in der Reihenfolge 1 → 8 hineinziehen.
 2. Sprache auf **English (U.K.)** stellen, die 8 Bilder aus dem Ordner `English` genauso hineinziehen.
 3. Sichern.
