@@ -197,5 +197,32 @@ selbst („You are not responsible for disclosing data collected by Apple“).
 
 ## 7. Screenshots
 
-Kommt im nächsten Schritt. Apple braucht nur einen Satz in der größten iPhone-Größe (1320 × 2868, „6,9 Zoll“),
-bis zu 10 Bilder; die ersten drei erscheinen in den Suchergebnissen.
+Stand 2026-12-18, fertig: je **8 Bilder** Deutsch und English (U.K.), 1320 × 2868 px (iPhone „6,9 Zoll“), PNG ohne
+Transparenz. Apple braucht nur diese größte iPhone-Größe; die ersten drei Bilder erscheinen in den Suchergebnissen.
+
+**Gestaltung** (Diyars Wahl): zartes Erdbeer-Rosa, App-Icon oben, Überschrift mit einem roten Schlüsselwort, die
+Salatschüssel schaut abwechselnd links und rechts hinter dem iPhone hervor, ein Schild mit grünem Punkt hebt die
+wichtigste Zahl hervor. Bewusst keine großen Rot-Weiß-Flächen (wirkte wie Bank-Werbung).
+
+| # | Bildschirm | Deutsch | English (U.K.) |
+|---|---|---|---|
+| 1 | KI-Foto | Foto machen. **Kalorien** sehen | Snap your meal. See the **calories** |
+| 2 | Heute | Ohne Konto. **Privat** auf deinem iPhone | No account. **Private** on your iPhone |
+| 3 | Produkt | Barcode scannen. **Ampel** sehen | Scan a barcode. See the **traffic lights** |
+| 4 | Essen hinzufügen | Eintragen in **Sekunden** | Log food in **seconds** |
+| 5 | Rezept | Rezepte, die zu deinem **Ziel** passen | Recipes that fit your **goal** |
+| 6 | Statistik | Deine Woche auf einen **Blick** | Your week at a **glance** |
+| 7 | Tagesziel | Dein **Ziel**, für dich berechnet | Your **goal**, worked out for you |
+| 8 | Dunkel | Abends lieber **dunkel**? | Prefer it **dark** at night? |
+
+**Hochladen** (App Store Connect → Apps → Mealtrack AI → iOS-App, Version 1.0 → „Vorschau und Bildschirmfotos“):
+
+1. Oben rechts die Sprache **Deutsch** wählen, Größe **iPhone 6,9"**, die 8 Bilder aus dem Ordner `Deutsch`
+   in der Reihenfolge 1 → 8 hineinziehen.
+2. Sprache auf **English (U.K.)** stellen, die 8 Bilder aus dem Ordner `English` genauso hineinziehen.
+3. Sichern.
+
+Die Bilder liegen lokal (nicht im Repo) in `.notes/design/store-bilder-2026-12-18/hochladen/`. Neu erzeugen:
+Screenshot-Test laufen lassen (`integration_test/app_screenshots_test.dart`, legt `screenshots/*.png` und
+`screenshots/en-*.png` an), dann in `.notes/design/store-bilder-2026-12-18/` `python3 store.py` und
+`python3 store.py en`.
