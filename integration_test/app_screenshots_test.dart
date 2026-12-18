@@ -14,11 +14,14 @@
 // Everything is offline and repeatable: an in-memory database with example
 // foods, a fixed "today" and no internet (Open Food Facts is never called).
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/motion.dart';
@@ -28,9 +31,14 @@ import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/streak.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
+import 'package:food_tracker/features/onboarding/onboarding_page.dart'
+    show welcomePhotoAsset;
 import 'package:food_tracker/features/photo/label_reader.dart';
+import 'package:food_tracker/features/photo/meal_photo.dart';
+import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
 import 'package:food_tracker/features/products/food_source.dart';
+import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:food_tracker/router.dart';
 import 'package:integration_test/integration_test.dart';
@@ -250,6 +258,90 @@ Future<int> _seed(AppDatabase db) async {
   return crisps.id;
 }
 
+/// What a real AI answers for the salad bowl of the welcome screen
+/// (assets/images/README.md). The test AI always answers spaghetti, which
+/// would not match the photo. Positions are on the square photo, as in the
+/// onboarding. Holds its answer until [release], so the scan can be shot.
+class _BowlRecognizer extends MealRecognizer {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<MealRecognition> recognize(
+    Uint8List jpeg, {
+    required String languageCode,
+  }) async {
+    await _gate.future;
+    return const MealRecognition(
+      items: [
+        RecognizedFood(
+          name: 'Cherrytomaten',
+          grams: 100,
+          minGrams: 80,
+          maxGrams: 120,
+          confidence: RecognitionConfidence.high,
+          position: Offset(0.49, 0.24),
+        ),
+        RecognizedFood(
+          name: 'Kichererbsen',
+          grams: 80,
+          minGrams: 60,
+          maxGrams: 100,
+          position: Offset(0.57, 0.5),
+        ),
+        RecognizedFood(
+          name: 'Süßkartoffel',
+          grams: 120,
+          minGrams: 90,
+          maxGrams: 150,
+          position: Offset(0.87, 0.63),
+        ),
+        RecognizedFood(
+          name: 'Avocado',
+          grams: 70,
+          minGrams: 50,
+          maxGrams: 90,
+          confidence: RecognitionConfidence.high,
+          position: Offset(0.41, 0.79),
+        ),
+        RecognizedFood(
+          name: 'Paprika',
+          grams: 60,
+          minGrams: 40,
+          maxGrams: 80,
+          position: Offset(0.24, 0.26),
+        ),
+        RecognizedFood(
+          name: 'Joghurt-Dressing',
+          grams: 30,
+          minGrams: 20,
+          maxGrams: 45,
+          confidence: RecognitionConfidence.low,
+          kind: RecognizedKind.dish,
+          per100: Nutrients(
+            kcal: 180,
+            protein: 3,
+            carbs: 6,
+            sugars: 5,
+            fat: 16,
+            salt: 0.9,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Returns the salad bowl as if it was just taken with the camera.
+class _BowlPicker extends MealPhotoPicker {
+  _BowlPicker(this.photo);
+  final Uint8List photo;
+
+  @override
+  Future<Uint8List?> pick(MealPhotoSource source) async => photo;
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -269,21 +361,27 @@ void main() {
     required AppDatabase db,
     String locale = 'de',
     String theme = 'light',
+    List<Override> extra = const [],
   }) async {
     final overrides =
         testOverrides(
-          db: db,
-          now: testNow,
-          // Load the real bundled food lists, so the search shows real results.
-          realFoodLists: true,
-        )..add(
-          // The test AI, so "Essen hinzufügen" shows the "Foto machen" tile.
-          mealAiModeProvider.overrideWithValue(MealAiMode.demo),
-        );
+            db: db,
+            now: testNow,
+            // Load the real bundled food lists, so the search shows real
+            // results.
+            realFoodLists: true,
+          )
+          ..add(
+            // The test AI, so "Essen hinzufügen" shows the "Foto machen" tile.
+            mealAiModeProvider.overrideWithValue(MealAiMode.demo),
+          )
+          ..addAll(extra);
     final prefs = SharedPreferencesAsync();
     await prefs.setString('locale', locale);
     await prefs.setString('theme_mode', theme);
     await prefs.setBool('goal_card_dismissed', true);
+    // Store pictures: no "Erinnerungen einschalten?" card on "Heute".
+    await prefs.setBool('reminder_card_dismissed', true);
     // AI features already allowed: no consent page in the screenshots.
     await prefs.setInt('meal_ai_consent_version', mealAiConsentVersion);
     // Remove a previous app first, so its settings are read again.
@@ -313,7 +411,17 @@ void main() {
     final db = newTestDatabase();
     addTearDown(db.close);
     final crispsId = await _seed(db);
-    final app = await startApp(tester, db: db);
+    final bowl = (await rootBundle.load(welcomePhotoAsset)).buffer
+        .asUint8List();
+    final bowlAi = _BowlRecognizer();
+    final app = await startApp(
+      tester,
+      db: db,
+      extra: [
+        mealRecognizerProvider.overrideWithValue(bowlAi),
+        mealPhotoPickerProvider.overrideWithValue(_BowlPicker(bowl)),
+      ],
+    );
 
     await shot(tester, '01-today');
     // The streak behind the flame.
@@ -356,6 +464,21 @@ void main() {
     // test tears the app down crashes Flutter's semantics update on iOS.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+
+    // KI-Foto with the salad bowl: the start, the scan, the suggestions.
+    app.go(Routes.addFoodPhoto('2026-11-14', 2));
+    await shot(tester, '05d-photo-choose');
+    await tester.tap(find.text('Foto aufnehmen'));
+    // The scan line moves for as long as the AI works: no pumpAndSettle.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    debugPrint('screenshot: 05e-photo-analysing');
+    await binding.takeScreenshot('05e-photo-analysing');
+    bowlAi.release();
+    await shot(tester, '05f-photo-review');
+    await scrollDown(tester, 700);
+    await shot(tester, '05g-photo-review-foods');
 
     // Rezepte: what is open, then the test AI's three ideas and one recipe.
     app.go(Routes.recipes);
