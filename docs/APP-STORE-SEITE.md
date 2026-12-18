@@ -215,7 +215,7 @@ wichtigste Zahl hervor. Bewusst keine großen Rot-Weiß-Flächen (wirkte wie Ban
 | 7 | Tagesziel | Dein **Ziel**, für dich berechnet | Your **goal**, worked out for you |
 | 8 | Dunkel | Abends lieber **dunkel**? | Prefer it **dark** at night? |
 
-**Hochladen** (App Store Connect → Apps → Mealtrack AI → iOS-App, Version 1.0 → „Vorschau und Bildschirmfotos“):
+**Hochladen** (App Store Connect → Apps → Mealtrack AI → iOS-App, Version 1.0 → Bereich für Vorschauen und Screenshots; Menünamen nicht nachgeprüft):
 
 1. Oben rechts die Sprache **Deutsch** wählen, Größe **iPhone 6,9"**, die 8 Bilder aus dem Ordner `Deutsch`
    in der Reihenfolge 1 → 8 hineinziehen.
