@@ -190,7 +190,11 @@ Die Antworten sind bewusst vorsichtig (lieber zu viel angeben als zu wenig) und 
 | Health | Nein | Rezeptideen schicken Zieltyp und die heute offenen kcal/Eiweiß an die KI |
 | Device ID | **Ja** | Installations-ID (als Hash) für Tageslimits, App Attest, Gratis-Aktionen und Pro |
 | Purchase History | **Ja** | Abo-Prüfung: Transaktions-ID, Produkt, Ablaufdatum |
+| Product Interaction (Produktinteraktion) | **Ja** | Zähler je Installation, wie oft KI-Funktionen genutzt wurden (Tageslimit, Gratis-Aktionen; `free_uses` ohne Ablauf) – ergänzt 19.12. |
 | Other Diagnostic Data | Nein | eine Protokollzeile je Anfrage (Funktion, Dauer, Kosten), 7 Tage, ohne ID |
+
+Deutsche Namen in ASC (Stand 19.12.): Fotos und Videos, Sonstige Benutzerinhalte, Suchverlauf, Gesundheit,
+Geräte-ID, Käufe, Produktinteraktion, Sonstige Diagnosedaten.
 
 Nicht angeben: das Tagebuch (bleibt auf dem Gerät), Zahlungsdaten (wickelt Apple ab), Absturzberichte von Apple
 selbst („You are not responsible for disclosing data collected by Apple“).
