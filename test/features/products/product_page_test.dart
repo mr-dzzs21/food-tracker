@@ -150,7 +150,8 @@ void main() {
 
     // Nutrition table per 100 g and per portion. No footer with sources:
     // they are on "Über die App & Lizenzen" (owner wish 2026-12-12).
-    expect(find.text('pro Portion (30 g)'), findsOneWidget);
+    // A no-break space keeps "30 g" together in the narrow column.
+    expect(find.text('pro Portion (30\u00A0g)'), findsOneWidget);
     expect(find.text('533 kcal'), findsOneWidget);
     expect(find.text('Daten: Open Food Facts (ODbL)'), findsNothing);
     expect(find.text('Auf Open Food Facts ansehen'), findsNothing);

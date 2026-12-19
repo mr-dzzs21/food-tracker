@@ -25,10 +25,13 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/motion.dart';
+import 'package:food_tracker/core/widgets/eating_disorder_help.dart';
 import 'package:food_tracker/data/database.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/streak.dart';
+import 'package:food_tracker/features/estimate/food_estimator.dart';
+import 'package:food_tracker/features/fasting/fasting_card.dart';
 import 'package:food_tracker/features/goals/goal_enums.dart';
 import 'package:food_tracker/features/goals/goals_repository.dart';
 import 'package:food_tracker/features/onboarding/onboarding_page.dart'
@@ -37,15 +40,27 @@ import 'package:food_tracker/features/photo/label_reader.dart';
 import 'package:food_tracker/features/photo/meal_photo.dart';
 import 'package:food_tracker/features/photo/meal_recognition.dart';
 import 'package:food_tracker/features/photo/meal_recognizer.dart';
+import 'package:food_tracker/features/pro/paywall_page.dart';
+import 'package:food_tracker/features/pro/pro_status.dart';
+import 'package:food_tracker/features/pro/pro_store.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
+import 'package:food_tracker/features/profile/appearance_sheet.dart';
+import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/features/weight/weight_repository.dart';
+import 'package:food_tracker/features/weight/weight_sheet.dart';
 import 'package:food_tracker/router.dart';
+import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/helpers/estimate_helpers.dart';
+import '../test/helpers/fake_pro_store.dart';
+import '../test/helpers/off_fixtures.dart';
+import '../test/helpers/pro_helpers.dart';
 import '../test/helpers/pump_app.dart';
+import '../test/helpers/scan_helpers.dart';
 
 /// Example foods: name, values per 100 g/ml, OFF data for the rating.
 FoodsCompanion _food(
@@ -347,6 +362,11 @@ class _BowlPicker extends MealPhotoPicker {
   Future<Uint8List?> pick(MealPhotoSource source) async => photo;
 }
 
+/// `--dart-define=LIGHT_REVIEW=true` runs only the light-mode review below
+/// (every page, sheet and dialog in the light design, pictures `h…`);
+/// without it only the README and store pictures are taken.
+const _lightReview = bool.fromEnvironment('LIGHT_REVIEW');
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -366,6 +386,7 @@ void main() {
     required AppDatabase db,
     String locale = 'de',
     String theme = 'light',
+    bool hideCards = true,
     List<Override> extra = const [],
   }) async {
     final overrides =
@@ -384,9 +405,12 @@ void main() {
     final prefs = SharedPreferencesAsync();
     await prefs.setString('locale', locale);
     await prefs.setString('theme_mode', theme);
-    await prefs.setBool('goal_card_dismissed', true);
+    await prefs.setBool('goal_card_dismissed', hideCards);
     // Store pictures: no "Erinnerungen einschalten?" card on "Heute".
-    await prefs.setBool('reminder_card_dismissed', true);
+    await prefs.setBool('reminder_card_dismissed', hideCards);
+    // No onboarding over the pictures (an empty diary counts as a new
+    // install); the review opens it on purpose.
+    await prefs.setString('onboarding', 'done');
     // AI features already allowed: no consent page in the screenshots.
     await prefs.setInt('meal_ai_consent_version', mealAiConsentVersion);
     // Remove a previous app first, so its settings are read again.
@@ -412,7 +436,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('screenshots, German, light', (tester) async {
+  testWidgets('screenshots, German, light', skip: _lightReview, (tester) async {
     final db = newTestDatabase();
     addTearDown(db.close);
     final crispsId = await _seed(db);
@@ -552,7 +576,9 @@ void main() {
     await shot(tester, '10-meals');
   });
 
-  testWidgets('screenshots, dark and English', (tester) async {
+  testWidgets('screenshots, dark and English', skip: _lightReview, (
+    tester,
+  ) async {
     final db = newTestDatabase();
     addTearDown(db.close);
     final crispsId = await _seed(db);
@@ -582,7 +608,7 @@ void main() {
 
   // The screens of the English store pictures (UK App Store), with English
   // example foods – the same screens as the German store pictures.
-  testWidgets('store screenshots, English', (tester) async {
+  testWidgets('store screenshots, English', skip: _lightReview, (tester) async {
     final db = newTestDatabase();
     addTearDown(db.close);
     final crispsId = await _seed(db, english: true);
@@ -650,6 +676,284 @@ void main() {
     dark.go(Routes.today);
     await shot(tester, 'en-11-today-dark');
   });
+  // Light-mode review (Release-Liste Punkt 6): every page, sheet and dialog
+  // in the light design, so a person can look at all of them in one go.
+  // A step that fails is logged and skipped; the others still run.
+  testWidgets(
+    'light review: every page, sheet and dialog',
+    skip: !_lightReview,
+    (tester) async {
+      final failed = <String>[];
+      Future<void> step(String name, Future<void> Function() body) async {
+        try {
+          await body();
+        } catch (error) {
+          failed.add('$name: $error');
+          debugPrint('REVIEW STEP FAILED $name: $error');
+        }
+        await tester.pumpAndSettle();
+      }
+
+      BuildContext ctx() => tester.element(find.byType(Scaffold).first);
+      // Closes the sheet, dialog or page that [inside] is part of.
+      Future<void> close(Finder inside) async {
+        Navigator.of(tester.element(inside.last)).pop();
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tapText(String text) async {
+        await tester.ensureVisible(find.text(text).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(text).first);
+        await tester.pumpAndSettle();
+      }
+
+      // A new user: empty diary, no goal, the hint cards still there.
+      final empty = newTestDatabase();
+      addTearDown(empty.close);
+      final fresh = await startApp(tester, db: empty, hideCards: false);
+      await step('empty today', () async {
+        await shot(tester, 'h01-heute-leer');
+        await scrollDown(tester, 700);
+        await shot(tester, 'h02-heute-leer-unten');
+      });
+      await step('empty stats', () async {
+        fresh.go(Routes.stats);
+        await shot(tester, 'h03-statistik-leer');
+      });
+      await step('empty recipes', () async {
+        fresh.go(Routes.recipes);
+        await shot(tester, 'h04-rezepte-leer');
+      });
+      await step('empty profile', () async {
+        fresh.go(Routes.profile);
+        await shot(tester, 'h05-profil-leer');
+      });
+      await step('empty own foods', () async {
+        fresh.go(Routes.myFoods);
+        await shot(tester, 'h06-eigene-leer');
+      });
+
+      // The example diary, as in the store pictures.
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final crispsId = await _seed(db);
+      final app = await startApp(
+        tester,
+        db: db,
+        extra: [
+          proStoreProvider.overrideWithValue(FakeProStore()),
+          proStatusProvider.overrideWith(
+            () => FakeProStatus(const ProStatus(pro: false, freeLeft: 3)),
+          ),
+          // Open Food Facts finds nothing, so "Mit KI schätzen" shows; the
+          // test estimate answers for "Börekstange".
+          offClientWithoutDelays(
+            MockClient(
+              (_) async => jsonResponse(
+                '{"hits": [], "count": 0, "page": 1, "page_count": 0}',
+              ),
+            ),
+          ),
+          foodEstimatorProvider.overrideWithValue(FakeFoodEstimator()),
+        ],
+      );
+      const day = '2026-11-14';
+
+      await step('profile', () async {
+        app.go(Routes.profile);
+        await shot(tester, 'h10-profil');
+        await scrollDown(tester, 900);
+        await shot(tester, 'h10b-profil-unten');
+      });
+      await step('appearance sheet', () async {
+        unawaited(showAppearanceSheet(ctx()));
+        await shot(tester, 'h11-darstellung');
+        await close(find.byType(BottomSheet));
+      });
+      await step('reminders', () async {
+        app.go(Routes.reminders);
+        await shot(tester, 'h12-erinnerungen');
+      });
+      await step('about', () async {
+        app.go(Routes.about);
+        await shot(tester, 'h13-ueber');
+        await scrollDown(tester, 900);
+        await shot(tester, 'h13b-ueber-unten');
+      });
+      await step('ai consent', () async {
+        app.go(Routes.photoConsent);
+        await shot(tester, 'h14-ki-erlaubnis');
+        await scrollDown(tester, 800);
+        await shot(tester, 'h14b-ki-erlaubnis-unten');
+      });
+      await step('own foods', () async {
+        app.go(Routes.myFoods);
+        await shot(tester, 'h15-eigene');
+      });
+      await step('meal dialog', () async {
+        app.go(Routes.meals);
+        await tester.pumpAndSettle();
+        await tapText('Mahlzeit hinzufügen');
+        await shot(tester, 'h16-mahlzeit-dialog');
+        await close(find.byType(Dialog));
+      });
+      await step('paywall', () async {
+        app.go(Routes.profile);
+        await tester.pumpAndSettle();
+        unawaited(openPaywall(ctx()));
+        await shot(tester, 'h17-pro');
+        await scrollDown(tester, 900);
+        await shot(tester, 'h17b-pro-unten');
+        await close(find.byType(PaywallPage));
+      });
+      await step('eating disorder help', () async {
+        unawaited(showEatingDisorderHelp(ctx()));
+        await shot(tester, 'h18-hilfe');
+        await close(find.byType(Dialog));
+      });
+      await step('delete all dialog', () async {
+        app.go(Routes.profile);
+        await tester.pumpAndSettle();
+        await tapText('Alle Daten löschen');
+        await shot(tester, 'h19-loeschen-dialog');
+        // "Abbrechen": nothing is deleted.
+        await tapText('Abbrechen');
+      });
+
+      await step('water sheet', () async {
+        app.go(Routes.today);
+        await tester.pumpAndSettle();
+        unawaited(showWaterSettingsSheet(ctx()));
+        await shot(tester, 'h20-wasser');
+        await close(find.byType(BottomSheet));
+      });
+      await step('fasting plan sheet', () async {
+        unawaited(showFastingSettingsSheet(ctx()));
+        await shot(tester, 'h21-fasten-plan');
+        await close(find.byType(BottomSheet));
+      });
+      await step('fasting hint sheet', () async {
+        unawaited(showFastingHintSheet(ctx(), canStart: true));
+        await shot(tester, 'h22-fasten-hinweis');
+        await close(find.byType(BottomSheet));
+      });
+      await step('weight sheet', () async {
+        unawaited(showWeightSheet(ctx()));
+        await shot(tester, 'h23-gewicht');
+        await close(find.byType(BottomSheet));
+      });
+      await step('target weight sheet', () async {
+        unawaited(showTargetWeightSheet(ctx()));
+        await shot(tester, 'h23b-zielgewicht');
+        await close(find.byType(BottomSheet));
+      });
+      await step('entry sheet', () async {
+        app.go(Routes.today);
+        await tester.pumpAndSettle();
+        await tapText('Frühstück');
+        await tester.tap(find.text('Banane').last);
+        await shot(tester, 'h24-eintrag');
+        await close(find.byType(BottomSheet));
+        await close(find.byType(BottomSheet));
+      });
+      await step('manual goal and floor dialog', () async {
+        app.go(Routes.goal);
+        await tester.pumpAndSettle();
+        await tapText('Selbst eingeben');
+        await shot(tester, 'h25-ziel-selbst');
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Kalorien pro Tag'),
+          '1000',
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await tapText('Speichern');
+        await shot(tester, 'h25b-ziel-unter-1200');
+        await tapText('Ändern');
+      });
+      await step('stats day and goal', () async {
+        app.go(Routes.statsDay(day));
+        await shot(tester, 'h26-tag');
+        app.go(Routes.statsGoal);
+        await shot(tester, 'h27-statistik-ziel');
+      });
+      await step('food photo', () async {
+        app.go(Routes.foodPhoto(crispsId));
+        await shot(tester, 'h28-foto-vollbild');
+      });
+      await step('label form', () async {
+        final label = await const DemoLabelReader(delay: Duration.zero)
+            .read(Uint8List(0), languageCode: 'de');
+        app.go(Routes.newFood(day: day, mealId: 3), extra: label);
+        await shot(tester, 'h29-etikett-formular');
+        await scrollDown(tester, 800);
+        await shot(tester, 'h29b-etikett-formular-unten');
+      });
+      await step('edit food', () async {
+        app.go(Routes.editFood(crispsId));
+        await shot(tester, 'h30-bearbeiten');
+      });
+      await step('barcode scan', () async {
+        app.go(Routes.addFoodScan(day, 1));
+        await shot(tester, 'h31-scan');
+      });
+      await step('label photo', () async {
+        app.go(Routes.addFoodLabel(day, 1));
+        await shot(tester, 'h32-etikett-foto');
+      });
+      await step('ai estimate', () async {
+        app.go(Routes.addFood(day, 1));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Börekstange');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump(const Duration(seconds: 2));
+        await shot(tester, 'h33-suche-ki');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await tapText('Mit KI schätzen');
+        await tester.pump(const Duration(seconds: 3));
+        await shot(tester, 'h34-ki-schaetzung');
+      });
+      await step('onboarding', () async {
+        app.go(Routes.onboarding);
+        await tester.pumpAndSettle();
+        bool shows(String text) =>
+            find.text(text).hitTestable().evaluate().isNotEmpty;
+        for (var i = 1; i <= 16; i++) {
+          await shot(tester, 'h40-onboarding-${i.toString().padLeft(2, '0')}');
+          // "Los geht's" starts on the first screen and saves on the last
+          // one: stop there, nothing is saved.
+          if (i > 1 && shows("Los geht's")) break;
+          final next = [
+            'Überspringen',
+            'Weiter',
+            "Los geht's",
+          ].where(shows).firstOrNull;
+          if (next == null) {
+            // A step without buttons (the plan being built) moves on alone.
+            await tester.pump(const Duration(seconds: 3));
+            await tester.pumpAndSettle();
+            continue;
+          }
+          await tester.tap(find.text(next).hitTestable().last);
+          await tester.pumpAndSettle();
+        }
+      });
+
+      // "Heute" with the goal and reminder cards of a new user.
+      await step('today with cards', () async {
+        final withCards = await startApp(tester, db: db, hideCards: false);
+        withCards.go(Routes.today);
+        await shot(tester, 'h50-heute-karten');
+      });
+
+      debugPrint('REVIEW DONE, failed steps: ${failed.length}');
+      for (final line in failed) {
+        debugPrint('REVIEW FAILED: $line');
+      }
+    },
+  );
 }
 
 /// Small wrapper so the test can navigate like a user who knows the address.

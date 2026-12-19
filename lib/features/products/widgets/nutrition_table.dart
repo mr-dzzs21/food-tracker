@@ -83,11 +83,13 @@ class NutritionTable extends StatelessWidget {
                     if (hasServing)
                       cell(
                         l10n.productPerServing(
+                          // No-break space: "30 g" stays on one line in
+                          // the narrow column.
                           formatAmount(
                             servingSize,
                             isLiquid: food.isLiquid,
                             locale: l10n.localeName,
-                          ),
+                          ).replaceAll(' ', '\u00A0'),
                         ),
                         style: headerStyle,
                       ),
