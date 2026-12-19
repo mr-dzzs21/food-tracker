@@ -314,6 +314,70 @@ void main() {
       );
       expect(await goals.getGoal(), isNull);
     });
+
+    String fieldText(WidgetTester tester, String label) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: field(label),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    testWidgets('only the typed value changes, the others stay as they were', (
+      tester,
+    ) async {
+      // A calculated goal (owner's case: 2320 kcal, fat 30 % = 77.3 g).
+      await goals.saveGoal(
+        kcal: 2320,
+        protein: 118,
+        fat: 2320 * 0.3 / 9,
+        carbs: 282.5,
+        sex: Sex.male,
+        age: 18,
+        heightCm: 174,
+        weightKg: 59,
+        activity: ActivityLevel.active,
+        goalType: GoalType.lose,
+        muscleGoal: MuscleGoal.train,
+      );
+      await openManual(tester);
+
+      // The current values are already in the fields (whole grams).
+      expect(fieldText(tester, 'Kalorien pro Tag'), '2320');
+      expect(fieldText(tester, 'Eiweiß'), '118');
+      expect(fieldText(tester, 'Fett'), '77');
+      expect(fieldText(tester, 'Kohlenhydrate'), '283');
+
+      await enter(tester, 'Fett', '60');
+      await tapText(tester, 'Speichern');
+
+      final goal = (await goals.getGoal())!;
+      expect(goal.kcal, 2320);
+      expect(goal.fat, 60);
+      // Not recalculated from the new fat value.
+      expect(goal.protein, 118);
+      expect(goal.carbs, closeTo(282.5, 0.5));
+    });
+
+    testWidgets('a new kcal value keeps the saved macros', (tester) async {
+      await goals.saveGoal(
+        kcal: 2000,
+        protein: 75,
+        fat: 2000 * 0.3 / 9,
+        carbs: 275,
+      );
+      await openManual(tester);
+      await enter(tester, 'Kalorien pro Tag', '1800');
+      await tapText(tester, 'Speichern');
+
+      final goal = (await goals.getGoal())!;
+      expect(goal.kcal, 1800);
+      expect(goal.protein, 75);
+      expect(goal.fat, closeTo(67, 0.5));
+      expect(goal.carbs, 275);
+    });
   });
 
   group('muscles and target weight', () {

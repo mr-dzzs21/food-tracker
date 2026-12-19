@@ -125,6 +125,22 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     _muscle = saved.muscleGoal ?? MuscleGoal.standard;
 
     _manualKcal.text = '${saved.kcal}';
+    // The saved macros go into the manual fields (whole grams), so typing
+    // one value changes only that value; nothing else is recalculated
+    // (owner's wish).
+    for (final (nutrient, value) in [
+      (Nutrient.protein, saved.protein),
+      (Nutrient.carbs, saved.carbs),
+      (Nutrient.fat, saved.fat),
+    ]) {
+      if (value != null) {
+        _macros[nutrient]!.text = formatInputNumber(
+          value,
+          locale,
+          maxDecimals: 0,
+        );
+      }
+    }
     final sex = saved.sex;
     final age = saved.age;
     final height = saved.heightCm;
@@ -146,19 +162,8 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       return;
     }
 
-    // A goal typed in by hand. Macros that are just the defaults stay
-    // empty, so they follow a changed calorie value.
+    // A goal typed in by hand.
     _mode = _Mode.manual;
-    final defaults = manualMacros(saved.kcal.toDouble());
-    void fill(Nutrient nutrient, double? value, double defaultValue) {
-      if (value != null && (value - defaultValue).abs() > 0.5) {
-        _macros[nutrient]!.text = text(value);
-      }
-    }
-
-    fill(Nutrient.protein, saved.protein, defaults.protein);
-    fill(Nutrient.carbs, saved.carbs, defaults.carbs);
-    fill(Nutrient.fat, saved.fat, defaults.fat);
   }
 
   @override
