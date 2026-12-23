@@ -2155,10 +2155,10 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String aboutVersion(String version);
 
-  /// About page: section with the links to the privacy policy and the legal notice (website)
+  /// About page: section with the links to the privacy policy and the contact page (website)
   ///
   /// In en, this message translates to:
-  /// **'Privacy & legal notice'**
+  /// **'Privacy & contact'**
   String get aboutLegalTitle;
 
   /// No description provided for @aboutPrivacyPolicy.
@@ -2167,11 +2167,11 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get aboutPrivacyPolicy;
 
-  /// No description provided for @aboutLegalNotice.
+  /// No description provided for @aboutContact.
   ///
   /// In en, this message translates to:
-  /// **'Legal notice (Impressum)'**
-  String get aboutLegalNotice;
+  /// **'Contact'**
+  String get aboutContact;
 
   /// No description provided for @aboutOpenSource.
   ///

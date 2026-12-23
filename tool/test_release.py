@@ -27,10 +27,10 @@ class ReleaseChecks(unittest.TestCase):
         self.assertEqual(NOTICES.read_text(encoding="utf-8"), notice_bundle())
         for name, notice in json.loads(notice_bundle()).items():
             text = (SITE / (name + ".html")).read_text(encoding="utf-8")
-            self.assertEqual(len(notice["sections"]), text.count("<h2>") + 1)
+            self.assertEqual(len(notice["sections"]), text.count("<h2") + 1)
             self.assertEqual(notice["draft"], 'class="todo"' in text)
             self.assertNotIn("PLZ Ort", str(notice))
-            if name != "impressum":
+            if name != "kontakt":
                 self.assertIn("Anthropic", str(notice))
                 self.assertIn("Cloudflare", str(notice))
 
@@ -38,33 +38,28 @@ class ReleaseChecks(unittest.TestCase):
         for name in PAGES:
             check(name, (SITE / name).read_text(encoding="utf-8"), draft=True)
 
-    def test_contact_form(self):
-        form = '<html lang="de"><form method="POST" action="{}"></form></html>'
-        good = form.format("https://formspree.io/f/abcdefgh")
-        check("kontakt.html", good, draft=False)
-        for name, html in (
-            ("kontakt.html", '<html lang="de"></html>'),
-            ("kontakt.html", form.format("https://formspree.io/f/FORMSPREE_ID")),
-            ("kontakt.html", form.format("https://other.example/f/abcdefgh")),
-            ("impressum.html", good),
+    def test_contact_page_needs_an_email_and_no_form(self):
+        mail = '<html lang="de"><a href="mailto:a@b.example">Mail</a>{}</html>'
+        check("kontakt.html", mail.format(""), draft=False)
+        for html in (
+            '<html lang="de"></html>',
+            mail.format('<form method="POST" action="https://formspree.io/f/abcdefgh"></form>'),
         ):
-            with self.subTest(name=name, html=html), self.assertRaises(ValueError):
-                check(name, html, draft=True)
+            with self.subTest(html=html), self.assertRaises(ValueError):
+                check("kontakt.html", html, draft=True)
 
-    def test_offline_notices_mention_the_form(self):
-        notices = json.loads(notice_bundle())
-        for name, word in (
-            ("datenschutz", "nutzt du das Kontaktformular,"),
-            ("privacy", "use the contact form,"),
-            ("impressum", "Kontaktformular: Nachricht schreiben"),
-        ):
-            self.assertIn(word, str(notices[name]))
+    def test_site_is_ready_to_publish(self):
+        for name in PAGES:
+            html = (SITE / name).read_text(encoding="utf-8")
+            check(name, html, draft=False)
+            self.assertNotIn("ormspree", html)
+            self.assertNotIn("mpressum", html)
 
     def test_unfinished_page_is_blocked(self):
         sample = '<html lang="de"><p class="todo">Address</p></html>'
-        check("impressum.html", sample, draft=True)
+        check("datenschutz.html", sample, draft=True)
         with self.assertRaisesRegex(ValueError, "Missing operator"):
-            check("impressum.html", sample, draft=False)
+            check("datenschutz.html", sample, draft=False)
 
 
 if __name__ == "__main__":

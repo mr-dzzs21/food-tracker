@@ -74,33 +74,6 @@ th { color: var(--muted); font-weight: 600; }
 
 .muted { color: var(--muted); font-size: 0.95rem; }
 
-/* Contact form (kontakt.html). */
-.contact { display: grid; gap: 0.4rem; margin: 1.5rem 0; }
-.contact label { font-weight: 600; margin-top: 0.6rem; }
-.contact input, .contact textarea {
-  width: 100%;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-}
-.contact textarea { resize: vertical; }
-.contact input:focus, .contact textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.contact button {
-  justify-self: start;
-  margin-top: 1rem;
-  padding: 0.7rem 1.4rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--bg);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* Still missing before the pages go online. */
 .todo { background: var(--todo); padding: 0 0.25rem; border-radius: 4px; }
 

@@ -73,9 +73,9 @@ class AboutPage extends ConsumerWidget {
                 onPressed: () => showNotice(context),
               ),
               _LinkButton(
-                icon: Icons.description_rounded,
-                label: l10n.aboutLegalNotice,
-                onPressed: () => showNotice(context, legal: true),
+                icon: Icons.mail_rounded,
+                label: l10n.aboutContact,
+                onPressed: () => showNotice(context, contact: true),
               ),
             ],
           ),

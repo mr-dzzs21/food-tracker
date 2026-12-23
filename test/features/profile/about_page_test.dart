@@ -100,13 +100,14 @@ void main() {
     );
   });
 
-  testWidgets('links to the privacy policy and the legal notice', (
+  testWidgets('links to the privacy policy and the contact page', (
     tester,
   ) async {
     await openAbout(tester);
-    expect(find.text('Datenschutz & Impressum'), findsOneWidget);
+    expect(find.text('Datenschutz & Kontakt'), findsOneWidget);
     expect(find.text('Datenschutzerklärung'), findsOneWidget);
-    expect(find.text('Impressum'), findsOneWidget);
+    expect(find.text('Kontakt'), findsOneWidget);
+    expect(find.textContaining('Impressum'), findsNothing);
   });
 
   testWidgets('opens the actual offline draft and displays its sections', (
@@ -126,9 +127,9 @@ void main() {
     expect(find.textContaining('PLZ Ort'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Impressum'));
+    await tester.tap(find.text('Kontakt'));
     await tester.pumpAndSettle();
-    expect(find.text('Kontakt'), findsOneWidget);
+    expect(find.text('mealtrackai0@gmail.com'), findsOneWidget);
   });
 
   test('the privacy policy in the language of the app', () {
@@ -141,8 +142,8 @@ void main() {
       'https://mr-dzzs21.github.io/food-tracker/privacy.html',
     );
     expect(
-      legalNoticeUri.toString(),
-      'https://mr-dzzs21.github.io/food-tracker/impressum.html',
+      contactUri.toString(),
+      'https://mr-dzzs21.github.io/food-tracker/kontakt.html',
     );
   });
 

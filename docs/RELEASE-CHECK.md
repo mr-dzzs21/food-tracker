@@ -1,6 +1,6 @@
 # Mealtrack vor einer Freigabe
 
-Stand der lokalen Vorbereitung für 1.0.0+2. Es gibt keine Freigabe zur Veröffentlichung. Die Betreiberanschrift fehlt im deutschen Impressum und in beiden Datenschutzhinweisen. Für das Kontaktformular fehlt noch der Auftragsverarbeitungsvertrag mit Formspree. Die fünf HTML-Dateien in `website/` können lokal geprüft werden. Der manuelle Pages-Workflow muss bei Platzhaltern abbrechen.
+Stand der lokalen Vorbereitung für 1.0.0+2. Die Webseite geht nach Diyars Entscheidung vom 23.12.2026 ohne Postanschrift, Impressum und Kontaktformular online. Beides folgt 2027; die Vorlage liegt in `docs/impressum-entwurf.html`. Die vier HTML-Dateien in `website/` können lokal geprüft werden. Der manuelle Pages-Workflow muss bei Platzhaltern abbrechen.
 
 ## Lokal prüfen
 
@@ -28,7 +28,7 @@ MEALTRACK_SCREENSHOTS="$(mktemp -d)" flutter drive -d "$DEVICE_ID" \
   --target=integration_test/app_screenshots_test.dart
 ```
 
-Die CI prüft die Entwürfe und führt einen iOS-Lauf auf einem iPhone SE aus. Der zusätzliche manuelle CI-Schalter `store_check` ist für die spätere Abnahme bestimmt. Er verwendet die Repository-Variable `MEAL_AI_URL` und vergleicht den veröffentlichten Inhalt aller fünf Seiten mit den lokalen Dateien. Er stellt keine Seiten bereit.
+Die CI prüft die Entwürfe und führt einen iOS-Lauf auf einem iPhone SE aus. Der zusätzliche manuelle CI-Schalter `store_check` ist für die spätere Abnahme bestimmt. Er verwendet die Repository-Variable `MEAL_AI_URL` und vergleicht den veröffentlichten Inhalt aller vier Seiten mit den lokalen Dateien. Er stellt keine Seiten bereit.
 
 ## Änderungen prüfen
 
@@ -42,7 +42,7 @@ Die CI prüft die Entwürfe und führt einen iOS-Lauf auf einem iPhone SE aus. D
 - Ohne Parameter läuft das lokale Tagebuch. `MEAL_AI=demo` ist für Debug-Tests vorgesehen. Ein Release ignoriert die Demo.
 - Für die geplante iOS-Version die HTTPS-Basisadresse ohne Pfad in `MEAL_AI_URL` setzen und `MEAL_AI=server` wählen. Vor dem Build mit denselben Werten in der Umgebung `python3 tool/check_release.py --platform ios` ausführen. Beide Werte beim Flutter-Build explizit mit `--dart-define` übergeben. Anbieterzugänge gehören ausschließlich auf den Server.
 - Der vorgesehene Android-Build läuft ohne Server-KI oder Play-Käufe. Die Android-Prüfung lässt nur `MEAL_AI=off` zu. Die Release-Signatur erfordert die ignorierte Datei `android/key.properties` mit `storeFile`, `storePassword`, `keyAlias` und `keyPassword`. Relative Schlüsselpfade beziehen sich auf `android/`. Schlüssel und Passwörter bleiben außerhalb der Versionsverwaltung.
-- Erst nach Freigabe der Betreiberangaben und Veröffentlichung der geprüften Texte den zusätzlichen Schalter `--live` verwenden. Impressum, Kontakt und beide Sprachfassungen auch aus dem installierten Build öffnen.
+- Erst nach Freigabe der Betreiberangaben und Veröffentlichung der geprüften Texte den zusätzlichen Schalter `--live` verwenden. Kontakt und beide Sprachfassungen auch aus dem installierten Build öffnen.
 
 ## Abnahme auf echten Geräten
 

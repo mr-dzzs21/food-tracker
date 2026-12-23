@@ -1277,13 +1277,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutLegalTitle => 'Privacy & legal notice';
+  String get aboutLegalTitle => 'Privacy & contact';
 
   @override
   String get aboutPrivacyPolicy => 'Privacy policy';
 
   @override
-  String get aboutLegalNotice => 'Legal notice (Impressum)';
+  String get aboutContact => 'Contact';
 
   @override
   String get aboutOpenSource => 'Open source (MIT)';

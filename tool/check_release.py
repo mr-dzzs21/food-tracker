@@ -10,7 +10,9 @@ from urllib.request import urlopen
 
 
 SITE = Path(__file__).resolve().parents[1] / "website"
-PAGES = ("index.html", "datenschutz.html", "privacy.html", "impressum.html", "kontakt.html")
+PAGES = ("index.html", "datenschutz.html", "privacy.html", "kontakt.html")
+# Version 1.0 goes out without postal address and Impressum (Diyar, 2026-12-23).
+# The draft waits in docs/impressum-entwurf.html.
 
 
 PUBLIC = "https://mr-dzzs21.github.io/food-tracker/"
@@ -83,14 +85,14 @@ class NoticeText(HTMLParser):
 
 def notice_bundle():
     output = {}
-    for name in ("datenschutz", "privacy", "impressum"):
+    for name in ("datenschutz", "privacy", "kontakt"):
         page = NoticeText()
         page.feed((SITE / (name + ".html")).read_text(encoding="utf-8"))
         page.close()
         if len(page.sections) < 2 or not page.sections[-1]["text"]:
             raise ValueError(f"Missing content in {name}")
         if page.draft:
-            # Not published yet: the contact form would answer 404.
+            # Not published yet: the contact page would answer 404.
             for section in page.sections:
                 section["links"] = [u for u in section["links"] if u != CONTACT]
         output[name] = {"draft": page.draft, "sections": page.sections}
@@ -124,13 +126,10 @@ def check(name, html, draft):
     page.close()
     if page.lang != ("en" if name == "privacy.html" else "de"):
         raise ValueError("Wrong page language")
-    # The contact form is the second way to reach the operator (impressum).
-    if name == "kontakt.html":
-        if len(page.forms) != 1 or page.forms[0][0] != "POST" or not re.fullmatch(
-            r"https://formspree\.io/f/[a-z0-9]{8}", page.forms[0][1]
-        ):
-            raise ValueError("Expected one Formspree contact form")
-    elif page.forms:
+    # Apple requires real contact details on the support page.
+    if name == "kontakt.html" and not any(u.startswith("mailto:") for u in page.links):
+        raise ValueError("Expected an email address")
+    if page.forms:
         raise ValueError("Unexpected form")
     if page.pending and not draft:
         raise ValueError("Missing operator address or contract")
@@ -204,6 +203,8 @@ def main():
             with urlopen(PUBLIC + name, timeout=10) as response:
                 if response.status != 200 or response.read().decode("utf-8").strip() != html.strip():
                     parser.error(f"Unexpected public content for {name}")
+    if not (SITE / "impressum.html").exists():
+        print("Note: no Impressum and no postal address on the site yet")
     print(f"Checked {len(PAGES)} pages, {args.platform}, AI {ai}, draft={args.draft}, live={args.live}")
 
 

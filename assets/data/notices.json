@@ -1,6 +1,6 @@
 {
   "datenschutz": {
-    "draft": true,
+    "draft": false,
     "sections": [
       {
         "title": "",
@@ -107,7 +107,7 @@
       {
         "title": "9. Übermittlung in die USA",
         "text": [
-          "Cloudflare, Anthropic und Formspree sitzen in den USA. Für Cloudflare gilt der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, nach dem Cloudflare zertifiziert ist. Für Anthropic gelten die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO), die Teil des Vertrags mit Anthropic sind. Formspree stützt die Übermittlung nach eigenen Angaben ebenfalls auf die Standardvertragsklauseln."
+          "Cloudflare und Anthropic sitzen in den USA. Für Cloudflare gilt der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, nach dem Cloudflare zertifiziert ist. Für Anthropic gelten die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO), die Teil des Vertrags mit Anthropic sind."
         ],
         "links": []
       },
@@ -120,13 +120,12 @@
         "links": []
       },
       {
-        "title": "11. Kontakt per E-Mail oder Kontaktformular",
+        "title": "11. Kontakt per E-Mail",
         "text": [
-          "Schreibst du uns eine E-Mail oder nutzt du das Kontaktformular, verarbeiten wir deine E-Mail-Adresse, deine Nachricht und was du sonst hineinschreibst, um dir zu antworten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, wenn es um die App oder dein Abo geht, sonst unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ist deine Anfrage erledigt, löschen wir die Nachricht, außer eine gesetzliche Pflicht verlangt, sie aufzubewahren.",
-          "Das Kontaktformular betreibt Formspree (Formspree, Inc., USA) für uns als Auftragsverarbeiter. Formspree leitet deine Nachricht an unser E-Mail-Postfach weiter und speichert sie auf Servern von Amazon Web Services in den USA; dabei erhält Formspree technisch bedingt auch deine IP-Adresse. Mehr in der Datenschutzerklärung von Formspree (englisch). Möchtest du das nicht, schreib uns einfach eine E-Mail."
+          "Schreibst du uns eine E-Mail, verarbeiten wir deine E-Mail-Adresse, deine Nachricht und was du sonst hineinschreibst, um dir zu antworten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, wenn es um die App oder dein Abo geht, sonst unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ist deine Anfrage erledigt, löschen wir die Nachricht, außer eine gesetzliche Pflicht verlangt, sie aufzubewahren. Unser Postfach liegt bei Google (Gmail)."
         ],
         "links": [
-          "https://formspree.io/legal/privacy-policy"
+          "https://mr-dzzs21.github.io/food-tracker/kontakt.html"
         ]
       },
       {
@@ -155,7 +154,7 @@
     ]
   },
   "privacy": {
-    "draft": true,
+    "draft": false,
     "sections": [
       {
         "title": "",
@@ -263,7 +262,7 @@
       {
         "title": "9. Transfers to the USA",
         "text": [
-          "Cloudflare, Anthropic and Formspree are based in the USA. For Cloudflare, the European Commission's adequacy decision on the EU-US Data Privacy Framework applies, under which Cloudflare is certified. For Anthropic, the European Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR) apply, which are part of the contract with Anthropic. Formspree states that it also relies on the Standard Contractual Clauses."
+          "Cloudflare and Anthropic are based in the USA. For Cloudflare, the European Commission's adequacy decision on the EU-US Data Privacy Framework applies, under which Cloudflare is certified. For Anthropic, the European Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR) apply, which are part of the contract with Anthropic."
         ],
         "links": []
       },
@@ -276,13 +275,12 @@
         "links": []
       },
       {
-        "title": "11. Contact by email or contact form",
+        "title": "11. Contact by email",
         "text": [
-          "If you email us or use the contact form, we process your email address, your message and anything else you write in it in order to reply. Legal basis: Art. 6(1)(b) GDPR if it concerns the app or your subscription, otherwise our legitimate interest in answering enquiries (Art. 6(1)(f) GDPR). Once your enquiry is settled, we delete the message unless a legal obligation requires us to keep it.",
-          "The contact form is run for us by Formspree (Formspree, Inc., USA) as our processor. Formspree forwards your message to our email inbox and stores it on Amazon Web Services servers in the USA; for technical reasons it also receives your IP address. More in Formspree's privacy policy. If you prefer not to use it, simply send us an email."
+          "If you send us an email, we process your email address, your message and anything else you write in it in order to reply. Legal basis: Art. 6(1)(b) GDPR if it concerns the app or your subscription, otherwise our legitimate interest in answering enquiries (Art. 6(1)(f) GDPR). Once your enquiry is settled, we delete the message unless a legal obligation requires us to keep it. Our mailbox is hosted by Google (Gmail)."
         ],
         "links": [
-          "https://formspree.io/legal/privacy-policy"
+          "https://mr-dzzs21.github.io/food-tracker/kontakt.html"
         ]
       },
       {
@@ -310,42 +308,24 @@
       }
     ]
   },
-  "impressum": {
-    "draft": true,
+  "kontakt": {
+    "draft": false,
     "sections": [
       {
         "title": "",
-        "text": [],
-        "links": []
-      },
-      {
-        "title": "Angaben gemäß § 5 DDG",
         "text": [
-          "Diyar Kaymaz\nDeutschland"
-        ],
-        "links": []
-      },
-      {
-        "title": "Kontakt",
-        "text": [
-          "E-Mail: mealtrackai0@gmail.com\nKontaktformular: Nachricht schreiben"
+          "Fragen zur App, ein Fehler oder eine Idee? Schreib einfach eine E-Mail.",
+          "Diyar Kaymaz\nE-Mail: mealtrackai0@gmail.com",
+          "Was mit deiner Nachricht passiert, steht in der Datenschutzerklärung, Abschnitt 11."
         ],
         "links": [
           "mailto:mealtrackai0@gmail.com"
         ]
       },
       {
-        "title": "Verbraucherstreitbeilegung",
+        "title": "English",
         "text": [
-          "Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
-        ],
-        "links": []
-      },
-      {
-        "title": "Inhalte und Haftung",
-        "text": [
-          "Die Nährwerte in der App stammen aus öffentlichen Datenbanken (Open Food Facts, Bundeslebensmittelschlüssel, USDA) oder sind KI-Schätzungen. Sie können unvollständig oder falsch sein und ersetzen keine medizinische oder ernährungswissenschaftliche Beratung.",
-          "English: This page contains the provider identification required by German law (§ 5 DDG)."
+          "Questions about the app, a bug or an idea? Send an email to the address above. You can write in English too. Section 11 of the Privacy Policy explains what happens to your message."
         ],
         "links": []
       }

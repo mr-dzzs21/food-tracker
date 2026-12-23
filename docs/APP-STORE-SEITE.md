@@ -146,7 +146,7 @@ Privacy Policy: https://mr-dzzs21.github.io/food-tracker/privacy.html
 
 | Feld | Wert |
 |---|---|
-| Support-URL | `https://mr-dzzs21.github.io/food-tracker/kontakt.html` (erst wenn die Webseite online ist) |
+| Support-URL | `https://mr-dzzs21.github.io/food-tracker/kontakt.html` |
 | Marketing-URL (freiwillig) | `https://mr-dzzs21.github.io/food-tracker/` |
 | Copyright | `2027 Diyar Kaymaz` (Jahr der Veröffentlichung) |
 | Prüfnotiz | steht in `docs/APP-STORE.md`, Abschnitt 6 |

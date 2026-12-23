@@ -22,8 +22,8 @@ Uri privacyPolicyUri(String languageCode) => Uri.parse(
   '$websiteUrl/${languageCode == 'de' ? 'datenschutz' : 'privacy'}.html',
 );
 
-/// The legal notice (Impressum, § 5 DDG).
-final legalNoticeUri = Uri.parse('$websiteUrl/impressum.html');
+/// The contact page, also the support address in the App Store.
+final contactUri = Uri.parse('$websiteUrl/kontakt.html');
 
 /// How long the app waits for a connection to a server. Then the request
 /// fails like without internet. (KI-Foto contract, docs/KI-FOTO.md; Open

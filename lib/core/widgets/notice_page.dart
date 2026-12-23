@@ -9,10 +9,10 @@ import '../links.dart';
 
 /// Render the same source text as the local pages, even in airplane mode.
 /// Only explicit taps on external references open a browser/mail client.
-Future<void> showNotice(BuildContext context, {bool legal = false}) {
+Future<void> showNotice(BuildContext context, {bool contact = false}) {
   final l10n = AppLocalizations.of(context);
-  final name = legal
-      ? 'impressum'
+  final name = contact
+      ? 'kontakt'
       : (l10n.localeName == 'de' ? 'datenschutz' : 'privacy');
   return Navigator.of(
     context,
@@ -40,11 +40,11 @@ class _NoticePageState extends State<NoticePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final legal = widget.name == 'impressum';
+    final contact = widget.name == 'kontakt';
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(legal ? l10n.aboutLegalNotice : l10n.aboutPrivacyPolicy),
+        title: Text(contact ? l10n.aboutContact : l10n.aboutPrivacyPolicy),
       ),
       body: SafeArea(
         child: FutureBuilder(
@@ -96,9 +96,7 @@ class _NoticePageState extends State<NoticePage> {
                     icon: const Icon(Icons.open_in_new),
                     onPressed: () => openLink(
                       context,
-                      legal
-                          ? legalNoticeUri
-                          : privacyPolicyUri(l10n.localeName),
+                      contact ? contactUri : privacyPolicyUri(l10n.localeName),
                     ),
                     label: Text(l10n.legalExternal),
                   ),

@@ -1303,13 +1303,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get aboutLegalTitle => 'Datenschutz & Impressum';
+  String get aboutLegalTitle => 'Datenschutz & Kontakt';
 
   @override
   String get aboutPrivacyPolicy => 'Datenschutzerklärung';
 
   @override
-  String get aboutLegalNotice => 'Impressum';
+  String get aboutContact => 'Kontakt';
 
   @override
   String get aboutOpenSource => 'Open Source (MIT)';

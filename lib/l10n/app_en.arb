@@ -1302,11 +1302,11 @@
       }
     }
   },
-  "aboutLegalTitle": "Privacy & legal notice",
+  "aboutLegalTitle": "Privacy & contact",
   "aboutPrivacyPolicy": "Privacy policy",
-  "aboutLegalNotice": "Legal notice (Impressum)",
+  "aboutContact": "Contact",
   "@aboutLegalTitle": {
-    "description": "About page: section with the links to the privacy policy and the legal notice (website)"
+    "description": "About page: section with the links to the privacy policy and the contact page (website)"
   },
   "aboutOpenSource": "Open source (MIT)",
   "aboutOpenSourceText": "The source code is public. You may read it, improve it and share it.",

@@ -1,12 +1,10 @@
-# Publishes website/ (Datenschutz, Impressum, Kontakt) to GitHub Pages:
+# Publishes website/ (Datenschutz, Kontakt) to GitHub Pages:
 # https://mr-dzzs21.github.io/food-tracker/ — the app links there
 # (privacyPolicyUri in lib/core/app_info.dart).
 #
-# Started only by hand for now (Actions → Website → Run workflow), because the
-# pages still have placeholders. The first step stops the run while any are
-# left, so nothing half-finished goes online. Once the pages are complete, add
-#   push: { branches: [main], paths: ['website/**'] }
-# under `on:` so every change goes online by itself.
+# Started only by hand (Actions → Website → Run workflow). The first step stops
+# the run while placeholders are left, so nothing half-finished goes online.
+# The Impressum follows in 2027; its draft is docs/impressum-entwurf.html.
 #
 # Needs once: Settings → Pages → Source: "GitHub Actions".
 name: Website
