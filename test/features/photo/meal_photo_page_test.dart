@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the type of provider overrides) lives in misc.dart in Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -784,61 +785,90 @@ void main() {
       ]);
     });
 
-    // Eight foods close together (a table at a kebab shop): the names stay on
-    // the photo – no numbers to look up – and none covers another.
-    testWidgets('a full table keeps readable names on the photo', (
-      tester,
-    ) async {
-      const foods = [
-        ('Hähnchenstücke, paniert', Offset(0.20, 0.50)),
-        ('Pommes frites', Offset(0.55, 0.50)),
-        ('Curly Fries', Offset(0.30, 0.82)),
-        ('Chicken Burger', Offset(0.82, 0.72)),
-        ('Cola', Offset(0.10, 0.14)),
-        ('Limonade', Offset(0.07, 0.05)),
-        ('Dip-Sauce', Offset(0.66, 0.49)),
-        ('Mayonnaise', Offset(0.92, 0.23)),
-      ];
-      recognizer = FakeMealRecognizer(
-        result: MealRecognition(
-          items: [
-            for (final (name, position) in foods)
-              RecognizedFood(
-                name: name,
-                grams: 100,
-                minGrams: 80,
-                maxGrams: 120,
-                position: position,
-              ),
-          ],
-        ),
-      );
-      await openAddFood(tester, consent: true);
-      await openPhoto(tester);
-      await takePhoto(tester);
-
-      expect(find.byType(FoodLabel), findsNWidgets(foods.length));
-      expect(
-        find.descendant(
-          of: find.byType(ScanPhoto),
-          matching: find.byType(CircleAvatar),
-        ),
-        findsNothing,
-      );
-      final photo = tester.getRect(find.byType(ScanPhoto));
-      final pills = [
-        for (final element in find.byKey(FoodLabel.pillKey).evaluate())
-          tester.getRect(find.byWidget(element.widget)),
-      ];
-      expect(pills, hasLength(foods.length));
-      for (final (i, pill) in pills.indexed) {
-        expect(photo.contains(pill.topLeft), isTrue, reason: '$pill');
-        expect(photo.contains(pill.bottomRight), isTrue, reason: '$pill');
-        for (final other in pills.skip(i + 1)) {
-          expect(pill.overlaps(other), isFalse, reason: '$pill $other');
+    // Ten foods on one table (two baskets, a burger, drinks, sauces): every
+    // name stays on the photo and right at its own food – no numbers, no
+    // lines – and none covers another.
+    for (final (device, size) in [
+      ('iPhone', const Size(393, 852)),
+      ('tablet, photo cut at the top', const Size(800, 1200)),
+    ]) {
+      testWidgets('a full table keeps every name at its food ($device)', (
+        tester,
+      ) async {
+        const foods = [
+          ('Zitronenlimonade', Offset(0.06, 0.055)),
+          ('Cola', Offset(0.10, 0.232)),
+          ('Soße im Becher', Offset(0.90, 0.214)),
+          ('Hähnchenstücke, paniert', Offset(0.42, 0.286)),
+          ('Pommes frites', Offset(0.60, 0.286)),
+          ('Dip-Soße', Offset(0.53, 0.50)),
+          ('Pommes frites', Offset(0.45, 0.714)),
+          ('Spiralpommes', Offset(0.26, 0.856)),
+          ('Hähnchenstreifen, paniert', Offset(0.10, 0.785)),
+          ('Chicken Burger', Offset(0.83, 0.768)),
+        ];
+        recognizer = FakeMealRecognizer(
+          result: MealRecognition(
+            items: [
+              for (final (name, position) in foods)
+                RecognizedFood(
+                  name: name,
+                  grams: 100,
+                  minGrams: 80,
+                  maxGrams: 120,
+                  position: position,
+                ),
+            ],
+          ),
+        );
+        // The real font: the test font is far wider.
+        final jakarta = FontLoader('Plus Jakarta Sans');
+        for (final weight in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+          jakarta.addFont(
+            rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'),
+          );
         }
-      }
-    });
+        await tester.runAsync<void>(jakarta.load);
+        await openAddFood(tester, consent: true);
+        await openPhoto(tester);
+        tester.view.physicalSize = size * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await tester.pumpAndSettle();
+        await takePhoto(tester);
+
+        final labels = tester
+            .widgetList<FoodLabel>(find.byType(FoodLabel))
+            .toList();
+        expect(labels, hasLength(foods.length));
+        final photo = Offset.zero & tester.getSize(find.byType(ScanPhoto));
+        double distance(Rect pill, Offset dot) =>
+            (Offset(
+                      dot.dx.clamp(pill.left, pill.right),
+                      dot.dy.clamp(pill.top, pill.bottom),
+                    ) -
+                    dot)
+                .distance;
+        for (final (i, label) in labels.indexed) {
+          final pill = label.pill;
+          expect(pill, isNotNull, reason: foods[i].$1);
+          expect(photo.contains(pill!.topLeft), isTrue, reason: '$pill');
+          expect(photo.contains(pill.bottomRight), isTrue, reason: '$pill');
+          // Right at the food – and no other food is nearer to the name.
+          expect(distance(pill, label.at), lessThan(17), reason: foods[i].$1);
+          for (final other in labels.skip(i + 1)) {
+            expect(pill.overlaps(other.pill!), isFalse, reason: foods[i].$1);
+          }
+          for (final other in labels.where((other) => other != label)) {
+            expect(
+              distance(pill, other.at),
+              greaterThanOrEqualTo(distance(pill, label.at) - 0.1),
+              reason: '${foods[i].$1} looks like the name of ${other.name}',
+            );
+          }
+        }
+      });
+    }
 
     testWidgets('without places on the photo: no labels, success at once', (
       tester,

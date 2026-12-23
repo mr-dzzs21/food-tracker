@@ -199,21 +199,13 @@ class _ScanPhotoState extends State<ScanPhoto> with TickerProviderStateMixin {
           );
         }
 
-        // Every food keeps its name on the photo; close together, the names
-        // move apart and a thin line leads to each food.
-        final dots = [for (final label in widget.labels) onBox(label.position)];
-        final texts = [
-          for (final label in widget.labels)
-            FoodLabel.measure(
-              context,
-              name: label.name,
-              kcal: label.detail,
-              maxWidth: width * 0.62,
-            ),
-        ];
-        final pills = placeFoodLabels(
-          dots: dots,
-          sizes: [for (final text in texts) text.size],
+        // Every food keeps its name on the photo, right at the food.
+        final placed = placeFoodLabels(
+          context,
+          foods: [
+            for (final label in widget.labels)
+              (name: label.name, kcal: label.detail, at: onBox(label.position)),
+          ],
           box: Size(width, height),
         );
         return SizedBox(
@@ -253,14 +245,14 @@ class _ScanPhotoState extends State<ScanPhoto> with TickerProviderStateMixin {
                         for (final (index, label) in widget.labels.indexed)
                           if (_shown(index) case final shown when shown > 0)
                             FoodLabel(
-                              name: texts[index].name,
-                              kcal: label.detail,
-                              at: dots[index],
+                              name: placed[index].name,
+                              kcal: placed[index].kcal,
+                              at: onBox(label.position),
                               width: width,
                               right: label.position.dx < 0.55,
                               shown: shown,
-                              pill: pills[index],
-                              dotOnly: pills[index] == null,
+                              pill: placed[index].pill,
+                              dotOnly: placed[index].pill == null,
                             ),
                       ],
                     ),
