@@ -11,6 +11,7 @@ import {
 import { costUsd } from "../src/cost";
 import {
   berlinDay,
+  nextBerlinMidnight,
   ipKey,
   ipv6Prefix64,
   languageOf,
@@ -233,6 +234,11 @@ describe("helpers", () => {
     expect(berlinDay(new Date("2026-12-01T23:00:00Z"))).toBe("2026-12-02");
     expect(berlinDay(new Date("2027-07-01T21:59:59Z"))).toBe("2027-07-01");
     expect(berlinDay(new Date("2027-07-01T22:00:00Z"))).toBe("2027-07-02");
+  });
+
+  it("resets Berlin quotas after the short and long daylight-saving days", () => {
+    expect(nextBerlinMidnight(new Date("2026-03-28T23:00:00Z"))).toBe("2026-03-29T22:00:00.000Z");
+    expect(nextBerlinMidnight(new Date("2026-10-24T22:00:00Z"))).toBe("2026-10-25T23:00:00.000Z");
   });
 
   it("reduces IPv6 addresses to their /64 network", () => {

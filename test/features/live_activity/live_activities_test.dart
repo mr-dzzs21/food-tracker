@@ -53,7 +53,7 @@ void main() {
 
   Future<void> start(
     WidgetTester tester, {
-    bool? enabled,
+    bool? enabled = true,
     Locale locale = const Locale('de'),
     Clock? clock,
   }) async {
@@ -140,6 +140,17 @@ void main() {
     expect(shown.headline, '850 kcal übrig');
     expect(shown.detail, '1.150 von 2.000 kcal');
     expect(shown.macros.first.value, '62/100 g');
+  });
+
+  testWidgets('a fresh install never starts a lock screen activity', (
+    tester,
+  ) async {
+    await start(tester, enabled: null);
+    await log(tester);
+    await settle(tester);
+    await backToTheApp(tester);
+    expect(phone.started, isEmpty);
+    expect(phone.runningDay, isNull);
   });
 
   testWidgets('switched off in the profile: nothing starts', (tester) async {

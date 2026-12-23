@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/clock.dart';
+import '../../core/format.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/card_list.dart';
 import '../../core/widgets/page_header.dart';
@@ -23,16 +24,15 @@ import 'day_label.dart';
 import 'diary_repository.dart';
 import 'meal_style.dart';
 import 'widgets/add_actions.dart';
+import 'widgets/diary_undo.dart';
 
 /// Adds food to one meal of one day. At the top the ways to add: the big
 /// green "Foto machen" tile (KI-Foto, only when this build has an AI),
 /// "Barcode scannen" and "Manuell eingeben"; below them recents, favourites
 /// and own foods. The meal name at the top switches the meal.
 ///
-/// The search shows simple foods and foods on the device while the user
-/// types (FoodSearchResults), and the brand products of Open Food Facts below
-/// as soon as the user stops typing for a moment – or at once on submit
-/// (keyboard or the arrow in the field).
+/// Typing searches local data. Only submit or the explicit online action
+/// sends the query to Open Food Facts.
 ///
 /// Every way ends on the product page with [day] and [mealId]. After
 /// "Hinzufügen" there, this page closes too, so the user is back on "Heute".
@@ -57,17 +57,8 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
   /// are filtered, so they do not flicker while typing.
   static const filterDelay = Duration(milliseconds: 250);
 
-  /// Waiting time after the last key press before Open Food Facts is asked.
-  /// Longer: OFF allows only a few searches per minute, and a search for
-  /// half a word ("sky") is wasted.
-  static const onlineDelay = Duration(milliseconds: 700);
-
-  /// Shorter texts are not searched online while typing (too many hits).
-  static const minOnlineLength = 2;
-
   final _search = TextEditingController();
   Timer? _filterTimer;
-  Timer? _onlineTimer;
 
   /// The text the local lists are filtered by ('' = show the segments).
   String _filter = '';
@@ -76,13 +67,47 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
   String? _onlineQuery;
 
   _Segment _segment = _Segment.recent;
+  bool _saving = false;
+
+  Future<void> _quickAdd(Food food, double amount) async {
+    if (_saving) return;
+    final slot = ref
+        .read(mealSlotsProvider)
+        .value
+        ?.where((s) => s.id == widget.mealId)
+        .firstOrNull;
+    if (slot == null) return;
+    final db = ref.read(databaseProvider);
+    final session = db.session;
+    setState(() => _saving = true);
+    try {
+      final id = await ref
+          .read(diaryRepositoryProvider)
+          .addEntry(
+            food: food,
+            amount: amount,
+            day: widget.day,
+            mealSlotId: slot.id,
+          );
+      if (!mounted || db.session != session) return;
+      showDayOnToday(ref, widget.day);
+      showDiaryUndo(context, ref, [id], slot);
+      context.pop();
+    } on Object {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)),
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {
     // Timers must not fire after the page is gone (and tests check that no
     // timer is left).
     _filterTimer?.cancel();
-    _onlineTimer?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -93,24 +118,16 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
       if (mounted) setState(() => _filter = text.trim());
     });
 
-    _onlineTimer?.cancel();
-    final query = _onlineText(text);
-    if (query.length < minOnlineLength) {
-      // Nothing (useful) to search online: no brand section.
-      if (_onlineQuery != null) setState(() => _onlineQuery = null);
-      return;
+    if (_onlineQuery != null && _onlineQuery != _onlineText(text)) {
+      setState(() => _onlineQuery = null);
     }
-    _onlineTimer = Timer(onlineDelay, () {
-      if (mounted) setState(() => _onlineQuery = query);
-    });
   }
 
   void _onSubmitted(String text) {
     _filterTimer?.cancel();
-    _onlineTimer?.cancel();
     setState(() {
       _filter = text.trim();
-      _onlineQuery = _onlineText(text);
+      _onlineQuery = text.trim().isEmpty ? null : _onlineText(text);
     });
   }
 
@@ -204,6 +221,12 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               onSubmitted: _onSubmitted,
             ),
           ),
+          if (searching && _onlineQuery == null)
+            TextButton.icon(
+              icon: const Icon(Icons.public_rounded),
+              onPressed: () => _onSubmitted(_search.text),
+              label: Text(l10n.searchBrandsOnline),
+            ),
           // While searching the results get the room.
           if (!searching) ...[
             // KI-Foto closes with `true` after adding, like a product page.
@@ -352,18 +375,17 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
         emptyIcon: emptyIcon,
         emptyText: emptyText,
         onTap: openFood,
+        quick: _segment == _Segment.own || _saving ? null : _quickAdd,
       ),
     ];
   }
 
-  /// Simple foods, foods on the device and brand products
-  /// (FoodSearchResults). The brand part keeps the last results while the
-  /// user types on and shows a loading indicator before the first search.
+  /// Local matches first. Brands appear only after explicit submission.
   Widget _searchResults() {
     return FoodSearchResults(
       query: _filter,
       onlineQuery: _onlineQuery,
-      onlinePending: _onlineTimer?.isActive ?? false,
+      onlinePending: false,
       onOpenFood: (id) => unawaited(
         _open(Routes.food(id, day: widget.day, mealId: widget.mealId)),
       ),
@@ -388,7 +410,9 @@ class _FoodList extends StatelessWidget {
     required this.emptyIcon,
     required this.emptyText,
     required this.onTap,
+    this.quick,
   });
+  final void Function(Food, double)? quick;
 
   final AsyncValue<List<Food>> foods;
   final IconData emptyIcon;
@@ -409,7 +433,35 @@ class _FoodList extends StatelessWidget {
         child: CardGroup(
           children: [
             for (final food in list)
-              FoodTile.food(food, onTap: () => onTap(food)),
+              FoodTile.food(
+                food,
+                onTap: () => onTap(food),
+                trailing: quick == null || food.kcal == null
+                    ? null
+                    : Consumer(
+                        builder: (context, ref, _) {
+                          final last = ref.watch(lastAmountProvider(food.id));
+                          final amount = last.hasValue
+                              ? last.value ?? food.servingSize
+                              : null;
+                          if (amount == null ||
+                              amount <= 0 ||
+                              amount > DiaryRepository.maxAmount) {
+                            return const Icon(Icons.chevron_right_rounded);
+                          }
+                          final portion =
+                              '${formatInputNumber(amount, l10n.localeName)} ${food.isLiquid ? 'ml' : 'g'}';
+                          return TextButton(
+                            onPressed: () => quick!(food, amount),
+                            child: Text(
+                              '+ $portion',
+                              semanticsLabel:
+                                  '${l10n.actionAdd} · ${food.name} · $portion',
+                            ),
+                          );
+                        },
+                      ),
+              ),
           ],
         ),
       ),

@@ -170,13 +170,18 @@ void main() {
     tester.view.physicalSize = const Size(360, 720);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    final add = find.text('Gewicht eintragen');
     await tester.scrollUntilVisible(
-      find.text('Gewicht eintragen'),
+      add,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Gewicht eintragen'));
     await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(tester.element(add), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(add.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -100,7 +100,7 @@ void main() {
   });
 
   test('not in the simple list → the BLS', () {
-    final choice = match('Parmesan');
+    final choice = match('Parmesan mind. 30 % Fett i. Tr.');
     expect(choice, isA<BasicFoodChoice>());
     expect(choice!.nameFor('de'), 'Parmesan mind. 30 % Fett i. Tr.');
     expect(choice.portionGrams, isNull);
@@ -120,8 +120,12 @@ void main() {
     expect(choice.kcal, 190);
     expect(choice.isEstimate, isTrue);
     expect(choice.portionGrams, isNull);
-    // The lists are checked data: they always come first.
-    expect(match('Parmesan', per100: estimate)!.isEstimate, isFalse);
+    // An incomplete name or a conflicting energy value cannot select cheese.
+    expect(match('Parmesan', per100: estimate)!.isEstimate, isTrue);
+    expect(
+      match('Parmesan mind. 30 % Fett i. Tr.', per100: estimate)!.isEstimate,
+      isTrue,
+    );
   });
 
   test('a dish uses the simple list, then the estimate – never the BLS', () {
@@ -131,7 +135,8 @@ void main() {
     );
     // The BLS knows "Eierteigwaren mit Bologneser Sauce" – fine for the
     // single food, but a dish should not become another dish of the BLS.
-    expect(match('Eierteigwaren'), isA<BasicFoodChoice>());
+    expect(match('Eierteigwaren'), isNull);
+    expect(match('Eierteigwaren mit Bologneser Sauce'), isA<BasicFoodChoice>());
     expect(
       match('Eierteigwaren', kind: RecognizedKind.dish, per100: estimate),
       isA<AiEstimateChoice>(),
@@ -140,11 +145,15 @@ void main() {
   });
 
   test('drinks keep their unit', () {
-    expect(match('Wasser')!.isLiquid, isTrue);
+    expect(match('Wasser'), isNull);
+    expect(match('Wasser', isLiquid: true)!.isLiquid, isTrue);
   });
 
   test('English names find the English list', () {
-    expect(match('Water', language: 'en')!.nameFor('en'), 'Water');
+    expect(
+      match('Water', language: 'en', isLiquid: true)!.nameFor('en'),
+      'Water',
+    );
     expect(
       match('Spaghetti bolognese', language: 'en')!.nameFor('en'),
       'Spaghetti bolognese',
@@ -196,7 +205,8 @@ void main() {
       expect(spaghetti.externalId, 'spaghetti-bolognese');
       expect(spaghetti.servingLabel, '1 Teller');
 
-      final parmesan = await match('Parmesan')!.store(products, 'de');
+      final parmesan = await match('Parmesan mind. 30 % Fett i. Tr.')!
+          .store(products, 'de');
       expect(parmesan.source, FoodSource.bls);
       expect(parmesan.externalId, 'M306400');
 

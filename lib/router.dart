@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/clock.dart';
 import 'core/keyboard.dart';
 import 'core/widgets/app_nav_bar.dart';
+import 'data/settings_repository.dart';
 import 'features/diary/add_food_page.dart';
 import 'features/diary/day_nutrients_page.dart';
 import 'features/diary/diary_repository.dart';
@@ -24,7 +25,9 @@ import 'features/profile/about_page.dart';
 import 'features/profile/meals_settings_page.dart';
 import 'features/profile/my_foods_page.dart';
 import 'features/profile/profile_page.dart';
+import 'features/recipes/recipe_generator.dart';
 import 'features/recipes/recipe_page.dart';
+import 'features/recipes/recipe_repository.dart';
 import 'features/recipes/recipes_page.dart';
 import 'features/reminders/reminders_page.dart';
 import 'features/scan/scanner_page.dart';
@@ -246,7 +249,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.recipes,
-                builder: (_, _) => const RecipesPage(),
+                builder: (_, _) => Consumer(
+                  builder: (_, ref, _) {
+                    return RecipesPage(
+                      key: ObjectKey(ref.watch(sessionKeyProvider)),
+                    );
+                  },
+                ),
                 routes: [
                   // Over the tabs, like a product page: the buttons at the
                   // bottom need the room of the bar.
@@ -413,23 +422,32 @@ class HomeShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // Kept loaded, so the "+" knows the meals at once.
     final slots = ref.watch(mealSlotsProvider).value;
+    final showRecipes =
+        ref.watch(recipeGeneratorProvider).isAvailable ||
+        shell.currentIndex == 1 ||
+        (ref.watch(savedRecipesProvider).value?.isNotEmpty ?? false);
+    final tabs = [0, if (showRecipes) 1, 2, 3];
     return Scaffold(
       body: shell,
       bottomNavigationBar: AppNavBar(
         // The tabs are in the order of the branches (see the router).
-        selectedIndex: shell.currentIndex,
+        selectedIndex: tabs.indexOf(shell.currentIndex),
         // Tapping the open tab again goes back to its first page. A
         // keyboard left open on the old tab closes.
         onSelected: (index) {
           closeKeyboard();
-          shell.goBranch(index, initialLocation: index == shell.currentIndex);
+          shell.goBranch(
+            tabs[index],
+            initialLocation: tabs[index] == shell.currentIndex,
+          );
         },
         destinations: [
           AppNavDestination(icon: Icons.home_rounded, label: l10n.tabToday),
-          AppNavDestination(
-            icon: Icons.restaurant_menu_rounded,
-            label: l10n.tabRecipes,
-          ),
+          if (showRecipes)
+            AppNavDestination(
+              icon: Icons.restaurant_menu_rounded,
+              label: l10n.tabRecipes,
+            ),
           AppNavDestination(
             icon: Icons.bar_chart_rounded,
             label: l10n.tabStats,

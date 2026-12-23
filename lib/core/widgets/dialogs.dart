@@ -22,6 +22,7 @@ Future<bool> showConfirmDialog(
       final colors = context.appColors;
       return AlertDialog(
         title: Text(title),
+        scrollable: true,
         content: Text(message),
         actions: [
           TextButton(

@@ -29,60 +29,76 @@ class MacroBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final goal = this.goal;
-    final cards = [
-      for (final (nutrient, goalGrams, reference, color, tone) in [
-        (
-          Nutrient.protein,
-          goal?.protein,
-          ReferenceIntake.protein,
-          colors.protein,
-          CardTone.protein,
-        ),
-        (
-          Nutrient.carbs,
-          goal?.carbs,
-          ReferenceIntake.carbs,
-          colors.carbs,
-          CardTone.carbs,
-        ),
-        (
-          Nutrient.fat,
-          goal?.fat,
-          ReferenceIntake.fat,
-          colors.fat,
-          CardTone.fat,
-        ),
-      ])
-        DecoratedBox(
-          decoration: context.appSurfaces.cardDecoration(
-            tone,
-            radius: Radii.l + 4,
-            shadow: colors.cardShadow,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.m,
-              Spacing.m,
-              Spacing.m,
-              14,
-            ),
-            child: _MacroBar(
-              nutrient: nutrient,
-              totals: totals,
-              goalGrams: (goalGrams != null && goalGrams > 0)
-                  ? goalGrams
-                  : null,
-              referenceGrams: reference,
-              color: color,
-            ),
-          ),
-        ),
-    ];
+    final scaler = MediaQuery.textScalerOf(context);
+    final l10n = AppLocalizations.of(context);
+    final label = Theme.of(context).textTheme.labelMedium!;
+    // Keep all three bars aligned when a translated title is too wide.
+    var widest = 0.0;
+    for (final nutrient in [Nutrient.protein, Nutrient.carbs, Nutrient.fat]) {
+      final painter = TextPainter(
+        text: TextSpan(text: nutrientName(nutrient, l10n), style: label),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
+        final width = (constraints.maxWidth - 2 * Spacing.s) / 3;
+        final padding = width - 2 * Spacing.m >= widest + 1
+            ? Spacing.m
+            : Spacing.xs;
         final stacked =
-            constraints.maxWidth < 300 ||
-            MediaQuery.textScalerOf(context).scale(1) > 1.3;
+            width - 2 * padding < widest + 1 || scaler.scale(1) > 1.3;
+        final cards = [
+          for (final (nutrient, goalGrams, reference, color, tone) in [
+            (
+              Nutrient.protein,
+              goal?.protein,
+              ReferenceIntake.protein,
+              colors.protein,
+              CardTone.protein,
+            ),
+            (
+              Nutrient.carbs,
+              goal?.carbs,
+              ReferenceIntake.carbs,
+              colors.carbs,
+              CardTone.carbs,
+            ),
+            (
+              Nutrient.fat,
+              goal?.fat,
+              ReferenceIntake.fat,
+              colors.fat,
+              CardTone.fat,
+            ),
+          ])
+            DecoratedBox(
+              decoration: context.appSurfaces.cardDecoration(
+                tone,
+                radius: Radii.l + 4,
+                shadow: colors.cardShadow,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: stacked ? Spacing.m : padding,
+                  vertical: stacked ? Spacing.s : Spacing.m,
+                ),
+                child: _MacroBar(
+                  compact: stacked,
+                  nutrient: nutrient,
+                  totals: totals,
+                  goalGrams: (goalGrams != null && goalGrams > 0)
+                      ? goalGrams
+                      : null,
+                  referenceGrams: reference,
+                  color: color,
+                ),
+              ),
+            ),
+        ];
         if (stacked) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,6 +129,7 @@ class MacroBars extends StatelessWidget {
 
 class _MacroBar extends StatelessWidget {
   const _MacroBar({
+    required this.compact,
     required this.nutrient,
     required this.totals,
     required this.goalGrams,
@@ -120,6 +137,7 @@ class _MacroBar extends StatelessWidget {
     required this.color,
   });
 
+  final bool compact;
   final Nutrient nutrient;
   final NutrientTotals totals;
 
@@ -142,6 +160,14 @@ class _MacroBar extends StatelessWidget {
     final name = nutrientName(nutrient, l10n);
     final labelStyle = theme.textTheme.labelMedium!;
 
+    final title = Text(
+      name,
+      style: labelStyle.copyWith(color: colors.inkMuted),
+    );
+    final value = Text(
+      l10n.todayMacroCompact(eatenText, targetText),
+      style: theme.textTheme.titleSmall!.copyWith(fontFeatures: tabularFigures),
+    );
     return Semantics(
       label: l10n.nutrientWithValue(
         name,
@@ -155,19 +181,18 @@ class _MacroBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: labelStyle.copyWith(color: colors.inkMuted),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.todayMacroCompact(eatenText, targetText),
-            style: theme.textTheme.titleSmall!.copyWith(
-              fontFeatures: tabularFigures,
-            ),
-          ),
+          if (compact)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Spacing.s,
+              children: [title, value],
+            )
+          else ...[
+            title,
+            const SizedBox(height: 2),
+            value,
+          ],
           const SizedBox(height: Spacing.s),
           TweenAnimationBuilder<double>(
             // Grows from empty when it appears, later from the old value.

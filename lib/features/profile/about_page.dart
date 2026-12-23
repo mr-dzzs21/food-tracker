@@ -9,6 +9,7 @@ import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
 import '../../core/widgets/eating_disorder_help.dart';
 import '../../core/widgets/icon_square.dart';
+import '../../core/widgets/notice_page.dart';
 import '../../core/widgets/page_header.dart';
 import '../../l10n/app_localizations.dart';
 import '../photo/meal_recognizer.dart';
@@ -69,13 +70,12 @@ class AboutPage extends ConsumerWidget {
               _LinkButton(
                 icon: Icons.privacy_tip_rounded,
                 label: l10n.aboutPrivacyPolicy,
-                onPressed: () =>
-                    openLink(context, privacyPolicyUri(l10n.localeName)),
+                onPressed: () => showNotice(context),
               ),
               _LinkButton(
                 icon: Icons.description_rounded,
                 label: l10n.aboutLegalNotice,
-                onPressed: () => openLink(context, legalNoticeUri),
+                onPressed: () => showNotice(context, legal: true),
               ),
             ],
           ),

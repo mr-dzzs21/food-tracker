@@ -97,7 +97,7 @@ void main() {
     final planned = notifications.scheduled[fastingNotificationId]!;
     expect(planned.time!.isAtSameMomentAs(DateTime(2026, 11, 15, 4)), isTrue);
     expect(planned.title, 'Fasten geschafft');
-    expect(planned.body, '16 Stunden gefastet – du darfst jetzt essen.');
+    expect(planned.body, 'Dein Fastenzeitraum von 16 Stunden ist beendet.');
     expect(planned.payload, NotificationPayload.today);
     expect(planned.kind, NotificationKind.fastingDone);
 

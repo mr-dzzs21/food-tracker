@@ -951,6 +951,58 @@ void main() {
       expect(DayRing.daySweepDegrees, 240);
     });
 
+    for (final language in ['de', 'en']) {
+      testWidgets('ring labels stay separate at dawn and dusk ($language)', (
+        tester,
+      ) async {
+        for (final minute in [
+          357,
+          360,
+          373,
+          720,
+          840,
+          1305,
+          1317,
+          1320,
+          1330,
+        ]) {
+          await pumpWidgetInApp(
+            tester,
+            Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 280,
+                  child: DayRing(
+                    meals: const [],
+                    greenUntil: minute,
+                    now: minute,
+                    center: const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            locale: Locale(language),
+            db: db,
+          );
+          final ring = find.byType(DayRing);
+          final bounds = tester.getRect(ring);
+          final labels = find.descendant(of: ring, matching: find.byType(Text));
+          expect(find.text(language == 'en' ? 'now' : 'jetzt'), findsOneWidget);
+          expect(
+            labels.evaluate().length,
+            minute == 720 || minute == 840 ? 3 : greaterThanOrEqualTo(2),
+          );
+          final boxes = <Rect>[];
+          for (var i = 0; i < labels.evaluate().length; i++) {
+            final rect = tester.getRect(labels.at(i));
+            expect(bounds.intersect(rect), rect);
+            expect(boxes.any(rect.overlaps), isFalse, reason: 'minute $minute');
+            boxes.add(rect);
+          }
+        }
+      });
+    }
+
     testWidgets('past days are green all day, future days not at all', (
       tester,
     ) async {

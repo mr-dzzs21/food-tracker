@@ -1,0 +1,358 @@
+{
+  "datenschutz": {
+    "draft": true,
+    "sections": [
+      {
+        "title": "",
+        "text": [
+          "Kein Konto, keine Werbung, kein Tracking, keine Analyse-Dienste.",
+          "Dein Tagebuch bleibt auf deinem Gerät: Essen, Gewicht, Wasser, Fasten, Ziele und Angaben über dich.",
+          "Daten verlassen das Gerät nur, wenn du eine Funktion nutzt, die das Internet braucht: Produktsuche und Barcode (Open Food Facts) und die KI-Funktionen (nur mit deiner Einwilligung).",
+          "Fotos speichern wir nicht. Was unser Server kurz speichert, steht in Abschnitt 5."
+        ],
+        "links": []
+      },
+      {
+        "title": "1. Verantwortlicher",
+        "text": [
+          "Diyar Kaymaz\nE-Mail: mealtrackai0@gmail.com",
+          "Einen Datenschutzbeauftragten gibt es nicht, weil er gesetzlich nicht vorgeschrieben ist. Schreib bei Fragen einfach an die E-Mail-Adresse oben."
+        ],
+        "links": [
+          "mailto:mealtrackai0@gmail.com"
+        ]
+      },
+      {
+        "title": "2. Daten auf deinem Gerät",
+        "text": [
+          "Alles, was du einträgst, speichert die App nur auf deinem Gerät: Mahlzeiten und Lebensmittel, Gewicht, Wasser, Fasten, gespeicherte Rezepte, deine Ziele und die Angaben aus der Einrichtung (z. B. Alter, Größe, Gewicht, Geschlecht, Zielgewicht). Wir haben darauf keinen Zugriff.",
+          "Beachte bei einem Gerätewechsel die Einstellungen deines Systems für Sicherungen und Datenübertragung, auch auf Android.",
+          "Hast du iCloud-Backup eingeschaltet, nimmt iOS die App-Daten in die Sicherung deines Geräts auf. Das läuft zwischen dir und Apple; wir sehen davon nichts.",
+          "Löschen: Profil → „Alle Daten löschen“, oder die App löschen.",
+          "Berechtigungen",
+          "Kamera: Barcodes scannen und Fotos für die KI-Funktionen aufnehmen. Nur wenn du die Kamera öffnest.",
+          "Fotos: Über die Foto-Auswahl von iOS bekommt die App nur das eine Foto, das du auswählst, nicht deine Mediathek.",
+          "Mitteilungen: Erinnerungen und „Fasten geschafft“ plant die App auf dem Gerät. Die Live-Aktivität schaltest du im Profil ein. Kalorien, Makros und Fastenzeiten können dann auf dem Sperrbildschirm sichtbar sein. Die App aktualisiert sie auf dem Gerät.",
+          "Freiwilliger Gesundheitsabruf und Sicherungen",
+          "Unter „Profil“ kannst du deine heutigen Schritte, aktive Energie und Gewicht aus Apple Health oder Health Connect abrufen. Erst auf Wunsch fragt die App nach Leserechten. Die Werte erscheinen nur in dieser Ansicht, werden nicht im Tagebuch gespeichert und nicht an die KI gesendet. Zugriffsrechte kannst du jederzeit in den Systemeinstellungen zurücknehmen.",
+          "Wenn du eine Sicherung erstellst, verschlüsselt die App das Tagebuch einschließlich Gewichten und abgeschlossenen Fastenzeiten mit deinem Passwort. Du wählst den Speicherort selbst. Auch Cloud-Speicher können in der Dateiauswahl erscheinen. „Alle Daten löschen“ entfernt keine exportierten Dateien, System-Backups oder Daten in Apple Health oder Health Connect. Ein Abo kündigst du separat im Store."
+        ],
+        "links": []
+      },
+      {
+        "title": "3. Produktdaten von Open Food Facts",
+        "text": [
+          "Wenn du einen Barcode scannst, über den Pfeil oder die Tastatur eine Suche absendest oder die Online-Suche wählst, schickt die App den Barcode bzw. den Suchbegriff direkt an Open Food Facts (gemeinnütziger Verein, Frankreich). Von dort kommen auch die Produktfotos. Dabei sehen die Server von Open Food Facts technisch bedingt deine IP-Adresse. Für diese Daten ist Open Food Facts selbst verantwortlich: Datenschutzerklärung von Open Food Facts.",
+          "Die einfachen Lebensmittel (z. B. Apfel, Brot, Döner-Teller) und ihre Bilder sind in der App gespeichert. Beim Tippen bleibt der Suchbegriff auf deinem Gerät. Beim Aufruf von Produkten können Produktfotos und veraltete Daten online aktualisiert werden.",
+          "Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (die Funktion, die du aufrufst)."
+        ],
+        "links": [
+          "https://world.openfoodfacts.org/privacy"
+        ]
+      },
+      {
+        "title": "4. KI-Funktionen (nur mit deiner Einwilligung)",
+        "text": [
+          "Diese Funktionen nutzen eine KI: Essen fotografieren, Etikett lesen, „Mit KI schätzen“ in der Suche, Rezepte vorschlagen und das Prüfen eines Produktfotos (Abschnitt 8). Bevor du eine davon zum ersten Mal nutzt, fragt die App dich um Erlaubnis. Ohne deine Erlaubnis wird nichts gesendet.",
+          "Was gesendet wird",
+          "je nach Funktion: das Foto (verkleinert, ohne Ortsdaten und andere Metadaten), der Suchbegriff oder dein Rezeptwunsch (Mahlzeit, Kalorien und Eiweiß für diese Mahlzeit, Ziel abnehmen/halten/zunehmen, Wünsche wie „vegetarisch“, deine optionale Notiz),",
+          "technisch: eine zufällige Installations-ID, die die App beim ersten Mal erzeugt (sie hängt nicht mit deinem Namen oder deiner Apple-ID zusammen), eine Signatur von App Attest (Abschnitt 7), die Sprache der App und – technisch bedingt – deine IP-Adresse.",
+          "Nicht gesendet werden dein Tagebuch, deine Körperangaben (Alter, Größe, Gewicht, Geschlecht), dein Name oder dein Standort.",
+          "Wohin",
+          "Die Anfrage geht an unseren Server bei Cloudflare (Abschnitt 5). Er reicht den Inhalt an die KI von Anthropic weiter (Abschnitt 6) und schickt dir die Antwort zurück. Die Ergebnisse sind Schätzungen; du prüfst sie, bevor etwas gespeichert wird.",
+          "Rechtsgrundlage: deine Einwilligung, Art. 6 Abs. 1 lit. a DSGVO; soweit Angaben Rückschlüsse auf deine Gesundheit zulassen (z. B. dein Ziel), Art. 9 Abs. 2 lit. a DSGVO.",
+          "Widerruf: jederzeit im Profil mit dem Schalter für die KI-Funktionen. Danach sendet die App keine neuen KI-Inhalte. Die separate Prüfung bestehender Abos und ausdrücklich angeforderte Produktsuchen bleiben möglich. Was vorher rechtmäßig verarbeitet wurde, bleibt davon unberührt."
+        ],
+        "links": []
+      },
+      {
+        "title": "5. Unser Server (Cloudflare)",
+        "text": [
+          "Der Server läuft bei Cloudflare, Inc. (USA) als Auftragsverarbeiter. Cloudflare verarbeitet deine IP-Adresse, um die Anfrage zuzustellen und vor Angriffen zu schützen. Der Server speichert nur das hier:",
+          "Was · Anzahl der Anfragen je Installation (Installations-ID nur als Hash) und je Netz (IP-Adresse nur als Hash mit geheimem Schlüssel, jeden Tag neu)\nWozu · Tageslimits gegen Missbrauch und Kosten\nWie lange · bis zum Folgetag",
+          "Was · Antworten auf „Mit KI schätzen“: Suchbegriff und Ergebnis, ohne Installations-ID und ohne IP-Adresse\nWozu · dieselbe Suche nicht doppelt bezahlen\nWie lange · 30 Tage",
+          "Was · App-Attest-Schlüssel: öffentlicher Schlüssel, ein Zähler, die Installations-ID als Hash\nWozu · prüfen, dass Anfragen von der echten App kommen\nWie lange · 180 Tage nach der letzten Nutzung",
+          "Was · Zahl der genutzten Gratis-KI-Aktionen je Installation (Installations-ID nur als Hash)\nWozu · 10 KI-Aktionen gratis zum Ausprobieren, danach Mealtrack AI Pro\nWie lange · solange der Dienst besteht (nur eine Zahl, ohne Namen)",
+          "Was · Mealtrack AI Pro: Transaktions-ID des Abos bei Apple, Produkt (Monat/Jahr), Ablaufdatum, Test oder echter Kauf; welche Installationen (Installations-ID nur als Hash) das Abo nutzen und wann zuletzt\nWozu · Abo freischalten, höchstens 5 Geräte je Abo\nWie lange · bis 30 Tage nach Ablauf des Abos",
+          "Was · eine Protokollzeile je Anfrage: Funktion, Ergebnis, Dauer, Verbrauch und Kosten – ohne IP-Adresse, ohne Installations-ID, ohne Inhalt\nWozu · Fehler finden, Kosten im Blick behalten\nWie lange · höchstens 7 Tage",
+          "Nicht gespeichert werden Fotos, Rezeptwünsche und Antworten der KI (außer den Schätzungen in der Tabelle).",
+          "Rechtsgrundlage für Limits, Protokoll und App Attest: Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, den Dienst vor Missbrauch und unbezahlbaren Kosten zu schützen."
+        ],
+        "links": []
+      },
+      {
+        "title": "6. Die KI: Anthropic",
+        "text": [
+          "Die KI stammt von Anthropic, PBC (San Francisco, USA), die die Inhalte als Auftragsverarbeiter verarbeitet. Laut Anthropic werden Eingaben und Antworten über die Programmierschnittstelle innerhalb von 30 Tagen gelöscht. Ausnahmen nennt Anthropic für Inhalte, die gegen die Nutzungsrichtlinien verstoßen (bis zu 2 Jahre), und für gesetzliche Pflichten: Speicherdauer bei Anthropic."
+        ],
+        "links": [
+          "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data"
+        ]
+      },
+      {
+        "title": "7. App Attest (Apple)",
+        "text": [
+          "Damit nur die echte App unseren Server nutzen kann, verwendet sie App Attest von Apple: Das Gerät erzeugt einen Schlüssel, Apple bestätigt, dass er von dieser App auf einem echten Gerät stammt, und die App unterschreibt damit jede KI-Anfrage. Apple verarbeitet dabei Daten in eigener Verantwortung nach seiner Datenschutzrichtlinie. Was unser Server davon speichert, steht in Abschnitt 5."
+        ],
+        "links": [
+          "https://www.apple.com/de/legal/privacy/"
+        ]
+      },
+      {
+        "title": "8. Produktfoto hinzufügen",
+        "text": [
+          "Hat ein Produkt bei Open Food Facts noch kein Foto, kannst du eins hinzufügen. Das Foto geht an unseren Server, die KI prüft, ob es das richtige Produkt zeigt, und dann laden wir es über das Konto dieser App zu Open Food Facts hoch. Dabei übermitteln wir eine Nummer, die aus der Installations-ID abgeleitet ist und sich nicht auf dich zurückführen lässt.",
+          "Das Foto wird öffentlich und steht unter der Lizenz Creative Commons BY-SA. Bitte fotografiere nur die Verpackung, keine Personen. Rechtsgrundlage: deine Einwilligung, Art. 6 Abs. 1 lit. a DSGVO. Möchtest du ein hochgeladenes Foto entfernen lassen, schreib uns; wir leiten das an Open Food Facts weiter."
+        ],
+        "links": []
+      },
+      {
+        "title": "9. Übermittlung in die USA",
+        "text": [
+          "Cloudflare, Anthropic und Formspree sitzen in den USA. Für Cloudflare gilt der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, nach dem Cloudflare zertifiziert ist. Für Anthropic gelten die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO), die Teil des Vertrags mit Anthropic sind. Formspree stützt die Übermittlung nach eigenen Angaben ebenfalls auf die Standardvertragsklauseln."
+        ],
+        "links": []
+      },
+      {
+        "title": "10. App Store, Mealtrack AI Pro und Testphase",
+        "text": [
+          "Mealtrack AI Pro (Abo für die KI-Funktionen) kaufst du über den App Store. Die Zahlung wickelt Apple ab; Zahlungsdaten, Name oder E-Mail-Adresse erhalten wir nicht. Damit Pro freigeschaltet wird, schickt die App den von Apple signierten Kaufbeleg deines Abos an unseren Server (beim Kauf, beim Wiederherstellen und beim Öffnen der App). Der Server prüft Apples Signatur und speichert, was in der Tabelle in Abschnitt 5 steht. Ohne Abo und ohne Erlaubnis für die KI-Funktionen fragt die App den Server nicht. Rechtsgrundlage: Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO. Kündigen kannst du in den Einstellungen deines iPhones (dein Name → Abonnements).",
+          "Wenn du die App im App Store lädst, verarbeitet Apple Daten wie deine Apple-ID in eigener Verantwortung; wir erhalten sie nicht. Nimmst du über TestFlight an einem Test teil, zeigt uns Apple deinen Namen und deine E-Mail-Adresse, falls wir dich per E-Mail eingeladen haben, sowie Absturzberichte und Feedback, das du selbst abschickst. Wir nutzen das nur, um die App zu verbessern."
+        ],
+        "links": []
+      },
+      {
+        "title": "11. Kontakt per E-Mail oder Kontaktformular",
+        "text": [
+          "Schreibst du uns eine E-Mail oder nutzt du das Kontaktformular, verarbeiten wir deine E-Mail-Adresse, deine Nachricht und was du sonst hineinschreibst, um dir zu antworten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, wenn es um die App oder dein Abo geht, sonst unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ist deine Anfrage erledigt, löschen wir die Nachricht, außer eine gesetzliche Pflicht verlangt, sie aufzubewahren.",
+          "Das Kontaktformular betreibt Formspree (Formspree, Inc., USA) für uns als Auftragsverarbeiter. Formspree leitet deine Nachricht an unser E-Mail-Postfach weiter und speichert sie auf Servern von Amazon Web Services in den USA; dabei erhält Formspree technisch bedingt auch deine IP-Adresse. Mehr in der Datenschutzerklärung von Formspree (englisch). Möchtest du das nicht, schreib uns einfach eine E-Mail."
+        ],
+        "links": [
+          "https://formspree.io/legal/privacy-policy"
+        ]
+      },
+      {
+        "title": "12. Deine Rechte",
+        "text": [
+          "Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen nach Art. 6 Abs. 1 lit. f (Art. 21). Eine Einwilligung kannst du jederzeit widerrufen (Art. 7 Abs. 3). Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77), zum Beispiel bei der deines Wohnorts.",
+          "Gut zu wissen: Die Daten auf unserem Server tragen keinen Namen und werden schnell gelöscht. Ohne deine Installations-ID können wir sie dir nicht zuordnen (Art. 11 DSGVO). Die meisten Daten liegen ohnehin nur auf deinem Gerät, wo du sie selbst ansehen und löschen kannst."
+        ],
+        "links": []
+      },
+      {
+        "title": "13. Mindestalter",
+        "text": [
+          "Die KI-Funktionen sind für Personen ab 16 Jahren gedacht, weil sie eine Einwilligung brauchen (Art. 8 DSGVO).",
+          "Bei der Freigabe bestätigst du das Mindestalter. Bei einem bekannten Alter unter 16 bleibt die KI gesperrt. Die App kann die Altersgrenzen für KI und Fasten als Ja/Nein-Werte auf dem Gerät und in der verschlüsselten Sicherung speichern."
+        ],
+        "links": []
+      },
+      {
+        "title": "14. Änderungen",
+        "text": [
+          "Ändert sich die App so, dass andere Daten verarbeitet werden, passen wir diese Erklärung an. Ändert sich, was an die KI geht, fragt dich die App erneut um Erlaubnis."
+        ],
+        "links": []
+      }
+    ]
+  },
+  "privacy": {
+    "draft": true,
+    "sections": [
+      {
+        "title": "",
+        "text": [
+          "This is a translation. If the two versions differ, the German version applies.",
+          "No account, no ads, no tracking, no analytics services.",
+          "Your diary stays on your device: food, weight, water, fasting, goals and details about you.",
+          "Data only leaves your device when you use a feature that needs the internet: product search and barcodes (Open Food Facts) and the AI features (only with your consent).",
+          "We do not store photos. What our server keeps for a short time is listed in section 5."
+        ],
+        "links": []
+      },
+      {
+        "title": "1. Controller",
+        "text": [
+          "Diyar Kaymaz\nEmail: mealtrackai0@gmail.com",
+          "There is no data protection officer, as none is required by law. If you have questions, write to the email address above."
+        ],
+        "links": [
+          "mailto:mealtrackai0@gmail.com"
+        ]
+      },
+      {
+        "title": "2. Data on your device",
+        "text": [
+          "Everything you enter is stored only on your device: meals and foods, weight, water, fasting, saved recipes, your goals and the details from the setup (e.g. age, height, weight, sex, target weight). We have no access to it.",
+          "Check the system settings for backup and data transfer when changing devices, including on Android.",
+          "If iCloud Backup is on, iOS includes the app's data in your device backup. That is between you and Apple; we see nothing of it.",
+          "Delete: Profile → “Delete all data”, or delete the app.",
+          "Permissions",
+          "Camera: to scan barcodes and take photos for the AI features. Only when you open the camera.",
+          "Photos: through the iOS photo picker the app only receives the one photo you choose, not your library.",
+          "Notifications: reminders and “fast completed” are scheduled on the device. If you enable Live Activity in your profile, calories, macros and fasting times can appear on the lock screen. Updates are processed on the device.",
+          "Optional health summary and backups",
+          "In Profile, you can request a summary of today's steps, active energy and weight from Apple Health or Health Connect. The app requests read access only when you choose this option. It displays the values on that page without storing them in the diary or sending them to AI. You can revoke access in system settings.",
+          "When you export a backup, the app encrypts your diary, including weight entries and completed fasts, using your password. You select the destination, which may include cloud storage. Deleting all app data does not delete exported files, system backups or data held by Apple Health or Health Connect. Cancel subscriptions separately in the store."
+        ],
+        "links": []
+      },
+      {
+        "title": "3. Product data from Open Food Facts",
+        "text": [
+          "When you scan a barcode, submit a search using the arrow or keyboard, or select online search, the app sends the barcode or search term directly to Open Food Facts (a non-profit association in France). Product photos are loaded from there too. For technical reasons, the Open Food Facts servers see your IP address. Open Food Facts is responsible for this data itself: Open Food Facts privacy policy.",
+          "The basic foods (e.g. apple, bread, döner plate) and their pictures are stored in the app. Typing keeps the search term on the device. Opening a product can refresh outdated data and load product images online.",
+          "Legal basis: Art. 6(1)(b) GDPR (the feature you use)."
+        ],
+        "links": [
+          "https://world.openfoodfacts.org/privacy"
+        ]
+      },
+      {
+        "title": "4. AI features (only with your consent)",
+        "text": [
+          "These features use an AI: photographing a meal, reading a label, “Estimate with AI” in the search, suggesting recipes and checking a product photo (section 8). Before you use one of them for the first time, the app asks for your permission. Without it, nothing is sent.",
+          "What is sent",
+          "depending on the feature: the photo (scaled down, without location and other metadata), the search term or your recipe request (meal, calories and protein for that meal, goal lose/maintain/gain, wishes such as “vegetarian”, your optional note),",
+          "technically: a random installation ID the app creates the first time (it is not linked to your name or Apple ID), an App Attest signature (section 7), the app language and – for technical reasons – your IP address.",
+          "Not sent: your diary, your body details (age, height, weight, sex), your name or your location.",
+          "Where it goes",
+          "The request goes to our server at Cloudflare (section 5). It passes the content on to the AI of Anthropic (section 6) and sends the answer back to you. The results are estimates; you check them before anything is saved.",
+          "Legal basis: your consent, Art. 6(1)(a) GDPR; where details allow conclusions about your health (e.g. your goal), Art. 9(2)(a) GDPR.",
+          "Withdrawing consent: at any time in the profile with the switch for the AI features. Afterwards, the app sends no new AI content. Existing subscription checks and product searches you request can still run. Processing that happened lawfully before stays unaffected."
+        ],
+        "links": []
+      },
+      {
+        "title": "5. Our server (Cloudflare)",
+        "text": [
+          "The server runs at Cloudflare, Inc. (USA) as a processor. Cloudflare processes your IP address to deliver the request and to protect against attacks. The server stores only this:",
+          "What · Number of requests per installation (installation ID only as a hash) and per network (IP address only as a hash with a secret key, new every day)\nWhy · Daily limits against abuse and costs\nHow long · until the next day",
+          "What · Answers to “Estimate with AI”: search term and result, without installation ID and without IP address\nWhy · not paying twice for the same search\nHow long · 30 days",
+          "What · App Attest key: public key, a counter, the installation ID as a hash\nWhy · checking that requests come from the genuine app\nHow long · 180 days after last use",
+          "What · number of free AI actions used per installation (installation ID only as a hash)\nWhy · 10 free AI actions to try the app, then Mealtrack AI Pro\nHow long · as long as the service exists (just a number, no name)",
+          "What · Mealtrack AI Pro: Apple's transaction ID of the subscription, product (month/year), expiry date, test or real purchase; which installations (installation ID only as a hash) use the subscription and when they last did\nWhy · unlocking the subscription, at most 5 devices per subscription\nHow long · until 30 days after the subscription ends",
+          "What · One log line per request: feature, result, duration, usage and cost – no IP address, no installation ID, no content\nWhy · finding errors, keeping an eye on costs\nHow long · at most 7 days",
+          "Not stored: photos, recipe requests and AI answers (except the estimates in the table).",
+          "Legal basis for limits, log and App Attest: Art. 6(1)(f) GDPR. Our legitimate interest is protecting the service from abuse and unaffordable costs."
+        ],
+        "links": []
+      },
+      {
+        "title": "6. The AI: Anthropic",
+        "text": [
+          "The AI is provided by Anthropic, PBC (San Francisco, USA), which processes the content as a processor. According to Anthropic, API inputs and outputs are deleted within 30 days. Anthropic names exceptions for content that violates its usage policy (up to 2 years) and for legal obligations: Anthropic data retention."
+        ],
+        "links": [
+          "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data"
+        ]
+      },
+      {
+        "title": "7. App Attest (Apple)",
+        "text": [
+          "So that only the genuine app can use our server, it uses Apple's App Attest: the device creates a key, Apple confirms it comes from this app on a real device, and the app signs every AI request with it. Apple processes data under its own responsibility according to its privacy policy. What our server stores is listed in section 5."
+        ],
+        "links": [
+          "https://www.apple.com/legal/privacy/"
+        ]
+      },
+      {
+        "title": "8. Adding a product photo",
+        "text": [
+          "If a product on Open Food Facts has no photo yet, you can add one. The photo goes to our server, the AI checks that it shows the right product, and then we upload it to Open Food Facts through this app's account. We send a number derived from the installation ID that cannot be traced back to you.",
+          "The photo becomes public under the Creative Commons BY-SA licence. Please photograph only the packaging, no people. Legal basis: your consent, Art. 6(1)(a) GDPR. If you want an uploaded photo removed, write to us; we will pass it on to Open Food Facts."
+        ],
+        "links": []
+      },
+      {
+        "title": "9. Transfers to the USA",
+        "text": [
+          "Cloudflare, Anthropic and Formspree are based in the USA. For Cloudflare, the European Commission's adequacy decision on the EU-US Data Privacy Framework applies, under which Cloudflare is certified. For Anthropic, the European Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR) apply, which are part of the contract with Anthropic. Formspree states that it also relies on the Standard Contractual Clauses."
+        ],
+        "links": []
+      },
+      {
+        "title": "10. App Store, Mealtrack AI Pro and testing",
+        "text": [
+          "You buy Mealtrack AI Pro (the subscription for the AI features) through the App Store. Apple handles the payment; we receive no payment details, name or email address. To unlock Pro, the app sends the Apple-signed receipt of your subscription to our server (when you buy, when you restore and when you open the app). The server checks Apple's signature and stores what the table in section 5 lists. Without a subscription and without permission for the AI features, the app does not contact the server for this. Legal basis: performance of a contract, Art. 6(1)(b) GDPR. You can cancel in your iPhone's Settings (your name → Subscriptions).",
+          "When you download the app from the App Store, Apple processes data such as your Apple ID under its own responsibility; we do not receive it. If you take part in a test through TestFlight, Apple shows us your name and email address if we invited you by email, as well as crash reports and feedback you send yourself. We use this only to improve the app."
+        ],
+        "links": []
+      },
+      {
+        "title": "11. Contact by email or contact form",
+        "text": [
+          "If you email us or use the contact form, we process your email address, your message and anything else you write in it in order to reply. Legal basis: Art. 6(1)(b) GDPR if it concerns the app or your subscription, otherwise our legitimate interest in answering enquiries (Art. 6(1)(f) GDPR). Once your enquiry is settled, we delete the message unless a legal obligation requires us to keep it.",
+          "The contact form is run for us by Formspree (Formspree, Inc., USA) as our processor. Formspree forwards your message to our email inbox and stores it on Amazon Web Services servers in the USA; for technical reasons it also receives your IP address. More in Formspree's privacy policy. If you prefer not to use it, simply send us an email."
+        ],
+        "links": [
+          "https://formspree.io/legal/privacy-policy"
+        ]
+      },
+      {
+        "title": "12. Your rights",
+        "text": [
+          "You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing under Art. 6(1)(f) (Art. 21). You can withdraw consent at any time (Art. 7(3)). You can also lodge a complaint with a data protection supervisory authority (Art. 77), for example the one where you live.",
+          "Good to know: the data on our server carries no name and is deleted quickly. Without your installation ID we cannot link it to you (Art. 11 GDPR). Most data is only on your device anyway, where you can view and delete it yourself."
+        ],
+        "links": []
+      },
+      {
+        "title": "13. Minimum age",
+        "text": [
+          "The AI features are meant for people aged 16 and over, because they require consent (Art. 8 GDPR).",
+          "You confirm the minimum age when allowing AI processing. AI stays disabled for known users under 16. The app can store yes/no flags for AI and fasting age restrictions on the device and in encrypted backups."
+        ],
+        "links": []
+      },
+      {
+        "title": "14. Changes",
+        "text": [
+          "If the app changes so that other data is processed, we will update this policy. If what is sent to the AI changes, the app will ask for your permission again."
+        ],
+        "links": []
+      }
+    ]
+  },
+  "impressum": {
+    "draft": true,
+    "sections": [
+      {
+        "title": "",
+        "text": [],
+        "links": []
+      },
+      {
+        "title": "Angaben gemäß § 5 DDG",
+        "text": [
+          "Diyar Kaymaz\nDeutschland"
+        ],
+        "links": []
+      },
+      {
+        "title": "Kontakt",
+        "text": [
+          "E-Mail: mealtrackai0@gmail.com\nKontaktformular: Nachricht schreiben"
+        ],
+        "links": [
+          "mailto:mealtrackai0@gmail.com"
+        ]
+      },
+      {
+        "title": "Verbraucherstreitbeilegung",
+        "text": [
+          "Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        ],
+        "links": []
+      },
+      {
+        "title": "Inhalte und Haftung",
+        "text": [
+          "Die Nährwerte in der App stammen aus öffentlichen Datenbanken (Open Food Facts, Bundeslebensmittelschlüssel, USDA) oder sind KI-Schätzungen. Sie können unvollständig oder falsch sein und ersetzen keine medizinische oder ernährungswissenschaftliche Beratung.",
+          "English: This page contains the provider identification required by German law (§ 5 DDG)."
+        ],
+        "links": []
+      }
+    ]
+  }
+}

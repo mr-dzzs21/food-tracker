@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Bevor du fastest'), findsOneWidget);
     expect(find.textContaining('schwanger'), findsOneWidget);
 
-    await tester.tap(find.text('Verstanden, starten'));
+    await tester.tap(find.text('Ich bin mindestens 18 und möchte starten'));
     await tester.pumpAndSettle();
     final fast = await active();
     expect(fast!.startedAt, testNow);
@@ -137,7 +137,7 @@ void main() {
     await pumpCard(tester);
     expect(find.text('Geschafft!'), findsOneWidget);
     expect(find.text('17 h gefastet'), findsOneWidget);
-    expect(find.text('Seit 11:00 darfst du wieder essen.'), findsOneWidget);
+    expect(find.text('Dein Fastenzeitraum endete um 11:00.'), findsOneWidget);
 
     await tester.tap(find.text('Fasten beenden'));
     await tester.pumpAndSettle();

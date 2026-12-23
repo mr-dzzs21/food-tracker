@@ -12,7 +12,7 @@ import 'recipe.dart';
 ///
 /// The real one is [ServerRecipeGenerator]; the test AI
 /// ([DemoRecipeGenerator]) always answers the same three examples. A build
-/// without AI has [NotConfiguredRecipeGenerator]: the tab then says so.
+/// without AI has [NotConfiguredRecipeGenerator]: only saved recipes remain visible.
 abstract class RecipeGenerator {
   const RecipeGenerator();
 
@@ -230,13 +230,28 @@ RecipeIdeas parseRecipeResponse(int status, List<int> body) {
     final remaining = json?['remaining_today'];
     return RecipeIdeas(
       recipes: recipes.take(maxRecipeIdeas).toList(),
+      resetAt: switch (json?['reset_at']) {
+        final String value => DateTime.tryParse(value),
+        _ => null,
+      },
+      limitToday: switch (json?['limit_today']) {
+        final int limit when limit > 0 => limit,
+        _ => null,
+      },
       remainingToday: remaining is num && remaining >= 0
           ? remaining.toInt()
           : null,
     );
   }
   final (:code, :limit, reason: _) = readMealAiError(json);
-  throw recipeFailureForError(status, code, limit: limit);
+  final error = recipeFailureForError(status, code, limit: limit);
+  if ((error, json?['error']) case (
+    RecipeDailyLimit(:final limit),
+    {'reset_at': final String date},
+  )) {
+    throw RecipeDailyLimit(limit: limit, resetAt: DateTime.tryParse(date));
+  }
+  throw error;
 }
 
 /// The failure for an error answer of the server: by its `code` (the

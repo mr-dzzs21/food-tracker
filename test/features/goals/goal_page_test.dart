@@ -99,7 +99,7 @@ void main() {
 
     await fillMale80(tester);
     await tapText(tester, 'Etwas aktiv');
-    await tapText(tester, 'Abnehmen (0,5 kg/Woche)');
+    await tapText(tester, 'Abnehmen\n(0,5 kg/Woche)');
     // The brief's values use the DGE protein (0.8 g per kg).
     await tapText(tester, 'Nicht so wichtig');
 
@@ -130,7 +130,7 @@ void main() {
     await enter(tester, 'Alter', '60');
     await enter(tester, 'Größe', '155');
     await enter(tester, 'Gewicht', '50');
-    await tapText(tester, 'Abnehmen (0,5 kg/Woche)');
+    await tapText(tester, 'Abnehmen\n(0,5 kg/Woche)');
 
     expect(find.text('1.200 kcal'), findsOneWidget);
     expect(
@@ -139,19 +139,20 @@ void main() {
     );
   });
 
-  testWidgets('under 18: the result plus an extra hint card', (tester) async {
+  testWidgets('under 18: show guidance without an automatic calorie goal', (
+    tester,
+  ) async {
     await openGoalPage(tester);
     await enter(tester, 'Alter', '16');
     expect(find.text('Hinweis für unter 18-Jährige'), findsOneWidget);
 
     await enter(tester, 'Größe', '165');
     await enter(tester, 'Gewicht', '55');
-    // Owner's decision: no age limit, the result is still shown.
-    expect(find.text('Dein Ergebnis'), findsOneWidget);
-    expect(find.textContaining('ca. '), findsNWidgets(2));
+    expect(find.textContaining('ca. '), findsNothing);
     expect(find.text('Hinweis für unter 18-Jährige'), findsOneWidget);
 
     await enter(tester, 'Alter', '18');
+    expect(find.textContaining('ca. '), findsNWidgets(2));
     expect(find.text('Hinweis für unter 18-Jährige'), findsNothing);
   });
 
@@ -173,7 +174,7 @@ void main() {
     await openGoalPage(tester);
     await fillMale80(tester);
     await tapText(tester, 'Etwas aktiv');
-    await tapText(tester, 'Abnehmen (0,5 kg/Woche)');
+    await tapText(tester, 'Abnehmen\n(0,5 kg/Woche)');
     await tapText(tester, 'Ziel übernehmen');
 
     final goal = await goals.getGoal();
@@ -371,7 +372,17 @@ void main() {
       await openManual(tester);
       await enter(tester, 'Kalorien pro Tag', '1800');
       await tapText(tester, 'Speichern');
-
+      expect(
+        find.textContaining('Die Makronährstoffe ergeben'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Speichern'),
+        ),
+      );
+      await tester.pumpAndSettle();
       final goal = (await goals.getGoal())!;
       expect(goal.kcal, 1800);
       expect(goal.protein, 75);
@@ -397,19 +408,9 @@ void main() {
       await fill60(tester);
       expect(find.text('Muskeln behalten?'), findsOneWidget);
 
-      // A lower target picks "Langsam abnehmen" and says how long it takes
-      // (14 Nov 2026 + 20 weeks = 3 Apr 2027).
+      // An underweight target must neither promise a date nor be saved.
       await enter(tester, 'Zielgewicht (optional)', '55');
-      expect(find.text('Muskeln beim Abnehmen behalten?'), findsOneWidget);
-      expect(
-        find.text(
-          'Noch 5 kg – bei diesem Tempo ca. 20 Wochen, also bis etwa '
-          'Anfang April 2027.',
-        ),
-        findsOneWidget,
-      );
-      // 55 kg at 178 cm is a BMI of 17.4: a soft hint with a healthy
-      // target (18.5 → 58.6 kg, rounded up to 59).
+      expect(find.textContaining('bei diesem Tempo'), findsNothing);
       expect(find.text('Dieses Ziel ist sehr niedrig'), findsOneWidget);
       expect(
         find.text(
@@ -419,17 +420,20 @@ void main() {
         findsOneWidget,
       );
 
+      expect(find.text('mind. 120 g'), findsNothing);
+      await enter(tester, 'Zielgewicht (optional)', '59');
+      expect(
+        find.textContaining('Noch 1 kg – bei diesem Tempo ca. 4 Wochen'),
+        findsOneWidget,
+      );
       await tapText(tester, 'Ja, mit Krafttraining');
       expect(find.text('mind. 120 g'), findsOneWidget); // 2 g × 60 kg
       expect(find.text('2 g pro kg Körpergewicht'), findsOneWidget);
       expect(find.textContaining('Tipp:'), findsNothing);
 
-      await tapText(tester, 'Abnehmen (0,5 kg/Woche)');
+      await tapText(tester, 'Abnehmen\n(0,5 kg/Woche)');
       expect(
-        find.text(
-          'Noch 5 kg – bei diesem Tempo ca. 10 Wochen, also bis etwa '
-          'Ende Januar 2027.',
-        ),
+        find.textContaining('Noch 1 kg – bei diesem Tempo ca. 2 Wochen'),
         findsOneWidget,
       );
       expect(
@@ -445,13 +449,13 @@ void main() {
       expect(goal.muscleGoal, MuscleGoal.train);
       expect(goal.goalType, GoalType.lose);
       expect(goal.protein, closeTo(120, 1e-9));
-      expect(await savedTarget(tester), 55);
+      expect(await savedTarget(tester), 59);
     });
 
     testWidgets('without training: 1.4 g per kg and a tip', (tester) async {
       await openGoalPage(tester);
       await fill60(tester);
-      await tapText(tester, 'Langsam abnehmen (0,25 kg/Woche)');
+      await tapText(tester, 'Langsam abnehmen\n(0,25 kg/Woche)');
       await tapText(tester, 'Ja, ohne Krafttraining');
       expect(find.text('mind. 84 g'), findsOneWidget);
       expect(find.text('1,4 g pro kg Körpergewicht'), findsOneWidget);
@@ -469,7 +473,7 @@ void main() {
       await enter(tester, 'Alter', '40');
       await enter(tester, 'Größe', '170');
       await enter(tester, 'Gewicht', '100');
-      await tapText(tester, 'Abnehmen (0,5 kg/Woche)');
+      await tapText(tester, 'Abnehmen\n(0,5 kg/Woche)');
       await tapText(tester, 'Ja, mit Krafttraining');
       // BMI 25 at 170 cm = 72.25 kg; × 2 g = 144.5 g.
       expect(find.text('mind. 145 g'), findsOneWidget);
@@ -488,7 +492,7 @@ void main() {
       await enter(tester, 'Gewicht', '55');
       expect(find.text('Abnehmen ist für dich nicht empfohlen'), findsNothing);
 
-      await tapText(tester, 'Langsam abnehmen (0,25 kg/Woche)');
+      await tapText(tester, 'Langsam abnehmen\n(0,25 kg/Woche)');
       expect(find.text('Abnehmen ist für dich nicht empfohlen'), findsOne);
       expect(
         find.text(
@@ -519,7 +523,7 @@ void main() {
     testWidgets('the saved target fills the form; a goal that does not fit '
         'says what to pick', (tester) async {
       await goals.saveGoal(
-        kcal: 2550,
+        kcal: 2590,
         sex: Sex.male,
         age: 25,
         heightCm: 178,
@@ -528,7 +532,7 @@ void main() {
         goalType: GoalType.maintain,
         muscleGoal: MuscleGoal.train,
       );
-      await openGoalPage(tester, targetKg: 55);
+      await openGoalPage(tester, targetKg: 59);
       expect(
         tester
             .widget<EditableText>(
@@ -539,10 +543,10 @@ void main() {
             )
             .controller
             .text,
-        '55',
+        '59',
       );
       expect(
-        find.text('Um 55 kg zu erreichen, wähle oben ein Tempo zum Abnehmen.'),
+        find.text('Um 59 kg zu erreichen, wähle oben ein Tempo zum Abnehmen.'),
         findsOneWidget,
       );
       // 1.6 g per kg with training when keeping the weight.
@@ -589,12 +593,12 @@ void main() {
 
     await tapText(tester, 'weiblich');
     await tapText(tester, 'Aktiv');
-    await tapText(tester, 'Langsam zunehmen (0,25 kg/Woche)');
+    await tapText(tester, 'Langsam zunehmen\n(0,25 kg/Woche)');
     expect(selected('weiblich', Pill), isTrue);
     expect(selected('keine Angabe', Pill), isFalse);
     expect(selected('Aktiv', SelectableCard), isTrue);
     expect(selected('Wenig aktiv', SelectableCard), isFalse);
-    expect(selected('Langsam zunehmen (0,25 kg/Woche)', Pill), isTrue);
+    expect(selected('Langsam zunehmen\n(0,25 kg/Woche)', Pill), isTrue);
     expect(selected('Gewicht halten', Pill), isFalse);
 
     // The choices are saved with the goal.

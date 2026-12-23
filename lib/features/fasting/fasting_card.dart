@@ -12,7 +12,10 @@ import '../../core/widgets/buttons.dart';
 import '../../core/widgets/icon_square.dart';
 import '../../core/widgets/pill_choices.dart';
 import '../../data/database.dart';
+import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../goals/calculator.dart';
+import '../goals/goals_repository.dart';
 import '../reminders/notification_service.dart';
 import 'fasting.dart';
 import 'fasting_repository.dart';
@@ -131,6 +134,12 @@ class _FastingCardState extends ConsumerState<FastingCard> {
     final colors = context.appColors;
     final palette = _fastingPalette(colors);
     final fast = ref.watch(activeFastProvider).value;
+    final age = ref.watch(goalProvider).value?.age;
+    final minor = ref.watch(minorSettingProvider).value;
+    if (minor != false || (age != null && isMinor(age))) {
+      _tick(false);
+      return const SizedBox.shrink();
+    }
     final plan = ref.watch(fastingPlanProvider).value ?? defaultFastingPlan;
     _tick(fast != null);
     final muted = theme.textTheme.bodySmall!.copyWith(color: colors.inkMuted);

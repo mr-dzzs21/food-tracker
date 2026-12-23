@@ -15,10 +15,12 @@
 // foods, a fixed "today" and no internet (Open Food Facts is never called).
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -26,7 +28,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_tracker/app.dart';
 import 'package:food_tracker/core/motion.dart';
 import 'package:food_tracker/core/widgets/eating_disorder_help.dart';
+import 'package:food_tracker/core/widgets/notice_page.dart';
 import 'package:food_tracker/data/database.dart';
+import 'package:food_tracker/data/diary_backup.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/streak.dart';
@@ -46,6 +50,9 @@ import 'package:food_tracker/features/pro/pro_store.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/profile/appearance_sheet.dart';
+import 'package:food_tracker/features/profile/backup_page.dart';
+import 'package:food_tracker/features/profile/health_page.dart';
+import 'package:food_tracker/features/profile/restore_preview.dart';
 import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:food_tracker/features/weight/weight_sheet.dart';
@@ -367,6 +374,9 @@ class _BowlPicker extends MealPhotoPicker {
 /// without it only the README and store pictures are taken.
 const _lightReview = bool.fromEnvironment('LIGHT_REVIEW');
 
+/// Recheck just the English flow after a translation or layout change.
+const _englishOnly = bool.fromEnvironment('ENGLISH_ONLY');
+
 /// `--dart-define=REVIEW_THEME=dark` runs the same review in the dark
 /// design (pictures `d…` instead of `h…`).
 const _reviewTheme = String.fromEnvironment(
@@ -377,7 +387,16 @@ const _reviewTheme = String.fromEnvironment(
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  var converted = false;
+  List<int>? previousShot;
+  var identicalShots = 0;
   Future<void> shot(WidgetTester tester, String name) async {
+    if (Platform.isAndroid && !converted) {
+      await binding.convertFlutterSurfaceToImage();
+      converted = true;
+      addTearDown(() => converted = false);
+      await tester.pumpAndSettle();
+    }
     // Shows in the log which screen was reached (helps when a step fails).
     debugPrint('screenshot: $name');
     await tester.pumpAndSettle();
@@ -385,7 +404,17 @@ void main() {
     // animate: wait a moment so the picture shows the finished screen.
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot(name);
+    final image = await binding.takeScreenshot(name);
+    // A native permission alert can obscure all captures even while Flutter
+    // tests keep passing. Two views may coincide at the end of a scroll.
+    expect(image, isNotEmpty);
+    identicalShots = listEquals(previousShot, image) ? identicalShots + 1 : 1;
+    previousShot = image;
+    expect(
+      identicalShots,
+      lessThan(3),
+      reason: 'Three identical screenshots at $name. Check system dialogs.',
+    );
   }
 
   Future<GoRouterLike> startApp(
@@ -438,180 +467,217 @@ void main() {
     return GoRouterLike(container);
   }
 
+  Future<void> waitForReview(WidgetTester tester, String title) async {
+    // The local catalogue loads asynchronously. A settled animation alone
+    // can still leave the scan on screen, especially on Android.
+    final review = find.text(title);
+    for (var i = 0; i < 100 && review.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(review, findsOneWidget);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> scrollDown(WidgetTester tester, double by) async {
     await tester.drag(find.byType(Scrollable).first, Offset(0, -by));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('screenshots, German, light', skip: _lightReview, (tester) async {
-    final db = newTestDatabase();
-    addTearDown(db.close);
-    final crispsId = await _seed(db);
-    final bowl = (await rootBundle.load(welcomePhotoAsset)).buffer
-        .asUint8List();
-    final bowlAi = _BowlRecognizer();
-    final app = await startApp(
-      tester,
-      db: db,
-      extra: [
-        mealRecognizerProvider.overrideWithValue(bowlAi),
-        mealPhotoPickerProvider.overrideWithValue(_BowlPicker(bowl)),
-      ],
-    );
-
-    await shot(tester, '01-today');
-    // The streak behind the flame.
-    await tester.tap(find.byType(StreakChip));
-    await shot(tester, '01b-streak');
-    await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
+  Future<void> reveal(WidgetTester tester, String label) async {
     await tester.pumpAndSettle();
-    await scrollDown(tester, 500);
-    await shot(tester, '02-today-meals');
-
-    // Tapping a meal tile opens its entries in a sheet.
-    await tester.ensureVisible(find.text('Frühstück'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Frühstück'));
-    await shot(tester, '02b-today-meal-sheet');
-    await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
-    await tester.pumpAndSettle();
-
-    // Every nutrient of the day (from "Alle Nährwerte" below the macros).
-    app.go(Routes.dayNutrients('2026-11-14'));
-    await shot(tester, '02c-nutrients');
-    await scrollDown(tester, 700);
-    await shot(tester, '02d-nutrients-end');
-
-    app.go(Routes.food(crispsId));
-    await shot(tester, '03-product');
-    await scrollDown(tester, 600);
-    await shot(tester, '04-product-portion');
-
-    app.go(Routes.addFood('2026-11-14', 3));
-    await shot(tester, '05-add-food');
-    // The simple food list while typing (offline: no brand products here).
-    await tester.enterText(find.byType(TextField).first, 'skyr');
-    await tester.pump(const Duration(seconds: 2));
-    await shot(tester, '05b-search-skyr');
-    await tester.enterText(find.byType(TextField).first, 'reis');
-    await tester.pump(const Duration(seconds: 2));
-    await shot(tester, '05c-search-reis');
-    // Close the keyboard again: a text field that is still focused when the
-    // test tears the app down crashes Flutter's semantics update on iOS.
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-
-    // KI-Foto with the salad bowl: the start, the scan, the suggestions.
-    app.go(Routes.addFoodPhoto('2026-11-14', 2));
-    await shot(tester, '05d-photo-choose');
-    await tester.tap(find.text('Foto aufnehmen'));
-    // The scan line moves for as long as the AI works: no pumpAndSettle.
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    debugPrint('screenshot: 05e-photo-analysing');
-    await binding.takeScreenshot('05e-photo-analysing');
-    bowlAi.release();
-    await shot(tester, '05f-photo-review');
-    await scrollDown(tester, 700);
-    await shot(tester, '05g-photo-review-foods');
-
-    // Rezepte: what is open, then the test AI's three ideas and one recipe.
-    app.go(Routes.recipes);
-    await shot(tester, '06-recipes');
-    await tester.tap(find.text('Eiweißreich'));
-    await tester.ensureVisible(find.text('3 Rezepte vorschlagen'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('3 Rezepte vorschlagen'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Rote-Linsen-Bowl'));
-    await shot(tester, '06b-recipes-ideas');
-    await tester.tap(find.text('Hähnchen-Brokkoli-Pfanne'));
-    await shot(tester, '06c-recipe');
-    await scrollDown(tester, 600);
-    await shot(tester, '06d-recipe-steps');
-
-    app.go(Routes.stats);
-    await shot(tester, '07-stats');
-    await scrollDown(tester, 900);
-    await shot(tester, '07a-stats-weight');
-    await scrollDown(tester, 500);
-    await shot(tester, '07b-stats-health');
-    await scrollDown(tester, 1100);
-    await shot(tester, '07c-stats-meals');
-    await scrollDown(tester, 1100);
-    await shot(tester, '07d-stats-top');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Monat'));
-    await shot(tester, '07e-stats-month');
-    await tester.tap(find.text('3 Monate'));
-    await shot(tester, '07f-stats-quarter');
-    await tester.tap(find.text('Woche'));
-    await tester.pumpAndSettle();
-
-    app.go(Routes.profile);
-    await shot(tester, '08-profile');
-
-    app.go(Routes.goal);
-    await shot(tester, '09-goal');
-    // 60 → 55 kg, keeping muscle with strength training.
-    await tester.enterText(find.widgetWithText(TextFormField, 'Gewicht'), '60');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Zielgewicht (optional)'),
-      '55',
-    );
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ja, mit Krafttraining'));
-    await tester.tap(find.text('Ja, mit Krafttraining'));
-    await tester.pumpAndSettle();
-    Future<void> scrollToTop(String text) async {
-      await Scrollable.ensureVisible(
-        tester.element(find.text(text)),
-        alignment: 0.02,
+    final finder = find.text(label);
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        finder,
+        180,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 10,
       );
-      await tester.pumpAndSettle();
     }
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    await tester.pumpAndSettle();
+  }
 
-    await scrollToTop('Dein Ziel');
-    await shot(tester, '09b-goal-target');
-    await scrollToTop('Dein Ergebnis');
-    await shot(tester, '09c-goal-result');
+  testWidgets(
+    'screenshots, German, light',
+    skip: _lightReview || _englishOnly,
+    (tester) async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final crispsId = await _seed(db);
+      final bowl = (await rootBundle.load(welcomePhotoAsset)).buffer
+          .asUint8List();
+      final bowlAi = _BowlRecognizer();
+      final app = await startApp(
+        tester,
+        db: db,
+        extra: [
+          mealRecognizerProvider.overrideWithValue(bowlAi),
+          mealPhotoPickerProvider.overrideWithValue(_BowlPicker(bowl)),
+        ],
+      );
 
-    app.go(Routes.meals);
-    await shot(tester, '10-meals');
-  });
+      await shot(tester, '01-today');
+      // The streak behind the flame.
+      await tester.tap(find.byType(StreakChip));
+      await shot(tester, '01b-streak');
+      await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
+      await tester.pumpAndSettle();
+      await scrollDown(tester, 500);
+      await shot(tester, '02-today-meals');
 
-  testWidgets('screenshots, dark and English', skip: _lightReview, (
-    tester,
-  ) async {
-    final db = newTestDatabase();
-    addTearDown(db.close);
-    final crispsId = await _seed(db);
-    final app = await startApp(tester, db: db, theme: 'dark');
+      // Tapping a meal tile opens its entries in a sheet.
+      await tester.ensureVisible(find.text('Frühstück'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Frühstück'));
+      await shot(tester, '02b-today-meal-sheet');
+      await tester.tapAt(const Offset(20, 60)); // outside the sheet: close it
+      await tester.pumpAndSettle();
 
-    await shot(tester, '11-today-dark');
-    app.go(Routes.dayNutrients('2026-11-14'));
-    await shot(tester, '11b-nutrients-dark');
-    app.go(Routes.food(crispsId));
-    await shot(tester, '12-product-dark');
-    app.go(Routes.addFood('2026-11-14', 3));
-    await shot(tester, '12b-add-food-dark');
-    // What "Foto vom Etikett" fills in (the camera is not on the simulator).
-    final label = await const DemoLabelReader(delay: Duration.zero)
-        .read(Uint8List(0), languageCode: 'de');
-    app.go(Routes.newFood(day: '2026-11-14', mealId: 3), extra: label);
-    await shot(tester, '12c-label-form-dark');
-    app.go(Routes.stats);
-    await shot(tester, '13-stats-dark');
-    app.go(Routes.recipes);
-    await shot(tester, '13b-recipes-dark');
+      // Every nutrient of the day (from "Alle Nährwerte" below the macros).
+      app.go(Routes.dayNutrients('2026-11-14'));
+      await shot(tester, '02c-nutrients');
+      await scrollDown(tester, 700);
+      await shot(tester, '02d-nutrients-end');
 
-    final appEn = await startApp(tester, db: db, locale: 'en');
-    appEn.go(Routes.today);
-    await shot(tester, '14-today-english');
-  });
+      app.go(Routes.food(crispsId));
+      await shot(tester, '03-product');
+      await scrollDown(tester, 600);
+      await shot(tester, '04-product-portion');
+
+      app.go(Routes.addFood('2026-11-14', 3));
+      await shot(tester, '05-add-food');
+      // The simple food list while typing (offline: no brand products here).
+      await tester.enterText(find.byType(TextField).first, 'skyr');
+      await tester.pump(const Duration(seconds: 2));
+      await shot(tester, '05b-search-skyr');
+      await tester.enterText(find.byType(TextField).first, 'reis');
+      await tester.pump(const Duration(seconds: 2));
+      await shot(tester, '05c-search-reis');
+      // Close the keyboard again: a text field that is still focused when the
+      // test tears the app down crashes Flutter's semantics update on iOS.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+
+      // KI-Foto with the salad bowl: the start, the scan, the suggestions.
+      app.go(Routes.addFoodPhoto('2026-11-14', 2));
+      await shot(tester, '05d-photo-choose');
+      await tester.tap(find.text('Foto aufnehmen'));
+      // The scan line moves for as long as the AI works: no pumpAndSettle.
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      debugPrint('screenshot: 05e-photo-analysing');
+      await binding.takeScreenshot('05e-photo-analysing');
+      bowlAi.release();
+      await waitForReview(tester, 'Vorschläge prüfen');
+      await shot(tester, '05f-photo-review');
+      await scrollDown(tester, 700);
+      await shot(tester, '05g-photo-review-foods');
+
+      // Rezepte: what is open, then the test AI's three ideas and one recipe.
+      app.go(Routes.recipes);
+      await shot(tester, '06-recipes');
+      await reveal(tester, 'Eiweißreich');
+      await tester.tap(find.text('Eiweißreich'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3 Rezepte vorschlagen'));
+      await tester.pumpAndSettle();
+      await reveal(tester, 'Rote-Linsen-Bowl');
+      await shot(tester, '06b-recipes-ideas');
+      await reveal(tester, 'Hähnchen-Brokkoli-Pfanne');
+      await tester.tap(find.text('Hähnchen-Brokkoli-Pfanne'));
+      await shot(tester, '06c-recipe');
+      await scrollDown(tester, 600);
+      await shot(tester, '06d-recipe-steps');
+
+      app.go(Routes.stats);
+      await shot(tester, '07-stats');
+      await scrollDown(tester, 900);
+      await shot(tester, '07a-stats-weight');
+      await scrollDown(tester, 500);
+      await shot(tester, '07b-stats-health');
+      await scrollDown(tester, 1100);
+      await shot(tester, '07c-stats-meals');
+      await scrollDown(tester, 1100);
+      await shot(tester, '07d-stats-top');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Monat'));
+      await shot(tester, '07e-stats-month');
+      await tester.tap(find.text('3 Monate'));
+      await shot(tester, '07f-stats-quarter');
+      await tester.tap(find.text('Woche'));
+      await tester.pumpAndSettle();
+
+      app.go(Routes.profile);
+      await shot(tester, '08-profile');
+
+      app.go(Routes.goal);
+      await shot(tester, '09-goal');
+      // 60 → 59 kg, keeping muscle with strength training.
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Gewicht'),
+        '60',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Zielgewicht (optional)'),
+        '59',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await reveal(tester, 'Ja, mit Krafttraining');
+      await tester.tap(find.text('Ja, mit Krafttraining'));
+      await tester.pumpAndSettle();
+      Future<void> scrollToTop(String text) async {
+        await Scrollable.ensureVisible(
+          tester.element(find.text(text)),
+          alignment: 0.02,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await scrollToTop('Dein Ziel');
+      await shot(tester, '09b-goal-target');
+      await scrollToTop('Dein Ergebnis');
+      await shot(tester, '09c-goal-result');
+
+      app.go(Routes.meals);
+      await shot(tester, '10-meals');
+    },
+  );
+
+  testWidgets(
+    'screenshots, dark and English',
+    skip: _lightReview || _englishOnly,
+    (tester) async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final crispsId = await _seed(db);
+      final app = await startApp(tester, db: db, theme: 'dark');
+
+      await shot(tester, '11-today-dark');
+      app.go(Routes.dayNutrients('2026-11-14'));
+      await shot(tester, '11b-nutrients-dark');
+      app.go(Routes.food(crispsId));
+      await shot(tester, '12-product-dark');
+      app.go(Routes.addFood('2026-11-14', 3));
+      await shot(tester, '12b-add-food-dark');
+      // What "Foto vom Etikett" fills in (the camera is not on the simulator).
+      final label = await const DemoLabelReader(delay: Duration.zero)
+          .read(Uint8List(0), languageCode: 'de');
+      app.go(Routes.newFood(day: '2026-11-14', mealId: 3), extra: label);
+      await shot(tester, '12c-label-form-dark');
+      app.go(Routes.stats);
+      await shot(tester, '13-stats-dark');
+      app.go(Routes.recipes);
+      await shot(tester, '13b-recipes-dark');
+
+      final appEn = await startApp(tester, db: db, locale: 'en');
+      appEn.go(Routes.today);
+      await shot(tester, '14-today-english');
+    },
+  );
 
   // The screens of the English store pictures (UK App Store), with English
   // example foods – the same screens as the German store pictures.
@@ -643,16 +709,17 @@ void main() {
     await tester.tap(find.text('Take photo'));
     await tester.pump(const Duration(milliseconds: 300));
     bowlAi.release();
+    await waitForReview(tester, 'Check the suggestions');
     await shot(tester, 'en-05f-photo-review');
 
     app.go(Routes.recipes);
     await tester.pumpAndSettle();
+    await reveal(tester, 'High protein');
     await tester.tap(find.text('High protein'));
-    await tester.ensureVisible(find.text('Suggest 3 recipes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Suggest 3 recipes'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Chicken and broccoli pan'));
+    await reveal(tester, 'Chicken and broccoli pan');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chicken and broccoli pan'));
     await shot(tester, 'en-06c-recipe');
@@ -660,17 +727,17 @@ void main() {
     app.go(Routes.stats);
     await shot(tester, 'en-07-stats');
 
-    // 60 → 55 kg, keeping muscle with strength training (as in German).
+    // 60 → 59 kg, keeping muscle with strength training (as in German).
     app.go(Routes.goal);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Weight'), '60');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Target weight (optional)'),
-      '55',
+      '59',
     );
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Yes, with strength training'));
+    await reveal(tester, 'Yes, with strength training');
     await tester.tap(find.text('Yes, with strength training'));
     await tester.pumpAndSettle();
     await Scrollable.ensureVisible(
@@ -711,9 +778,21 @@ void main() {
       }
 
       Future<void> tapText(String text) async {
-        await tester.ensureVisible(find.text(text).first);
+        final label = find.text(text);
+        if (label.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            label,
+            240,
+            scrollable: find.byType(Scrollable).first,
+            maxScrolls: 15,
+          );
+        }
+        await Scrollable.ensureVisible(
+          tester.element(label.first),
+          alignment: .5,
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.text(text).first);
+        await tester.tap(label.first);
         await tester.pumpAndSettle();
       }
 
@@ -748,9 +827,10 @@ void main() {
         await rshot('h06-eigene-leer');
       });
 
-      // The example diary, as in the store pictures.
-      final db = newTestDatabase();
-      addTearDown(db.close);
+      // Reuse the isolated, empty database after unmounting the first app.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      final db = empty;
       final crispsId = await _seed(db);
       final app = await startApp(
         tester,
@@ -781,6 +861,54 @@ void main() {
         await scrollDown(tester, 900);
         await rshot('h10b-profil-unten');
       });
+      await step('health without permission request', () async {
+        await tapText(healthName());
+        expect(find.byType(HealthPage), findsOneWidget);
+        await rshot('h10c-health');
+        await close(find.byType(HealthPage));
+      });
+      await step('backup without creating a file', () async {
+        await tapText('Datensicherung');
+        expect(find.byType(BackupPage), findsOneWidget);
+        await rshot('h10d-sicherung');
+        await close(find.byType(BackupPage));
+      });
+      await step('restore preview and cancel without writing', () async {
+        final before = await currentDiarySummary(db);
+        unawaited(
+          Navigator.of(ctx(), rootNavigator: true).push<RestoreAction>(
+            MaterialPageRoute(
+              fullscreenDialog: true,
+              builder: (_) => RestorePreview(
+                current: before,
+                incoming: (
+                  entries: 18,
+                  foods: 7,
+                  weights: 3,
+                  recipes: 2,
+                  waterDays: 3,
+                  fasts: 0,
+                  goal: 2100,
+                  first: '2026-11-08',
+                  last: '2026-11-12',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await rshot('h10e-vergleich');
+        final cancel = find.descendant(
+          of: find.byType(RestorePreview),
+          matching: find.text('Abbrechen'),
+        );
+        await tester.ensureVisible(cancel);
+        await tester.pumpAndSettle();
+        await rshot('h10f-bestaetigen');
+        await tester.tap(cancel.hitTestable());
+        await tester.pumpAndSettle();
+        expect(await currentDiarySummary(db), before);
+      });
       await step('appearance sheet', () async {
         unawaited(showAppearanceSheet(ctx()));
         await rshot('h11-darstellung');
@@ -793,6 +921,10 @@ void main() {
       await step('about', () async {
         app.go(Routes.about);
         await rshot('h13-ueber');
+        await tapText('Datenschutzerklärung');
+        expect(find.byType(NoticePage), findsOneWidget);
+        await rshot('h13c-datenschutz');
+        await close(find.byType(NoticePage));
         await scrollDown(tester, 900);
         await rshot('h13b-ueber-unten');
       });
@@ -921,7 +1053,8 @@ void main() {
         app.go(Routes.addFood(day, 1));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, 'Börekstange');
-        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.arrow_forward_rounded).first);
         await tester.pump(const Duration(seconds: 2));
         await rshot('h33-suche-ki');
         FocusManager.instance.primaryFocus?.unfocus();
@@ -967,11 +1100,34 @@ void main() {
         withCards.go(Routes.today);
         await rshot('h50-heute-karten');
       });
+      await step('copy a historical meal and cancel', () async {
+        final scope = ProviderScope.containerOf(
+          tester.element(find.byType(FoodTrackerApp)),
+        );
+        scope.read(selectedDayProvider.notifier).set('2026-11-15');
+        await tester.pumpAndSettle();
+        await tapText('Frühstück vom Vortag übernehmen');
+        await rshot('h51-mahlzeit-uebernehmen');
+        expect(find.byType(CheckboxListTile), findsNWidgets(3));
+        await tester.tap(find.byType(CheckboxListTile).first.hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsNWidgets(2));
+        await rshot('h52-portionen');
+        await close(find.byType(AlertDialog));
+        expect(
+          await scope
+              .read(diaryRepositoryProvider)
+              .watchDay('2026-11-15')
+              .first,
+          isEmpty,
+        );
+      });
 
       debugPrint('REVIEW DONE, failed steps: ${failed.length}');
       for (final line in failed) {
         debugPrint('REVIEW FAILED: $line');
       }
+      expect(failed, isEmpty);
     },
   );
 }

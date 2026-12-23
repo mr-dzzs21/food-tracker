@@ -5,9 +5,9 @@
 **An open-source food diary for iPhone and Android that keeps your data on your phone.**
 Count calories and macros, find everyday foods by their normal name, scan a barcode to see in plain
 words how much fat, sugar and salt a product contains, and set a daily goal with a transparent
-calculator. No account, no ads, no tracking.
+calculator. No account required. Optional online features are explained below.
 
-> Status: early development (version 0.1). Not yet in the App Store or on Google Play.
+> Status: pre-release (1.0.0+2). Not yet in the App Store or on Google Play.
 
 <p>
   <img src="docs/screenshots/01-today.png" width="24%" alt="Today: calorie ring, macro bars and meals">
@@ -18,11 +18,11 @@ calculator. No account, no ads, no tracking.
 
 ## Features
 
-- **Today:** a calorie ring (left of your goal – or of the 2,000 kcal reference intake while you have no
+- **Today:** a day clock with meal times and calories left (relative to your goal – or of the 2,000 kcal reference intake while you have no
   goal), protein / carbs / fat bars and your meals. Going over your goal is shown neutrally – no red, no guilt.
 - **Simple search:** type „Skyr“ and get „Skyr natur“, „Skyr Vanille“, „Skyr Frucht“ – a curated list of
-  about 400 everyday foods with normal names, found while you type, even offline. Brand products sold in
-  Germany follow directly below.
+  810 everyday foods with normal names, found while you type, even offline. Brand products sold in
+  Germany appear after an explicit online search.
 - **Barcode scan:** EAN/UPC barcodes are looked up at [Open Food Facts](https://world.openfoodfacts.org) and
   cached on the device.
 - **Plain-language rating:** fat, saturates, sugars and salt are rated low / medium / high per 100 g (or
@@ -34,11 +34,11 @@ calculator. No account, no ads, no tracking.
   calculator never suggests less than max(1,200 kcal, your basal metabolic rate). It asks whether you want
   to keep (or build) muscle: protein is 0.8 g per kg (DGE) without, 1.2–1.4 g with and 1.6–2.0 g with
   strength training (the higher value when losing weight; above BMI 25 from the weight at BMI 25). An
-  optional target weight shows how many weeks it takes at the chosen pace, and a soft hint appears when the
-  target (or the current weight, when losing) is below a BMI of 18.5. Each macro says where it comes from.
+  optional target weight gives an estimate only for supported adult goals when the calorie floor
+  allows the selected pace. Each macro says where it comes from.
 - **Recipes (with the AI server):** three recipe ideas that fit what is still open today – kcal, protein,
   the meal and your wishes (vegetarian, quick, high-protein, "I still have rice and eggs"). Save the ones
-  you like; "Gekocht – eintragen" logs a portion. 5 requests a day.
+  you like; "Gekocht – eintragen" logs a portion. The server reports the daily allowance (three requests per subscription for Pro).
 - **All nutrients of a day:** below the macros, "Alle Nährwerte" opens energy, protein, carbohydrates (of
   which sugars), fat (of which saturates), fibre and salt – each compared with your goal or the EU reference
   intake (fibre: the DGE recommendation of 30 g) and with the foods that gave the most of it.
@@ -47,7 +47,7 @@ calculator. No account, no ads, no tracking.
   day opens its nutrients), a nutrition check of six topics (sugars, salt, saturates, fibre, protein, regular
   meals) with icon + word and one tip, when you eat your calories, your top 5 foods and your logging streak.
 - **Weight:** log it in a few taps; the weight card shows the line of the period, the change and the way to
-  an optional target weight (set in Profile). With two weights "Bist du auf Kurs?" shows the real change.
+  an optional target weight (set in Profile). Two recorded weights allow a measured comparison.
 - **Streak:** a flame on "Heute" counts the days in a row with entries (logging only, never how little you
   eat); its sheet shows the last seven days and your record, milestones (3, 7, 14, 30 … days) get a short
   congratulation.
@@ -57,21 +57,33 @@ calculator. No account, no ads, no tracking.
   calorie or protein goal. Planned on the phone only – no server, no push service.
 - **Live Activity (iPhone, iOS 16.2+):** kcal left and the protein / carbs / fat bars of the day on the Lock
   Screen and in the Dynamic Island, updated with every entry. Neutral above the goal ("120 kcal over your
-  goal", no red); after midnight it asks you to open the app. Switch in Profile (on by default).
+  goal", no red); after midnight it asks you to open the app. Opt in from Profile to show diary information on the lock screen.
 - **AI meal photo (in development):** take a photo of your meal and an AI suggests what and how much is on
   the plate; you check every suggestion before anything is logged. Only after explicit consent, the photo is
   sent without location data. Try it without costs with a test AI (`--dart-define=MEAL_AI=demo`); the real
-  AI runs through a small server in [`server/`](server/README.md) that keeps the API key, which is not online
-  yet. See [docs/KI-FOTO.md](docs/KI-FOTO.md) (German).
+  AI runs through the [server](server/README.md) that holds the API key. See [docs/KI-FOTO.md](docs/KI-FOTO.md) (German).
 
 ## Privacy
 
-Everything you enter stays in a database on your device. The app has no account, no analytics, no ads and
-no tracking. The only network requests are product look-ups and searches at Open Food Facts, sent with the
-app name and version – and, in a future version and only if you allow it, the AI meal photo (downscaled, no
-location data, no diary data). Recipe ideas send only what the page names before you tap: your goal type,
-the kcal and protein still open, the meal, your wishes and your note – no diary entries. Deleting all data
-is one button in the profile.
+Diary data is stored locally. Typing searches local data. Submitting a product search sends
+the term to Open Food Facts. Barcode lookups and product image refreshes also use the network.
+With explicit consent the server on Cloudflare forwards selected images, food queries or recipe
+preferences to Anthropic. Store subscription checks are separate. See [the privacy draft](website/privacy.html).
+
+- Empty meals can repeat a meal from the previous 30 days. Choose a date, omit items
+  or change portions. A single undo removes the added entries. Product pages, recent
+  portions, favourites and photo review also offer undo.
+- Privacy notices are readable offline in English and German. The legal notice is in
+  German. Local drafts are marked until operator information has been provided.
+- AI consent includes confirmation of the app's minimum age of 16. Known younger
+  profiles can use the diary without AI. Fasting and calculated goals are for adults.
+- Profile offers an encrypted diary backup (at most 32 MiB). Restore replaces diary data in a
+  transaction after a comparison and a separate confirmation. It includes age restriction
+  flags where applicable. Active timers, app preferences, AI consent, install IDs and
+  purchases are excluded. Save the current diary separately before replacing it.
+- Apple Health and Health Connect are optional, read-only and limited to today's weight, steps
+  and active energy. No background collection. Android requires API 26 for the Health plugin.
+- See [release and test checklist](docs/RELEASE-CHECK.md) for signing, build options and limits.
 
 ## Health note
 
@@ -135,7 +147,7 @@ The camera does not work in the iOS simulator; use the text search there.
 
 ```
 lib/
-  main.dart, app.dart, router.dart   start, theme/language, navigation (4 tabs)
+  main.dart, app.dart, router.dart   start, theme/language, navigation (3 or 4 tabs)
   core/                              clock, number formatting, errors, theme, shared widgets
   data/                              drift database (+ migrations), settings
   features/
@@ -169,10 +181,10 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A German beginner tour of th
 - [x] **Nutri-Score:** removed (2026-12-15) instead of asking RAL for permission.
 - [ ] Fill in the Open Food Facts API usage form and decide on a contact for the User-Agent.
 - [ ] Final app name (check it is free), app icon, splash screen.
-- [ ] Localised iOS camera permission text (German `InfoPlist.strings`).
+- [x] Localised iOS camera permission text (German `InfoPlist.strings`).
 - [ ] Privacy policy page; App Store privacy label / Play data-safety form (with the AI meal photo, once its
       server is online – see [docs/KI-FOTO.md](docs/KI-FOTO.md)).
-- [ ] KI-Foto: App Attest / Play Integrity on the server instead of the optional `APP_KEY`.
+- [ ] Verify App Attest and StoreKit in TestFlight. Android server AI remains disabled until attestation and Play Billing are available.
 - [ ] Re-check the helpline number.
 
 ## Contributing

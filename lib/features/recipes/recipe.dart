@@ -204,9 +204,8 @@ enum RecipeWish {
 /// Longest note ("Ich hab noch Reis und Eier"), in characters.
 const maxRecipeNoteLength = 120;
 
-/// Recipes per day and installation (the server's DAILY_RECIPES_PER_INSTALL),
-/// shown before the server has said how many are left.
-const recipeDailyLimit = 5;
+/// Fallback for older servers without a limit in a quota failure.
+const recipeDailyLimit = 3;
 
 /// What the app asks the server for: everything the AI gets.
 @immutable
@@ -271,7 +270,14 @@ class RecipeRequest {
 /// The answer to a [RecipeRequest].
 @immutable
 class RecipeIdeas {
-  const RecipeIdeas({required this.recipes, this.remainingToday});
+  const RecipeIdeas({
+    required this.recipes,
+    this.remainingToday,
+    this.resetAt,
+    this.limitToday,
+  });
+  final DateTime? resetAt;
+  final int? limitToday;
 
   /// 1–3 recipes.
   final List<Recipe> recipes;
@@ -297,7 +303,9 @@ class RecipeServerError extends RecipeFailure {
 
 /// Today's recipe requests of this phone are used up.
 class RecipeDailyLimit extends RecipeFailure {
-  const RecipeDailyLimit({required this.limit});
+  const RecipeDailyLimit({required this.limit, this.resetAt});
+
+  final DateTime? resetAt;
 
   final int limit;
 }

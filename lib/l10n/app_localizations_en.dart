@@ -845,13 +845,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalTypeMaintain => 'Keep my weight';
 
   @override
-  String get goalTypeLoseSlow => 'Lose slowly (0.25 kg/week)';
+  String get goalTypeLoseSlow => 'Lose slowly\n(0.25 kg/week)';
 
   @override
-  String get goalTypeLose => 'Lose weight (0.5 kg/week)';
+  String get goalTypeLose => 'Lose weight\n(0.5 kg/week)';
 
   @override
-  String get goalTypeGainSlow => 'Gain slowly (0.25 kg/week)';
+  String get goalTypeGainSlow => 'Gain slowly\n(0.25 kg/week)';
 
   @override
   String get goalTargetWeightLabel => 'Target weight (optional)';
@@ -1105,7 +1105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteAllText =>
-      'Your diary, your own and saved foods, your goal and your settings will be deleted, and the meals are reset. This cannot be undone.';
+      'All local entries and settings will be deleted permanently. Exported backups and your store subscription are unaffected.';
 
   @override
   String get profileDeleteAllConfirm => 'Delete everything';
@@ -1328,7 +1328,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutPrivacyText =>
-      'All data stays on your device. The app has no account, no ads and no tracking. Only product searches are sent to Open Food Facts.';
+      'Your diary stays on your device. Online searches and barcodes go to Open Food Facts. With your consent AI tools send selected data to Cloudflare and Anthropic. Subscription checks are separate.';
 
   @override
   String get aboutLicenses => 'Open-source licences';
@@ -1843,7 +1843,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recipesRemaining(String count, String limit) {
-    return '$count of $limit left today';
+    return '$count of $limit requests left today';
   }
 
   @override
@@ -2139,14 +2139,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoConsentWhoText =>
-      'To this app\'s AI server. There, the AI of an outside provider processes it.';
+      'Our server on Cloudflare processes the request and forwards it to Anthropic (Claude) for analysis.';
 
   @override
   String get photoConsentNotTitle => 'What is not sent';
 
   @override
   String get photoConsentNotText =>
-      'No diary entries, no details such as weight or age and no account data – the app has no account.';
+      'The app sends no full diary entries, weight or age. Keep personal details out of photos and free text.';
 
   @override
   String get photoConsentEstimateTitle => 'Only estimates';
@@ -2347,7 +2347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLiveActivityText =>
-      'Calories and macros on the Lock Screen and in the Dynamic Island';
+      'Show calories, macros and active fasts on your Lock Screen and in the Dynamic Island.';
 
   @override
   String get profileLiveActivityDisabled =>
@@ -2560,7 +2560,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fastingDoneSince(String time) {
-    return 'Eating window open since $time.';
+    return 'Your fasting window ended at $time.';
   }
 
   @override
@@ -2620,7 +2620,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you are ill or take medication regularly, ask your doctor first.';
 
   @override
-  String get fastingHintConfirm => 'Got it, start';
+  String get fastingHintConfirm => 'I am at least 18 and want to start';
 
   @override
   String fastingEndedEarly(String time) {
@@ -2648,7 +2648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationFastingDoneBody(int hours) {
-    return '$hours hours fasted – you can eat now.';
+    return 'Your $hours-hour fasting window has ended.';
   }
 
   @override
@@ -3213,4 +3213,245 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationBigMorningKeepGoing => 'Stick with your goal 💪';
+
+  @override
+  String get startWithoutGoal => 'Start without a goal';
+
+  @override
+  String get diaryOnlyTitle => 'Your diary is ready';
+
+  @override
+  String get diaryOnlyBody =>
+      'We need confirmed age, height and weight to calculate a new goal. You can add them in your profile.';
+
+  @override
+  String get targetClamped =>
+      'The calorie floor limits the selected pace, so we cannot show a target date.';
+
+  @override
+  String get unsafeGoal =>
+      'We cannot set a weight loss goal at this weight. Go back to review your target.';
+
+  @override
+  String get macroMismatch =>
+      'These macros provide significantly more energy than your calorie goal. Save anyway?';
+
+  @override
+  String get recipeBatch => 'One request gives up to three recipes';
+
+  @override
+  String recipeRequestsLeft(Object count) {
+    return 'Requests left today · $count';
+  }
+
+  @override
+  String get proInactive =>
+      'The store reported a purchase but no active subscription was confirmed. Check again or restore purchases.';
+
+  @override
+  String get proCheckAgain => 'Check purchase again';
+
+  @override
+  String get searchBrandsOnline => 'Search brands online at Open Food Facts';
+
+  @override
+  String repeatMeal(Object meal) {
+    return 'Repeat yesterday’s $meal';
+  }
+
+  @override
+  String get backupTitle => 'Diary backup';
+
+  @override
+  String get backupInfo =>
+      'The encrypted file includes meals, foods, weights, daily goal, recipes, water and completed fasts. Settings and active timers are excluded. Store the file and password separately. Recovery requires the password.';
+
+  @override
+  String get backupPassword => 'Password · at least 12 characters';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get restoreDiary => 'Restore';
+
+  @override
+  String get exportDiary => 'Back up';
+
+  @override
+  String get openBackup => 'Select and verify file';
+
+  @override
+  String backupPreview(Object entries, Object foods, Object weights) {
+    return '$entries entries, $foods foods and $weights weight records. This replaces your entire diary, including your goal and active timers. This cannot be undone.';
+  }
+
+  @override
+  String get replaceDiary => 'Replace diary';
+
+  @override
+  String get backupRestored => 'Diary restored.';
+
+  @override
+  String get backupSaved => 'Encrypted backup saved.';
+
+  @override
+  String get backupFailed =>
+      'Operation failed. Check the password, file and available storage.';
+
+  @override
+  String healthExplanation(Object service) {
+    return 'When you request a summary, Mealtrack reads today’s steps, active energy and weight from $service. This optional view never stores or sends the values. Revoke access in system settings.';
+  }
+
+  @override
+  String get healthRead => 'Read today’s data';
+
+  @override
+  String get healthUnavailable =>
+      'No data available. Check access and whether today’s measurements exist.';
+
+  @override
+  String get healthSteps => 'Steps';
+
+  @override
+  String get healthActive => 'Active energy';
+
+  @override
+  String get healthWeight => 'Latest weight today';
+
+  @override
+  String get healthMissing => 'Unavailable';
+
+  @override
+  String get profileDataTitle => 'Your data';
+
+  @override
+  String get backupSubtitle => 'Encrypted backup and restore';
+
+  @override
+  String get dayRingLegend => 'Day timeline · Meals by time';
+
+  @override
+  String get ageUnitShort => 'years';
+
+  @override
+  String get photoCheckItem => 'Review item';
+
+  @override
+  String get photoConfirmItem => 'Confirm choice';
+
+  @override
+  String mealHistory(Object meal) {
+    return 'Log $meal again';
+  }
+
+  @override
+  String copyDay(Object day) {
+    return 'Log for $day';
+  }
+
+  @override
+  String copySource(Object date) {
+    return 'Meal from $date';
+  }
+
+  @override
+  String get copySourceTitle => 'Last 30 days';
+
+  @override
+  String get copyIncomplete => 'Incomplete data';
+
+  @override
+  String get copyConflict => 'The meal has changed. Check your entries.';
+
+  @override
+  String get undoFailed => 'Could not undo this. Check your diary.';
+
+  @override
+  String get backupMismatch => 'Passwords do not match.';
+
+  @override
+  String get backupTooShort => 'Enter at least 12 characters.';
+
+  @override
+  String get backupTooLarge => 'The file exceeds 32 MB.';
+
+  @override
+  String get backupReadFailed =>
+      'Could not open this backup. Check your password and file. Your diary is unchanged.';
+
+  @override
+  String get backupWriteFailed =>
+      'Could not save your backup. Check the destination and free space.';
+
+  @override
+  String get backupRollback => 'Restore failed. Your previous diary is intact.';
+
+  @override
+  String get backupSyncFailed =>
+      'Data restored. Some preferences could not be reset. Review your profile.';
+
+  @override
+  String get backupNow => 'On this device';
+
+  @override
+  String get backupFromFile => 'In this backup';
+
+  @override
+  String get backupEntries => 'Diary entries';
+
+  @override
+  String get backupWeight => 'Weight records';
+
+  @override
+  String get backupFoods => 'Foods';
+
+  @override
+  String get backupWater => 'Water log days';
+
+  @override
+  String get backupRecipes => 'Saved recipes';
+
+  @override
+  String get backupFasts => 'Completed fasts';
+
+  @override
+  String backupPeriod(Object first, Object last) {
+    return 'Entries from $first to $last';
+  }
+
+  @override
+  String get backupWarning =>
+      'This backup replaces the entire diary and daily goal. It removes active timers and your target weight. This cannot be undone.';
+
+  @override
+  String get backupEmpty => 'There are no diary entries in this backup.';
+
+  @override
+  String get backupSafety => 'I agree to replace my current diary.';
+
+  @override
+  String get backupBefore => 'Back up current diary first';
+
+  @override
+  String get backupShow => 'Show password';
+
+  @override
+  String get backupHide => 'Hide password';
+
+  @override
+  String get localDraft =>
+      'Local draft · The operator’s address is still missing.';
+
+  @override
+  String get legalExternal => 'Open published version';
+
+  @override
+  String get photoConsentAllowAge =>
+      'By choosing “Allow”, you confirm that you are at least 16.';
+
+  @override
+  String get photoConsentAgeBlock =>
+      'AI features are for ages 16 and up. You can continue using your diary without AI.';
 }

@@ -808,7 +808,11 @@ async function handleRecipes(
     case "recipes":
       return {
         response: Response.json(
-          { recipes: outcome.recipes, remaining_today: paid.remainingToday, free_left: paid.freeLeft },
+          {
+            recipes: outcome.recipes, remaining_today: paid.remainingToday,
+            limit_today: paid.limitToday, reset_at: paid.resetAt,
+            free_left: paid.freeLeft,
+          },
           { headers: noStore },
         ),
         ...billed,
@@ -1041,6 +1045,8 @@ type Paid<T> =
       ok: true;
       outcome: T;
       remainingToday: number;
+      limitToday: number;
+      resetAt: string;
       /** Free AI actions left; `null` with Pro (and for product photos). */
       freeLeft: number | null;
       billed: Billed;
@@ -1073,6 +1079,7 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     installLimit: quota.installLimit,
     ipLimit: quota.ipLimit,
     budgetUsd: settings.budgetUsd,
+    reserveUsd: quota.timeoutCostUsd,
     deviceKey,
     nowMs: context.now.getTime(),
     freeActions: quota.freeActions,
@@ -1086,7 +1093,10 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
       case "daily_limit":
         return {
           ok: false,
-          handled: fail(429, "daily_limit", "Daily limit reached.", { limit: reserved.limit }),
+          handled: fail(429, "daily_limit", "Daily limit reached.", {
+            limit: reserved.limit,
+            reset_at: nextBerlinMidnight(context.now),
+          }),
         };
       case "ip_limit":
         return { ok: false, handled: fail(429, "ip_limit", "Daily limit for this network reached.") };
@@ -1094,7 +1104,10 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
         return { ok: false, handled: fail(402, "pro_required", "The free AI actions are used up.") };
     }
   }
-  const slot = { deviceKey, freeTaken: reserved.freeLeft !== null, counterKey: reserved.counterKey };
+  const slot = {
+    deviceKey, freeTaken: reserved.freeLeft !== null, counterKey: reserved.counterKey,
+    reserveUsd: quota.timeoutCostUsd, budgetUsd: settings.budgetUsd,
+  };
 
   const client = new Anthropic({
     apiKey: env.ANTHROPIC_API_KEY,
@@ -1126,6 +1139,8 @@ async function askClaude<T extends { usage: Anthropic.Beta.BetaUsage }>(
     ok: true,
     outcome,
     remainingToday: reserved.remainingToday,
+    resetAt: nextBerlinMidnight(context.now),
+    limitToday: reserved.pro ? quota.proLimit : quota.installLimit,
     freeLeft: reserved.freeLeft,
     billed: { usage: outcome.usage, costUsd: cost },
   };
@@ -1415,4 +1430,12 @@ function log(result: Handled, endpoint: Endpoint | null, ms: number): void {
       reasons: result.reasons,
     }),
   );
+}
+
+// Berlin midnight is 22:00 or 23:00 UTC on the preceding calendar day.
+// Check the actual date at the boundary, including the two DST changes.
+export function nextBerlinMidnight(now: Date): string {
+  const day = berlinDay(now);
+  const early = new Date(day + "T22:00:00.000Z");
+  return berlinDay(early) !== day ? early.toISOString() : day + "T23:00:00.000Z";
 }

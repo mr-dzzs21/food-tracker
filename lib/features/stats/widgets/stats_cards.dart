@@ -428,11 +428,13 @@ class _HealthRow extends StatelessWidget {
                 children: [
                   Icon(levelIcon, size: 16, color: levelColor),
                   const SizedBox(width: 4),
-                  Text(
-                    levelText,
-                    style: theme.textTheme.labelMedium!.copyWith(
-                      color: levelColor,
-                      fontWeight: FontWeight.w800,
+                  Flexible(
+                    child: Text(
+                      levelText,
+                      style: theme.textTheme.labelMedium!.copyWith(
+                        color: levelColor,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],

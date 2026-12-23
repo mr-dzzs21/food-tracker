@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/app_info.dart';
 import '../../core/links.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
 import '../../core/widgets/buttons.dart';
+import '../../core/widgets/notice_page.dart';
 import '../../l10n/app_localizations.dart';
 import 'pro_status.dart';
 import 'pro_store.dart';
@@ -41,6 +41,7 @@ enum _Note {
   offlineAfterPurchase,
   tooManyDevices,
   nothingToRestore,
+  inactive,
 }
 
 /// Mealtrack AI Pro: what it gives, the two plans with Apple's prices, and
@@ -66,6 +67,19 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   /// Apple confirmed a purchase; now the server has to unlock Pro.
   var _purchased = false;
   var _closed = false;
+  Timer? _activationDeadline;
+
+  void _awaitActivation() {
+    _activationDeadline?.cancel();
+    _activationDeadline = Timer(const Duration(seconds: 30), () {
+      if (!mounted || _closed || !_busy) return;
+      setState(() {
+        _busy = false;
+        _note = _Note.offlineAfterPurchase;
+      });
+    });
+  }
+
   _Note? _note;
 
   @override
@@ -78,6 +92,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
 
   @override
   void dispose() {
+    _activationDeadline?.cancel();
     unawaited(_events.cancel());
     super.dispose();
   }
@@ -88,6 +103,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       switch (event) {
         case ProPurchased() || ProRestored():
           _purchased = true;
+          _awaitActivation();
           _busy = true;
           _note = null;
         case ProPending():
@@ -117,6 +133,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       _busy = true;
       _note = null;
     });
+    if (_purchased) _awaitActivation();
     final notifier = ref.read(proStatusProvider.notifier);
     try {
       await ref.read(proStoreProvider).restore();
@@ -143,6 +160,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   void _thank() {
     if (_closed) return;
     _closed = true;
+    _activationDeadline?.cancel();
     final messenger = ScaffoldMessenger.of(context);
     final thanks = AppLocalizations.of(context).proThanks;
     Navigator.of(context).pop();
@@ -157,10 +175,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       if (!_purchased || status == null) return;
       if (status.pro) {
         _thank();
-      } else if (status.failure != null) {
+      } else if (!next.isLoading) {
+        _activationDeadline?.cancel();
         setState(() {
           _busy = false;
-          _note = status.failure is TooManyDevices
+          _note = status.failure == null
+              ? _Note.inactive
+              : status.failure is TooManyDevices
               ? _Note.tooManyDevices
               : _Note.offlineAfterPurchase;
         });
@@ -259,11 +280,17 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                       CtaButton(
                         label: _busy && _purchased
                             ? l10n.proActivating
+                            : _purchased
+                            ? l10n.proCheckAgain
                             : offer.freeTrial
                             ? l10n.proStartTrial
                             : l10n.proBuy,
                         icon: Icons.workspace_premium_rounded,
-                        onPressed: _busy ? null : _buy,
+                        onPressed: _busy
+                            ? null
+                            : _purchased
+                            ? _restore
+                            : _buy,
                       ),
                       if (offer.freeTrial) ...[
                         const SizedBox(height: Spacing.s),
@@ -283,6 +310,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   }
 
   String _noteText(_Note note, AppLocalizations l10n) => switch (note) {
+    _Note.inactive => l10n.proInactive,
     _Note.pending => l10n.proPending,
     _Note.failed => l10n.proPurchaseFailed,
     _Note.offline => l10n.proOffline,
@@ -582,7 +610,7 @@ class _Links extends StatelessWidget {
           child: Text(l10n.proTermsLink),
         ),
         TextButton(
-          onPressed: () => openLink(context, privacyPolicyUri(l10n.localeName)),
+          onPressed: () => showNotice(context),
           child: Text(l10n.proPrivacyLink),
         ),
       ],

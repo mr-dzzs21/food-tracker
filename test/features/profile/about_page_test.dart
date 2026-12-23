@@ -74,10 +74,8 @@ void main() {
     expect(find.textContaining('keine medizinische Beratung'), findsOneWidget);
     expect(find.textContaining('Schätzungen für gesunde Erwachsene'), findsOne);
     expect(
-      find.text(
-        'Alle Daten bleiben auf deinem Gerät. Die App hat kein Konto, keine '
-        'Werbung und kein Tracking. Nur Produktsuchen werden an Open Food '
-        'Facts gesendet.',
+      find.textContaining(
+        'Online-Suchen und Barcodes gehen an Open Food Facts',
       ),
       findsOneWidget,
     );
@@ -109,6 +107,28 @@ void main() {
     expect(find.text('Datenschutz & Impressum'), findsOneWidget);
     expect(find.text('Datenschutzerklärung'), findsOneWidget);
     expect(find.text('Impressum'), findsOneWidget);
+  });
+
+  testWidgets('opens the actual offline draft and displays its sections', (
+    tester,
+  ) async {
+    await openAbout(tester);
+    await tester.tap(find.text('Datenschutzerklärung'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Lokaler Entwurf').evaluate().length +
+          find.text('Veröffentlichte Fassung öffnen').evaluate().length,
+      1,
+    );
+    await tester.tap(find.text('1. Verantwortlicher'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('E-Mail:'), findsOneWidget);
+    expect(find.textContaining('PLZ Ort'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Impressum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kontakt'), findsOneWidget);
   });
 
   test('the privacy policy in the language of the app', () {

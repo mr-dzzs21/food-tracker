@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
 import '../../data/database.dart';
+import '../pro/pro_status.dart';
 import 'recipe.dart';
 import 'recipe_generator.dart';
 
@@ -114,7 +115,16 @@ final savedRecipeIdProvider = StreamProvider.autoDispose.family<int?, Recipe>(
 /// a suggestion reads it from here.
 class RecipeSuggestions extends Notifier<AsyncValue<RecipeIdeas>?> {
   @override
-  AsyncValue<RecipeIdeas>? build() => null;
+  AsyncValue<RecipeIdeas>? build() {
+    remainingToday = null;
+    resetAt = null;
+    ref.onDispose(() => _generation++);
+    return null;
+  }
+
+  int _generation = 0;
+  DateTime? resetAt;
+  bool? wasPro;
 
   /// How many requests are left today, as far as known (from the last
   /// answer, or 0 after the daily limit).
@@ -126,6 +136,17 @@ class RecipeSuggestions extends Notifier<AsyncValue<RecipeIdeas>?> {
     required String languageCode,
   }) async {
     if (state is AsyncLoading) return;
+    final generation = _generation;
+    final db = ref.read(databaseProvider);
+    final epoch = db.session;
+    final now = ref.read(clockProvider).now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final pro = ref.read(proStatusProvider).value?.pro;
+    if (wasPro != pro) {
+      remainingToday = null;
+      resetAt = null;
+    }
+    wasPro = pro;
     final generator = ref.read(recipeGeneratorProvider);
     state = const AsyncLoading();
     try {
@@ -133,12 +154,20 @@ class RecipeSuggestions extends Notifier<AsyncValue<RecipeIdeas>?> {
         request,
         languageCode: languageCode,
       );
-      if (!ref.mounted) return;
-      if (ideas.remainingToday != null) remainingToday = ideas.remainingToday;
+      if (!ref.mounted || generation != _generation || db.session != epoch) {
+        return;
+      }
+      remainingToday = ideas.remainingToday;
+      resetAt = ideas.resetAt ?? tomorrow;
       state = AsyncData(ideas);
     } on Object catch (error, stack) {
-      if (!ref.mounted) return;
-      if (error is RecipeDailyLimit) remainingToday = 0;
+      if (!ref.mounted || generation != _generation || db.session != epoch) {
+        return;
+      }
+      if (error is RecipeDailyLimit) {
+        remainingToday = 0;
+        resetAt = error.resetAt ?? tomorrow;
+      }
       state = AsyncError(
         error is RecipeFailure ? error : const RecipeServerError(),
         stack,

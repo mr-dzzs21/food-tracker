@@ -23,6 +23,7 @@ import '../../router.dart';
 import '../diary/day_label.dart';
 import '../diary/diary_repository.dart';
 import '../diary/widgets/amount_field.dart';
+import '../diary/widgets/diary_undo.dart';
 
 import 'food_form_page.dart';
 import 'food_picture.dart';
@@ -337,15 +338,15 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
     required double amount,
     required String day,
   }) async {
+    if (_adding) return;
     final l10n = AppLocalizations.of(context);
-    // Taken before the await: the page may be gone afterwards. The root
-    // ScaffoldMessenger outlives this page, so the SnackBar stays visible on
-    // the page we return to.
-    final messenger = ScaffoldMessenger.of(context);
+    final db = ref.read(databaseProvider);
+    final session = db.session;
+    late final int id;
     final navigator = Navigator.of(context);
     setState(() => _adding = true);
     try {
-      await ref
+      id = await ref
           .read(diaryRepositoryProvider)
           .addEntry(
             food: widget.food,
@@ -353,17 +354,26 @@ class _FoodDetailsState extends ConsumerState<_FoodDetails> {
             day: day,
             mealSlotId: slot.id,
           );
+    } on Object {
+      if (mounted && db.session == session) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      }
+      return;
     } finally {
       if (mounted) setState(() => _adding = false);
     }
-    // "Heute" shows the day the entry is on (see showDayOnToday).
-    if (mounted) showDayOnToday(ref, day);
+    if (!mounted || db.session != session) return;
+    showDayOnToday(ref, day);
     Haptics.medium();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.productAdded(mealSlotTextKey(slot), mealSlotName(slot, l10n)),
-        ),
+    showDiaryUndo(
+      context,
+      ref,
+      [id],
+      slot,
+      message: l10n.productAdded(
+        mealSlotTextKey(slot),
+        mealSlotName(slot, l10n),
       ),
     );
     await navigator.maybePop(true);

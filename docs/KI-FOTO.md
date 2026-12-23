@@ -3,12 +3,12 @@
 Mit KI-Foto fotografiert man sein Essen. Eine KI schlägt vor, was auf dem Teller ist und wie viel. Der Nutzer
 prüft und ändert alles, erst dann wird etwas eingetragen.
 
-Woher die Nährwerte kommen („Beides“, entschieden am 01.12.2026):
-- **Einzelne Lebensmittel** (Pommes frites, Gewürzgurke, Wasser …) sucht die App in ihren eigenen Listen
-  (erst einfache Lebensmittel, dann BLS) und nimmt deren geprüfte Werte.
-- **Gerichte**, die keine Liste kennt (z. B. „Chicken-Burger“), kommen als ein Eintrag mit den Nährwerten, die
-  die KI schätzt, deutlich markiert als **„KI-Schätzung“**. Kennt die einfache Liste das Gericht, nimmt die App
-  deren Werte; auf dem Prüf-Bildschirm kann man dann zur KI-Schätzung wechseln („KI-Schätzung verwenden“).
+Die App vergleicht vollständige Namen und geprüfte Synonyme mit den Katalogen. Einheit und
+Zubereitungszustand müssen passen. Weicht die Energie um mehr als 25 Prozent vom Modellwert ab
+oder bleiben mehrere Kandidaten, folgt eine gekennzeichnete **KI-Schätzung**, sofern sie Kalorien
+enthält. Andernfalls muss der Nutzer ein Lebensmittel auswählen oder die Zeile entfernen. Unsichere
+Treffer werden einzeln bestätigt. Erst der letzte Schritt schreibt die Einträge ins Tagebuch.
+
 - Zeigt ein Foto mehrere Teller, zählt die KI **alles** auf dem Foto (man fotografiert sein eigenes Essen).
 
 | Phase | Inhalt | Stand |
@@ -45,14 +45,11 @@ Parmesan 10 g, Wasser 250 ml). Alle Bildschirme zeigen dann „Test-KI“.
 
 ```bash
 # iPhone per Kabel anschließen, dann im Projektordner:
-flutter run --release --dart-define=MEAL_AI=demo
+flutter run --debug --dart-define=MEAL_AI=demo
 ```
 
-Ohne `--dart-define=MEAL_AI=demo` (also im normalen Build) gibt es **keinen Foto-Knopf**. Warum nicht ein Knopf,
-der zu „kommt bald“ führt? Ein Knopf, der nicht funktioniert, wirkt kaputt, und Apple lehnt Apps mit
-Platzhalter-Funktionen ab (App Review 2.1 „App Completeness“). Die Seite selbst (nur per direktem Link
-erreichbar) sagt in diesem Fall „KI-Foto gibt es in dieser Version noch nicht“. Den Knopf trotzdem zu zeigen
-wäre eine Zeile in `add_food_page.dart` (`photoAvailable`).
+Im Standard-Build ist die KI aus. Im Release ist die Demo deaktiviert. Für den Servermodus
+braucht die App iOS und eine gültige HTTPS-Adresse. Details stehen in der [Freigabeprüfung](RELEASE-CHECK.md).
 
 ## So ist die App-Seite gebaut
 
@@ -525,9 +522,14 @@ Content-Type: application/json
       "nutrients": { "kcal": 566, "protein": 22, "carbs": 64.2, "fat": 24.1 }
     }
   ],
-  "remaining_today": 4
+  "remaining_today": 4,
+  "limit_today": 5,
+  "reset_at": "2028-09-01T22:00:00.000Z"
 }
 ```
+
+Der Server meldet die nächste Berliner Mitternacht in UTC. Bei einem Tages- oder Tarifwechsel blendet
+die App den veralteten Zähler aus. Ohne `limit_today` nennt sie nur die bekannte Restmenge.
 
 - Claude liefert pro Zutat Gramm und Werte pro 100 g; **der Server rechnet** daraus `grams` und `nutrients`
   der Portion (Werte begrenzt: kcal ≤ 900, Makros ≤ 100 pro 100 g; höchstens 15 Zutaten à 2.000 g,
@@ -537,7 +539,7 @@ Content-Type: application/json
 ### Fehler
 
 Wie bei KI-Foto, mit eigenen Texten. `400 bad_request`: Body kein gültiger Auftrag. `422 not_food` oder
-`refused`: Es passt kein Rezept (z. B. die Notiz ist kein Essen). `429 daily_limit` (+ `"limit": 5`) und
+`refused`: Es passt kein Rezept (z. B. die Notiz ist kein Essen). `429 daily_limit` (mit `limit` und `reset_at`) und
 `ip_limit`: Limit erreicht, kein „Nochmal versuchen“. `502`: Claudes Antwort war unbrauchbar.
 
 ### Was der Server mit Claude macht

@@ -160,6 +160,28 @@ void main() {
     );
   });
 
+  testWidgets(
+    'an absent response offers retry and delayed activation still closes',
+    (tester) async {
+      await openPaywall(tester);
+      await tester.tap(find.byType(CtaButton));
+      await tester.pump();
+      store.emit(const ProPurchased('delayed'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text('Kauf erneut prüfen'), findsOneWidget);
+      expect(cta(tester).onPressed, isNotNull);
+      status.set(ProStatus(pro: true, expiresAt: DateTime.utc(2028)));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaywallPage), findsNothing);
+      expect(
+        find.text('Danke! Mealtrack AI Pro ist jetzt aktiv.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('a purchase the server could not confirm yet says so', (
     tester,
   ) async {

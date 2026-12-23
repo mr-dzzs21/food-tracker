@@ -116,6 +116,8 @@ class MealSlots extends Table {
 ///
 /// The name and nutrient values are a *copy* taken when the entry is made, so
 /// past days never change when a product's data changes later.
+@TableIndex(name: 'diary_by_day', columns: {#day, #mealSlotId, #createdAt})
+@TableIndex(name: 'diary_by_food', columns: {#foodId, #createdAt})
 @DataClassName('DiaryEntry')
 class DiaryEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -263,8 +265,9 @@ class AppDatabase extends _$AppDatabase {
   /// its unique index). 3: saved recipes ([SavedRecipes]). 4: the weight
   /// ([WeightEntries]). 5: the muscle goal (`UserGoal.muscleGoal`).
   /// 6: water ([WaterDays]). 7: intermittent fasting ([FastingSessions]).
+  /// 8: indexed day ranges and recent portions. No entry is rewritten.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -295,6 +298,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) {
         await m.createTable(fastingSessions);
       }
+      if (from < 8) {
+        await m.createIndex(diaryByDay);
+        await m.createIndex(diaryByFood);
+      }
     },
     beforeOpen: (details) async {
       // SQLite ignores foreign keys unless they are switched on.
@@ -316,8 +323,13 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Invalidates requests started before a wipe or restore. Checked again
+  /// inside the write transaction, after other database jobs have finished.
+  int session = 0;
+
   /// Deletes everything the user entered and restores the default meals.
   Future<void> deleteAllData() {
+    session++;
     return transaction(() async {
       await delete(diaryEntries).go();
       await delete(savedRecipes).go();

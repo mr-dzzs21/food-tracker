@@ -162,25 +162,68 @@ class DayRing extends StatelessWidget {
           ),
         );
 
-        // Labels inside the ring; one that would touch the previous one is
-        // left out (about 70 minutes apart at least).
+        // "now" and the fixed times can coincide near 06:00 and 22:00.
+        // Measure the actual labels (including AM/PM and the text scale)
+        // rather than assuming a fixed minimum time between them.
+        final height = size - labelRoom + 16;
         final labels = <Widget>[];
-        int? lastLabelled;
-        for (final meal in meals) {
-          if (!innerLabels) break;
-          if (lastLabelled != null && meal.minute - lastLabelled < 70) {
-            continue;
-          }
-          lastLabelled = meal.minute;
-          labels.add(
-            at(
-              pointAt(center, radius - beadSize / 2 - 14, meal.minute),
-              Text(timeText(meal.minute), style: labelStyle),
-            ),
+        final occupied = <Rect>[];
+        final scaler = MediaQuery.textScalerOf(context);
+        final direction = Directionality.of(context);
+        void label(String text, TextStyle style, Offset point) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textDirection: direction,
+            textScaler: scaler,
+          )..layout();
+          final extent = painter.size;
+          painter.dispose();
+          if (extent.width > width) return;
+          final x = point.dx.clamp(extent.width / 2, width - extent.width / 2);
+          final anchor = Offset(
+            x.toDouble(),
+            math.max(extent.height / 2, point.dy),
           );
+          final rect = Rect.fromCenter(
+            center: anchor,
+            width: extent.width,
+            height: extent.height,
+          );
+          if (rect.bottom > height || occupied.any(rect.overlaps)) {
+            return;
+          }
+          occupied.add(rect.inflate(4));
+          labels.add(at(anchor, Text(text, style: style)));
         }
 
         final now = this.now;
+        if (now != null) {
+          label(
+            l10n.dayRingNow,
+            labelStyle.copyWith(
+              color: colors.brand,
+              fontWeight: FontWeight.w800,
+            ),
+            pointAt(center, radius + 24, now),
+          );
+        }
+        for (final minute in const [dayStart, dayEnd]) {
+          label(
+            timeText(minute),
+            labelStyle,
+            pointAt(center, radius + 28, minute).translate(0, 9),
+          );
+        }
+        if (innerLabels) {
+          for (final meal in meals) {
+            label(
+              timeText(meal.minute),
+              labelStyle,
+              pointAt(center, radius - beadSize / 2 - 19, meal.minute),
+            );
+          }
+        }
+
         // The number must not reach the time labels inside the ring.
         final innerSize = 2 * (radius - beadSize / 2 - (innerLabels ? 40 : 8));
         return Semantics(
@@ -190,7 +233,7 @@ class DayRing extends StatelessWidget {
             width: width,
             // The moon at the bottom needs less room than the labels at the
             // sides.
-            height: size - labelRoom + 16,
+            height: height,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -250,12 +293,6 @@ class DayRing extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // Outside the ring, clear of the night's dots.
-                      for (final minute in const [dayStart, dayEnd])
-                        at(
-                          pointAt(center, radius + 28, minute),
-                          Text(timeText(minute), style: labelStyle),
-                        ),
                       for (final (index, meal) in meals.indexed)
                         at(
                           pointAt(center, radius, meal.minute),
@@ -267,17 +304,6 @@ class DayRing extends StatelessWidget {
                           ),
                         ),
                       ...labels,
-                      if (now != null)
-                        at(
-                          pointAt(center, radius + 24, now),
-                          Text(
-                            l10n.dayRingNow,
-                            style: labelStyle.copyWith(
-                              color: colors.brand,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

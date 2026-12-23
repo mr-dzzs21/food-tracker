@@ -155,7 +155,16 @@ final streakCelebratedProvider =
 /// everyone sees the consent page once more before the next AI request.
 /// 2: covers all AI features (photo, label, "Mit KI schätzen", recipes),
 /// not only KI-Foto.
-const mealAiConsentVersion = 2;
+/// 3: names Cloudflare and Anthropic and links the privacy notice.
+/// 4: asks for confirmation of the minimum age in the app's privacy notice.
+const mealAiConsentVersion = 4;
+const aiMinimumAge = 16;
+const aiAgeBlockedKey = 'under16';
+
+final aiAgeBlockedProvider = FutureProvider<bool>((ref) async {
+  return await ref.watch(sharedPreferencesProvider).getBool(aiAgeBlockedKey) ??
+      false;
+});
 
 /// Whether the user allowed the AI features: photos, search terms and
 /// recipe requests may go to the app's server and to Anthropic's AI (Apple
@@ -170,15 +179,17 @@ class MealAiConsent extends AsyncNotifier<bool> {
 
   @override
   Future<bool> build() async {
-    final version = await ref.read(sharedPreferencesProvider).getInt(_key);
-    return (version ?? 0) >= mealAiConsentVersion;
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final version = await prefs.getInt(_key);
+    return (version ?? 0) >= mealAiConsentVersion &&
+        await prefs.getBool(aiAgeBlockedKey) != true;
   }
 
   Future<void> allow() async {
-    state = const AsyncData(true);
-    await ref
-        .read(sharedPreferencesProvider)
-        .setInt(_key, mealAiConsentVersion);
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (await prefs.getBool(aiAgeBlockedKey) == true || !ref.mounted) return;
+    await prefs.setInt(_key, mealAiConsentVersion);
+    if (ref.mounted) state = const AsyncData(true);
   }
 
   /// Takes the permission back: no photo is sent any more.
@@ -193,7 +204,7 @@ final mealAiConsentProvider = AsyncNotifierProvider<MealAiConsent, bool>(
 );
 
 /// The random id KI-Foto sends to the app's server, so the server can count
-/// the photos per day (5 per installation). Made on the first photo and
+/// usage against the current allowance. Made on the first request and
 /// kept only on this device; linked to nothing (the app has no account).
 /// "Alle Daten löschen" removes it – the next photo gets a new one.
 class MealAiInstallId {
@@ -243,6 +254,10 @@ bool isUuid(String text) => _uuid.hasMatch(text);
 Future<void> clearAllSettings(WidgetRef ref) async {
   await ref.read(sharedPreferencesProvider).clear();
   ref
+    ..invalidate(sessionKeyProvider)
+    ..invalidate(minorSettingProvider)
+    ..invalidate(aiAgeBlockedProvider)
+    ..invalidate(darkStyleProvider)
     ..invalidate(themeModeProvider)
     ..invalidate(localeProvider)
     ..invalidate(goalCardDismissedProvider)
@@ -250,3 +265,31 @@ Future<void> clearAllSettings(WidgetRef ref) async {
     ..invalidate(targetWeightProvider)
     ..invalidate(streakCelebratedProvider);
 }
+
+/// A confirmed under-18 answer also applies without a calculated goal.
+/// No date of birth or unconfirmed age is persisted.
+class MinorSetting extends AsyncNotifier<bool> {
+  static const key = 'under18';
+  @override
+  Future<bool> build() async =>
+      await ref.read(sharedPreferencesProvider).getBool(key) ?? false;
+  Future<void> recordAge(int age) => set(age < 18, blockAi: age < aiMinimumAge);
+
+  Future<void> set(bool minor, {required bool blockAi}) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (blockAi) {
+      await ref.read(mealAiConsentProvider.notifier).withdraw();
+    }
+    await prefs.setBool(aiAgeBlockedKey, blockAi);
+    await prefs.setBool(key, minor || blockAi);
+    if (ref.mounted) ref.invalidate(aiAgeBlockedProvider);
+    if (ref.mounted) state = AsyncData(minor);
+  }
+}
+
+final minorSettingProvider = AsyncNotifierProvider<MinorSetting, bool>(
+  MinorSetting.new,
+);
+
+/// Recreate forms with private local input after reset or import.
+final sessionKeyProvider = Provider<Object>((ref) => Object());

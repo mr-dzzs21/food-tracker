@@ -32,6 +32,7 @@ import 'widgets/macro_bars.dart';
 import 'widgets/meal_card.dart';
 import 'widgets/meal_sheet.dart';
 import 'widgets/reminder_prompt.dart';
+import 'widgets/repeat_meal.dart';
 import 'widgets/streak.dart';
 
 /// Tab "Heute": weekday and date with ‹ ›, the summary card (the day ring
@@ -372,30 +373,37 @@ class _TodayContent extends ConsumerWidget {
       ),
       for (final slot in shownSlots)
         Padding(
+          key: ValueKey(slot.id),
           padding: const EdgeInsets.fromLTRB(
             Spacing.l,
             Spacing.s,
             Spacing.l,
             0,
           ),
-          child: MealCard(
-            slot: slot,
-            time: mealTimes[slot.id],
-            entryNames: [
-              for (final item in entries)
-                if (item.slot.id == slot.id)
-                  item.entry.name.isEmpty
-                      ? l10n.productUnknownName
-                      : item.entry.name,
+          child: Column(
+            children: [
+              MealCard(
+                slot: slot,
+                time: mealTimes[slot.id],
+                entryNames: [
+                  for (final item in entries)
+                    if (item.slot.id == slot.id)
+                      item.entry.name.isEmpty
+                          ? l10n.productUnknownName
+                          : item.entry.name,
+                ],
+                totals: totals.forMeal(slot.id),
+                onOpen: () => showMealSheet(
+                  context,
+                  day: day,
+                  slot: slot,
+                  onAdd: () => context.push(Routes.addFood(day, slot.id)),
+                ),
+                onAdd: () => context.push(Routes.addFood(day, slot.id)),
+              ),
+              if (!slotIdsWithEntries.contains(slot.id))
+                RepeatMeal(slot: slot, day: day),
             ],
-            totals: totals.forMeal(slot.id),
-            onOpen: () => showMealSheet(
-              context,
-              day: day,
-              slot: slot,
-              onAdd: () => context.push(Routes.addFood(day, slot.id)),
-            ),
-            onAdd: () => context.push(Routes.addFood(day, slot.id)),
           ),
         ),
       if (entries.isEmpty)
@@ -428,7 +436,7 @@ class _TodayContent extends ConsumerWidget {
       children: [
         // The cards glide in one after the other when "Heute" first appears.
         for (final (index, child) in children.indexed)
-          Entrance(index: index, child: child),
+          Entrance(key: child.key, index: index, child: child),
       ],
     );
   }
@@ -542,6 +550,11 @@ class _DaySummary extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          AppLocalizations.of(context).dayRingLegend,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
         if (day == today)
           MinuteTicker(
             now: clock.now,

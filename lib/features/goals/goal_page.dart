@@ -10,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/card_list.dart';
+import '../../core/widgets/dialogs.dart';
 import '../../core/widgets/eating_disorder_help.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/pill_choices.dart';
@@ -25,6 +26,9 @@ import '../products/nutrients.dart';
 import 'calculator.dart';
 import 'goal_enums.dart';
 import 'goals_repository.dart';
+
+part 'goal_fields.dart';
+part 'goal_result.dart';
 
 /// Calculates or sets the daily calorie and macro goal.
 ///
@@ -255,6 +259,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   // Saving
 
   Future<void> _saveCalculated(GoalResult result, CalculatorInput input) {
+    if (!supportsAutomaticGoal(input, _targetValue)) return Future.value();
     // An invalid target weight is shown as a field error, not saved.
     final target = _targetValue;
     if (_target.text.trim().isNotEmpty && target == null) {
@@ -277,6 +282,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             goalType: input.goalType,
             muscleGoal: input.muscle,
           );
+      await ref.read(minorSettingProvider.notifier).recordAge(input.age);
       await ref.read(targetWeightProvider.notifier).set(target);
     });
   }
@@ -300,6 +306,25 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       fat: grams(Nutrient.fat),
       carbs: grams(Nutrient.carbs),
     );
+    if (macros.protein * 4 + macros.carbs * 4 + macros.fat * 9 > kcal * 1.1) {
+      final l10n = AppLocalizations.of(context);
+      if (!await showConfirmDialog(
+            context,
+            title: l10n.goalTitle,
+            message: l10n.macroMismatch,
+            confirmLabel: l10n.actionSave,
+          ) ||
+          !mounted) {
+        return;
+      }
+    }
+    // Retain a known age restriction when replacing a legacy calculated
+    // goal with a manual one, which deliberately drops the input fields.
+    final previousAge = ref.read(goalProvider).value?.age;
+    if (previousAge != null && isMinor(previousAge)) {
+      await ref.read(minorSettingProvider.notifier).recordAge(previousAge);
+      if (!mounted) return;
+    }
     await _save(
       // No calculator inputs: a manual goal removes the old ones.
       () => ref
@@ -364,7 +389,9 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final input = _input;
-    final result = input == null ? null : calculateGoal(input);
+    final result = input == null || !supportsAutomaticGoal(input, _targetValue)
+        ? null
+        : calculateGoal(input);
 
     return Column(
       children: [
@@ -606,11 +633,10 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     String kg(double value) => l10n.weightKg(formatKg(value, locale));
     final change = target - weight;
     if (change.abs() < 0.05) return null;
-    final weeks = weeksToTarget(
-      weightKg: weight,
-      targetKg: target,
-      goalType: _goalType,
-    );
+    final input = _input;
+    if (input == null || !supportsAutomaticGoal(input, target)) return null;
+    if (calculateGoal(input).wasClamped) return Text(l10n.targetClamped);
+    final weeks = projectedWeeks(input, target);
     final String text;
     if (weeks != null) {
       final today = parseDayKey(ref.watch(todayProvider));
@@ -780,321 +806,4 @@ String roughDate(DateTime date, DateTime today, AppLocalizations l10n) {
     <= 20 => l10n.goalEtaMid(month),
     _ => l10n.goalEtaLate(month),
   };
-}
-
-// -----------------------------------------------------------------------------
-// Small widgets
-
-/// A small heading above a group of choices.
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Spacing.s),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-      ),
-    );
-  }
-}
-
-/// A text field for a number with a unit after it.
-class _NumberField extends StatelessWidget {
-  const _NumberField({
-    required this.controller,
-    required this.label,
-    required this.suffix,
-    required this.validator,
-    this.decimal = true,
-    this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String suffix;
-  final FormFieldValidator<String> validator;
-  final bool decimal;
-  final VoidCallback? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    return TextFormField(
-      controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-      textInputAction: TextInputAction.next,
-      decoration: InputDecoration(labelText: label, suffixText: suffix),
-      validator: validator,
-      onChanged: onChanged == null ? null : (_) => onChanged(),
-    );
-  }
-}
-
-/// A soft info card with a title (no red, no warning colour): the hint for
-/// people younger than 18 (owner's decision: the calculator still works) and
-/// the hints about a low BMI.
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, required this.text});
-
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.appColors;
-    return AppCard(
-      color: colors.tonal,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_rounded, color: colors.onTonal),
-          const SizedBox(width: Spacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall!.copyWith(
-                    color: colors.onTonal,
-                  ),
-                ),
-                const SizedBox(height: Spacing.xs),
-                Text(
-                  text,
-                  style: theme.textTheme.bodyMedium!.copyWith(
-                    color: colors.onTonal,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The live result of the calculator, or a hint while fields are missing.
-class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.result, required this.input});
-
-  final GoalResult? result;
-  final CalculatorInput? input;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.appColors;
-    final locale = l10n.localeName;
-    final result = this.result;
-    final input = this.input;
-
-    String grams(double value) => l10n.unitGrams(formatGrams(value, locale));
-    String approx(double kcal) =>
-        l10n.goalApprox(formatKcal(roundToTen(kcal), locale));
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.goalResultTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-          const SizedBox(height: Spacing.m),
-          if (result == null || input == null)
-            Text(l10n.goalResultMissing, style: theme.textTheme.bodySmall)
-          else ...[
-            _ValueRow(l10n.goalResultBmr, approx(result.bmr)),
-            _ValueRow(l10n.goalResultTotal, approx(result.totalNeed)),
-            const SizedBox(height: Spacing.s),
-            // The number that matters, in a soft green box.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.tonal,
-                borderRadius: BorderRadius.circular(Radii.input),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.l,
-                  vertical: Spacing.m,
-                ),
-                child: _ValueRow(
-                  l10n.goalResultGoal,
-                  l10n.unitKcal(formatKcal(result.kcal, locale)),
-                  emphasised: true,
-                ),
-              ),
-            ),
-            if (result.wasClamped) ...[
-              const SizedBox(height: Spacing.s),
-              Text(
-                l10n.goalFloorNote(formatKcal(result.floor, locale)),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            const SizedBox(height: Spacing.m),
-            // Protein and fibre are minimums (DGE), shown as "mind.".
-            _ValueRow(
-              nutrientName(Nutrient.protein, l10n),
-              l10n.totalAtLeast(grams(result.macros.protein)),
-              dot: colors.protein,
-              note: _proteinNote(input, l10n),
-            ),
-            _ValueRow(
-              nutrientName(Nutrient.carbs, l10n),
-              grams(result.macros.carbs),
-              dot: colors.carbs,
-              note: l10n.goalCarbsWhy,
-            ),
-            _ValueRow(
-              nutrientName(Nutrient.fat, l10n),
-              grams(result.macros.fat),
-              dot: colors.fat,
-              note: l10n.goalFatWhy,
-            ),
-            _ValueRow(
-              nutrientName(Nutrient.fibre, l10n),
-              l10n.totalAtLeast(grams(result.macros.fibre)),
-            ),
-            if (_muscleTip(input, l10n) case final tip?) ...[
-              const SizedBox(height: Spacing.m),
-              Text(tip, style: theme.textTheme.bodyMedium),
-            ],
-            const SizedBox(height: Spacing.m),
-            Text(l10n.goalEstimateNote, style: theme.textTheme.bodySmall),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// "2 g pro kg Körpergewicht", or the normal weight it was calculated
-  /// from (above BMI 25).
-  static String _proteinNote(CalculatorInput input, AppLocalizations l10n) {
-    final locale = l10n.localeName;
-    final perKg = formatKg(
-      proteinPerKg(
-        muscle: input.muscle,
-        goalType: input.goalType,
-        age: input.age,
-      ),
-      locale,
-    );
-    final reference = proteinReferenceWeight(input.weightKg, input.heightCm);
-    if (reference < input.weightKg) {
-      return l10n.goalProteinWhyCapped(
-        perKg,
-        l10n.weightKg(formatKg(reference, locale)),
-      );
-    }
-    return l10n.goalProteinWhy(perKg);
-  }
-
-  /// One tip that keeps even more muscle, or none.
-  static String? _muscleTip(CalculatorInput input, AppLocalizations l10n) =>
-      switch (input.muscle) {
-        MuscleGoal.keep => l10n.goalMuscleTipKeep,
-        MuscleGoal.train when input.goalType == GoalType.lose =>
-          l10n.goalMuscleTipSlow,
-        _ => null,
-      };
-}
-
-/// "Grundumsatz ........ ca. 1.780 kcal". Both sides may wrap, so large
-/// text does not overflow.
-class _ValueRow extends StatelessWidget {
-  const _ValueRow(
-    this.label,
-    this.value, {
-    this.emphasised = false,
-    this.dot,
-    this.note,
-  });
-
-  final String label;
-  final String value;
-  final bool emphasised;
-
-  /// A small line under the label: where the value comes from.
-  final String? note;
-
-  /// The macro colour (same as in the statistics), or none.
-  final Color? dot;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colors = context.appColors;
-    final style = emphasised
-        ? textTheme.titleMedium!.copyWith(color: colors.onTonal)
-        : textTheme.bodyMedium!;
-    final valueStyle = emphasised
-        ? textTheme.headlineSmall!.copyWith(
-            color: colors.onTonal,
-            fontFeatures: tabularFigures,
-          )
-        : style.copyWith(
-            fontWeight: FontWeight.w800,
-            fontFeatures: tabularFigures,
-          );
-    final dot = this.dot;
-    final note = this.note;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-      child: Row(
-        crossAxisAlignment: emphasised
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          if (dot != null) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: _Dot(color: dot),
-            ),
-            const SizedBox(width: Spacing.s),
-          ],
-          Expanded(
-            child: note == null
-                ? Text(label, style: style)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: style),
-                      Text(note, style: textTheme.bodySmall),
-                    ],
-                  ),
-          ),
-          const SizedBox(width: Spacing.m),
-          Flexible(
-            child: Text(value, style: valueStyle, textAlign: TextAlign.end),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 10,
-    height: 10,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
 }

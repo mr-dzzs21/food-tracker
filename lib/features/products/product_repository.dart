@@ -63,16 +63,17 @@ class ProductRepository {
     String languageCode = 'de',
     bool trusted = false,
   }) async {
+    final epoch = _db.session;
     final code = trusted ? trustedLookupCode(barcode) : lookupCodeFor(barcode);
     if (code == null) throw InvalidBarcode(barcode);
 
     final cached = await _foodByCode(code);
     if (cached != null) {
       if (_isIncompleteForLong(cached)) {
-        return _downloadAgain(code, languageCode);
+        return _downloadAgain(code, languageCode, epoch);
       }
       if (_isStale(cached)) {
-        unawaited(_refreshInBackground(code, languageCode));
+        unawaited(_refreshInBackground(code, languageCode, epoch));
       }
       return _requireKcal(cached, code);
     }
@@ -84,7 +85,7 @@ class ProductRepository {
       languageCode: languageCode,
       trusted: true,
     );
-    return _requireKcal(await _saveOffProduct(product), code);
+    return _requireKcal(await _saveOffProduct(product, epoch), code);
   }
 
   /// Text search at Open Food Facts (online only; see
@@ -129,7 +130,11 @@ class ProductRepository {
   /// Downloads a product that was stored without calories once more. Still
   /// without calories or no answer (offline, …): [IncompleteProduct] as
   /// before, so the user can still fill in the values.
-  Future<Food> _downloadAgain(String code, String languageCode) async {
+  Future<Food> _downloadAgain(
+    String code,
+    String languageCode,
+    int epoch,
+  ) async {
     final OffProduct product;
     try {
       product = await _client.lookup(
@@ -140,10 +145,14 @@ class ProductRepository {
     } on AppFailure {
       throw IncompleteProduct(code);
     }
-    return _requireKcal(await _saveOffProduct(product), code);
+    return _requireKcal(await _saveOffProduct(product, epoch), code);
   }
 
-  Future<void> _refreshInBackground(String code, String languageCode) async {
+  Future<void> _refreshInBackground(
+    String code,
+    String languageCode,
+    int epoch,
+  ) async {
     try {
       // No automatic retry: nobody is waiting for this request. The code is
       // a stored one, so it is not checked again.
@@ -153,12 +162,14 @@ class ProductRepository {
         retry: false,
         trusted: true,
       );
-      await _saveOffProduct(product);
+      await _saveOffProduct(product, epoch);
     } on Object catch (error) {
       // Offline, rate limited, removed from OFF, an unexpected answer …: keep
       // the cached data. Nobody waits for this future, so nothing may escape
       // from it (it would be an uncaught error).
-      debugPrint('Background refresh of $code failed: $error');
+      if (epoch == _db.session) {
+        debugPrint('Background product refresh failed (${error.runtimeType})');
+      }
     }
   }
 
@@ -166,8 +177,9 @@ class ProductRepository {
   ///
   /// Keeps what belongs to the user (favourite, recently used/viewed) and
   /// never overwrites an own food with the same barcode.
-  Future<Food> _saveOffProduct(OffProduct product) {
+  Future<Food> _saveOffProduct(OffProduct product, int epoch) {
     return _db.transaction(() async {
+      if (epoch != _db.session) throw StateError('Expired lookup');
       final existing = await _foodByCode(product.barcode);
       if (existing != null && existing.source == FoodSource.user) {
         return existing;

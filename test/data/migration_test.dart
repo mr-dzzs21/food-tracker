@@ -69,7 +69,7 @@ void main() {
         'user_version',
       );
 
-  test('version 1 → 7 keeps every row and adds Foods.externalId', () async {
+  test('version 1 → 8 keeps every row and adds Foods.externalId', () async {
     final food = (await db.select(db.foods).get()).single;
     expect(food.name, 'chipsfrisch ungarisch');
     expect(food.source, FoodSource.openFoodFacts);
@@ -82,8 +82,63 @@ void main() {
     expect(entry.amount, 30);
     // No second set of default meals: onCreate did not run.
     expect(await db.select(db.mealSlots).get(), hasLength(1));
-    expect(await userVersion(db), 7);
+    expect(await userVersion(db), 8);
   });
+
+  test('upgrading indexes diary history and last portions', () async {
+    final indexes = await db
+        .customSelect("PRAGMA index_list('diary_entries')")
+        .get();
+    expect(
+      indexes.map((row) => row.read<String>('name')),
+      containsAll(['diary_by_day', 'diary_by_food']),
+    );
+    for (final (name, query) in [
+      (
+        'diary_by_day',
+        "SELECT * FROM diary_entries WHERE day BETWEEN '2026-11-01' AND '2026-11-30'",
+      ),
+      (
+        'diary_by_food',
+        'SELECT amount FROM diary_entries WHERE food_id = 1 ORDER BY created_at DESC, id DESC LIMIT 1',
+      ),
+    ]) {
+      final plan = await db.customSelect('EXPLAIN QUERY PLAN $query').get();
+      expect(
+        plan.map((r) => r.read<String>('detail')).join(' '),
+        contains(name),
+      );
+    }
+  });
+
+  test(
+    'large upgraded diary keeps ranges, units and food IDs intact',
+    () async {
+      await db.customStatement("""
+      WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM n WHERE i<49999)
+      INSERT INTO diary_entries
+        (day, meal_slot_id, food_id, name, amount, is_liquid, kcal, created_at)
+      SELECT date('2001-01-01', '+' || (i/10) || ' days'),1,1,'Sample',i%150+1,i%2,100,1000000000+i
+      FROM n
+    """);
+      final range = await db.customSelect("""
+      SELECT count(*) AS entries, sum(is_liquid) AS drinks,
+        count(distinct food_id) AS foods
+      FROM diary_entries WHERE day BETWEEN '2010-01-01' AND '2010-01-30'
+    """).getSingle();
+      expect(range.read<int>('entries'), 300);
+      expect(range.read<int>('drinks'), 150);
+      expect(range.read<int>('foods'), 1);
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+      expect(
+        (await db.customSelect('PRAGMA integrity_check').getSingle())
+            .data
+            .values
+            .single,
+        'ok',
+      );
+    },
+  );
 
   test('version 4 adds the empty weight table, one weight per day', () async {
     expect(await db.select(db.weightEntries).get(), isEmpty);
@@ -182,9 +237,6 @@ void main() {
   });
 
   test('the upgraded schema is the same as a new installation', () async {
-    final fresh = AppDatabase(NativeDatabase.memory());
-    addTearDown(fresh.close);
-
     // Column order may differ (ALTER TABLE adds at the end), so compare
     // each table's columns by name.
     Future<Map<String, String>> columns(AppDatabase db, String table) async {
@@ -213,25 +265,19 @@ void main() {
       };
     }
 
-    for (final table in [
-      'foods',
-      'meal_slots',
-      'diary_entries',
-      'user_goal',
-      'saved_recipes',
-      'weight_entries',
-      'water_days',
-      'fasting_sessions',
-    ]) {
-      expect(
-        await columns(db, table),
-        await columns(fresh, table),
-        reason: table,
-      );
+    final upgraded = {
+      for (final table in db.allTables)
+        table.actualTableName: await columns(db, table.actualTableName),
+    };
+    final upgradedIndexes = await indexes(db);
+    await db.close();
+    db = AppDatabase(NativeDatabase.memory());
+    for (final table in upgraded.keys) {
+      expect(upgraded[table], await columns(db, table), reason: table);
     }
-    expect(await indexes(db), await indexes(fresh));
-    expect((await indexes(db))['foods_source_external_id'], contains('UNIQUE'));
-    expect(await userVersion(fresh), 7);
+    expect(upgradedIndexes, await indexes(db));
+    expect(upgradedIndexes['foods_source_external_id'], contains('UNIQUE'));
+    expect(await userVersion(db), 8);
   });
 
   test('after the upgrade a basic food can be stored once', () async {

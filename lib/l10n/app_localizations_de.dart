@@ -870,13 +870,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalTypeMaintain => 'Gewicht halten';
 
   @override
-  String get goalTypeLoseSlow => 'Langsam abnehmen (0,25 kg/Woche)';
+  String get goalTypeLoseSlow => 'Langsam abnehmen\n(0,25 kg/Woche)';
 
   @override
-  String get goalTypeLose => 'Abnehmen (0,5 kg/Woche)';
+  String get goalTypeLose => 'Abnehmen\n(0,5 kg/Woche)';
 
   @override
-  String get goalTypeGainSlow => 'Langsam zunehmen (0,25 kg/Woche)';
+  String get goalTypeGainSlow => 'Langsam zunehmen\n(0,25 kg/Woche)';
 
   @override
   String get goalTargetWeightLabel => 'Zielgewicht (optional)';
@@ -1130,7 +1130,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileDeleteAllText =>
-      'Dein Tagebuch, deine eigenen und gespeicherten Lebensmittel, dein Ziel und deine Einstellungen werden gelöscht, und die Mahlzeiten werden zurückgesetzt. Das kann nicht rückgängig gemacht werden.';
+      'Alle lokalen Einträge und Einstellungen werden gelöscht. Dies lässt sich nicht rückgängig machen. Externe Sicherungen und dein Store-Abo bleiben bestehen.';
 
   @override
   String get profileDeleteAllConfirm => 'Alles löschen';
@@ -1354,7 +1354,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutPrivacyText =>
-      'Alle Daten bleiben auf deinem Gerät. Die App hat kein Konto, keine Werbung und kein Tracking. Nur Produktsuchen werden an Open Food Facts gesendet.';
+      'Dein Tagebuch bleibt auf deinem Gerät. Online-Suchen und Barcodes gehen an Open Food Facts. KI-Funktionen senden ausgewählte Angaben mit deiner Zustimmung an Cloudflare und Anthropic. Die App prüft Abos separat.';
 
   @override
   String get aboutLicenses => 'Open-Source-Lizenzen';
@@ -1874,7 +1874,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recipesRemaining(String count, String limit) {
-    return 'Noch $count von $limit heute';
+    return 'Heute noch $count von $limit Anfragen';
   }
 
   @override
@@ -2178,14 +2178,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoConsentWhoText =>
-      'An den KI-Server dieser App. Dort wertet die KI eines externen Anbieters es aus.';
+      'Unser Server bei Cloudflare verarbeitet die Anfrage und leitet sie zur Auswertung an Anthropic (Claude) weiter.';
 
   @override
   String get photoConsentNotTitle => 'Was nicht gesendet wird';
 
   @override
   String get photoConsentNotText =>
-      'Kein Tagebuch, keine Angaben wie Gewicht oder Alter und keine Konto-Daten – die App hat kein Konto.';
+      'Die App sendet keine vollständigen Tagebucheinträge, kein Gewicht und kein Alter. Lass persönliche Angaben in Fotos und Freitext weg.';
 
   @override
   String get photoConsentEstimateTitle => 'Nur Schätzungen';
@@ -2398,7 +2398,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileLiveActivityText =>
-      'Kalorien und Makros auf dem Sperrbildschirm und in der Dynamic Island';
+      'Zeigt Kalorien, Makros und laufende Fastenzeiten auf dem Sperrbildschirm und in der Dynamic Island.';
 
   @override
   String get profileLiveActivityDisabled =>
@@ -2611,7 +2611,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String fastingDoneSince(String time) {
-    return 'Seit $time darfst du wieder essen.';
+    return 'Dein Fastenzeitraum endete um $time.';
   }
 
   @override
@@ -2671,7 +2671,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn du krank bist oder regelmäßig Medikamente nimmst, frag vorher deine Ärztin oder deinen Arzt.';
 
   @override
-  String get fastingHintConfirm => 'Verstanden, starten';
+  String get fastingHintConfirm => 'Ich bin mindestens 18 und möchte starten';
 
   @override
   String fastingEndedEarly(String time) {
@@ -2699,7 +2699,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String notificationFastingDoneBody(int hours) {
-    return '$hours Stunden gefastet – du darfst jetzt essen.';
+    return 'Dein Fastenzeitraum von $hours Stunden ist beendet.';
   }
 
   @override
@@ -3269,4 +3269,248 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationBigMorningKeepGoing => 'Bleib an deinem Ziel dran 💪';
+
+  @override
+  String get startWithoutGoal => 'Ohne Ziel starten';
+
+  @override
+  String get diaryOnlyTitle => 'Dein Tagebuch ist bereit';
+
+  @override
+  String get diaryOnlyBody =>
+      'Ohne bestätigtes Alter, Größe und Gewicht berechnen wir kein neues Kalorienziel. Du kannst die Angaben im Profil ergänzen.';
+
+  @override
+  String get targetClamped =>
+      'Die Kalorienuntergrenze begrenzt das Tempo. Ein Zieldatum lässt sich so nicht angeben.';
+
+  @override
+  String get unsafeGoal =>
+      'Für dieses Gewicht berechnen wir kein neues Abnehmziel. Gehe zurück und prüfe dein Zielgewicht.';
+
+  @override
+  String get macroMismatch =>
+      'Die Makronährstoffe ergeben deutlich mehr Energie als dein Kalorienziel. Trotzdem speichern?';
+
+  @override
+  String get recipeBatch => 'Eine Anfrage liefert bis zu drei Rezepte';
+
+  @override
+  String recipeRequestsLeft(Object count) {
+    return 'Heute verbleibende Anfragen · $count';
+  }
+
+  @override
+  String get proInactive =>
+      'Der Store hat den Kauf gemeldet, aber es wurde kein aktives Abo bestätigt. Prüfe den Status erneut oder stelle den Kauf wieder her.';
+
+  @override
+  String get proCheckAgain => 'Kauf erneut prüfen';
+
+  @override
+  String get searchBrandsOnline => 'Marken online bei Open Food Facts suchen';
+
+  @override
+  String repeatMeal(Object meal) {
+    return '$meal vom Vortag übernehmen';
+  }
+
+  @override
+  String get backupTitle => 'Datensicherung';
+
+  @override
+  String get backupInfo =>
+      'Deine verschlüsselte Datei enthält Mahlzeiten, Lebensmittel, Gewichte, Tagesziel, Rezepte, Wasser und abgeschlossene Fastenzeiten. Einstellungen und laufende Timer bleiben außen vor. Bewahre Datei und Passwort getrennt auf. Ohne Passwort ist keine Wiederherstellung möglich.';
+
+  @override
+  String get backupPassword => 'Passwort · mindestens 12 Zeichen';
+
+  @override
+  String get repeatPassword => 'Passwort wiederholen';
+
+  @override
+  String get restoreDiary => 'Wiederherstellen';
+
+  @override
+  String get exportDiary => 'Sichern';
+
+  @override
+  String get openBackup => 'Datei auswählen und prüfen';
+
+  @override
+  String backupPreview(Object entries, Object foods, Object weights) {
+    return '$entries Einträge, $foods Lebensmittel und $weights Gewichtswerte. Das gesamte aktuelle Tagebuch einschließlich des Ziels und laufender Timer wird ersetzt. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String get replaceDiary => 'Tagebuch ersetzen';
+
+  @override
+  String get backupRestored => 'Tagebuch wiederhergestellt.';
+
+  @override
+  String get backupSaved => 'Verschlüsselte Sicherung gespeichert.';
+
+  @override
+  String get backupFailed =>
+      'Vorgang fehlgeschlagen. Prüfe Passwort, Datei und Speicherplatz.';
+
+  @override
+  String healthExplanation(Object service) {
+    return 'Beim Abruf liest Mealtrack deine heutigen Schritte, aktive Energie und Gewicht aus $service. Die Anzeige ist freiwillig und nur für diese Seite. Die Werte werden weder gespeichert noch gesendet. Du kannst den Zugriff in den Systemeinstellungen widerrufen.';
+  }
+
+  @override
+  String get healthRead => 'Tageswerte abrufen';
+
+  @override
+  String get healthUnavailable =>
+      'Keine Daten verfügbar. Prüfe deinen Zugriff und ob heute Werte erfasst wurden.';
+
+  @override
+  String get healthSteps => 'Schritte';
+
+  @override
+  String get healthActive => 'Aktive Energie';
+
+  @override
+  String get healthWeight => 'Letztes Gewicht heute';
+
+  @override
+  String get healthMissing => 'Keine Angabe';
+
+  @override
+  String get profileDataTitle => 'Deine Daten';
+
+  @override
+  String get backupSubtitle => 'Verschlüsselt sichern und wiederherstellen';
+
+  @override
+  String get dayRingLegend => 'Tagesverlauf · Mahlzeiten nach Uhrzeit';
+
+  @override
+  String get ageUnitShort => 'Jahre';
+
+  @override
+  String get photoCheckItem => 'Treffer prüfen';
+
+  @override
+  String get photoConfirmItem => 'Auswahl bestätigen';
+
+  @override
+  String mealHistory(Object meal) {
+    return '$meal erneut eintragen';
+  }
+
+  @override
+  String copyDay(Object day) {
+    return 'Eintragen · $day';
+  }
+
+  @override
+  String copySource(Object date) {
+    return 'Mahlzeit vom $date';
+  }
+
+  @override
+  String get copySourceTitle => 'Letzte 30 Tage';
+
+  @override
+  String get copyIncomplete => 'Angaben unvollständig';
+
+  @override
+  String get copyConflict =>
+      'Die Mahlzeit wurde inzwischen geändert. Prüfe deine Einträge.';
+
+  @override
+  String get undoFailed =>
+      'Die Einträge konnten nicht entfernt werden. Prüfe dein Tagebuch.';
+
+  @override
+  String get backupMismatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
+  String get backupTooShort => 'Bitte gib mindestens 12 Zeichen ein.';
+
+  @override
+  String get backupTooLarge => 'Die Datei ist größer als 32 MB.';
+
+  @override
+  String get backupReadFailed =>
+      'Die Sicherung lässt sich nicht öffnen. Prüfe Passwort und Datei. Dein Tagebuch ist unverändert.';
+
+  @override
+  String get backupWriteFailed =>
+      'Die Sicherung konnte nicht gespeichert werden. Prüfe den Speicherort und den freien Platz.';
+
+  @override
+  String get backupRollback =>
+      'Der Import wurde abgebrochen. Dein bisheriges Tagebuch ist erhalten.';
+
+  @override
+  String get backupSyncFailed =>
+      'Daten wiederhergestellt. Einige Einstellungen konnten nicht zurückgesetzt werden. Prüfe dein Profil.';
+
+  @override
+  String get backupNow => 'Auf diesem Gerät';
+
+  @override
+  String get backupFromFile => 'In der Sicherung';
+
+  @override
+  String get backupEntries => 'Tagebucheinträge';
+
+  @override
+  String get backupWeight => 'Gewichtsmessungen';
+
+  @override
+  String get backupFoods => 'Lebensmittel';
+
+  @override
+  String get backupWater => 'Tage mit Wasser';
+
+  @override
+  String get backupRecipes => 'Gespeicherte Rezepte';
+
+  @override
+  String get backupFasts => 'Beendete Fastenzeiten';
+
+  @override
+  String backupPeriod(Object first, Object last) {
+    return 'Einträge von $first bis $last';
+  }
+
+  @override
+  String get backupWarning =>
+      'Die Sicherung ersetzt alle aktuellen Tagebuchdaten und das Tagesziel. Laufende Timer und dein Zielgewicht werden entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get backupEmpty => 'Diese Sicherung enthält keine Tagebucheinträge.';
+
+  @override
+  String get backupSafety => 'Mein aktuelles Tagebuch darf ersetzt werden.';
+
+  @override
+  String get backupBefore => 'Erst aktuelles Tagebuch sichern';
+
+  @override
+  String get backupShow => 'Passwort anzeigen';
+
+  @override
+  String get backupHide => 'Passwort ausblenden';
+
+  @override
+  String get localDraft =>
+      'Lokaler Entwurf · Die Betreiberanschrift fehlt noch.';
+
+  @override
+  String get legalExternal => 'Veröffentlichte Fassung öffnen';
+
+  @override
+  String get photoConsentAllowAge =>
+      'Mit „Erlauben“ bestätigst du, dass du mindestens 16 bist.';
+
+  @override
+  String get photoConsentAgeBlock =>
+      'Die KI-Funktionen sind ab 16 verfügbar. Du kannst dein Tagebuch ohne KI weiter nutzen.';
 }

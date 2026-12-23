@@ -10,6 +10,7 @@ import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/pump_app.dart';
+import '../helpers/recipe_helpers.dart';
 import '../helpers/scan_helpers.dart';
 
 void main() {
@@ -30,8 +31,25 @@ void main() {
         db: db,
         themeMode: themeMode,
         // The Scan tab needs the fake camera.
-        extraOverrides: [FakeScanner().override],
+        extraOverrides: [
+          FakeScanner().override,
+          FakeRecipeGenerator().override,
+        ],
       );
+
+  testWidgets(
+    'without AI the empty recipe tab is hidden and profile navigation still works',
+    (tester) async {
+      await pumpFoodTrackerApp(tester, db: db);
+      expect(tab('Rezepte'), findsNothing);
+      await tester.tap(tab('Statistik'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsPage), findsOneWidget);
+      await tester.tap(tab('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Einstellungen'), findsOneWidget);
+    },
+  );
 
   testWidgets('four tabs and the "+" as buttons; the open tab is selected', (
     tester,

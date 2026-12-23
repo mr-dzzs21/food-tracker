@@ -1469,19 +1469,19 @@ abstract class AppLocalizations {
   /// No description provided for @goalTypeLoseSlow.
   ///
   /// In en, this message translates to:
-  /// **'Lose slowly (0.25 kg/week)'**
+  /// **'Lose slowly\n(0.25 kg/week)'**
   String get goalTypeLoseSlow;
 
   /// No description provided for @goalTypeLose.
   ///
   /// In en, this message translates to:
-  /// **'Lose weight (0.5 kg/week)'**
+  /// **'Lose weight\n(0.5 kg/week)'**
   String get goalTypeLose;
 
   /// No description provided for @goalTypeGainSlow.
   ///
   /// In en, this message translates to:
-  /// **'Gain slowly (0.25 kg/week)'**
+  /// **'Gain slowly\n(0.25 kg/week)'**
   String get goalTypeGainSlow;
 
   /// Optional target weight field in the goal calculator
@@ -1882,7 +1882,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDeleteAllText.
   ///
   /// In en, this message translates to:
-  /// **'Your diary, your own and saved foods, your goal and your settings will be deleted, and the meals are reset. This cannot be undone.'**
+  /// **'All local entries and settings will be deleted permanently. Exported backups and your store subscription are unaffected.'**
   String get profileDeleteAllText;
 
   /// No description provided for @profileDeleteAllConfirm.
@@ -2248,7 +2248,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutPrivacyText.
   ///
   /// In en, this message translates to:
-  /// **'All data stays on your device. The app has no account, no ads and no tracking. Only product searches are sent to Open Food Facts.'**
+  /// **'Your diary stays on your device. Online searches and barcodes go to Open Food Facts. With your consent AI tools send selected data to Cloudflare and Anthropic. Subscription checks are separate.'**
   String get aboutPrivacyText;
 
   /// No description provided for @aboutLicenses.
@@ -3076,7 +3076,7 @@ abstract class AppLocalizations {
   /// Recipes tab: requests left today.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {limit} left today'**
+  /// **'{count} of {limit} requests left today'**
   String recipesRemaining(String count, String limit);
 
   /// Recipes tab: daily limit before the first request.
@@ -3490,7 +3490,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentWhoText.
   ///
   /// In en, this message translates to:
-  /// **'To this app\'s AI server. There, the AI of an outside provider processes it.'**
+  /// **'Our server on Cloudflare processes the request and forwards it to Anthropic (Claude) for analysis.'**
   String get photoConsentWhoText;
 
   /// No description provided for @photoConsentNotTitle.
@@ -3502,7 +3502,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoConsentNotText.
   ///
   /// In en, this message translates to:
-  /// **'No diary entries, no details such as weight or age and no account data – the app has no account.'**
+  /// **'The app sends no full diary entries, weight or age. Keep personal details out of photos and free text.'**
   String get photoConsentNotText;
 
   /// No description provided for @photoConsentEstimateTitle.
@@ -3850,7 +3850,7 @@ abstract class AppLocalizations {
   /// Subtitle of the Live Activity row.
   ///
   /// In en, this message translates to:
-  /// **'Calories and macros on the Lock Screen and in the Dynamic Island'**
+  /// **'Show calories, macros and active fasts on your Lock Screen and in the Dynamic Island.'**
   String get profileLiveActivityText;
 
   /// Subtitle of the Live Activity row when Live Activities are turned off for the app in the iOS settings.
@@ -4090,7 +4090,7 @@ abstract class AppLocalizations {
   /// Fast complete: since when the user may eat
   ///
   /// In en, this message translates to:
-  /// **'Eating window open since {time}.'**
+  /// **'Your fasting window ended at {time}.'**
   String fastingDoneSince(String time);
 
   /// Button with the start time of the fast (tap to change it)
@@ -4180,7 +4180,7 @@ abstract class AppLocalizations {
   /// Hint before the first fast: start button
   ///
   /// In en, this message translates to:
-  /// **'Got it, start'**
+  /// **'I am at least 18 and want to start'**
   String get fastingHintConfirm;
 
   /// Snack bar after ending a fast before its goal
@@ -4222,7 +4222,7 @@ abstract class AppLocalizations {
   /// Notification when the fasting time is over
   ///
   /// In en, this message translates to:
-  /// **'{hours} hours fasted – you can eat now.'**
+  /// **'Your {hours}-hour fasting window has ended.'**
   String notificationFastingDoneBody(int hours);
 
   /// Android notification channel name
@@ -5160,6 +5160,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stick with your goal 💪'**
   String get notificationBigMorningKeepGoing;
+
+  /// No description provided for @startWithoutGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a goal'**
+  String get startWithoutGoal;
+
+  /// No description provided for @diaryOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary is ready'**
+  String get diaryOnlyTitle;
+
+  /// No description provided for @diaryOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We need confirmed age, height and weight to calculate a new goal. You can add them in your profile.'**
+  String get diaryOnlyBody;
+
+  /// No description provided for @targetClamped.
+  ///
+  /// In en, this message translates to:
+  /// **'The calorie floor limits the selected pace, so we cannot show a target date.'**
+  String get targetClamped;
+
+  /// No description provided for @unsafeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot set a weight loss goal at this weight. Go back to review your target.'**
+  String get unsafeGoal;
+
+  /// No description provided for @macroMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'These macros provide significantly more energy than your calorie goal. Save anyway?'**
+  String get macroMismatch;
+
+  /// No description provided for @recipeBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'One request gives up to three recipes'**
+  String get recipeBatch;
+
+  /// No description provided for @recipeRequestsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests left today · {count}'**
+  String recipeRequestsLeft(Object count);
+
+  /// No description provided for @proInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The store reported a purchase but no active subscription was confirmed. Check again or restore purchases.'**
+  String get proInactive;
+
+  /// No description provided for @proCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check purchase again'**
+  String get proCheckAgain;
+
+  /// No description provided for @searchBrandsOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Search brands online at Open Food Facts'**
+  String get searchBrandsOnline;
+
+  /// No description provided for @repeatMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat yesterday’s {meal}'**
+  String repeatMeal(Object meal);
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted file includes meals, foods, weights, daily goal, recipes, water and completed fasts. Settings and active timers are excluded. Store the file and password separately. Recovery requires the password.'**
+  String get backupInfo;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password · at least 12 characters'**
+  String get backupPassword;
+
+  /// No description provided for @repeatPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get repeatPassword;
+
+  /// No description provided for @restoreDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreDiary;
+
+  /// No description provided for @exportDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up'**
+  String get exportDiary;
+
+  /// No description provided for @openBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Select and verify file'**
+  String get openBackup;
+
+  /// No description provided for @backupPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{entries} entries, {foods} foods and {weights} weight records. This replaces your entire diary, including your goal and active timers. This cannot be undone.'**
+  String backupPreview(Object entries, Object foods, Object weights);
+
+  /// No description provided for @replaceDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace diary'**
+  String get replaceDiary;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary restored.'**
+  String get backupRestored;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup saved.'**
+  String get backupSaved;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation failed. Check the password, file and available storage.'**
+  String get backupFailed;
+
+  /// No description provided for @healthExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'When you request a summary, Mealtrack reads today’s steps, active energy and weight from {service}. This optional view never stores or sends the values. Revoke access in system settings.'**
+  String healthExplanation(Object service);
+
+  /// No description provided for @healthRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read today’s data'**
+  String get healthRead;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No data available. Check access and whether today’s measurements exist.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthSteps;
+
+  /// No description provided for @healthActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active energy'**
+  String get healthActive;
+
+  /// No description provided for @healthWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest weight today'**
+  String get healthWeight;
+
+  /// No description provided for @healthMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get healthMissing;
+
+  /// No description provided for @profileDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get profileDataTitle;
+
+  /// No description provided for @backupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup and restore'**
+  String get backupSubtitle;
+
+  /// No description provided for @dayRingLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Day timeline · Meals by time'**
+  String get dayRingLegend;
+
+  /// No description provided for @ageUnitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'years'**
+  String get ageUnitShort;
+
+  /// No description provided for @photoCheckItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Review item'**
+  String get photoCheckItem;
+
+  /// No description provided for @photoConfirmItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm choice'**
+  String get photoConfirmItem;
+
+  /// No description provided for @mealHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {meal} again'**
+  String mealHistory(Object meal);
+
+  /// No description provided for @copyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Log for {day}'**
+  String copyDay(Object day);
+
+  /// No description provided for @copySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal from {date}'**
+  String copySource(Object date);
+
+  /// No description provided for @copySourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get copySourceTitle;
+
+  /// No description provided for @copyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete data'**
+  String get copyIncomplete;
+
+  /// No description provided for @copyConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The meal has changed. Check your entries.'**
+  String get copyConflict;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo this. Check your diary.'**
+  String get undoFailed;
+
+  /// No description provided for @backupMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get backupMismatch;
+
+  /// No description provided for @backupTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 12 characters.'**
+  String get backupTooShort;
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds 32 MB.'**
+  String get backupTooLarge;
+
+  /// No description provided for @backupReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this backup. Check your password and file. Your diary is unchanged.'**
+  String get backupReadFailed;
+
+  /// No description provided for @backupWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your backup. Check the destination and free space.'**
+  String get backupWriteFailed;
+
+  /// No description provided for @backupRollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Your previous diary is intact.'**
+  String get backupRollback;
+
+  /// No description provided for @backupSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Data restored. Some preferences could not be reset. Review your profile.'**
+  String get backupSyncFailed;
+
+  /// No description provided for @backupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get backupNow;
+
+  /// No description provided for @backupFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'In this backup'**
+  String get backupFromFile;
+
+  /// No description provided for @backupEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary entries'**
+  String get backupEntries;
+
+  /// No description provided for @backupWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight records'**
+  String get backupWeight;
+
+  /// No description provided for @backupFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods'**
+  String get backupFoods;
+
+  /// No description provided for @backupWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water log days'**
+  String get backupWater;
+
+  /// No description provided for @backupRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved recipes'**
+  String get backupRecipes;
+
+  /// No description provided for @backupFasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed fasts'**
+  String get backupFasts;
+
+  /// No description provided for @backupPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from {first} to {last}'**
+  String backupPeriod(Object first, Object last);
+
+  /// No description provided for @backupWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup replaces the entire diary and daily goal. It removes active timers and your target weight. This cannot be undone.'**
+  String get backupWarning;
+
+  /// No description provided for @backupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no diary entries in this backup.'**
+  String get backupEmpty;
+
+  /// No description provided for @backupSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to replace my current diary.'**
+  String get backupSafety;
+
+  /// No description provided for @backupBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up current diary first'**
+  String get backupBefore;
+
+  /// No description provided for @backupShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get backupShow;
+
+  /// No description provided for @backupHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get backupHide;
+
+  /// No description provided for @localDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Local draft · The operator’s address is still missing.'**
+  String get localDraft;
+
+  /// No description provided for @legalExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open published version'**
+  String get legalExternal;
+
+  /// No description provided for @photoConsentAllowAge.
+  ///
+  /// In en, this message translates to:
+  /// **'By choosing “Allow”, you confirm that you are at least 16.'**
+  String get photoConsentAllowAge;
+
+  /// No description provided for @photoConsentAgeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features are for ages 16 and up. You can continue using your diary without AI.'**
+  String get photoConsentAgeBlock;
 }
 
 class _AppLocalizationsDelegate

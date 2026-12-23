@@ -581,19 +581,21 @@ void main() {
       expect(find.text('Live-Aktivität'), findsNothing);
     });
 
-    testWidgets('a switch, on by default: off ends the activity, on starts '
+    testWidgets('opt in starts the activity, off ends it, on starts '
         'it again', (tester) async {
       final phone = FakeLiveActivityService();
       await openProfile(tester, liveActivities: phone);
       await settle(tester);
       expect(
         find.text(
-          'Kalorien und Makros auf dem Sperrbildschirm und in der '
-          'Dynamic Island',
+          'Zeigt Kalorien, Makros und laufende Fastenzeiten auf dem Sperrbildschirm und in der Dynamic Island.',
         ),
         findsOneWidget,
       );
-      expect(tester.widget<Switch>(switchOf('Live-Aktivität')).value, isTrue);
+      expect(tester.widget<Switch>(switchOf('Live-Aktivität')).value, isFalse);
+      expect(phone.runningDay, isNull);
+      await tester.tap(switchOf('Live-Aktivität'));
+      await settle(tester);
       expect(phone.runningDay, '2026-11-14');
 
       await tester.tap(switchOf('Live-Aktivität'));
@@ -627,13 +629,11 @@ void main() {
       );
     });
 
-    testWidgets('"Alle Daten löschen" ends it and resets the switch to on', (
+    testWidgets('"Alle Daten löschen" ends it and leaves the switch off', (
       tester,
     ) async {
       final phone = FakeLiveActivityService();
       await openProfile(tester, liveActivities: phone);
-      await settle(tester);
-      await tester.tap(switchOf('Live-Aktivität'));
       await settle(tester);
       await tester.tap(switchOf('Live-Aktivität'));
       await settle(tester);
@@ -646,7 +646,7 @@ void main() {
       expect(phone.calls.last, 'end');
       expect(phone.runningDay, isNull);
       // The language follows the test device (English) after the reset.
-      expect(tester.widget<Switch>(switchOf('Live Activity')).value, isTrue);
+      expect(tester.widget<Switch>(switchOf('Live Activity')).value, isFalse);
       expect(
         await SharedPreferencesAsync().getBool(LiveActivitySetting.key),
         isNull,

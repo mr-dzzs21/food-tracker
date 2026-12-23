@@ -6,6 +6,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      store_check:
+        description: Check configured iOS production URL and public pages (no deployment)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,6 +46,19 @@ jobs:
           git diff --exit-code
       - name: Formatting
         run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+      - name: Check local links and store configurations
+        run: |
+          python3 -B tool/test_release.py
+          python3 tool/check_release.py --platform android --draft
+          MEAL_AI=server MEAL_AI_URL=https://example.invalid python3 tool/check_release.py --platform ios --draft
+          if MEAL_AI=demo python3 tool/check_release.py --platform ios --draft; then exit 1; fi
+          if MEAL_AI=server MEAL_AI_URL='' python3 tool/check_release.py --platform ios --draft; then exit 1; fi
+      - name: Verify the intended store configuration and deployed links
+        if: inputs.store_check
+        env:
+          MEAL_AI: server
+          MEAL_AI_URL: ${{ vars.MEAL_AI_URL }}
+        run: python3 tool/check_release.py --platform ios --live
       - run: flutter analyze
       - run: flutter test --timeout 60s
 
@@ -59,6 +79,30 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter build apk --debug
+
+  ios:
+    name: iOS build and small-screen flows
+    runs-on: macos-26
+    needs: check
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Run offline flows on iPhone SE
+        env:
+          MEALTRACK_SCREENSHOTS: ${{ runner.temp }}/mealtrack-screenshots
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print(max((r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"]),key=lambda r: tuple(map(int,r["version"].split("."))))["identifier"])')
+          device=$(xcrun simctl create "Mealtrack CI" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$runtime")
+          trap 'xcrun simctl shutdown "$device" || true; xcrun simctl delete "$device"' EXIT
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          flutter drive --no-pub -d "$device" --driver=test_driver/integration_test.dart --target=integration_test/app_screenshots_test.dart
 
   server:
     name: KI-Foto server (typecheck, test)

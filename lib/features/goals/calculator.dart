@@ -36,9 +36,7 @@ const maxHeightCm = 250.0;
 const minWeightKg = 30.0;
 const maxWeightKg = 300.0;
 
-/// From this age on, the formula's study group applies (adults). Younger
-/// people still get a result, but the app shows an extra hint (owner's
-/// decision: no age limit).
+/// Only adults receive automatic targets. The diary remains available.
 const adultAge = 18;
 
 /// From this age on, the protein default rises to 1.0 g per kg (DGE).
@@ -328,3 +326,30 @@ GoalResult calculateGoal(CalculatorInput input) {
 /// Rounds to the nearest 10 for "ca." values (1784 → 1780), so the UI does
 /// not pretend more precision than the formula has.
 double roundToTen(double kcal) => (kcal / 10).round() * 10.0;
+
+/// Shared eligibility for both setup and editing. A target only affects
+/// this check when it implies a loss. Never infer adulthood from a preset.
+bool supportsAutomaticGoal(CalculatorInput input, double? targetKg) {
+  if (!input.isValid || isMinor(input.age)) return false;
+  final loss = input.goalType.kgPerWeek < 0;
+  if (loss && bodyMassIndex(input.weightKg, input.heightCm) < healthyBmiMin) {
+    return false;
+  }
+  return targetKg == null ||
+      targetKg >= input.weightKg ||
+      bodyMassIndex(targetKg, input.heightCm) >= healthyBmiMin;
+}
+
+/// Only project a date when the calculated energy target supports this pace.
+int? projectedWeeks(CalculatorInput input, double? targetKg) {
+  if (targetKg == null ||
+      !supportsAutomaticGoal(input, targetKg) ||
+      calculateGoal(input).wasClamped) {
+    return null;
+  }
+  return weeksToTarget(
+    weightKg: input.weightKg,
+    targetKg: targetKg,
+    goalType: input.goalType,
+  );
+}

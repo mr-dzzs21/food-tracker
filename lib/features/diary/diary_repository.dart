@@ -33,6 +33,7 @@ class DiaryRepository {
   /// Largest amount (g or ml) one entry may have. Protects against typos
   /// like "15000" instead of "150".
   static const maxAmount = 10000.0;
+  static const historyDays = 30;
 
   final AppDatabase _db;
   final Clock _clock;
@@ -98,18 +99,30 @@ class DiaryRepository {
 
   /// The amount used the last time [foodId] was logged, or `null` if it was
   /// never logged. Used for the "Zuletzt: 45 g" chip on the product page.
-  Future<double?> lastAmountFor(int foodId) async {
-    final latest =
-        await (_db.select(_db.diaryEntries)
-              ..where((e) => e.foodId.equals(foodId))
-              ..orderBy([
-                (e) => OrderingTerm.desc(e.createdAt),
-                (e) => OrderingTerm.desc(e.id),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
-    return latest?.amount;
+  Stream<double?> watchLastAmount(int foodId) {
+    final entries = _db.diaryEntries;
+    final foods = _db.foods;
+    // A user food can change between grams and ml. The most recent amount
+    // must use the current unit. Recompute on edits, deletion and undo.
+    final query = _db.selectOnly(entries)
+      ..addColumns([entries.amount])
+      ..join([innerJoin(foods, foods.id.equalsExp(entries.foodId))])
+      ..where(
+        entries.foodId.equals(foodId) &
+            entries.isLiquid.equalsExp(foods.isLiquid),
+      )
+      ..orderBy([
+        OrderingTerm.desc(entries.createdAt),
+        OrderingTerm.desc(entries.id),
+      ])
+      ..limit(1);
+    return query
+        .watchSingleOrNull()
+        .map((row) => row?.read(entries.amount))
+        .distinct();
   }
+
+  Future<double?> lastAmountFor(int foodId) => watchLastAmount(foodId).first;
 
   // ---------------------------------------------------------------------------
   // Changing
@@ -194,6 +207,78 @@ class DiaryRepository {
     );
     return id;
   }
+
+  /// Copy the snapshots, not the current food catalogue. Deleted products
+  /// stay usable. Editing a copied portion must never edit the original.
+  Future<List<int>> repeatMeal(List<DiaryEntry> entries, String day, int slot) {
+    _checkDay(day);
+    if (entries.isEmpty ||
+        entries.map((e) => e.id).toSet().length != entries.length) {
+      throw ArgumentError('Expected distinct meal entries');
+    }
+    final source = entries.first.day;
+    if (!isDayKey(source) ||
+        source.compareTo(day) >= 0 ||
+        source.compareTo(addDays(day, -historyDays)) < 0) {
+      throw ArgumentError('Expected a meal within the previous 30 days');
+    }
+    for (final e in entries) {
+      _checkAmount(e.amount);
+      if (e.mealSlotId != slot || e.day != source) {
+        throw ArgumentError('Expected one meal');
+      }
+    }
+    final session = _db.session;
+    return _db.transaction(() async {
+      final current =
+          await (_db.select(_db.diaryEntries)..where(
+                (e) => e.mealSlotId.equals(slot) & e.day.isIn([source, day]),
+              ))
+              .get();
+      final byId = {for (final item in current) item.id: item};
+      if (session != _db.session ||
+          current.any((e) => e.day == day) ||
+          entries.any((e) => byId[e.id]?.copyWith(amount: e.amount) != e)) {
+        throw StateError('The meal changed while previewing');
+      }
+      final now = _clock.now();
+      final ids = <int>[];
+      for (final entry in entries) {
+        final copy = entry
+            .toCompanion(false)
+            .copyWith(
+              id: const Value.absent(),
+              day: Value(day),
+              createdAt: Value(now),
+            );
+        ids.add(await _db.into(_db.diaryEntries).insert(copy));
+        if (entry.foodId case final foodId?) {
+          await (_db.update(_db.foods)..where((f) => f.id.equals(foodId)))
+              .write(FoodsCompanion(lastUsedAt: Value(now)));
+        }
+      }
+      return ids;
+    });
+  }
+
+  Future<void> undoEntries(List<int> ids) => _db.transaction(() async {
+    final entries = _db.diaryEntries;
+    final selected = await (_db.select(
+      entries,
+    )..where((e) => e.id.isIn(ids))).get();
+    await (_db.delete(entries)..where((e) => e.id.isIn(ids))).go();
+    for (final id in selected.map((e) => e.foodId).nonNulls.toSet()) {
+      final latest =
+          await (_db.select(entries)
+                ..where((e) => e.foodId.equals(id))
+                ..orderBy([(e) => OrderingTerm.desc(e.createdAt)])
+                ..limit(1))
+              .getSingleOrNull();
+      await (_db.update(_db.foods)..where((f) => f.id.equals(id))).write(
+        FoodsCompanion(lastUsedAt: Value(latest?.createdAt)),
+      );
+    }
+  });
 
   /// Changes the amount and the meal of an entry. The copied values stay.
   Future<void> updateEntry(
@@ -485,8 +570,8 @@ final mealSlotsProvider = StreamProvider.autoDispose<List<MealSlot>>(
 );
 
 /// The amount used the last time a food (by id) was logged.
-final lastAmountProvider = FutureProvider.autoDispose.family<double?, int>(
-  (ref, foodId) => ref.watch(diaryRepositoryProvider).lastAmountFor(foodId),
+final lastAmountProvider = StreamProvider.autoDispose.family<double?, int>(
+  (ref, foodId) => ref.watch(diaryRepositoryProvider).watchLastAmount(foodId),
 );
 
 /// The first day the "Heute" tab can show. The date picker needs limits, and

@@ -1,0 +1,3 @@
+"NSHealthShareUsageDescription" = "Zeige auf Wunsch deine heutigen Schritte, aktive Energie und dein Gewicht an.";
+"NSCameraUsageDescription" = "Die Kamera scannt Barcodes und fotografiert auf Wunsch Mahlzeiten oder Etiketten. Fotos werden nur mit deiner KI-Einwilligung gesendet.";
+"NSPhotoLibraryUsageDescription" = "Wähle ein Bild für die Analyse aus. Nur dieses Bild wird mit deiner KI-Einwilligung gesendet.";

@@ -3,6 +3,7 @@ import '../products/basic_foods.dart';
 import '../products/food_source.dart';
 import '../products/nutrients.dart';
 import '../products/product_repository.dart';
+import '../products/search_text.dart';
 import '../products/simple_foods.dart';
 import 'meal_recognition.dart';
 
@@ -158,41 +159,129 @@ final class AiEstimateChoice extends FoodChoice {
 Future<Food> _stored(ProductRepository products, int id) async =>
     await products.getFood(id) ?? (throw StateError('Food $id was not stored'));
 
-/// What the review screen logs for a suggestion of the AI:
-///
-/// 1. the best hit of the simple foods (short everyday names, like the AI
-///    uses – they also include dishes such as "Chickenburger" or "Lasagne"),
-/// 2. for a single food ([RecognizedKind.food]) the best hit of the BLS,
-/// 3. otherwise the AI's own estimate ([AiEstimateChoice], "KI-Schätzung"),
-/// 4. `null` when the AI gave no estimate either: the user chooses.
-///
-/// Dishes skip the BLS: its search finds a different dish for many dish
-/// names ("Nudelsalat" → "Glasnudelsalat mit Putenbrust …", "Bowl" →
-/// "Bowle"), so the AI's estimate of the dish on the photo fits better.
-///
-/// The same search as the search field, so the user can predict it: every
-/// word of the name must be found.
+/// Suggestions must match a whole name. Search ranking is for interactive
+/// search only: a token like 'milk' also appears in 'milk bun'.
+String _key(String name) =>
+    foldSearchText(name).replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+
+// Search synonyms deliberately include broad terms (for example
+// "Erbsen" on "Erbsen und Möhren"). Only these reviewed equivalents
+// may be preselected on a photograph. Keys refer to the bundled catalogue.
+const _photoNames = <String, Set<String>>{
+  'nudeln-gekocht': {
+    'nudel',
+    'nudeln',
+    'spaghetti',
+    'pasta',
+    'penne',
+    'fusilli',
+    'farfalle',
+    'makkaroni',
+    'noodles',
+    'cooked pasta',
+  },
+  'reis-gekocht': {
+    'reis',
+    'reis weiss',
+    'weisser reis',
+    'basmatireis',
+    'jasminreis',
+    'rice',
+    'white rice',
+    'cooked rice',
+  },
+  'kartoffeln-gekocht': {
+    'kartoffel',
+    'kartoffeln',
+    'potatoes',
+    'potato',
+    'boiled potatoes',
+    'salzkartoffeln',
+    'pellkartoffeln',
+  },
+  'milch-15': {
+    'milch',
+    'milk',
+    'fettarme milch',
+    'low fat milk',
+    'semi skimmed milk',
+  },
+  'milch-35': {'milch', 'milk', 'vollmilch', 'whole milk'},
+  'tomate': {
+    'tomaten',
+    'cherrytomaten',
+    'kirschtomaten',
+    'tomatoes',
+    'cherry tomatoes',
+  },
+  'tomatensauce': {'tomatensosse'},
+  'haferdrink': {'hafermilch', 'oat milk'},
+  'mandeldrink': {'mandelmilch', 'almond milk'},
+  'wasser': {'leitungswasser', 'mineralwasser', 'mineral water', 'tap water'},
+  'kartoffelpueree': {'kartoffelbrei', 'kartoffelstampf'},
+  'brezel': {'breze', 'brezn'},
+  'apfel': {'apfel', 'apples'},
+  'speck': {'bacon'},
+  'hummus': {'houmous', 'kichererbsenpuree'},
+};
+
 FoodChoice? matchRecognizedFood(
   RecognizedFood food, {
   required String languageCode,
   SimpleFoodIndex? simpleFoods,
   BasicFoodIndex? basicFoods,
 }) {
-  final simple = simpleFoods?.search(
-    food.name,
-    languageCode: languageCode,
-    limit: 1,
-  );
-  if (simple != null && simple.isNotEmpty) {
-    return SimpleFoodChoice(simple.first);
+  final query = _key(food.name);
+  final fallback = AiEstimateChoice.of(food);
+  if (query.isEmpty) return fallback;
+  bool plausible(FoodChoice choice) {
+    final kcal = choice.kcal;
+    if (choice.isLiquid != food.isLiquid || kcal == null) return false;
+    final estimate = food.per100?.kcal;
+    // Large discrepancies should remain explicitly labelled estimates.
+    return estimate == null || (kcal - estimate).abs() <= estimate * .25;
   }
-  if (food.kind == RecognizedKind.food) {
-    final basic = basicFoods?.search(
-      food.name,
-      languageCode: languageCode,
-      limit: 1,
-    );
-    if (basic != null && basic.isNotEmpty) return BasicFoodChoice(basic.first);
+
+  final exact = <FoodChoice>[];
+  final aliases = <FoodChoice>[];
+  for (final item in simpleFoods?.foods ?? const <SimpleFood>[]) {
+    final choice = SimpleFoodChoice(item);
+    if (!plausible(choice)) continue;
+    final name = _key(item.nameFor(languageCode));
+    if (name == query) {
+      exact.add(choice);
+      continue;
+    }
+    // Never infer raw/dry weights from an unqualified dish name.
+    if (RegExp(r'\b(roh|raw|trocken|dry|uncooked)\b').hasMatch(name)) continue;
+    if ((_photoNames[item.key]?.contains(query) ?? false) ||
+        name == '$query gekocht' ||
+        name == '$query cooked') {
+      aliases.add(choice);
+    }
   }
-  return AiEstimateChoice.of(food);
+  final matches = exact.isEmpty ? aliases : exact;
+  if (matches.isNotEmpty) {
+    return matches.length == 1 ? matches.single : fallback;
+  }
+  if (food.kind == RecognizedKind.food && basicFoods != null) {
+    // Candidate retrieval can be fuzzy. Acceptance cannot.
+    final basic = basicFoods
+        .search(food.name, languageCode: languageCode)
+        .where((b) {
+          final name = _key(b.nameFor(languageCode));
+          // Official cheese names can end with a minimum fat-in-dry-matter
+          // declaration. It is not an ingredient or a preparation method.
+          final base = name.replaceFirst(
+            RegExp(r' (mind [0-9]+ fett i tr|min [0-9]+ fat in dry matter)$'),
+            '',
+          );
+          return name == query || base == query;
+        })
+        .map(BasicFoodChoice.new)
+        .where(plausible)
+        .toList();
+    if (basic.length == 1) return basic.single;
+  }
+  return fallback;
 }

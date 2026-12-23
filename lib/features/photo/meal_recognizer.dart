@@ -175,9 +175,16 @@ MealAiMode mealAiModeFrom(String define) => switch (define) {
 
 /// The mode of this build, read from `--dart-define=MEAL_AI=…` at compile
 /// time. Tests override it.
-final mealAiModeProvider = Provider<MealAiMode>(
-  (ref) => mealAiModeFrom(const String.fromEnvironment('MEAL_AI')),
-);
+final mealAiModeProvider = Provider<MealAiMode>((ref) {
+  final mode = mealAiModeFrom(const String.fromEnvironment('MEAL_AI'));
+  // Never advertise server features without the required attestation client.
+  if (mode == MealAiMode.server &&
+      defaultTargetPlatform != TargetPlatform.iOS) {
+    return MealAiMode.off;
+  }
+  if (kReleaseMode && mode == MealAiMode.demo) return MealAiMode.off;
+  return mode;
+});
 
 /// The server of this build, from `--dart-define=MEAL_AI_URL=https://…` and
 /// the optional `--dart-define=MEAL_AI_KEY=…`; `null` without a valid URL.

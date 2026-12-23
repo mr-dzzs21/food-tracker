@@ -1,0 +1,136 @@
+language	name	unit	expected
+de	Reis	g	Reis gekocht
+de	Hähnchenbrust	g	-
+de	Nudeln	g	Nudeln gekocht
+de	Penne	g	Nudeln gekocht
+de	Pasta	g	Nudeln gekocht
+de	Spaghetti	g	Nudeln gekocht
+de	Rührei	g	Rührei
+de	Tomatensoße	g	Tomatensauce
+de	Reis mit Hähnchen	g	Reis mit Hähnchen
+de	Kartoffeln	g	Kartoffeln gekocht
+de	Hähnchen	g	-
+de	Lachs	g	-
+de	Reis gekocht	g	Reis gekocht
+de	Basmati	g	-
+de	Reis weiß	g	Reis gekocht
+de	Kartoffel	g	Kartoffeln gekocht
+de	Toast	g	-
+de	Brot	g	-
+de	Ei	g	Ei
+de	Joghurt	g	-
+de	Käse	g	-
+de	Butter	g	Butter
+de	Hummus	g	Hummus
+de	Tomaten	g	Tomate
+de	Bowl	g	-
+de	Bohnen	g	-
+de	Linsen	g	Linsen gekocht
+de	Kichererbsen	g	-
+de	Kartoffelsalat	g	Kartoffelsalat
+de	Gemischter Salat	g	Gemischter Salat
+de	Spinat	g	Spinat
+de	Brokkoli	g	Brokkoli
+de	Avocado	g	Avocado
+de	Erbsen	g	-
+de	Rind	g	-
+de	Curry	g	-
+de	Steak	g	-
+de	Döner	g	-
+de	Pizza	g	-
+de	Soße	g	-
+de	Putenbrust	g	-
+de	Zucchini	g	Zucchini
+de	Haferflocken	g	Haferflocken
+de	Hafermilch	ml	Haferdrink
+de	Kaffee	ml	-
+de	Cappuccino	ml	Cappuccino
+de	Apfelsaft	ml	Apfelsaft
+de	Müsli	g	Müsli
+de	Tee	ml	Tee
+de	Brötchen	g	Brötchen
+de	Marmelade	g	Marmelade
+de	Quark	g	-
+de	Sahne	g	Sahne
+de	Gurke	g	Gurke
+de	Nüsse	g	-
+de	Joghurt natur	g	-
+de	Hackfleisch	g	-
+de	Pommes	g	Pommes
+de	Ketchup	g	Ketchup
+de	Paprika	g	Paprika
+de	Salat	g	-
+de	Zucker	g	Zucker
+de	Kakao	ml	Kakao
+de	Kartoffelbrei	g	Kartoffelpüree
+de	Eier	g	-
+de	Linsensuppe	g	-
+de	Thunfisch	g	-
+de	Honig	g	Honig
+de	Kokosmilch	ml	Kokosmilch
+de	Porridge	g	-
+de	Linsencurry	g	-
+de	Möhren	g	-
+de	Lauch	g	Lauch
+de	Schinken	g	-
+de	Kürbis	g	-
+de	Tofu	g	Tofu
+de	Fleisch	g	-
+de	Rindfleisch	g	-
+de	Schnitzel	g	-
+de	Sesam	g	Sesam
+de	Gemüse	g	-
+de	Mais	g	-
+de	Dressing	g	-
+de	Breze	g	Brezel
+de	Fladenbrot	g	Fladenbrot
+de	Simit	g	Simit
+de	Lahmacun	g	Lahmacun
+de	Börek	g	-
+de	Ayran	ml	Ayran
+de	Aubergine	g	Aubergine
+de	Bulgur	g	Bulgur gekocht
+de	Couscous	g	Couscous gekocht
+de	Öl	g	-
+de	Feta	g	Feta
+de	BBQ	g	-
+de	Wasser	ml	Wasser
+de	Apfel	g	Apfel
+de	Banane	g	Banane
+de	Gouda	g	Gouda
+de	Bacon	g	Speck
+de	Spiegelei	g	Spiegelei
+de	Mandelmilch	ml	Mandeldrink
+en	rice	g	Rice, cooked
+en	chicken	g	-
+en	potato	g	Potatoes, boiled
+en	turkey	g	-
+en	salad	g	-
+en	meat	g	-
+en	fish	g	-
+en	quinoa	g	Quinoa, cooked
+en	yoghurt	g	-
+en	cheese	g	-
+en	steak	g	-
+en	pasta	g	Pasta, cooked
+en	mushrooms	g	Mushrooms
+en	milk	ml	-
+en	lentils	g	Lentils, cooked
+en	beans	g	-
+en	soy sauce	g	Soy sauce
+en	noodles	g	Pasta, cooked
+en	salmon	g	-
+en	cream	g	Cream
+en	egg	g	Egg
+en	fries	g	-
+en	spinach	g	Spinach
+en	chickpeas	g	-
+en	apple	g	Apple
+en	chicken breast	g	-
+en	oatmeal	g	-
+en	pizza	g	-
+en	bread	g	-
+en	porridge	g	-
+en	coffee	ml	-
+en	juice	ml	-
+en	avocado	g	Avocado

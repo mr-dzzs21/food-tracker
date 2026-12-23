@@ -246,3 +246,20 @@ describe("Pro", () => {
     expect(await use(device, { month, budgetUsd: 20 })).toEqual({ ok: false, code: "budget_exhausted" });
   });
 });
+
+it("reserves estimated cost for concurrent calls and protects the Pro reserve", async () => {
+  const month = "2043-02";
+  const device = fresh("device");
+  const opts = { month, budgetUsd: 1, reserveUsd: 0.45 };
+  const results = await Promise.all([0,1].map(() => limiter().reserve(request(device,opts))));
+  expect(results.filter(x => x.ok)).toHaveLength(1);
+  expect(results.find(x => !x.ok)).toEqual({ ok: false, code: "budget_exhausted" });
+  await link(device, fresh("tx"), nowMs + DAY_MS);
+  const held = await limiter().reserve(request(device,opts));
+  expect(held.ok).toBe(true);
+  if (!held.ok) throw new Error("expected Pro slot");
+  expect(await limiter().reserve(request(device,opts))).toEqual({ok:false,code:"budget_exhausted"});
+  await limiter().settle({month,day,deviceKey:device,ipKey:null,freeTaken:false,
+    counted:false,counterKey:held.counterKey,reserveUsd:0.45,costUsd:0});
+  expect((await limiter().summary(month)).spentUsd).toBeCloseTo(0.45);
+});

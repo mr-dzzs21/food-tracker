@@ -4902,6 +4902,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'foods_source_external_id',
     'CREATE UNIQUE INDEX foods_source_external_id ON foods (source, external_id)',
   );
+  late final Index diaryByDay = Index(
+    'diary_by_day',
+    'CREATE INDEX diary_by_day ON diary_entries (day, meal_slot_id, created_at)',
+  );
+  late final Index diaryByFood = Index(
+    'diary_by_food',
+    'CREATE INDEX diary_by_food ON diary_entries (food_id, created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4916,6 +4924,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     waterDays,
     fastingSessions,
     foodsSourceExternalId,
+    diaryByDay,
+    diaryByFood,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

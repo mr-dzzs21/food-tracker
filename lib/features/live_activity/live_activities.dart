@@ -18,14 +18,14 @@ import '../reminders/reminders.dart' show appLocaleFor;
 import 'live_activity_content.dart';
 import 'live_activity_service.dart';
 
-/// The switch "Live-Aktivität" in the profile. On by default; it only
+/// The switch "Live-Aktivität" in the profile. Opt-in because the lock screen is public. It only
 /// matters on iPhones that support Live Activities.
 class LiveActivitySetting extends AsyncNotifier<bool> {
   static const key = 'live_activity_enabled';
 
   @override
   Future<bool> build() async =>
-      await ref.read(sharedPreferencesProvider).getBool(key) ?? true;
+      await ref.read(sharedPreferencesProvider).getBool(key) ?? false;
 
   Future<void> set(bool enabled) async {
     state = AsyncData(enabled);
@@ -155,8 +155,7 @@ class LiveActivities {
     requestSync();
   }
 
-  /// "Alle Daten löschen": ends the activity. It comes back on the next app
-  /// start (with the settings reset to "on").
+  /// End the activity before deletion. The default after reset is off.
   Future<void> endAll() async {
     _wantStart = false;
     await idle;

@@ -36,12 +36,11 @@ Der Vertrag zwischen App und Server (Anfrage, Antwort, Fehlercodes) steht in
 ## Kosten
 
 - **Cloudflare:** Der kostenlose Workers-Plan reicht für den Anfang (er enthält Durable Objects mit SQLite).
-- **Anthropic:** etwa 0,05–0,1 Cent pro Foto (Claude Haiku 5.5: 0,10 $ / 0,50 $ pro Million Token
-  Ein-/Ausgabe; vor dem 16.12.2026 Sonnet 5.5 mit 1–2 Cent pro Foto). Der Server zählt nach
-  jedem Foto die echten Kosten und nimmt keine Fotos mehr an, wenn im Monat `MONTHLY_BUDGET_USD` erreicht ist
-  (Standard 21 $ ≈ 20 €). Ab dem 1. des nächsten Monats geht es weiter.
-- **KI-Schätzung:** nur Text, deshalb billiger, etwa 0,03–0,05 Cent pro neuem Suchbegriff (höchstens gut 0,1 Cent).
-  Antworten aus dem Zwischenspeicher kosten nichts. Fotos und Schätzungen teilen sich dasselbe Monatsbudget.
+- Pro Anfrage wird vorab ein geschätzter Betrag reserviert und mit den gemeldeten Kosten verrechnet.
+  Fotos, Etiketten, Schätzungen und Rezepte teilen sich das Budget. Bei 75 Prozent gibt der Worker
+  eine Warnung aus. Ab 80 Prozent des Ansatzes können nur noch Pro-Anfragen das Restbudget nutzen.
+  Die Kosten bereits laufender Anfragen können von den Schätzungen abweichen. Details zum
+  [Betrieb und zur Abnahme](../docs/RELEASE-CHECK.md).
 - **Zweites Sicherheitsnetz:** Im Anthropic-Konto unter
   [platform.claude.com/settings/spend-limits](https://platform.claude.com/settings/spend-limits) ebenfalls ein
   Monatslimit setzen. Wird es erreicht, meldet der Server der App „Budget aufgebraucht“.

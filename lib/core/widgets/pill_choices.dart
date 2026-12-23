@@ -47,6 +47,29 @@ class PillChoices<T> extends StatelessWidget {
     );
     // With very large text equal widths would break words apart: then
     // the segments wrap like chips.
+    if (segmented && choices.length >= 4) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final columns =
+              constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) <
+                  280
+              ? 1
+              : 2;
+          return Wrap(
+            spacing: Spacing.s,
+            children: [
+              for (final choice in choices)
+                SizedBox(
+                  width:
+                      (constraints.maxWidth - (columns - 1) * Spacing.s) /
+                      columns,
+                  child: pill(choice),
+                ),
+            ],
+          );
+        },
+      );
+    }
     if (segmented && MediaQuery.textScalerOf(context).scale(1) <= 1.5) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,

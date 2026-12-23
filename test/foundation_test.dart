@@ -150,7 +150,7 @@ void main() {
     });
   });
 
-  testWidgets('app starts on "Heute" with four tabs, in German', (
+  testWidgets('app starts on "Heute" with offline tabs, in German', (
     tester,
   ) async {
     final db = newTestDatabase();
@@ -158,9 +158,9 @@ void main() {
     await pumpFoodTrackerApp(tester, db: db);
 
     expect(find.byType(AppNavBar), findsOneWidget);
-    // All four tabs are named for screen readers.
+    // All available tabs are named for screen readers.
     expect(find.text('Heute'), findsWidgets);
-    for (final label in ['Heute', 'Rezepte', 'Statistik', 'Profil']) {
+    for (final label in ['Heute', 'Statistik', 'Profil']) {
       expect(
         find.descendant(
           of: find.byType(AppNavBar),

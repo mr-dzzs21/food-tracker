@@ -36,18 +36,23 @@
 
 <h2>2. Data on your device</h2>
 <p>Everything you enter is stored only on your device: meals and foods, weight, water, fasting, saved recipes, your goals and the details from the setup (e.g. age, height, weight, sex, target weight). We have no access to it.</p>
+<p>Check the system settings for backup and data transfer when changing devices, including on Android.</p>
 <p>If iCloud Backup is on, iOS includes the app's data in your device backup. That is between you and Apple; we see nothing of it.</p>
 <p><strong>Delete:</strong> Profile → “Delete all data”, or delete the app.</p>
 <h3>Permissions</h3>
 <ul>
   <li><strong>Camera:</strong> to scan barcodes and take photos for the AI features. Only when you open the camera.</li>
   <li><strong>Photos:</strong> through the iOS photo picker the app only receives the one photo you choose, not your library.</li>
-  <li><strong>Notifications:</strong> reminders and “fast completed” are scheduled on the device. The Live Activity on the lock screen is also updated on the device, without a server.</li>
+  <li><strong>Notifications:</strong> reminders and “fast completed” are scheduled on the device. If you enable Live Activity in your profile, calories, macros and fasting times can appear on the lock screen. Updates are processed on the device.</li>
 </ul>
 
+<h3>Optional health summary and backups</h3>
+<p>In Profile, you can request a summary of today's steps, active energy and weight from Apple Health or Health Connect. The app requests read access only when you choose this option. It displays the values on that page without storing them in the diary or sending them to AI. You can revoke access in system settings.</p>
+<p>When you export a backup, the app encrypts your diary, including weight entries and completed fasts, using your password. You select the destination, which may include cloud storage. Deleting all app data does not delete exported files, system backups or data held by Apple Health or Health Connect. Cancel subscriptions separately in the store.</p>
+
 <h2>3. Product data from Open Food Facts</h2>
-<p>When you scan a barcode or search for products, the app sends the barcode or search term directly to <strong>Open Food Facts</strong> (a non-profit association in France). Product photos are loaded from there too. For technical reasons, the Open Food Facts servers see your IP address. Open Food Facts is responsible for this data itself: <a href="https://world.openfoodfacts.org/privacy">Open Food Facts privacy policy</a>.</p>
-<p>The basic foods (e.g. apple, bread, döner plate) and their pictures are stored in the app. Searching only those sends nothing over the internet.</p>
+<p>When you scan a barcode, submit a search using the arrow or keyboard, or select online search, the app sends the barcode or search term directly to <strong>Open Food Facts</strong> (a non-profit association in France). Product photos are loaded from there too. For technical reasons, the Open Food Facts servers see your IP address. Open Food Facts is responsible for this data itself: <a href="https://world.openfoodfacts.org/privacy">Open Food Facts privacy policy</a>.</p>
+<p>The basic foods (e.g. apple, bread, döner plate) and their pictures are stored in the app. Typing keeps the search term on the device. Opening a product can refresh outdated data and load product images online.</p>
 <p>Legal basis: Art. 6(1)(b) GDPR (the feature you use).</p>
 
 <h2>4. AI features (only with your consent)</h2>
@@ -61,7 +66,7 @@
 <h3>Where it goes</h3>
 <p>The request goes to our server at Cloudflare (section 5). It passes the content on to the AI of <strong>Anthropic</strong> (section 6) and sends the answer back to you. The results are estimates; you check them before anything is saved.</p>
 <p>Legal basis: your consent, Art. 6(1)(a) GDPR; where details allow conclusions about your health (e.g. your goal), Art. 9(2)(a) GDPR.</p>
-<p><strong>Withdrawing consent:</strong> at any time in the profile with the switch for the AI features. After that the app sends nothing. Processing that happened lawfully before stays unaffected.</p>
+<p><strong>Withdrawing consent:</strong> at any time in the profile with the switch for the AI features. Afterwards, the app sends no new AI content. Existing subscription checks and product searches you request can still run. Processing that happened lawfully before stays unaffected.</p>
 
 <h2>5. Our server (Cloudflare)</h2>
 <p>The server runs at <strong>Cloudflare, Inc.</strong> (USA) as a processor. Cloudflare processes your IP address to deliver the request and to protect against attacks. The server stores only this:</p>
@@ -107,6 +112,7 @@
 <h2>13. Minimum age</h2>
 <p>The AI features are meant for people aged 16 and over, because they require consent (Art. 8 GDPR).</p>
 
+<p>You confirm the minimum age when allowing AI processing. AI stays disabled for known users under 16. The app can store yes/no flags for AI and fasting age restrictions on the device and in encrypted backups.</p>
 <h2>14. Changes</h2>
 <p>If the app changes so that other data is processed, we will update this policy. If what is sent to the AI changes, the app will ask for your permission again.</p>
 

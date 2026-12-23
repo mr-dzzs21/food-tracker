@@ -84,7 +84,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('5 Vorschläge pro Tag', findRichText: true), findsNothing);
-    expect(find.textContaining('5 Vorschläge pro Tag'), findsOneWidget);
+    expect(
+      find.textContaining('Eine Anfrage liefert bis zu drei Rezepte'),
+      findsOneWidget,
+    );
     expect(find.textContaining('an den KI-Server'), findsOneWidget);
     // Nothing is sent before the tap.
     expect(ai.requests, isEmpty);
@@ -163,7 +166,10 @@ void main() {
     expect(find.text('Gemüse-Eier-Reis'), findsOneWidget);
     expect(find.text('20 Min. · 566 kcal · 22 g Eiweiß'), findsOneWidget);
     expect(find.text('Rote-Linsen-Bowl'), findsOneWidget);
-    expect(find.textContaining('Noch 4 von 5 heute'), findsOneWidget);
+    expect(
+      find.textContaining('Heute verbleibende Anfragen · 4'),
+      findsOneWidget,
+    );
     expect(find.text('3 neue Rezepte vorschlagen'), findsOneWidget);
   });
 
@@ -270,7 +276,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('alle 5 Vorschläge verbraucht'), findsOneWidget);
     expect(find.text('Nochmal versuchen'), findsNothing);
-    expect(find.textContaining('Noch 0 von 5 heute'), findsOneWidget);
+    expect(
+      find.textContaining('Heute verbleibende Anfragen · 0'),
+      findsOneWidget,
+    );
 
     ai.failure = const RecipeNotPossible();
     await tester.tap(find.text('3 Rezepte vorschlagen'));
@@ -320,11 +329,12 @@ void main() {
   });
 
   testWidgets('a build without AI says so and sends nothing', (tester) async {
-    await openRecipes(tester, generator: _Unavailable());
-    expect(
-      find.text('Rezepte gibt es in dieser Version noch nicht.'),
-      findsOneWidget,
+    await pumpFoodTrackerApp(
+      tester,
+      db: db,
+      extraOverrides: [_Unavailable().override],
     );
+    expect(find.text('Rezepte'), findsNothing);
     expect(find.text('3 Rezepte vorschlagen'), findsNothing);
   });
 

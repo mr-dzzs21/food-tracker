@@ -152,8 +152,7 @@ void main() {
   Finder inPage(String text) =>
       find.descendant(of: find.byType(AddFoodPage), matching: find.text(text));
 
-  /// Types [text] and waits until everything is shown, the brand products
-  /// too (they are loaded 700 ms after the last key press).
+  /// Types [text] and waits until local results are visible.
   Future<void> typeSearch(WidgetTester tester, String text) async {
     await tester.enterText(find.byType(TextField), text);
     await tester.pump(const Duration(milliseconds: 800));
@@ -280,10 +279,13 @@ void main() {
     expect(entry.foodId, id);
     expect(entry.mealSlotId, breakfastId);
     expect(entry.day, today);
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pumpAndSettle();
+    expect(await db.select(db.diaryEntries).get(), isEmpty);
   });
 
   testWidgets('typing shows the matches on the device at once; the brand '
-      'products follow when the user stops typing', (tester) async {
+      'products follow after explicit submission', (tester) async {
     await insertFood('Müsli Classic', usedAt: testNow);
     await insertFood('Apfel', usedAt: testNow);
     await openAddFood(tester);
@@ -297,14 +299,12 @@ void main() {
     expect(find.text('Müsli Classic'), findsOneWidget);
     expect(find.text('Apfel'), findsNothing);
     expect(find.text('Zuletzt'), findsNothing); // segments are hidden
-    // The brand section is coming, but nothing was sent yet.
-    expect(inPage('Markenprodukte (Deutschland)'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(inPage('Markenprodukte (Deutschland)'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
     expect(requests, isEmpty);
-
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Marken online bei Open Food Facts suchen'));
     await tester.pumpAndSettle();
-
     expect(requests, hasLength(1));
     expect(
       requests.single.url.queryParameters['q'],
@@ -319,7 +319,7 @@ void main() {
     expect(requests, hasLength(1));
   });
 
-  testWidgets('the online search runs once, 700 ms after the last key press', (
+  testWidgets('the online search requires deliberate submission', (
     tester,
   ) async {
     await openAddFood(tester);
@@ -332,6 +332,8 @@ void main() {
     expect(requests, isEmpty);
 
     await tester.pump(const Duration(milliseconds: 1));
+    expect(requests, isEmpty);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
     expect(requests, hasLength(1));
@@ -378,6 +380,8 @@ void main() {
     await openAddFood(tester, simpleFoods: simpleFoods, basicFoods: basicFoods);
 
     await typeSearch(tester, 'skyr');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
 
     expect(top(tester, 'Lebensmittel'), lessThan(top(tester, 'Skyr natur')));
     expect(top(tester, 'Skyr natur'), lessThan(top(tester, 'Skyr Vanille')));
@@ -604,6 +608,8 @@ void main() {
 
     // The search sections fit, too (offline: the brand part says so).
     await typeSearch(tester, 'skyr');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(inPage('Skyr natur'), findsOneWidget);
     await tester.scrollUntilVisible(

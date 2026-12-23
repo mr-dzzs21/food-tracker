@@ -8,6 +8,7 @@ import '../../core/clock.dart';
 import '../../core/theme/dark_style.dart';
 import '../../data/database.dart';
 import '../../data/settings_repository.dart';
+import '../fasting/fasting_repository.dart';
 import '../goals/calculator.dart';
 import '../goals/goal_enums.dart';
 import '../goals/goals_repository.dart';
@@ -67,6 +68,9 @@ class OnboardingAnswers {
     this.training = Training.none,
     this.activity = ActivityLevel.low,
     this.look,
+    this.ageGiven = false,
+    this.heightGiven = false,
+    this.weightKnown = false,
     this.weightGiven = false,
   });
 
@@ -93,6 +97,11 @@ class OnboardingAnswers {
   /// Whether the weight question was answered (not skipped): then the
   /// weight is also saved as today's weight.
   final bool weightGiven;
+  final bool ageGiven;
+  final bool heightGiven;
+  final bool weightKnown;
+  bool get complete => ageGiven && heightGiven && (weightKnown || weightGiven);
+  bool get canCalculate => complete && supportsAutomaticGoal(input, targetKg);
 
   GoalType get goalType => switch (direction) {
     WeightDirection.lose => pace,
@@ -127,6 +136,9 @@ class OnboardingAnswers {
     ActivityLevel? activity,
     AppLook? look,
     bool clearLook = false,
+    bool? ageGiven,
+    bool? heightGiven,
+    bool? weightKnown,
     bool? weightGiven,
   }) => OnboardingAnswers(
     direction: clearDirection ? null : direction ?? this.direction,
@@ -139,6 +151,9 @@ class OnboardingAnswers {
     training: training ?? this.training,
     activity: activity ?? this.activity,
     look: clearLook ? null : look ?? this.look,
+    ageGiven: ageGiven ?? this.ageGiven,
+    heightGiven: heightGiven ?? this.heightGiven,
+    weightKnown: weightKnown ?? this.weightKnown,
     weightGiven: weightGiven ?? this.weightGiven,
   );
 }
@@ -205,6 +220,10 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// "Ziel neu berechnen": the questions start at what is saved (the goal,
   /// the latest weight, the target weight), not at typical values – also
   /// what a skipped question keeps. Only while still on the first screen.
+  int? _savedAge;
+  double? _savedHeight;
+  double? _savedWeight;
+
   Future<void> _prefill() async {
     // Everything read at once: `ref` is gone if it closes meanwhile.
     final goalFuture = ref.read(goalsRepositoryProvider).getGoal();
@@ -229,6 +248,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     if (!ref.mounted || state.step != OnboardingStep.welcome) return;
     double half(double kg) => (kg.clamp(30.0, 250.0) * 2).round() / 2;
     final weight = weights.firstOrNull?.kg ?? goal?.weightKg;
+    _savedAge = goal?.age;
+    _savedHeight = goal?.heightCm;
+    _savedWeight = weight;
     final goalType = goal?.goalType;
     state = OnboardingState(
       step: state.step,
@@ -272,6 +294,12 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void next() {
     if (!state.canGoNext) return;
+    if (state.step == OnboardingStep.age) {
+      update((a) => a.copyWith(ageGiven: true));
+    }
+    if (state.step == OnboardingStep.height) {
+      update((a) => a.copyWith(heightGiven: true));
+    }
     if (state.step == OnboardingStep.weight && !state.answers.weightGiven) {
       update((a) => a.copyWith(weightGiven: true));
     }
@@ -283,7 +311,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 
   /// "Überspringen": on to the next screen without an answer to this one
-  /// (what was chosen here is dropped; numbers keep their typical value).
+  /// Unconfirmed wheel values are never treated as profile data.
   void skipStep() {
     switch (state.step) {
       case OnboardingStep.building || OnboardingStep.result:
@@ -292,8 +320,25 @@ class OnboardingController extends Notifier<OnboardingState> {
         update((a) => a.copyWith(clearDirection: true));
       case OnboardingStep.sex:
         update((a) => a.copyWith(clearSex: true));
+      case OnboardingStep.age:
+        update(
+          (a) => a.copyWith(age: _savedAge ?? 30, ageGiven: _savedAge != null),
+        );
+      case OnboardingStep.height:
+        update(
+          (a) => a.copyWith(
+            heightCm: _savedHeight ?? 170,
+            heightGiven: _savedHeight != null,
+          ),
+        );
       case OnboardingStep.weight:
-        update((a) => a.copyWith(weightGiven: false));
+        update(
+          (a) => a.copyWith(
+            weightKg: _savedWeight ?? 70,
+            weightKnown: _savedWeight != null,
+            weightGiven: false,
+          ),
+        );
       case OnboardingStep.target:
         update((a) => a.copyWith(clearTarget: true));
       case OnboardingStep.design:
@@ -306,6 +351,14 @@ class OnboardingController extends Notifier<OnboardingState> {
     if (index < steps.length - 1) {
       state = OnboardingState(answers: state.answers, step: steps[index + 1]);
     }
+  }
+
+  void editBodyData() {
+    state = OnboardingState(
+      answers: state.answers,
+      step: OnboardingStep.age,
+      forward: false,
+    );
   }
 
   void back() {
@@ -332,35 +385,49 @@ class OnboardingController extends Notifier<OnboardingState> {
     ).wait;
     final answers = state.answers;
     final input = answers.input;
-    final result = calculateGoal(input);
-    await ref
-        .read(goalsRepositoryProvider)
-        .saveGoal(
-          kcal: result.kcal.round(),
-          protein: result.macros.protein,
-          carbs: result.macros.carbs,
-          fat: result.macros.fat,
-          sex: input.sex,
-          age: input.age,
-          heightCm: input.heightCm,
-          weightKg: input.weightKg,
-          activity: input.activity,
-          goalType: input.goalType,
-          muscleGoal: input.muscle,
-        );
+    if (answers.ageGiven) {
+      await ref.read(minorSettingProvider.notifier).recordAge(input.age);
+      if (isMinor(input.age)) {
+        await ref.read(fastingRepositoryProvider).cancel();
+        await ref
+            .read(sharedPreferencesProvider)
+            .remove(FastingHintSetting.key);
+        ref.invalidate(fastingHintSeenProvider);
+        await ref.read(goalsRepositoryProvider).clearGoal();
+        await ref.read(targetWeightProvider.notifier).set(null);
+      }
+    }
+    if (answers.canCalculate) {
+      final result = calculateGoal(input);
+      await ref
+          .read(goalsRepositoryProvider)
+          .saveGoal(
+            kcal: result.kcal.round(),
+            protein: result.macros.protein,
+            carbs: result.macros.carbs,
+            fat: result.macros.fat,
+            sex: input.sex,
+            age: input.age,
+            heightCm: input.heightCm,
+            weightKg: input.weightKg,
+            activity: input.activity,
+            goalType: input.goalType,
+            muscleGoal: input.muscle,
+          );
+      await ref
+          .read(targetWeightProvider.notifier)
+          .set(
+            (answers.direction ?? WeightDirection.maintain) ==
+                    WeightDirection.maintain
+                ? null
+                : answers.targetKg,
+          );
+    }
     if (answers.weightGiven) {
       await ref
           .read(weightRepositoryProvider)
           .save(todayKey(ref.read(clockProvider)), answers.weightKg);
     }
-    await ref
-        .read(targetWeightProvider.notifier)
-        .set(
-          (answers.direction ?? WeightDirection.maintain) ==
-                  WeightDirection.maintain
-              ? null
-              : answers.targetKg,
-        );
     if (answers.look case final look?) {
       if (darkStyleOf(look) case final style?) {
         await ref.read(darkStyleProvider.notifier).set(style);

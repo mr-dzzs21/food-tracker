@@ -162,6 +162,9 @@ void main() {
             age: 30,
             heightCm: 180,
             weightKg: 85,
+            ageGiven: true,
+            heightGiven: true,
+            weightGiven: true,
             targetKg: 78,
             pace: GoalType.lose,
             training: Training.regularly,
@@ -332,8 +335,7 @@ void main() {
         ..skipStep();
       await controller().finish();
       expect(await container.read(targetWeightProvider.future), isNull);
-      final goal = (await db.select(db.userGoal).get()).single;
-      expect(goal.goalType, GoalType.maintain);
+      expect(await db.select(db.userGoal).get(), isEmpty);
     });
 
     test('a skipped target weight is "Weiß ich noch nicht"', () {

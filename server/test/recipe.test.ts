@@ -145,7 +145,7 @@ describe("a request with recipes", () => {
     const response = await send(recipeRequest(), { anthropicFetch: claude.fetch, now: evening });
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(await body(response)).toEqual({ recipes: expectedRecipes, remaining_today: 4, free_left: 999_999 });
+    expect(await body(response)).toEqual({ recipes: expectedRecipes, remaining_today: 4, free_left: 999_999, limit_today: 5, reset_at: "2028-09-01T22:00:00.000Z" });
   });
 
   it("sends Claude the fixed prompt, the schema and the request as plain lines", async () => {
@@ -361,7 +361,9 @@ describe("errors, limits and budget", () => {
     expect(remaining).toEqual([4, 3, 2, 1, 0]);
     const extra = await send(recipeRequest({ headers: withInstall(install) }), options);
     expect(extra.status).toBe(429);
-    expect((await body(extra)).error).toMatchObject({ code: "daily_limit", limit: 5 });
+    expect((await body(extra)).error).toMatchObject({
+      code: "daily_limit", limit: 5, reset_at: "2028-09-01T22:00:00.000Z",
+    });
     expect(claude.sent).toHaveLength(5);
   });
 

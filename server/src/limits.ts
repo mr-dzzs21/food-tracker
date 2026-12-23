@@ -81,6 +81,8 @@ export interface ReserveRequest {
   /** 0 = no limit per IP address. */
   ipLimit: number;
   budgetUsd: number;
+  /** Conservative estimate booked until settlement, including concurrent calls. */
+  reserveUsd?: number;
   /** The hashed device id: Pro and the free actions belong to it. */
   deviceKey: string;
   nowMs: number;
@@ -142,6 +144,8 @@ export interface SettleRequest {
    * kept. False gives it back – failed requests do not count.
    */
   counted: boolean;
+  budgetUsd?: number;
+  reserveUsd?: number;
   costUsd: number;
 }
 
@@ -383,11 +387,17 @@ export class UsageLimiter extends DurableObject<Env> {
    */
   reserve(request: ReserveRequest): ReserveResult {
     this.deleteOldDays(request.day, request.nowMs);
-    if (this.spent(request.month) >= request.budgetUsd) {
-      return { ok: false, code: "budget_exhausted" };
-    }
     const subscription = this.proSubscription(request.deviceKey, request.nowMs);
     const pro = subscription !== null;
+    // Keep the final fifth available to active subscriptions. Never raise
+    // the configured monthly cap, even for Pro. The estimate is booked
+    // synchronously, before another request can observe the balance.
+    const cap = request.budgetUsd * (pro ? 1 : 0.8);
+    const spent = this.spent(request.month);
+    const reserve = request.reserveUsd ?? 0;
+    if (spent >= cap || spent + reserve > cap) {
+      return { ok: false, code: "budget_exhausted" };
+    }
     const takesFree = !pro && request.freeActions !== null;
     const freeUsed = takesFree ? this.freeUsed(request.deviceKey) : 0;
     if (takesFree && freeUsed >= request.freeActions!) return { ok: false, code: "pro_required" };
@@ -403,6 +413,7 @@ export class UsageLimiter extends DurableObject<Env> {
         return { ok: false, code: "ip_limit" };
       }
     }
+    if (reserve > 0) this.adjustSpend(request.month, reserve);
     this.add(request.day, counterKey, 1);
     if (ipKey !== null) this.add(request.day, ipKey, 1);
     if (pro) {
@@ -430,14 +441,22 @@ export class UsageLimiter extends DurableObject<Env> {
       if (request.ipKey !== null) this.add(request.day, `ip:${request.ipKey}`, -1);
       if (request.freeTaken) this.addFreeUse(request.deviceKey, -1);
     }
-    if (request.costUsd > 0) {
-      this.ctx.storage.sql.exec(
-        `INSERT INTO monthly_spend (month, usd) VALUES (?, ?)
-         ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd`,
-        request.month,
-        request.costUsd,
-      );
+    const hold = request.reserveUsd ?? 0;
+    const before = this.spent(request.month) - hold;
+    this.adjustSpend(request.month, request.costUsd - hold);
+    if (request.budgetUsd && before < request.budgetUsd * 0.75 &&
+        before + request.costUsd >= request.budgetUsd * 0.75) {
+      console.warn("Mealtrack monthly AI budget reached 75%", request.month);
     }
+  }
+
+  private adjustSpend(month: string, delta: number): void {
+    if (delta === 0) return;
+    this.ctx.storage.sql.exec(
+      `INSERT INTO monthly_spend (month, usd) VALUES (?, ?)
+       ON CONFLICT (month) DO UPDATE SET usd = MAX(0, usd + excluded.usd)`,
+      month, delta,
+    );
   }
 
   /**

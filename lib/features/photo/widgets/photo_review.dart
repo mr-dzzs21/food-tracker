@@ -18,6 +18,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../diary/day_label.dart';
 import '../../diary/diary_repository.dart';
 import '../../diary/widgets/amount_field.dart';
+import '../../diary/widgets/diary_undo.dart';
 import '../../products/nutrient_format.dart';
 import '../../products/nutrients.dart';
 import '../../products/product_repository.dart';
@@ -77,7 +78,19 @@ class _Row {
   final TextEditingController amount;
 
   /// Keeps each card's text field with its row when a row above is removed.
-  final key = UniqueKey();
+  final key = GlobalKey();
+  bool get isLiquid => choice?.isLiquid ?? suggestion?.isLiquid ?? false;
+
+  /// A typed volume is not a weight, even when returning to the AI result.
+  void select(FoodChoice next) {
+    if (isLiquid != next.isLiquid) amount.clear();
+    choice = next;
+    confirmed = next is StoredFoodChoice;
+  }
+
+  bool confirmed = false;
+  bool get needsReview =>
+      !confirmed && suggestion?.confidence == RecognitionConfidence.low;
 }
 
 class _PhotoReviewState extends ConsumerState<PhotoReview> {
@@ -118,7 +131,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     for (final row in _rows)
       if (row.suggestion case RecognizedFood(:final name, :final position?))
         PhotoLabel(
-          name: name,
+          name: row.choice?.nameFor(l10n.localeName) ?? name,
           position: position,
           detail: switch ((
             row.choice?.kcal,
@@ -128,7 +141,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
               formatKcal(kcal * amount / 100, l10n.localeName),
             ),
             (_, final amount?) =>
-              '${formatInputNumber(amount, l10n.localeName)} g',
+              '${formatInputNumber(amount, l10n.localeName)} ${row.isLiquid ? 'ml' : 'g'}',
             _ => '',
           },
         ),
@@ -151,7 +164,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
           row.suggestion?.name ?? row.choice?.nameFor(_language) ?? '',
     );
     if (food == null || !mounted) return;
-    setState(() => row.choice = StoredFoodChoice(food));
+    setState(() => row.select(StoredFoodChoice(food)));
   }
 
   Future<void> _addRow() async {
@@ -177,7 +190,7 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
   /// Logs the AI's own estimate instead of the matched food (for example
   /// when "Burger" found a veggie patty).
   void _useEstimate(_Row row, AiEstimateChoice estimate) =>
-      setState(() => row.choice = estimate);
+      setState(() => row.select(estimate));
 
   void _remove(_Row row) {
     setState(() => _rows.remove(row));
@@ -189,10 +202,11 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     List<({FoodChoice choice, double amount})> ready,
     MealSlot slot,
   ) async {
+    if (_adding) return;
     final l10n = AppLocalizations.of(context);
-    // Taken before the awaits: the root ScaffoldMessenger outlives this
-    // page, so the SnackBar stays visible on "Heute".
-    final messenger = ScaffoldMessenger.of(context);
+    final db = ref.read(databaseProvider);
+    final session = db.session;
+    late final List<int> ids;
     final navigator = Navigator.of(context);
     final products = ref.read(productRepositoryProvider);
     final diary = ref.read(diaryRepositoryProvider);
@@ -208,29 +222,27 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
             amount: item.amount,
           ),
       ];
-      await diary.addEntries(
+      if (!mounted || db.session != session) return;
+      ids = await diary.addEntries(
         items: items,
         day: widget.day,
         mealSlotId: slot.id,
       );
+    } on Object {
+      if (mounted && db.session == session) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      }
+      return;
     } finally {
       if (mounted) setState(() => _adding = false);
     }
     // "Heute" shows the day the entries are on – it may have moved on to
     // a new day meanwhile (midnight while the camera was open).
-    if (mounted) showDayOnToday(ref, widget.day);
+    if (!mounted || db.session != session) return;
+    showDayOnToday(ref, widget.day);
     Haptics.medium();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.photoEntriesAdded(
-            ready.length,
-            mealSlotTextKey(slot),
-            mealSlotName(slot, l10n),
-          ),
-        ),
-      ),
-    );
+    showDiaryUndo(context, ref, ids, slot);
     await navigator.maybePop(true);
   }
 
@@ -253,105 +265,143 @@ class _PhotoReviewState extends ConsumerState<PhotoReview> {
     final allReady = _rows.isNotEmpty && ready.length == _rows.length;
     final total = allReady ? _totalKcal(ready) : null;
     final labels = _labels(l10n);
+    final open = _rows
+        .where((row) => row.choice == null || row.needsReview)
+        .firstOrNull;
+    final validAmounts = _rows.every(
+      (row) => parseEntryAmount(row.amount.text, language) != null,
+    );
 
     return Scaffold(
       appBar: PageHeader(title: l10n.photoReviewTitle),
-      body: ListView(
+      // The short list must be laid out so the review button can jump to
+      // any uncertain item, even several screens below the photo.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           Spacing.l,
           Spacing.s,
           Spacing.l,
           Spacing.xl,
         ),
-        children: [
-          // The photo with a label on each food the AI found; the labels
-          // pop up one after the other, then a success vibration.
-          ScanPhoto(
-            photo: widget.photo,
-            maxHeight: scanPhotoMaxHeight,
-            labels: labels,
-            onLabelsShown: Haptics.success,
-          ),
-          const SizedBox(height: Spacing.m),
-          if (slot != null)
-            Text(
-              l10n.photoTarget(
-                mealSlotName(slot, l10n),
-                dayLabel(widget.day, today: today, l10n: l10n),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The photo with a label on each food the AI found; the labels
+            // pop up one after the other, then a success vibration.
+            ScanPhoto(
+              photo: widget.photo,
+              maxHeight: scanPhotoMaxHeight,
+              labels: labels,
+              onLabelsShown: Haptics.success,
+            ),
+            const SizedBox(height: Spacing.m),
+            if (slot != null)
+              Text(
+                l10n.photoTarget(
+                  mealSlotName(slot, l10n),
+                  dayLabel(widget.day, today: today, l10n: l10n),
+                ),
+                style: theme.textTheme.titleSmall,
               ),
-              style: theme.textTheme.titleSmall,
-            ),
-          if (widget.remainingToday case final remaining?)
-            Text(
-              l10n.photoRemainingToday(remaining),
-              style: theme.textTheme.bodySmall,
-            ),
-          const SizedBox(height: Spacing.l),
-          // The test AI says plainly that it does not look at the photo.
-          if (widget.isDemo) ...[
-            const TestAiNote(),
-            const SizedBox(height: Spacing.m),
-          ],
-          PhotoNote(icon: Icons.info_rounded, text: l10n.photoReviewHint),
-          for (final (index, row) in _rows.indexed) ...[
-            const SizedBox(height: Spacing.m),
-            // The foods come one after the other, while the labels pop up.
-            Appear(
-              key: ValueKey(row.key),
-              index: index,
-              delay: const Duration(milliseconds: 200),
-              child: _RowCard(
-                key: row.key,
-                row: row,
-                onChoose: () => unawaited(_choose(row)),
-                // Only dishes: a list can hold a different variant of a dish,
-                // but a single food from a list ("Wasser") has checked values
-                // that an estimate would only make worse.
-                onUseEstimate: switch (row.suggestion) {
-                  final suggestion?
-                      when suggestion.kind == RecognizedKind.dish &&
-                          !(row.choice?.isEstimate ?? false) =>
-                    switch (AiEstimateChoice.of(suggestion)) {
-                      final estimate? => () => _useEstimate(row, estimate),
-                      null => null,
-                    },
-                  _ => null,
-                },
-                onRemove: () => _remove(row),
-                onAmountChanged: () => setState(() {}),
+            if (widget.remainingToday case final remaining?)
+              Text(
+                l10n.photoRemainingToday(remaining),
+                style: theme.textTheme.bodySmall,
               ),
-            ),
-          ],
-          const SizedBox(height: Spacing.m),
-          TonalButton(
-            large: true,
-            icon: Icons.add_rounded,
-            label: l10n.photoAddRow,
-            onPressed: () => unawaited(_addRow()),
-          ),
-          if (_rows.isNotEmpty && !allReady) ...[
-            const SizedBox(height: Spacing.m),
-            Text(l10n.photoFixRowsHint, style: theme.textTheme.bodySmall),
-          ],
-          if (total != null) ...[
-            const SizedBox(height: Spacing.m),
-            Text(
-              l10n.photoTotal(formatNutrientValue(Nutrient.kcal, total, l10n)),
-              textAlign: TextAlign.end,
-              style: theme.textTheme.titleMedium!.copyWith(
-                fontFeatures: tabularFigures,
+            const SizedBox(height: Spacing.l),
+            // The test AI says plainly that it does not look at the photo.
+            if (widget.isDemo) ...[
+              const TestAiNote(),
+              const SizedBox(height: Spacing.m),
+            ],
+            PhotoNote(icon: Icons.info_rounded, text: l10n.photoReviewHint),
+            for (final (index, row) in _rows.indexed) ...[
+              const SizedBox(height: Spacing.m),
+              // The foods come one after the other, while the labels pop up.
+              Appear(
+                key: ValueKey(row.key),
+                index: index,
+                delay: const Duration(milliseconds: 200),
+                child: _RowCard(
+                  key: row.key,
+                  row: row,
+                  onChoose: () => unawaited(_choose(row)),
+                  onConfirm: () => setState(() => row.confirmed = true),
+                  onUseEstimate: switch (row.suggestion) {
+                    final suggestion?
+                        when (suggestion.kind == RecognizedKind.dish ||
+                                row.choice == null) &&
+                            !(row.choice?.isEstimate ?? false) =>
+                      switch (AiEstimateChoice.of(suggestion)) {
+                        final estimate? => () => _useEstimate(row, estimate),
+                        null => null,
+                      },
+                    _ => null,
+                  },
+                  onRemove: () => _remove(row),
+                  onAmountChanged: () => setState(() {}),
+                ),
               ),
+            ],
+            const SizedBox(height: Spacing.m),
+            TonalButton(
+              large: true,
+              icon: Icons.add_rounded,
+              label: l10n.photoAddRow,
+              onPressed: () => unawaited(_addRow()),
             ),
+            if (_rows.isNotEmpty && !allReady) ...[
+              const SizedBox(height: Spacing.m),
+              Text(l10n.photoFixRowsHint, style: theme.textTheme.bodySmall),
+            ],
           ],
-        ],
+        ),
       ),
       bottomNavigationBar: BottomCtaBar(
-        child: CtaButton(
-          label: l10n.photoAddEntries(_rows.length),
-          icon: Icons.add_rounded,
-          onPressed: (allReady && slot != null && !_adding)
-              ? () => unawaited(_add(ready, slot))
-              : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (total != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.xs),
+                child: Text(
+                  l10n.photoTotal(
+                    formatNutrientValue(Nutrient.kcal, total, l10n),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            if (open != null && validAmounts)
+              CtaButton(
+                label: l10n.photoCheckItem,
+                icon: Icons.search_rounded,
+                onPressed: () async {
+                  FocusScope.of(context).unfocus();
+                  final target = open.key.currentContext;
+                  if (target == null) return;
+                  await Scrollable.ensureVisible(
+                    target,
+                    alignment: .35,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                  );
+                  if (mounted && _rows.contains(open) && open.choice == null) {
+                    await _choose(open);
+                  }
+                },
+              )
+            else
+              CtaButton(
+                label: l10n.photoAddEntries(_rows.length),
+                icon: Icons.add_rounded,
+                onPressed: (allReady && slot != null && !_adding)
+                    ? () => unawaited(_add(ready, slot))
+                    : null,
+              ),
+          ],
         ),
       ),
     );
@@ -378,6 +428,7 @@ class _RowCard extends StatelessWidget {
     super.key,
     required this.row,
     required this.onChoose,
+    required this.onConfirm,
     required this.onUseEstimate,
     required this.onRemove,
     required this.onAmountChanged,
@@ -385,6 +436,7 @@ class _RowCard extends StatelessWidget {
 
   final _Row row;
   final VoidCallback onChoose;
+  final VoidCallback onConfirm;
 
   /// `null` when the row already uses the estimate, or there is none.
   final VoidCallback? onUseEstimate;
@@ -399,7 +451,7 @@ class _RowCard extends StatelessWidget {
     final language = l10n.localeName;
     final suggestion = row.suggestion;
     final choice = row.choice;
-    final isLiquid = choice?.isLiquid ?? suggestion?.isLiquid ?? false;
+    final isLiquid = row.isLiquid;
     final kcalPer100 = choice?.kcal;
     final amount = parseEntryAmount(row.amount.text, language);
     final name = choice?.nameFor(language) ?? suggestion?.name ?? '';
@@ -478,6 +530,13 @@ class _RowCard extends StatelessWidget {
                         : l10n.photoChangeFood,
                   ),
                 ),
+                if (row.needsReview && choice != null)
+                  TextButton.icon(
+                    style: buttonStyle,
+                    onPressed: onConfirm,
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(l10n.photoConfirmItem),
+                  ),
                 if (onUseEstimate case final onUseEstimate?)
                   TextButton.icon(
                     style: buttonStyle,
@@ -492,7 +551,7 @@ class _RowCard extends StatelessWidget {
           AmountField(
             controller: row.amount,
             isLiquid: isLiquid,
-            helperText: suggestion == null
+            helperText: suggestion == null || suggestion.isLiquid != isLiquid
                 ? null
                 : l10n.photoEstimateRange(
                     formatAmountRange(

@@ -19,21 +19,26 @@ import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import '../diary/diary_repository.dart';
+import '../fasting/fasting_repository.dart';
 import '../goals/goals_repository.dart';
 import '../live_activity/live_activities.dart';
 import '../live_activity/live_activity_service.dart';
+import '../onboarding/onboarding_controller.dart';
 import '../photo/meal_recognizer.dart';
 import '../pro/paywall_page.dart';
 import '../pro/pro_status.dart';
 import '../pro/pro_store.dart';
 import '../products/nutrient_format.dart';
 import '../products/nutrients.dart';
+import '../recipes/recipe_repository.dart';
 import '../reminders/reminder_settings.dart';
 import '../reminders/reminders.dart';
 import '../stats/stats_providers.dart';
 import '../water/water_repository.dart';
 import '../weight/weight_sheet.dart';
 import 'appearance_sheet.dart';
+import 'backup_page.dart';
+import 'health_page.dart';
 
 /// Tab "Profil": daily goal and all settings.
 class ProfilePage extends ConsumerWidget {
@@ -161,6 +166,27 @@ class ProfilePage extends ConsumerWidget {
                   ),
               ],
             ),
+            SectionHeader(l10n.profileDataTitle),
+            _Group(
+              children: [
+                CardRow(
+                  leading: icon(Icons.favorite_border_rounded, palettes[3]),
+                  title: healthName(),
+                  subtitle: l10n.healthRead,
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(builder: (_) => const HealthPage()),
+                  ),
+                ),
+                CardRow(
+                  leading: icon(Icons.folder_rounded, palettes[1]),
+                  title: l10n.backupTitle,
+                  subtitle: l10n.backupSubtitle,
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(builder: (_) => const BackupPage()),
+                  ),
+                ),
+              ],
+            ),
             SectionHeader(l10n.profileInfoTitle),
             _Group(
               children: [
@@ -235,12 +261,20 @@ class ProfilePage extends ConsumerWidget {
     await ref.read(liveActivitiesProvider).endAll();
     if (!context.mounted) return;
     // Diary, foods and goal go; the four default meals come back.
+    messenger.clearSnackBars();
+    messenger.removeCurrentSnackBar();
     await ref.read(databaseProvider).deleteAllData();
     if (!context.mounted) return;
     // Theme, language, reminders and the hidden cards are reset too.
     await clearAllSettings(ref);
     if (!context.mounted) return;
     ref
+      ..invalidate(recipeSuggestionsProvider)
+      ..invalidate(fastingHintSeenProvider)
+      ..invalidate(fastingPlanProvider)
+      ..invalidate(onboardingStatusProvider)
+      ..invalidate(lookPreviewProvider)
+      ..invalidate(lastAmountProvider)
       ..invalidate(reminderSettingsProvider)
       ..invalidate(reminderCardDismissedProvider)
       ..invalidate(liveActivitySettingProvider)
@@ -339,7 +373,7 @@ class _LiveActivityRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final enabled = ref.watch(liveActivitySettingProvider).value ?? true;
+    final enabled = ref.watch(liveActivitySettingProvider).value ?? false;
     void set(bool value) => ref.read(liveActivitiesProvider).setEnabled(value);
     // Row and switch are one control for screen readers.
     return MergeSemantics(

@@ -6,9 +6,11 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bottom_cta_bar.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/icon_square.dart';
+import '../../core/widgets/notice_page.dart';
 import '../../core/widgets/page_header.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../goals/goals_repository.dart';
 
 /// The consent page of KI-Foto as its own screen (opened from the Profile
 /// switch). "Erlauben" stores the permission and closes the page with
@@ -36,7 +38,7 @@ class PhotoConsentPage extends ConsumerWidget {
 ///
 /// A whole page with the two choices always visible at the bottom. Nothing
 /// is sent unless the user taps [onAllow].
-class PhotoConsentView extends StatelessWidget {
+class PhotoConsentView extends ConsumerWidget {
   const PhotoConsentView({
     super.key,
     required this.onAllow,
@@ -47,19 +49,25 @@ class PhotoConsentView extends StatelessWidget {
   final VoidCallback onNotNow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final restricted = ref.watch(aiAgeBlockedProvider);
+    final goal = ref.watch(goalProvider);
+    final blocked =
+        restricted.value == true ||
+        (goal.value?.age ?? aiMinimumAge) < aiMinimumAge;
+    final loaded = restricted.hasValue && goal.hasValue;
     final theme = Theme.of(context);
     final points = [
-      (
-        Icons.photo_camera_rounded,
-        l10n.photoConsentWhatTitle,
-        l10n.photoConsentWhatText,
-      ),
       (
         Icons.cloud_upload_rounded,
         l10n.photoConsentWhoTitle,
         l10n.photoConsentWhoText,
+      ),
+      (
+        Icons.photo_camera_rounded,
+        l10n.photoConsentWhatTitle,
+        l10n.photoConsentWhatText,
       ),
       (Icons.lock_rounded, l10n.photoConsentNotTitle, l10n.photoConsentNotText),
       (
@@ -74,6 +82,41 @@ class PhotoConsentView extends StatelessWidget {
       ),
     ];
 
+    // On a short viewport keep both decisions reachable without making
+    // the explanation disappear behind the sticky controls.
+    final height = MediaQuery.sizeOf(context).height;
+    final inline =
+        height < 510 ||
+        height < MediaQuery.textScalerOf(context).scale(16) * 21;
+    final actions = BottomCtaBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (restricted.hasError || goal.hasError)
+            Text(l10n.errorGeneric)
+          else if (!loaded)
+            const LinearProgressIndicator()
+          else if (blocked)
+            Text(l10n.photoConsentAgeBlock)
+          else ...[
+            Text(l10n.photoConsentAllowAge, style: theme.textTheme.bodySmall),
+            const SizedBox(height: Spacing.s),
+            CtaButton(
+              label: l10n.photoConsentAllow,
+              icon: Icons.check_rounded,
+              onPressed: onAllow,
+            ),
+          ],
+          const SizedBox(height: Spacing.s),
+          TonalButton(
+            large: true,
+            label: l10n.photoConsentNotNow,
+            onPressed: onNotNow,
+          ),
+        ],
+      ),
+    );
     return Scaffold(
       appBar: PageHeader(title: l10n.aiConsentHeader),
       body: ListView(
@@ -93,6 +136,10 @@ class PhotoConsentView extends StatelessWidget {
           ),
           const SizedBox(height: Spacing.s),
           Text(l10n.photoConsentIntro, style: theme.textTheme.bodyLarge),
+          TextButton(
+            onPressed: () => showNotice(context),
+            child: Text(l10n.aboutPrivacyPolicy),
+          ),
           const SizedBox(height: Spacing.l),
           AppCard(
             child: Column(
@@ -105,27 +152,10 @@ class PhotoConsentView extends StatelessWidget {
               ],
             ),
           ),
+          if (inline) actions,
         ],
       ),
-      bottomNavigationBar: BottomCtaBar(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CtaButton(
-              label: l10n.photoConsentAllow,
-              icon: Icons.check_rounded,
-              onPressed: onAllow,
-            ),
-            const SizedBox(height: Spacing.s),
-            TonalButton(
-              large: true,
-              label: l10n.photoConsentNotNow,
-              onPressed: onNotNow,
-            ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: inline ? null : actions,
     );
   }
 }

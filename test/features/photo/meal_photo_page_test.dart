@@ -233,6 +233,11 @@ void main() {
       now = DateTime(2026, 11, 15, 0, 5);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await takePhoto(tester);
+      await tester.tap(find.text('Treffer prüfen'));
+      await tester.pumpAndSettle();
+      expect(await entries(), isEmpty);
+      await tester.tap(find.text('Auswahl bestätigen'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('3 Einträge hinzufügen'));
       await tester.pumpAndSettle();
 
@@ -288,14 +293,14 @@ void main() {
       );
       expect(find.text('An wen'), findsOneWidget);
       expect(
-        find.textContaining('An den KI-Server dieser App'),
+        find.textContaining('Unser Server bei Cloudflare'),
         findsOneWidget,
       );
-      expect(find.textContaining('Anthropic'), findsNothing);
-      expect(find.textContaining('Claude'), findsNothing);
+      expect(find.textContaining('Anthropic'), findsOneWidget);
+      expect(find.textContaining('Claude'), findsOneWidget);
       expect(find.text('Was nicht gesendet wird'), findsOneWidget);
       expect(
-        find.textContaining('Kein Tagebuch, keine Angaben wie Gewicht'),
+        find.textContaining('keine vollständigen Tagebucheinträge'),
         findsOneWidget,
       );
       expect(find.text('Nur Schätzungen'), findsOneWidget);
@@ -425,6 +430,9 @@ void main() {
       expect(find.text('KI-Schätzung: 5–20 g'), findsOneWidget);
       expect(find.text('KI-Schätzung: 200–300 ml'), findsOneWidget);
       expect(find.text('546 kcal'), findsOneWidget); // 350 g × 156 / 100
+      expect(find.text('Treffer prüfen'), findsOneWidget);
+      await tester.tap(find.text('Auswahl bestätigen'));
+      await tester.pumpAndSettle();
       expect(find.text('3 Einträge hinzufügen'), findsOneWidget);
 
       // Change the amount (German comma), remove the water.
@@ -459,6 +467,13 @@ void main() {
         (FoodSource.bls, 'M306400'),
       ]);
       expect(foods.every((f) => f.lastUsedAt != null), isTrue);
+      await tester.tap(find.text('Rückgängig'));
+      await tester.pumpAndSettle();
+      expect(await entries(), isEmpty);
+      expect(
+        (await db.select(db.foods).get()).every((f) => f.lastUsedAt == null),
+        isTrue,
+      );
     });
 
     testWidgets('a suggestion without a match: nothing can be added until a '
@@ -486,10 +501,9 @@ void main() {
         findsOneWidget,
       );
       CtaButton cta() => tester.widget<CtaButton>(find.byType(CtaButton));
-      expect(cta().label, '1 Eintrag hinzufügen');
-      expect(cta().onPressed, isNull);
-
-      await tester.tap(find.text('Lebensmittel wählen'));
+      expect(cta().label, 'Treffer prüfen');
+      expect(find.text('Lebensmittel wählen'), findsOneWidget);
+      await tester.tap(find.text('Treffer prüfen'));
       await tester.pumpAndSettle();
       // The sheet searches for the AI's name first.
       final sheetField = find.descendant(
@@ -579,6 +593,60 @@ void main() {
       expect(burger.protein, 13);
     });
 
+    testWidgets('switching from grams to ml and back requires new amounts', (
+      tester,
+    ) async {
+      recognizer.result = const MealRecognition(
+        items: [
+          RecognizedFood(
+            name: 'Spaghetti Bolognese',
+            grams: 400,
+            minGrams: 350,
+            maxGrams: 450,
+            kind: RecognizedKind.dish,
+            per100: Nutrients(kcal: 180, protein: 8),
+          ),
+        ],
+      );
+      await openAddFood(tester, consent: true);
+      await openPhoto(tester);
+      await takePhoto(tester);
+      await tester.tap(find.text('Anderes Lebensmittel wählen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(TextField),
+        ),
+        'wasser',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wasser'));
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField);
+      void expectEmpty() {
+        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+        expect(
+          tester.widget<CtaButton>(find.byType(CtaButton)).onPressed,
+          isNull,
+        );
+      }
+
+      expectEmpty();
+      await tester.enterText(field, '275');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('KI-Schätzung verwenden'));
+      await tester.pumpAndSettle();
+      expectEmpty();
+      expect(await entries(), isEmpty);
+      await tester.enterText(field, '310');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(CtaButton));
+      await tester.pumpAndSettle();
+      final added = (await entries()).single;
+      expect((added.amount, added.isLiquid, added.kcal), (310.0, false, 180.0));
+    });
+
     testWidgets('a list match can be swapped for the AI estimate', (
       tester,
     ) async {
@@ -636,6 +704,8 @@ void main() {
       await tester.tap(find.text('Skyr natur'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Auswahl bestätigen'));
+      await tester.pumpAndSettle();
       expect(find.text('4 Einträge hinzufügen'), findsOneWidget);
       // The new row starts with the food's portion (150 g).
       final fields = tester.widgetList<TextField>(find.byType(TextField));
@@ -998,7 +1068,7 @@ void main() {
     expect(find.text('Bruschetta'), findsOneWidget);
     expect(find.text('KI-Schätzung'), findsOneWidget);
     expect(find.text('190 kcal · pro 100 g'), findsOneWidget);
-    expect(find.text('4 Einträge hinzufügen'), findsOneWidget);
+    expect(find.text('Treffer prüfen'), findsOneWidget);
     expect(
       tester.widget<CtaButton>(find.byType(CtaButton)).onPressed,
       isNotNull,
@@ -1030,7 +1100,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('AI estimate'), findsOneWidget);
+    expect(find.text('AI estimate'), findsNWidgets(2));
   });
 
   testWidgets('phone size at text scale 2.0: consent, photo buttons and '

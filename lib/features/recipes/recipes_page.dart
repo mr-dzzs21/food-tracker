@@ -25,6 +25,7 @@ import '../goals/goals_repository.dart';
 import '../photo/ai_consent.dart';
 import '../photo/widgets/photo_widgets.dart';
 import '../pro/paywall_page.dart';
+import '../pro/pro_status.dart';
 import 'recipe.dart';
 import 'recipe_generator.dart';
 import 'recipe_repository.dart';
@@ -44,6 +45,8 @@ class RecipesPage extends ConsumerStatefulWidget {
 
 class _RecipesPageState extends ConsumerState<RecipesPage> {
   final _note = TextEditingController();
+  Timer? _resetTimer;
+  DateTime? _deadline;
 
   /// The meal the user picked; `null` = the meal of the time of day.
   int? _mealId;
@@ -51,6 +54,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
 
   @override
   void dispose() {
+    _resetTimer?.cancel();
     _note.dispose();
     super.dispose();
   }
@@ -88,6 +92,27 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
     final generator = ref.watch(recipeGeneratorProvider);
     final header = PageHeader(title: l10n.tabRecipes, large: true);
     if (!generator.isAvailable) {
+      final saved = ref.watch(savedRecipesProvider).value;
+      if (saved != null && saved.isNotEmpty) {
+        return Scaffold(
+          appBar: header,
+          body: ListView(
+            padding: const EdgeInsets.all(Spacing.l),
+            children: [
+              SectionHeader(l10n.recipesSavedTitle),
+              CardGroup(
+                children: [
+                  for (final item in saved)
+                    RecipeRow(
+                      recipe: item.recipe,
+                      onTap: () => context.push(Routes.savedRecipe(item.id)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      }
       return Scaffold(
         appBar: header,
         body: StatusView(
@@ -134,9 +159,24 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
       meal: meal,
     );
     final suggestions = ref.watch(recipeSuggestionsProvider);
-    final remaining = ref
-        .read(recipeSuggestionsProvider.notifier)
-        .remainingToday;
+    final quota = ref.read(recipeSuggestionsProvider.notifier);
+    final pro = ref.watch(proStatusProvider).value?.pro;
+    final reset = quota.resetAt;
+    final now = ref.watch(clockProvider).now();
+    if (_deadline != reset) {
+      _resetTimer?.cancel();
+      _deadline = reset;
+      if (reset != null && reset.isAfter(now)) {
+        _resetTimer = Timer(reset.difference(now), () {
+          if (mounted) setState(() {});
+        });
+      }
+    }
+    final remaining =
+        reset != null && now.isBefore(reset) && pro == quota.wasPro
+        ? quota.remainingToday
+        : null;
+    final limit = suggestions?.value?.limitToday;
     void suggest() => unawaited(
       _suggest(
         meal: meal,
@@ -153,6 +193,25 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
 
     return Scaffold(
       appBar: header,
+      bottomNavigationBar:
+          suggestions is AsyncData || suggestions is AsyncLoading
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.l,
+                  Spacing.s,
+                  Spacing.l,
+                  Spacing.s,
+                ),
+                child: CtaButton(
+                  label: l10n.recipesSuggest,
+                  icon: Icons.auto_awesome_rounded,
+                  onPressed: suggest,
+                ),
+              ),
+            ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.xl),
         children: [
@@ -255,27 +314,32 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
                 Spacing.l,
                 0,
               ),
-              child: CtaButton(
-                label: suggestions is AsyncData
-                    ? l10n.recipesSuggestAgain
-                    : l10n.recipesSuggest,
-                icon: Icons.auto_awesome_rounded,
-                onPressed: suggestions is AsyncLoading ? null : suggest,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.l,
-                Spacing.s,
-                Spacing.l,
-                0,
-              ),
               child: Text(
-                '${remaining == null ? l10n.recipesPerDay('$recipeDailyLimit') : l10n.recipesRemaining('$remaining', '$recipeDailyLimit')}. '
+                '${remaining == null
+                    ? l10n.recipeBatch
+                    : limit == null
+                    ? l10n.recipeRequestsLeft(remaining)
+                    : l10n.recipesRemaining('$remaining', '$limit')}. '
                 '${l10n.recipesPrivacy}',
                 style: muted,
               ),
             ),
+            if (suggestions is AsyncData)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.l,
+                  Spacing.s,
+                  Spacing.l,
+                  0,
+                ),
+                child: CtaButton(
+                  label: suggestions is AsyncData
+                      ? l10n.recipesSuggestAgain
+                      : l10n.recipesSuggest,
+                  icon: Icons.auto_awesome_rounded,
+                  onPressed: suggestions is AsyncLoading ? null : suggest,
+                ),
+              ),
             ...switch (suggestions) {
               null => const <Widget>[],
               AsyncLoading() => [
@@ -290,7 +354,10 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
                 ),
               ],
               AsyncError(:final error) => [
-                if (error is RecipeProRequired)
+                if ((error is RecipeDailyLimit && remaining == null) ||
+                    (error is RecipeProRequired && pro == true))
+                  const SizedBox.shrink()
+                else if (error is RecipeProRequired)
                   StatusView(
                     icon: Icons.workspace_premium_rounded,
                     title: recipeFailureText(error, l10n),

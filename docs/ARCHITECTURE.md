@@ -8,7 +8,7 @@ A short map of how the app is built. For a beginner-friendly German tour see [RU
 |---|---|---|
 | UI | Flutter 3.47 with `material_ui` (the Material library that moved out of the SDK in 3.47) | iOS + Android from one code base |
 | State | Riverpod 3 without code generation | testable (overrides), no build step for state |
-| Navigation | go_router, `StatefulShellRoute.indexedStack` for the 4 tabs (Heute, Rezepte, Statistik, Profil; "Essen hinzufügen" and recipe pages open above them) | every screen has an address (`Routes` helpers in `lib/router.dart`) |
+| Navigation | go_router, `StatefulShellRoute.indexedStack` for up to 4 tabs (Heute, Rezepte, Statistik, Profil; "Essen hinzufügen" and recipe pages open above them) | every screen has an address (`Routes` helpers in `lib/router.dart`) |
 | Database | drift (SQLite) | typed queries, watched streams, migrations, in-memory tests |
 | Small settings | shared_preferences (`SharedPreferencesAsync`) | theme, language, a dismissed hint |
 | Texts | gen-l10n, ARB files for German (du) and English | |
@@ -51,7 +51,7 @@ only repositories do.
    word-start matches, found while typing, offline.
 2. Foods on the device (own foods, recently used).
 3. **Markenprodukte (Deutschland)** – Open Food Facts search (`search.openfoodfacts.org`, filtered with
-   `countries:"en:germany"`), loaded automatically after a short typing pause; stale requests are dropped.
+   `countries:"en:germany"`), loaded only when submitted. Typing remains local and stale requests are dropped.
    When page 1 has fewer than 5 products (and no more pages), `OpenFoodFactsClient.search` runs **one**
    broader query – every word of ≥ 4 letters as Lucene fuzzy + prefix, `(nutela~ OR nutela*)`, still with
    the Germany filter – and appends its new products (deduped by barcode). Same spacing and cancellation as
@@ -92,18 +92,45 @@ timeouts/network errors and pauses all requests to a server (search or product A
 - `test/data/migration_test.dart` upgrades a real version-1 database.
 - `integration_test/app_screenshots_test.dart` runs the real app on a simulator and saves screenshots.
 - CI (`.github/workflows/ci.yaml`) checks generated code, formatting, `flutter analyze`, all tests and an
-  Android build on every push.
+  Android build plus offline simulator flows on iPhone SE. See [the release checklist](RELEASE-CHECK.md).
+
+## Data lifetime
+
+Schema 8 adds indexes for date ranges and the latest portion of a food. The preview of the last
+30 days shares one date-range subscription across visible meal slots. Copying validates the source
+and the empty destination in one transaction. Historical names and nutrients stay attached to
+each portion, even after the underlying product has been deleted. Undo deletes only the new IDs
+and recomputes recent usage. The latest amount also listens for changes of unit.
+
+Reset and import increment a database session counter so delayed lookups and undo actions cannot
+refill the old session. The versioned AI notice records an explicit choice. Age restrictions are
+stored as booleans independently of the optional goal and are included in encrypted backups.
+The local privacy and legal screens consume `assets/data/notices.json`, generated from the main
+content of the HTML drafts by `tool/check_release.py --platform ios --draft --refresh-notices`.
+Checks without the refresh flag reject stale copies.
+
+`data/diary_backup.dart` exports a consistent snapshot of diary tables. The binary format uses a
+versioned header, random 16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations and
+[AES-GCM](https://pub.dev/documentation/cryptography/latest/cryptography/AesGcm-class.html)
+with a 256-bit key. Export checks that the snapshot can be read back. After authentication and
+validation, the app compares the incoming data with the destination and offers to back up the
+current diary. An import checks SQLite's write count and data version on the current connection
+before replacing the data. A change during the preview aborts the import. The old format without
+age flags is still supported.
+The optional [Health integration](https://pub.dev/packages/health) reads only today's summary after
+a tap. These transient values are excluded from the diary and the backup.
 
 ## AI meal photo (KI-Foto)
 
-`features/photo/` talks to "some AI" only through `MealRecognizer` (`mealRecognizerProvider`). A normal build
-has none (`NotConfiguredMealRecognizer`: the "Foto" button is hidden); `--dart-define=MEAL_AI=demo` uses a test
-AI with fixed answers; `MEAL_AI=server` + `MEAL_AI_URL` uses `ServerMealRecognizer`, which calls the app's own
+A build without AI hides the photo action and the recipe tab, unless there are saved recipes to read.
+The demo recognizer runs only outside release mode. In an iOS build with `MEAL_AI=server` and a
+valid HTTPS origin, `ServerMealRecognizer` calls the app's own
 server (`server/`, a Cloudflare Worker that holds the Anthropic API key, counts the daily limit and the monthly
 budget in a Durable Object, and asks `claude-haiku-5-5` with structured outputs). Connection, headers and
 install id are shared with "Mit KI schätzen" (`photo/meal_ai_server.dart`, `mealAiServerProvider`). The AI suggests names,
-amounts and an estimate of the nutrients; the review screen matches single foods to simple/BLS foods and keeps
-the estimate only for dishes no list knows (stored as `FoodSource.aiEstimate`, never rated). The user confirms
+amounts and an estimate of the nutrients. The app checks units, complete names, curated equivalents,
+preparation and energy plausibility. Unresolved rows require a choice or a labelled estimate, and
+low-confidence selections need a separate confirmation. The user confirms
 before anything is logged. Consent is stored with a version in the settings. Details and the server contract:
 [KI-FOTO.md](KI-FOTO.md).
 
@@ -149,7 +176,7 @@ or newer; the app's minimum stays iOS 15.
   from another day (after midnight) is ended and replaced. Apple ends an activity after 8 hours at the
   latest – the next app open simply starts a new one. `LiveActivities` (`liveActivitiesProvider`, kept alive
   by `FoodTrackerApp`) applies them through `LiveActivityService`; tests use `FakeLiveActivityService` from
-  `test/helpers/fake_live_activity.dart`. The setting `live_activity_enabled` is on by default.
+  `test/helpers/fake_live_activity.dart`. The setting `live_activity_enabled` defaults to off. Explicit choices survive upgrades.
 - **Channel** `food_tracker/live_activity` (`ios/Runner/LiveActivityChannel.swift`, registered in
   `AppDelegate.didInitializeImplicitFlutterEngine`): `availability`, `current`, `start`, `update`, `end`. The
   state travels as JSON and is decoded into `FoodActivityAttributes.ContentState`
