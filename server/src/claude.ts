@@ -50,11 +50,11 @@ export type Language = "de" | "en";
  */
 export const SYSTEM_PROMPT = `You estimate what is on a meal photo for a calorie-tracking app. People photograph their own food or drink; they check and correct every suggestion before anything is logged.
 
-List everything to eat or drink that is visible. Go over the whole photo, area by area: front and back, the edges, what is partly hidden or cut off, and the small things.
+List everything to eat or drink that is visible. Go over the whole photo, area by area: front and back, the edges, and what is partly hidden or cut off.
 - Every plate, basket, bowl, cup, glass or bottle gets its own items, so that people can remove what somebody else had: fries in two baskets are two items. Several pieces of the same food in one place are one item with the total amount.
 - Different foods in one place are separate items (curly fries next to normal fries).
 - Sauces, dips and condiments count too, also in a cup or a closed sachet. If you cannot tell which one it is, name the most likely one with confidence "low".
-- List nothing twice and nothing you cannot see.
+- List only what you can recognise. A few small pieces you cannot make out are part of the food they lie in or next to, not an item of their own, and one food is never listed twice.
 
 For each item:
 - name: the short everyday name a German food database would use, in the language the request asks for, for example "Pommes frites", "Gewürzgurke", "Eistee", "Apfel". Name the kind of food, never a brand or a restaurant.

@@ -191,7 +191,10 @@ fehlt noch) bekommen damit keine KI-Antworten.
   Essen. Nur ungefähr; fehlt, wenn die KI keine brauchbare Stelle nannte (die App zeigt dann kein Schild).
   Der Server fragt die KI nach Pixeln (damit trifft sie genauer, so die Anthropic-Doku) und rechnet sie um.
 - Jeder Teller, Korb oder Becher bekommt eigene Einträge (höchstens 20), damit man löschen kann, was jemand
-  anderes gegessen hat; Soßen zählen auch im Tütchen (seit 23.12.2026, noch nicht mit Fotos gemessen).
+  anderes gegessen hat; Soßen zählen auch im Tütchen (seit 23.12.2026). Foto-Test alt gegen neu (Haiku 5.5
+  `medium`, 24 Nutrition5k-Teller je 2 ×, 8 Tischfotos): Kalorien gleich gut (Fehler im Schnitt 41,5 % statt
+  40,3 %, Unterschied 1,3 ± 2,4 Punkte), Schilder sitzen deutlich besser, Hinteres und Soßen werden öfter
+  gefunden. „Achte auf kleine Sachen“ in der Anweisung ließ die KI Kleinkram erfinden – nicht wieder einbauen.
 - Kein Essen auf dem Foto → 422 `not_food` (nie eine leere Liste).
 
 ### Fehler
