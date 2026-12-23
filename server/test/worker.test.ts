@@ -172,6 +172,20 @@ describe("a photo with food", () => {
     expect(text).toEqual({ type: "text", text: "Write the names in German." });
   });
 
+  it("tells Claude the photo's size and answers with places from 0 to 1", async () => {
+    const [item] = burgerMeal.items;
+    const claude = fakeAnthropic(claudeMessage({ is_food: true, items: [{ ...item!, x: 512, y: 192 }] }));
+    const photo = jpeg(300);
+    // The frame header of a 1024 × 768 photo right behind the APP0 segment.
+    photo.set([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 1, 0xff, 0xc0, 0, 11, 8, 0x03, 0x00, 0x04, 0x00], 0);
+    const response = await send(photoRequest({ body: photo }), { anthropicFetch: claude.fetch, now: noon });
+
+    expect(claude.sent[0]!.body.messages[0].content[1].text).toBe(
+      "The photo is 1024 pixels wide and 768 pixels high. Write the names in German.",
+    );
+    expect(((await body(response)) as { items: unknown[] }).items[0]).toMatchObject({ x: 0.5, y: 0.25 });
+  });
+
   it("asks for English names when the app is in English", async () => {
     const claude = fakeAnthropic(claudeMessage(burgerMeal));
     await send(photoRequest({ headers: { "Accept-Language": "en-GB,en;q=0.9" } }), {

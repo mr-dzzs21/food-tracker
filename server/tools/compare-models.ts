@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 import Anthropic from "@anthropic-ai/sdk";
 
-import { MAX_TOKENS, OUTPUT_SCHEMA, readAnswer, SYSTEM_PROMPT } from "../src/claude.ts";
+import { jpegSize, MAX_TOKENS, mealUserText, OUTPUT_SCHEMA, readAnswer, SYSTEM_PROMPT } from "../src/claude.ts";
 
 interface Arm {
   label: string;
@@ -68,7 +68,7 @@ async function ask(arm: Arm, jpeg: Buffer): Promise<Result> {
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpeg.toString("base64") } },
-          { type: "text", text: "Write the names in German." },
+          { type: "text", text: mealUserText(jpegSize(jpeg), "de") },
         ],
       },
     ],
@@ -76,7 +76,7 @@ async function ask(arm: Arm, jpeg: Buffer): Promise<Result> {
   const seconds = (Date.now() - started) / 1000;
   const usage = response.usage;
   const costUsd = (usage.input_tokens * arm.input + usage.output_tokens * arm.output) / 1_000_000;
-  const outcome = readAnswer(response);
+  const outcome = readAnswer(response, jpegSize(jpeg));
   if (outcome.type !== "items") return { kcal: 0, grams: 0, costUsd, seconds, error: outcome.type };
   let kcal = 0;
   let grams = 0;

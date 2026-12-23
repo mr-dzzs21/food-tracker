@@ -189,6 +189,9 @@ fehlt noch) bekommen damit keine KI-Antworten.
   Salz. Immer dabei; die App nutzt sie nur, wenn ihre Listen nichts Passendes haben (siehe oben).
 - `x`, `y`: wo das Lebensmittel auf dem Foto liegt (Mitte, 0–1 von links und von oben), für ein Schild auf dem
   Essen. Nur ungefähr; fehlt, wenn die KI keine brauchbare Stelle nannte (die App zeigt dann kein Schild).
+  Der Server fragt die KI nach Pixeln (damit trifft sie genauer, so die Anthropic-Doku) und rechnet sie um.
+- Jeder Teller, Korb oder Becher bekommt eigene Einträge (höchstens 20), damit man löschen kann, was jemand
+  anderes gegessen hat; Soßen zählen auch im Tütchen (seit 23.12.2026, noch nicht mit Fotos gemessen).
 - Kein Essen auf dem Foto → 422 `not_food` (nie eine leere Liste).
 
 ### Fehler

@@ -52,7 +52,7 @@ function attemptCost(tokens: TokenCounts): number {
  * Counted against the budget when a request to Claude was cut off after
  * 25 s: there is no answer with token counts then, but Anthropic may still
  * bill what was generated. The worst case: a large photo (about 2,500 input
- * tokens with the prompt) and the full MAX_TOKENS output – about 0.23 cents.
+ * tokens with the prompt) and the full MAX_TOKENS output – about 0.33 cents.
  */
 export const TIMEOUT_COST_USD =
   (2_500 * PRICES_PER_MILLION.input + MAX_TOKENS * PRICES_PER_MILLION.output) / 1_000_000;

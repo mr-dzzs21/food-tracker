@@ -4,6 +4,7 @@ import {
   cleanFood,
   cleanItem,
   estimateUserText,
+  jpegSize,
   readAnswer,
   readEstimate,
   toBase64,
@@ -52,16 +53,23 @@ describe("cleanItem", () => {
     expect(item.per_100).toEqual({ kcal: 900, protein: 0, carbs: 100, sugar: 4.4, fat: 11.1, salt: 1.23 });
   });
 
-  it("keeps where the food is on the photo, within 0 to 1", () => {
-    expect(cleanItem({ ...burger, x: 0.42, y: 0.618 })).toMatchObject({ x: 0.42, y: 0.618 });
-    expect(cleanItem({ ...burger, x: 1.4, y: -0.2 })).toMatchObject({ x: 1, y: 0 });
-    expect(cleanItem({ ...burger, x: 0.33333, y: 0.5 })).toMatchObject({ x: 0.333 });
+  it("turns the pixels of the answer into 0 to 1 for the app", () => {
+    const photo = { width: 1024, height: 768 };
+    expect(cleanItem({ ...burger, x: 512, y: 192 }, photo)).toMatchObject({ x: 0.5, y: 0.25 });
+    expect(cleanItem({ ...burger, x: 1100, y: -20 }, photo)).toMatchObject({ x: 1, y: 0 });
+    expect(cleanItem({ ...burger, x: 341, y: 384 }, photo)).toMatchObject({ x: 0.333, y: 0.5 });
+  });
+
+  it("leaves the position out when the size of the photo is unknown", () => {
+    expect(cleanItem({ ...burger, x: 512, y: 192 })).not.toHaveProperty("x");
+    expect(cleanItem({ ...burger, x: 512, y: 192 }, null)).not.toHaveProperty("y");
   });
 
   it("leaves the position out unless both numbers are there", () => {
-    expect(cleanItem({ ...burger, x: 0.5 })).not.toHaveProperty("x");
-    expect(cleanItem({ ...burger, x: 0.5, y: "oben" })).not.toHaveProperty("y");
-    expect(cleanItem(burger)).not.toHaveProperty("x");
+    const photo = { width: 1024, height: 768 };
+    expect(cleanItem({ ...burger, x: 500 }, photo)).not.toHaveProperty("x");
+    expect(cleanItem({ ...burger, x: 500, y: "oben" }, photo)).not.toHaveProperty("y");
+    expect(cleanItem(burger, photo)).not.toHaveProperty("x");
   });
 
   it("uses safe defaults for unexpected values", () => {
@@ -77,11 +85,31 @@ describe("cleanItem", () => {
   });
 });
 
+describe("jpegSize", () => {
+  // SOI, APP0 (4 bytes long), then the frame header with height and width.
+  const jpeg = (marker: number) =>
+    new Uint8Array([
+      0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 1, 0xff, marker, 0, 11, 8, 0x03, 0x00, 0x04, 0x00, 1, 1, 0x11, 0, 0xff, 0xd9,
+    ]);
+
+  it("reads width and height, baseline and progressive", () => {
+    expect(jpegSize(jpeg(0xc0))).toEqual({ width: 1024, height: 768 });
+    expect(jpegSize(jpeg(0xc2))).toEqual({ width: 1024, height: 768 });
+  });
+
+  it("is null for anything it cannot read, and never hangs", () => {
+    expect(jpegSize(jpeg(0xc4))).toBeNull(); // a Huffman table is no frame
+    expect(jpegSize(jpeg(0xc0).slice(0, 14))).toBeNull();
+    expect(jpegSize(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))).toBeNull();
+    expect(jpegSize(new Uint8Array(0))).toBeNull();
+  });
+});
+
 describe("readAnswer", () => {
-  it("keeps at most 15 items", () => {
-    const items = Array.from({ length: 20 }, (_, i) => ({ ...burgerMeal.items[1]!, name: `Item ${i}` }));
+  it("keeps at most 20 items", () => {
+    const items = Array.from({ length: 25 }, (_, i) => ({ ...burgerMeal.items[1]!, name: `Item ${i}` }));
     const outcome = readAnswer(claudeMessage({ is_food: true, items }) as never);
-    expect(outcome.type === "items" && outcome.items.length).toBe(15);
+    expect(outcome.type === "items" && outcome.items.length).toBe(20);
   });
 });
 

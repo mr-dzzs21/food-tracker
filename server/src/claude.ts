@@ -23,10 +23,10 @@ export const MODEL = "claude-haiku-5-5";
 
 /**
  * Upper limit for thinking plus the JSON answer. The answer for a full
- * table is about 1,000 tokens; the rest leaves room for short thinking. It
- * also caps the cost of one photo (4,096 × $0.50 per million ≈ 0.2 cents).
+ * table (20 items) is about 2,500 tokens; the rest leaves room for thinking.
+ * It also caps the cost of one photo (6,144 × $0.50 per million ≈ 0.3 cents).
  */
-export const MAX_TOKENS = 4096;
+export const MAX_TOKENS = 6144;
 
 /** Server → Anthropic: at most 25 s in total, including one retry. */
 export const ANTHROPIC_TIMEOUT_MS = 25_000;
@@ -50,7 +50,11 @@ export type Language = "de" | "en";
  */
 export const SYSTEM_PROMPT = `You estimate what is on a meal photo for a calorie-tracking app. People photograph their own food or drink; they check and correct every suggestion before anything is logged.
 
-List everything to eat or drink that is visible. If the photo shows several plates or portions, include all of them; identical things become one item with the total amount.
+List everything to eat or drink that is visible. Go over the whole photo, area by area: front and back, the edges, what is partly hidden or cut off, and the small things.
+- Every plate, basket, bowl, cup, glass or bottle gets its own items, so that people can remove what somebody else had: fries in two baskets are two items. Several pieces of the same food in one place are one item with the total amount.
+- Different foods in one place are separate items (curly fries next to normal fries).
+- Sauces, dips and condiments count too, also in a cup or a closed sachet. If you cannot tell which one it is, name the most likely one with confidence "low".
+- List nothing twice and nothing you cannot see.
 
 For each item:
 - name: the short everyday name a German food database would use, in the language the request asks for, for example "Pommes frites", "Gewürzgurke", "Eistee", "Apfel". Name the kind of food, never a brand or a restaurant.
@@ -58,9 +62,9 @@ For each item:
 - grams: the edible amount in grams, without bones, peel, packaging or plate; for drinks the volume in ml with is_liquid true. min_grams and max_grams give a realistic range around it.
 - confidence: how sure you are about both what it is and how much there is.
 - per_100: your estimate of kcal, and of protein, carbs, sugar, fat and salt in grams, per 100 g (per 100 ml for drinks) of the item as served.
-- x and y: where the item is on the photo, as the middle of it: x from 0 (left edge) to 1 (right edge), y from 0 (top edge) to 1 (bottom edge). For an item in several places, the middle of its biggest part. The app puts a small label there.
+- x and y: a point on the item itself, in the middle of its visible part, in absolute pixels of the photo: x from the left edge, y from the top edge. The app puts a small label there.
 
-Judge sizes from plates, cutlery, hands and packages. Leave out garnish too small to matter. If there is nothing to eat or drink on the photo, set is_food to false and return no items.`;
+Judge sizes from plates, cutlery, hands and packages. Leave out only garnish such as a leaf or a sprinkle of herbs. If there is nothing to eat or drink on the photo, set is_food to false and return no items.`;
 
 const LANGUAGE_NAMES: Record<Language, string> = {
   de: "German",
@@ -185,6 +189,7 @@ export async function recognizeMeal(
   jpeg: Uint8Array,
   options: CallOptions,
 ): Promise<ClaudeOutcome> {
+  const size = jpegSize(jpeg);
   const response = await client.beta.messages.create(
     {
       model: MODEL,
@@ -213,7 +218,7 @@ export async function recognizeMeal(
             },
             {
               type: "text",
-              text: `Write the names in ${LANGUAGE_NAMES[options.language]}.`,
+              text: mealUserText(size, options.language),
             },
           ],
         },
@@ -221,7 +226,44 @@ export async function recognizeMeal(
     },
     requestOptions(options),
   );
-  return readAnswer(response);
+  return readAnswer(response, size);
+}
+
+/** Width and height of a photo in pixels. */
+export interface PhotoSize {
+  width: number;
+  height: number;
+}
+
+/** The text next to the photo: what changes from request to request. */
+export function mealUserText(size: PhotoSize | null, language: Language): string {
+  const names = `Write the names in ${LANGUAGE_NAMES[language]}.`;
+  return size === null
+    ? names
+    : `The photo is ${size.width} pixels wide and ${size.height} pixels high. ${names}`;
+}
+
+/**
+ * Width and height from the frame header of a JPEG, `null` if there is none.
+ * The app sends at most 1024 px, which Claude does not shrink: the pixels of
+ * the answer are the pixels of this photo.
+ */
+export function jpegSize(jpeg: Uint8Array): PhotoSize | null {
+  const view = new DataView(jpeg.buffer, jpeg.byteOffset, jpeg.byteLength);
+  let at = 2; // behind the start marker
+  while (at + 9 <= jpeg.length && jpeg[at] === 0xff) {
+    const marker = jpeg[at + 1]!;
+    // Frame headers are C0–CF without the tables C4, C8 and CC.
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      const height = view.getUint16(at + 5);
+      const width = view.getUint16(at + 7);
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    const length = view.getUint16(at + 2);
+    if (length < 2) return null;
+    at += 2 + length;
+  }
+  return null;
 }
 
 /** Signal, time limit and retries: the same for photos and estimates. */
@@ -260,7 +302,10 @@ function parseAnswer(
 }
 
 /** Turns a finished response into an outcome. Never throws. */
-export function readAnswer(response: Anthropic.Beta.BetaMessage): ClaudeOutcome {
+export function readAnswer(
+  response: Anthropic.Beta.BetaMessage,
+  size: PhotoSize | null = null,
+): ClaudeOutcome {
   const usage = response.usage;
   const parsed = parseAnswer(response);
   if (parsed.type !== "json") return { ...parsed, usage };
@@ -271,14 +316,14 @@ export function readAnswer(response: Anthropic.Beta.BetaMessage): ClaudeOutcome 
   if (!data.is_food) return { type: "not_food", usage };
   const items = data.items
     .slice(0, MAX_ITEMS)
-    .map(cleanItem)
+    .map((item) => cleanItem(item, size))
     .filter((item): item is MealItem => item !== null);
   if (items.length === 0) return { type: "not_food", usage };
   return { type: "items", items, usage };
 }
 
-/** More rows than this would not fit one plate (or one review screen). */
-const MAX_ITEMS = 15;
+/** More rows than this would not fit one table (or one review screen). */
+const MAX_ITEMS = 20;
 
 /** Nobody eats more than this from one plate (g) or drinks it from one glass (ml). */
 const MAX_GRAMS = 5000;
@@ -286,9 +331,10 @@ const MAX_GRAMS = 5000;
 /**
  * Checks one item and puts its numbers into sensible bounds, because the
  * JSON schema cannot (no `minimum`/`maximum` in structured outputs).
- * `null` for an item without a name or without an amount.
+ * `null` for an item without a name or without an amount. The place comes in
+ * pixels of the photo ([size]) and leaves as 0–1, as the app expects it.
  */
-export function cleanItem(raw: unknown): MealItem | null {
+export function cleanItem(raw: unknown, size: PhotoSize | null = null): MealItem | null {
   if (!isRecord(raw)) return null;
   const name = cleanText(raw.name, 60);
   const grams = finite(raw.grams);
@@ -309,8 +355,8 @@ export function cleanItem(raw: unknown): MealItem | null {
     is_liquid: raw.is_liquid === true,
     per_100: cleanPer100(raw.per_100),
     // Both or neither: a label needs a point.
-    ...(x !== null && y !== null
-      ? { x: round(clamp(x, 0, 1), 3), y: round(clamp(y, 0, 1), 3) }
+    ...(x !== null && y !== null && size !== null
+      ? { x: round(clamp(x / size.width, 0, 1), 3), y: round(clamp(y / size.height, 0, 1), 3) }
       : {}),
   };
 }
