@@ -33,7 +33,6 @@ class DiaryRepository {
   /// Largest amount (g or ml) one entry may have. Protects against typos
   /// like "15000" instead of "150".
   static const maxAmount = 10000.0;
-  static const historyDays = 30;
 
   final AppDatabase _db;
   final Clock _clock;
@@ -206,59 +205,6 @@ class DiaryRepository {
       FoodsCompanion(lastUsedAt: Value(now)),
     );
     return id;
-  }
-
-  /// Copy the snapshots, not the current food catalogue. Deleted products
-  /// stay usable. Editing a copied portion must never edit the original.
-  Future<List<int>> repeatMeal(List<DiaryEntry> entries, String day, int slot) {
-    _checkDay(day);
-    if (entries.isEmpty ||
-        entries.map((e) => e.id).toSet().length != entries.length) {
-      throw ArgumentError('Expected distinct meal entries');
-    }
-    final source = entries.first.day;
-    if (!isDayKey(source) ||
-        source.compareTo(day) >= 0 ||
-        source.compareTo(addDays(day, -historyDays)) < 0) {
-      throw ArgumentError('Expected a meal within the previous 30 days');
-    }
-    for (final e in entries) {
-      _checkAmount(e.amount);
-      if (e.mealSlotId != slot || e.day != source) {
-        throw ArgumentError('Expected one meal');
-      }
-    }
-    final session = _db.session;
-    return _db.transaction(() async {
-      final current =
-          await (_db.select(_db.diaryEntries)..where(
-                (e) => e.mealSlotId.equals(slot) & e.day.isIn([source, day]),
-              ))
-              .get();
-      final byId = {for (final item in current) item.id: item};
-      if (session != _db.session ||
-          current.any((e) => e.day == day) ||
-          entries.any((e) => byId[e.id]?.copyWith(amount: e.amount) != e)) {
-        throw StateError('The meal changed while previewing');
-      }
-      final now = _clock.now();
-      final ids = <int>[];
-      for (final entry in entries) {
-        final copy = entry
-            .toCompanion(false)
-            .copyWith(
-              id: const Value.absent(),
-              day: Value(day),
-              createdAt: Value(now),
-            );
-        ids.add(await _db.into(_db.diaryEntries).insert(copy));
-        if (entry.foodId case final foodId?) {
-          await (_db.update(_db.foods)..where((f) => f.id.equals(foodId)))
-              .write(FoodsCompanion(lastUsedAt: Value(now)));
-        }
-      }
-      return ids;
-    });
   }
 
   Future<void> undoEntries(List<int> ids) => _db.transaction(() async {

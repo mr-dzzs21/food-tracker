@@ -70,17 +70,11 @@ the term to Open Food Facts. Barcode lookups and product image refreshes also us
 With explicit consent the server on Cloudflare forwards selected images, food queries or recipe
 preferences to Anthropic. Store subscription checks are separate. See [the privacy draft](website/privacy.html).
 
-- Empty meals can repeat a meal from the previous 30 days. Choose a date, omit items
-  or change portions. A single undo removes the added entries. Product pages, recent
-  portions, favourites and photo review also offer undo.
+- Product pages, recent portions, favourites and photo review offer undo.
 - Privacy notices are readable offline in English and German. The legal notice is in
   German. Local drafts are marked until operator information has been provided.
 - AI consent includes confirmation of the app's minimum age of 16. Known younger
   profiles can use the diary without AI. Fasting and calculated goals are for adults.
-- Profile offers an encrypted diary backup (at most 32 MiB). Restore replaces diary data in a
-  transaction after a comparison and a separate confirmation. It includes age restriction
-  flags where applicable. Active timers, app preferences, AI consent, install IDs and
-  purchases are excluded. Save the current diary separately before replacing it.
 - Apple Health and Health Connect are optional, read-only and limited to today's weight, steps
   and active energy. No background collection. Android requires API 26 for the Health plugin.
 - See [release and test checklist](docs/RELEASE-CHECK.md) for signing, build options and limits.

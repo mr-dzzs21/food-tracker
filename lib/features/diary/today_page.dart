@@ -32,7 +32,6 @@ import 'widgets/macro_bars.dart';
 import 'widgets/meal_card.dart';
 import 'widgets/meal_sheet.dart';
 import 'widgets/reminder_prompt.dart';
-import 'widgets/repeat_meal.dart';
 import 'widgets/streak.dart';
 
 /// Tab "Heute": weekday and date with ‹ ›, the summary card (the day ring
@@ -380,30 +379,24 @@ class _TodayContent extends ConsumerWidget {
             Spacing.l,
             0,
           ),
-          child: Column(
-            children: [
-              MealCard(
-                slot: slot,
-                time: mealTimes[slot.id],
-                entryNames: [
-                  for (final item in entries)
-                    if (item.slot.id == slot.id)
-                      item.entry.name.isEmpty
-                          ? l10n.productUnknownName
-                          : item.entry.name,
-                ],
-                totals: totals.forMeal(slot.id),
-                onOpen: () => showMealSheet(
-                  context,
-                  day: day,
-                  slot: slot,
-                  onAdd: () => context.push(Routes.addFood(day, slot.id)),
-                ),
-                onAdd: () => context.push(Routes.addFood(day, slot.id)),
-              ),
-              if (!slotIdsWithEntries.contains(slot.id))
-                RepeatMeal(slot: slot, day: day),
+          child: MealCard(
+            slot: slot,
+            time: mealTimes[slot.id],
+            entryNames: [
+              for (final item in entries)
+                if (item.slot.id == slot.id)
+                  item.entry.name.isEmpty
+                      ? l10n.productUnknownName
+                      : item.entry.name,
             ],
+            totals: totals.forMeal(slot.id),
+            onOpen: () => showMealSheet(
+              context,
+              day: day,
+              slot: slot,
+              onAdd: () => context.push(Routes.addFood(day, slot.id)),
+            ),
+            onAdd: () => context.push(Routes.addFood(day, slot.id)),
           ),
         ),
       if (entries.isEmpty)

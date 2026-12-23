@@ -1130,7 +1130,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileDeleteAllText =>
-      'Alle lokalen Einträge und Einstellungen werden gelöscht. Dies lässt sich nicht rückgängig machen. Externe Sicherungen und dein Store-Abo bleiben bestehen.';
+      'Alle lokalen Einträge und Einstellungen werden gelöscht. Dies lässt sich nicht rückgängig machen. Dein Store-Abo bleibt bestehen.';
 
   @override
   String get profileDeleteAllConfirm => 'Alles löschen';
@@ -3311,51 +3311,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchBrandsOnline => 'Marken online bei Open Food Facts suchen';
 
   @override
-  String repeatMeal(Object meal) {
-    return '$meal vom Vortag übernehmen';
-  }
-
-  @override
-  String get backupTitle => 'Datensicherung';
-
-  @override
-  String get backupInfo =>
-      'Deine verschlüsselte Datei enthält Mahlzeiten, Lebensmittel, Gewichte, Tagesziel, Rezepte, Wasser und abgeschlossene Fastenzeiten. Einstellungen und laufende Timer bleiben außen vor. Bewahre Datei und Passwort getrennt auf. Ohne Passwort ist keine Wiederherstellung möglich.';
-
-  @override
-  String get backupPassword => 'Passwort · mindestens 12 Zeichen';
-
-  @override
-  String get repeatPassword => 'Passwort wiederholen';
-
-  @override
-  String get restoreDiary => 'Wiederherstellen';
-
-  @override
-  String get exportDiary => 'Sichern';
-
-  @override
-  String get openBackup => 'Datei auswählen und prüfen';
-
-  @override
-  String backupPreview(Object entries, Object foods, Object weights) {
-    return '$entries Einträge, $foods Lebensmittel und $weights Gewichtswerte. Das gesamte aktuelle Tagebuch einschließlich des Ziels und laufender Timer wird ersetzt. Das kann nicht rückgängig gemacht werden.';
-  }
-
-  @override
-  String get replaceDiary => 'Tagebuch ersetzen';
-
-  @override
-  String get backupRestored => 'Tagebuch wiederhergestellt.';
-
-  @override
-  String get backupSaved => 'Verschlüsselte Sicherung gespeichert.';
-
-  @override
-  String get backupFailed =>
-      'Vorgang fehlgeschlagen. Prüfe Passwort, Datei und Speicherplatz.';
-
-  @override
   String healthExplanation(Object service) {
     return 'Beim Abruf liest Mealtrack deine heutigen Schritte, aktive Energie und Gewicht aus $service. Die Anzeige ist freiwillig und nur für diese Seite. Die Werte werden weder gespeichert noch gesendet. Du kannst den Zugriff in den Systemeinstellungen widerrufen.';
   }
@@ -3383,9 +3338,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileDataTitle => 'Deine Daten';
 
   @override
-  String get backupSubtitle => 'Verschlüsselt sichern und wiederherstellen';
-
-  @override
   String get dayRingLegend => 'Tagesverlauf · Mahlzeiten nach Uhrzeit';
 
   @override
@@ -3398,106 +3350,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoConfirmItem => 'Auswahl bestätigen';
 
   @override
-  String mealHistory(Object meal) {
-    return '$meal erneut eintragen';
-  }
-
-  @override
-  String copyDay(Object day) {
-    return 'Eintragen · $day';
-  }
-
-  @override
-  String copySource(Object date) {
-    return 'Mahlzeit vom $date';
-  }
-
-  @override
-  String get copySourceTitle => 'Letzte 30 Tage';
-
-  @override
-  String get copyIncomplete => 'Angaben unvollständig';
-
-  @override
-  String get copyConflict =>
-      'Die Mahlzeit wurde inzwischen geändert. Prüfe deine Einträge.';
-
-  @override
   String get undoFailed =>
       'Die Einträge konnten nicht entfernt werden. Prüfe dein Tagebuch.';
-
-  @override
-  String get backupMismatch => 'Die Passwörter stimmen nicht überein.';
-
-  @override
-  String get backupTooShort => 'Bitte gib mindestens 12 Zeichen ein.';
-
-  @override
-  String get backupTooLarge => 'Die Datei ist größer als 32 MB.';
-
-  @override
-  String get backupReadFailed =>
-      'Die Sicherung lässt sich nicht öffnen. Prüfe Passwort und Datei. Dein Tagebuch ist unverändert.';
-
-  @override
-  String get backupWriteFailed =>
-      'Die Sicherung konnte nicht gespeichert werden. Prüfe den Speicherort und den freien Platz.';
-
-  @override
-  String get backupRollback =>
-      'Der Import wurde abgebrochen. Dein bisheriges Tagebuch ist erhalten.';
-
-  @override
-  String get backupSyncFailed =>
-      'Daten wiederhergestellt. Einige Einstellungen konnten nicht zurückgesetzt werden. Prüfe dein Profil.';
-
-  @override
-  String get backupNow => 'Auf diesem Gerät';
-
-  @override
-  String get backupFromFile => 'In der Sicherung';
-
-  @override
-  String get backupEntries => 'Tagebucheinträge';
-
-  @override
-  String get backupWeight => 'Gewichtsmessungen';
-
-  @override
-  String get backupFoods => 'Lebensmittel';
-
-  @override
-  String get backupWater => 'Tage mit Wasser';
-
-  @override
-  String get backupRecipes => 'Gespeicherte Rezepte';
-
-  @override
-  String get backupFasts => 'Beendete Fastenzeiten';
-
-  @override
-  String backupPeriod(Object first, Object last) {
-    return 'Einträge von $first bis $last';
-  }
-
-  @override
-  String get backupWarning =>
-      'Die Sicherung ersetzt alle aktuellen Tagebuchdaten und das Tagesziel. Laufende Timer und dein Zielgewicht werden entfernt. Das lässt sich nicht rückgängig machen.';
-
-  @override
-  String get backupEmpty => 'Diese Sicherung enthält keine Tagebucheinträge.';
-
-  @override
-  String get backupSafety => 'Mein aktuelles Tagebuch darf ersetzt werden.';
-
-  @override
-  String get backupBefore => 'Erst aktuelles Tagebuch sichern';
-
-  @override
-  String get backupShow => 'Passwort anzeigen';
-
-  @override
-  String get backupHide => 'Passwort ausblenden';
 
   @override
   String get localDraft =>

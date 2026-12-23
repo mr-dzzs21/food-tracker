@@ -30,7 +30,6 @@ import 'package:food_tracker/core/motion.dart';
 import 'package:food_tracker/core/widgets/eating_disorder_help.dart';
 import 'package:food_tracker/core/widgets/notice_page.dart';
 import 'package:food_tracker/data/database.dart';
-import 'package:food_tracker/data/diary_backup.dart';
 import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/diary/widgets/streak.dart';
@@ -50,9 +49,7 @@ import 'package:food_tracker/features/pro/pro_store.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/profile/appearance_sheet.dart';
-import 'package:food_tracker/features/profile/backup_page.dart';
 import 'package:food_tracker/features/profile/health_page.dart';
-import 'package:food_tracker/features/profile/restore_preview.dart';
 import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:food_tracker/features/weight/weight_sheet.dart';
@@ -867,48 +864,6 @@ void main() {
         await rshot('h10c-health');
         await close(find.byType(HealthPage));
       });
-      await step('backup without creating a file', () async {
-        await tapText('Datensicherung');
-        expect(find.byType(BackupPage), findsOneWidget);
-        await rshot('h10d-sicherung');
-        await close(find.byType(BackupPage));
-      });
-      await step('restore preview and cancel without writing', () async {
-        final before = await currentDiarySummary(db);
-        unawaited(
-          Navigator.of(ctx(), rootNavigator: true).push<RestoreAction>(
-            MaterialPageRoute(
-              fullscreenDialog: true,
-              builder: (_) => RestorePreview(
-                current: before,
-                incoming: (
-                  entries: 18,
-                  foods: 7,
-                  weights: 3,
-                  recipes: 2,
-                  waterDays: 3,
-                  fasts: 0,
-                  goal: 2100,
-                  first: '2026-11-08',
-                  last: '2026-11-12',
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await rshot('h10e-vergleich');
-        final cancel = find.descendant(
-          of: find.byType(RestorePreview),
-          matching: find.text('Abbrechen'),
-        );
-        await tester.ensureVisible(cancel);
-        await tester.pumpAndSettle();
-        await rshot('h10f-bestaetigen');
-        await tester.tap(cancel.hitTestable());
-        await tester.pumpAndSettle();
-        expect(await currentDiarySummary(db), before);
-      });
       await step('appearance sheet', () async {
         unawaited(showAppearanceSheet(ctx()));
         await rshot('h11-darstellung');
@@ -1099,28 +1054,6 @@ void main() {
         );
         withCards.go(Routes.today);
         await rshot('h50-heute-karten');
-      });
-      await step('copy a historical meal and cancel', () async {
-        final scope = ProviderScope.containerOf(
-          tester.element(find.byType(FoodTrackerApp)),
-        );
-        scope.read(selectedDayProvider.notifier).set('2026-11-15');
-        await tester.pumpAndSettle();
-        await tapText('Frühstück vom Vortag übernehmen');
-        await rshot('h51-mahlzeit-uebernehmen');
-        expect(find.byType(CheckboxListTile), findsNWidgets(3));
-        await tester.tap(find.byType(CheckboxListTile).first.hitTestable());
-        await tester.pumpAndSettle();
-        expect(find.byType(TextField), findsNWidgets(2));
-        await rshot('h52-portionen');
-        await close(find.byType(AlertDialog));
-        expect(
-          await scope
-              .read(diaryRepositoryProvider)
-              .watchDay('2026-11-15')
-              .first,
-          isEmpty,
-        );
       });
 
       debugPrint('REVIEW DONE, failed steps: ${failed.length}');

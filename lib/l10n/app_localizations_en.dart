@@ -1105,7 +1105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteAllText =>
-      'All local entries and settings will be deleted permanently. Exported backups and your store subscription are unaffected.';
+      'All local entries and settings will be deleted permanently. Your store subscription is unaffected.';
 
   @override
   String get profileDeleteAllConfirm => 'Delete everything';
@@ -3255,51 +3255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchBrandsOnline => 'Search brands online at Open Food Facts';
 
   @override
-  String repeatMeal(Object meal) {
-    return 'Repeat yesterday’s $meal';
-  }
-
-  @override
-  String get backupTitle => 'Diary backup';
-
-  @override
-  String get backupInfo =>
-      'The encrypted file includes meals, foods, weights, daily goal, recipes, water and completed fasts. Settings and active timers are excluded. Store the file and password separately. Recovery requires the password.';
-
-  @override
-  String get backupPassword => 'Password · at least 12 characters';
-
-  @override
-  String get repeatPassword => 'Repeat password';
-
-  @override
-  String get restoreDiary => 'Restore';
-
-  @override
-  String get exportDiary => 'Back up';
-
-  @override
-  String get openBackup => 'Select and verify file';
-
-  @override
-  String backupPreview(Object entries, Object foods, Object weights) {
-    return '$entries entries, $foods foods and $weights weight records. This replaces your entire diary, including your goal and active timers. This cannot be undone.';
-  }
-
-  @override
-  String get replaceDiary => 'Replace diary';
-
-  @override
-  String get backupRestored => 'Diary restored.';
-
-  @override
-  String get backupSaved => 'Encrypted backup saved.';
-
-  @override
-  String get backupFailed =>
-      'Operation failed. Check the password, file and available storage.';
-
-  @override
   String healthExplanation(Object service) {
     return 'When you request a summary, Mealtrack reads today’s steps, active energy and weight from $service. This optional view never stores or sends the values. Revoke access in system settings.';
   }
@@ -3327,9 +3282,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDataTitle => 'Your data';
 
   @override
-  String get backupSubtitle => 'Encrypted backup and restore';
-
-  @override
   String get dayRingLegend => 'Day timeline · Meals by time';
 
   @override
@@ -3342,103 +3294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoConfirmItem => 'Confirm choice';
 
   @override
-  String mealHistory(Object meal) {
-    return 'Log $meal again';
-  }
-
-  @override
-  String copyDay(Object day) {
-    return 'Log for $day';
-  }
-
-  @override
-  String copySource(Object date) {
-    return 'Meal from $date';
-  }
-
-  @override
-  String get copySourceTitle => 'Last 30 days';
-
-  @override
-  String get copyIncomplete => 'Incomplete data';
-
-  @override
-  String get copyConflict => 'The meal has changed. Check your entries.';
-
-  @override
   String get undoFailed => 'Could not undo this. Check your diary.';
-
-  @override
-  String get backupMismatch => 'Passwords do not match.';
-
-  @override
-  String get backupTooShort => 'Enter at least 12 characters.';
-
-  @override
-  String get backupTooLarge => 'The file exceeds 32 MB.';
-
-  @override
-  String get backupReadFailed =>
-      'Could not open this backup. Check your password and file. Your diary is unchanged.';
-
-  @override
-  String get backupWriteFailed =>
-      'Could not save your backup. Check the destination and free space.';
-
-  @override
-  String get backupRollback => 'Restore failed. Your previous diary is intact.';
-
-  @override
-  String get backupSyncFailed =>
-      'Data restored. Some preferences could not be reset. Review your profile.';
-
-  @override
-  String get backupNow => 'On this device';
-
-  @override
-  String get backupFromFile => 'In this backup';
-
-  @override
-  String get backupEntries => 'Diary entries';
-
-  @override
-  String get backupWeight => 'Weight records';
-
-  @override
-  String get backupFoods => 'Foods';
-
-  @override
-  String get backupWater => 'Water log days';
-
-  @override
-  String get backupRecipes => 'Saved recipes';
-
-  @override
-  String get backupFasts => 'Completed fasts';
-
-  @override
-  String backupPeriod(Object first, Object last) {
-    return 'Entries from $first to $last';
-  }
-
-  @override
-  String get backupWarning =>
-      'This backup replaces the entire diary and daily goal. It removes active timers and your target weight. This cannot be undone.';
-
-  @override
-  String get backupEmpty => 'There are no diary entries in this backup.';
-
-  @override
-  String get backupSafety => 'I agree to replace my current diary.';
-
-  @override
-  String get backupBefore => 'Back up current diary first';
-
-  @override
-  String get backupShow => 'Show password';
-
-  @override
-  String get backupHide => 'Hide password';
 
   @override
   String get localDraft =>

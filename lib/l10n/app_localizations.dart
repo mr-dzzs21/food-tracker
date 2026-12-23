@@ -1882,7 +1882,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDeleteAllText.
   ///
   /// In en, this message translates to:
-  /// **'All local entries and settings will be deleted permanently. Exported backups and your store subscription are unaffected.'**
+  /// **'All local entries and settings will be deleted permanently. Your store subscription is unaffected.'**
   String get profileDeleteAllText;
 
   /// No description provided for @profileDeleteAllConfirm.
@@ -5227,84 +5227,6 @@ abstract class AppLocalizations {
   /// **'Search brands online at Open Food Facts'**
   String get searchBrandsOnline;
 
-  /// No description provided for @repeatMeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeat yesterday’s {meal}'**
-  String repeatMeal(Object meal);
-
-  /// No description provided for @backupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Diary backup'**
-  String get backupTitle;
-
-  /// No description provided for @backupInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'The encrypted file includes meals, foods, weights, daily goal, recipes, water and completed fasts. Settings and active timers are excluded. Store the file and password separately. Recovery requires the password.'**
-  String get backupInfo;
-
-  /// No description provided for @backupPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Password · at least 12 characters'**
-  String get backupPassword;
-
-  /// No description provided for @repeatPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeat password'**
-  String get repeatPassword;
-
-  /// No description provided for @restoreDiary.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore'**
-  String get restoreDiary;
-
-  /// No description provided for @exportDiary.
-  ///
-  /// In en, this message translates to:
-  /// **'Back up'**
-  String get exportDiary;
-
-  /// No description provided for @openBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Select and verify file'**
-  String get openBackup;
-
-  /// No description provided for @backupPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'{entries} entries, {foods} foods and {weights} weight records. This replaces your entire diary, including your goal and active timers. This cannot be undone.'**
-  String backupPreview(Object entries, Object foods, Object weights);
-
-  /// No description provided for @replaceDiary.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace diary'**
-  String get replaceDiary;
-
-  /// No description provided for @backupRestored.
-  ///
-  /// In en, this message translates to:
-  /// **'Diary restored.'**
-  String get backupRestored;
-
-  /// No description provided for @backupSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted backup saved.'**
-  String get backupSaved;
-
-  /// No description provided for @backupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Operation failed. Check the password, file and available storage.'**
-  String get backupFailed;
-
   /// No description provided for @healthExplanation.
   ///
   /// In en, this message translates to:
@@ -5353,12 +5275,6 @@ abstract class AppLocalizations {
   /// **'Your data'**
   String get profileDataTitle;
 
-  /// No description provided for @backupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted backup and restore'**
-  String get backupSubtitle;
-
   /// No description provided for @dayRingLegend.
   ///
   /// In en, this message translates to:
@@ -5383,179 +5299,11 @@ abstract class AppLocalizations {
   /// **'Confirm choice'**
   String get photoConfirmItem;
 
-  /// No description provided for @mealHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Log {meal} again'**
-  String mealHistory(Object meal);
-
-  /// No description provided for @copyDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Log for {day}'**
-  String copyDay(Object day);
-
-  /// No description provided for @copySource.
-  ///
-  /// In en, this message translates to:
-  /// **'Meal from {date}'**
-  String copySource(Object date);
-
-  /// No description provided for @copySourceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 days'**
-  String get copySourceTitle;
-
-  /// No description provided for @copyIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Incomplete data'**
-  String get copyIncomplete;
-
-  /// No description provided for @copyConflict.
-  ///
-  /// In en, this message translates to:
-  /// **'The meal has changed. Check your entries.'**
-  String get copyConflict;
-
   /// No description provided for @undoFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not undo this. Check your diary.'**
   String get undoFailed;
-
-  /// No description provided for @backupMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match.'**
-  String get backupMismatch;
-
-  /// No description provided for @backupTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter at least 12 characters.'**
-  String get backupTooShort;
-
-  /// No description provided for @backupTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'The file exceeds 32 MB.'**
-  String get backupTooLarge;
-
-  /// No description provided for @backupReadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open this backup. Check your password and file. Your diary is unchanged.'**
-  String get backupReadFailed;
-
-  /// No description provided for @backupWriteFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save your backup. Check the destination and free space.'**
-  String get backupWriteFailed;
-
-  /// No description provided for @backupRollback.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore failed. Your previous diary is intact.'**
-  String get backupRollback;
-
-  /// No description provided for @backupSyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Data restored. Some preferences could not be reset. Review your profile.'**
-  String get backupSyncFailed;
-
-  /// No description provided for @backupNow.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device'**
-  String get backupNow;
-
-  /// No description provided for @backupFromFile.
-  ///
-  /// In en, this message translates to:
-  /// **'In this backup'**
-  String get backupFromFile;
-
-  /// No description provided for @backupEntries.
-  ///
-  /// In en, this message translates to:
-  /// **'Diary entries'**
-  String get backupEntries;
-
-  /// No description provided for @backupWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight records'**
-  String get backupWeight;
-
-  /// No description provided for @backupFoods.
-  ///
-  /// In en, this message translates to:
-  /// **'Foods'**
-  String get backupFoods;
-
-  /// No description provided for @backupWater.
-  ///
-  /// In en, this message translates to:
-  /// **'Water log days'**
-  String get backupWater;
-
-  /// No description provided for @backupRecipes.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved recipes'**
-  String get backupRecipes;
-
-  /// No description provided for @backupFasts.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed fasts'**
-  String get backupFasts;
-
-  /// No description provided for @backupPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Entries from {first} to {last}'**
-  String backupPeriod(Object first, Object last);
-
-  /// No description provided for @backupWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'This backup replaces the entire diary and daily goal. It removes active timers and your target weight. This cannot be undone.'**
-  String get backupWarning;
-
-  /// No description provided for @backupEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'There are no diary entries in this backup.'**
-  String get backupEmpty;
-
-  /// No description provided for @backupSafety.
-  ///
-  /// In en, this message translates to:
-  /// **'I agree to replace my current diary.'**
-  String get backupSafety;
-
-  /// No description provided for @backupBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'Back up current diary first'**
-  String get backupBefore;
-
-  /// No description provided for @backupShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show password'**
-  String get backupShow;
-
-  /// No description provided for @backupHide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide password'**
-  String get backupHide;
 
   /// No description provided for @localDraft.
   ///

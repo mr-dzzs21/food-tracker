@@ -33,10 +33,9 @@ Die CI prüft die Entwürfe und führt einen iOS-Lauf auf einem iPhone SE aus. D
 ## Änderungen prüfen
 
 1. Nach Änderungen an den HTML-Texten `python3 tool/check_release.py --platform ios --draft --refresh-notices` ausführen und die erzeugte Datei mitprüfen. Im Flugmodus beide Sprachfassungen in der App öffnen. Vor der Freigabe müssen Entwurfsmarkierungen und Platzhalter entfernt sein. Kein Aufruf dieses Befehls veröffentlicht etwas.
-2. Die alten Datenbanken auf Schema 8 aktualisieren. Bei einer leeren Mahlzeit einen anderen Tag der letzten 30 Tage auswählen. Eine Zutat abwählen, eine Menge ändern und den Eintrag rückgängig machen. Ursprüngliche Tage müssen unverändert bleiben. Die letzten Mengen nach Einheitenwechsel und Bearbeitung prüfen.
-3. Bei der Wiederherstellung zuerst den Vergleich lesen. Abbrechen, eine eigene Sicherung speichern und die Datei erneut prüfen. Ein erneuter Import darf keine Einträge verdoppeln. Ändert sich der Datenbestand nach der Vorschau, muss die App den Import abbrechen. Das Passwort kann nicht zurückgesetzt werden.
-4. Eine frische Installation darf auf dem Sperrbildschirm keine Kalorien oder Fastenzeiten zeigen. Die Live-Aktivität bewusst ein- und ausschalten. Nach „Alle Daten löschen“ muss sie ausgeschaltet bleiben.
-5. Die KI-Freigabe in Version 4 erneut abfragen. Bei bekanntem Alter unter 16 bleibt die KI gesperrt. Die Altersbestätigung ist eine Selbstauskunft. Bei großer Schrift und quer gehaltenem Gerät müssen beide Entscheidungen erreichbar sein.
+2. Die alten Datenbanken auf Schema 8 aktualisieren. Einen Eintrag aus den Favoriten hinzufügen und rückgängig machen. Ältere Tage müssen unverändert bleiben. Die letzten Mengen nach Einheitenwechsel und Bearbeitung prüfen.
+3. Eine frische Installation darf auf dem Sperrbildschirm keine Kalorien oder Fastenzeiten zeigen. Die Live-Aktivität bewusst ein- und ausschalten. Nach „Alle Daten löschen“ muss sie ausgeschaltet bleiben.
+4. Die KI-Freigabe in Version 4 erneut abfragen. Bei bekanntem Alter unter 16 bleibt die KI gesperrt. Die Altersbestätigung ist eine Selbstauskunft. Bei großer Schrift und quer gehaltenem Gerät müssen beide Entscheidungen erreichbar sein.
 
 ## Konfiguration
 
@@ -48,12 +47,11 @@ Die CI prüft die Entwürfe und führt einen iOS-Lauf auf einem iPhone SE aus. D
 ## Abnahme auf echten Geräten
 
 1. Auf einem kleinen iPhone, mit großer Schrift und VoiceOver starten. Das Tagebuch ohne Ziel nutzen. Bei ausgelassenen Angaben dürfen keine Beispielwerte im Profil stehen. Erwachsene und minderjährige Testprofile getrennt prüfen. Den Tagesbogen und den Energiebalken von neuen Testpersonen erklären lassen.
-2. Frühstück mit selbst angelegtem Produkt, Barcode, Favorit und geänderter Portion erfassen. Am Folgetag übernehmen, anpassen und rückgängig machen. Im Flugmodus lokal suchen, danach bewusst die Online-Suche auslösen.
+2. Frühstück mit selbst angelegtem Produkt, Barcode, Favorit und geänderter Portion erfassen. Eine Menge anpassen und einen Eintrag rückgängig machen. Im Flugmodus lokal suchen, danach bewusst die Online-Suche auslösen.
 3. Kamera und Galerie in beiden Sprachen erlauben und ablehnen. Der KI-Einwilligung widersprechen und später widerrufen. Kein Bild, Suchbegriff oder Rezeptwunsch darf ohne Zustimmung zum KI-Dienst gehen. Öffentliche Produktfotos und bestehende Kaufbelege getrennt prüfen. Bei mehreren Treffern die Mengen, Einheiten und den Kalorienwert mit dem gespeicherten Eintrag vergleichen.
-4. Eine Sicherung auf einer frischen Installation einlesen. Vor der Bestätigung den Umfang prüfen. Dieselbe Datei erneut einspielen, einen falschen Schlüssel und eine beschädigte Kopie ausprobieren. Tagebuch, eigene Produkte, Nährwertkopien und Messwerte vergleichen. Das Wiederherstellen ersetzt den aktuellen Bestand. Einstellungen, Zielgewicht, laufende Timer, Zustimmungen und Kaufdaten werden nicht übertragen. Der Speicherort kann ein synchronisierter Ordner sein. Sicherungen separat löschen.
-5. [HealthKit](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data) und App Attest im Apple-Profil überprüfen. Auf Android die [Health-Connect-Berechtigungen](https://developer.android.com/health-and-fitness/health-connect/get-started) prüfen. Einzelne Leserechte zulassen und wieder entziehen. Nur der bewusste Abruf darf die heutigen Messwerte laden. Es gibt keinen Schreibzugriff und keine Veränderung des Tagesziels.
-6. Erinnerungen, App-Neustart, Tageswechsel, Live-Aktivität und vollständiges Löschen bei laufender Suche prüfen. Alle Tabs erneut öffnen. Keine alten Antworten oder Notizen dürfen auftauchen.
-7. App Attest im vorgesehenen TestFlight-Build mit einem echten iPhone prüfen. In der Store-Testumgebung Kauf, ausstehenden Kauf, Ablehnung, spätes Freischalten, Wiederherstellen, Ablauf, Erstattung und Gerätewechsel testen. Vor einer Einreichung die Angaben zur Datennutzung, Altersfreigabe und den Leistungsumfang prüfen.
+4. [HealthKit](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data) und App Attest im Apple-Profil überprüfen. Auf Android die [Health-Connect-Berechtigungen](https://developer.android.com/health-and-fitness/health-connect/get-started) prüfen. Einzelne Leserechte zulassen und wieder entziehen. Nur der bewusste Abruf darf die heutigen Messwerte laden. Es gibt keinen Schreibzugriff und keine Veränderung des Tagesziels.
+5. Erinnerungen, App-Neustart, Tageswechsel, Live-Aktivität und vollständiges Löschen bei laufender Suche prüfen. Alle Tabs erneut öffnen. Keine alten Antworten oder Notizen dürfen auftauchen.
+6. App Attest im vorgesehenen TestFlight-Build mit einem echten iPhone prüfen. In der Store-Testumgebung Kauf, ausstehenden Kauf, Ablehnung, spätes Freischalten, Wiederherstellen, Ablauf, Erstattung und Gerätewechsel testen. Vor einer Einreichung die Angaben zur Datennutzung, Altersfreigabe und den Leistungsumfang prüfen.
 
 ## Betrieb und Kosten der KI
 

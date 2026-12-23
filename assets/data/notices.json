@@ -33,9 +33,9 @@
           "Kamera: Barcodes scannen und Fotos für die KI-Funktionen aufnehmen. Nur wenn du die Kamera öffnest.",
           "Fotos: Über die Foto-Auswahl von iOS bekommt die App nur das eine Foto, das du auswählst, nicht deine Mediathek.",
           "Mitteilungen: Erinnerungen und „Fasten geschafft“ plant die App auf dem Gerät. Die Live-Aktivität schaltest du im Profil ein. Kalorien, Makros und Fastenzeiten können dann auf dem Sperrbildschirm sichtbar sein. Die App aktualisiert sie auf dem Gerät.",
-          "Freiwilliger Gesundheitsabruf und Sicherungen",
+          "Freiwilliger Gesundheitsabruf",
           "Unter „Profil“ kannst du deine heutigen Schritte, aktive Energie und Gewicht aus Apple Health oder Health Connect abrufen. Erst auf Wunsch fragt die App nach Leserechten. Die Werte erscheinen nur in dieser Ansicht, werden nicht im Tagebuch gespeichert und nicht an die KI gesendet. Zugriffsrechte kannst du jederzeit in den Systemeinstellungen zurücknehmen.",
-          "Wenn du eine Sicherung erstellst, verschlüsselt die App das Tagebuch einschließlich Gewichten und abgeschlossenen Fastenzeiten mit deinem Passwort. Du wählst den Speicherort selbst. Auch Cloud-Speicher können in der Dateiauswahl erscheinen. „Alle Daten löschen“ entfernt keine exportierten Dateien, System-Backups oder Daten in Apple Health oder Health Connect. Ein Abo kündigst du separat im Store."
+          "„Alle Daten löschen“ entfernt keine System-Backups oder Daten in Apple Health oder Health Connect. Ein Abo kündigst du separat im Store."
         ],
         "links": []
       },
@@ -143,7 +143,7 @@
         "title": "13. Mindestalter",
         "text": [
           "Die KI-Funktionen sind für Personen ab 16 Jahren gedacht, weil sie eine Einwilligung brauchen (Art. 8 DSGVO).",
-          "Bei der Freigabe bestätigst du das Mindestalter. Bei einem bekannten Alter unter 16 bleibt die KI gesperrt. Die App kann die Altersgrenzen für KI und Fasten als Ja/Nein-Werte auf dem Gerät und in der verschlüsselten Sicherung speichern."
+          "Bei der Freigabe bestätigst du das Mindestalter. Bei einem bekannten Alter unter 16 bleibt die KI gesperrt. Die App kann die Altersgrenzen für KI und Fasten als Ja/Nein-Werte auf dem Gerät speichern."
         ],
         "links": []
       },
@@ -191,9 +191,9 @@
           "Camera: to scan barcodes and take photos for the AI features. Only when you open the camera.",
           "Photos: through the iOS photo picker the app only receives the one photo you choose, not your library.",
           "Notifications: reminders and “fast completed” are scheduled on the device. If you enable Live Activity in your profile, calories, macros and fasting times can appear on the lock screen. Updates are processed on the device.",
-          "Optional health summary and backups",
+          "Optional health summary",
           "In Profile, you can request a summary of today's steps, active energy and weight from Apple Health or Health Connect. The app requests read access only when you choose this option. It displays the values on that page without storing them in the diary or sending them to AI. You can revoke access in system settings.",
-          "When you export a backup, the app encrypts your diary, including weight entries and completed fasts, using your password. You select the destination, which may include cloud storage. Deleting all app data does not delete exported files, system backups or data held by Apple Health or Health Connect. Cancel subscriptions separately in the store."
+          "Deleting all app data does not delete system backups or data held by Apple Health or Health Connect. Cancel subscriptions separately in the store."
         ],
         "links": []
       },
@@ -301,7 +301,7 @@
         "title": "13. Minimum age",
         "text": [
           "The AI features are meant for people aged 16 and over, because they require consent (Art. 8 GDPR).",
-          "You confirm the minimum age when allowing AI processing. AI stays disabled for known users under 16. The app can store yes/no flags for AI and fasting age restrictions on the device and in encrypted backups."
+          "You confirm the minimum age when allowing AI processing. AI stays disabled for known users under 16. The app can store yes/no flags for AI and fasting age restrictions on the device."
         ],
         "links": []
       },

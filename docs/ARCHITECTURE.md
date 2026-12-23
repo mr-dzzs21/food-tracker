@@ -96,29 +96,19 @@ timeouts/network errors and pauses all requests to a server (search or product A
 
 ## Data lifetime
 
-Schema 8 adds indexes for date ranges and the latest portion of a food. The preview of the last
-30 days shares one date-range subscription across visible meal slots. Copying validates the source
-and the empty destination in one transaction. Historical names and nutrients stay attached to
+Schema 8 adds indexes for date ranges and the latest portion of a food. Historical names and nutrients stay attached to
 each portion, even after the underlying product has been deleted. Undo deletes only the new IDs
 and recomputes recent usage. The latest amount also listens for changes of unit.
 
-Reset and import increment a database session counter so delayed lookups and undo actions cannot
+Reset increments a database session counter so delayed lookups and undo actions cannot
 refill the old session. The versioned AI notice records an explicit choice. Age restrictions are
-stored as booleans independently of the optional goal and are included in encrypted backups.
+stored as booleans independently of the optional goal.
 The local privacy and legal screens consume `assets/data/notices.json`, generated from the main
 content of the HTML drafts by `tool/check_release.py --platform ios --draft --refresh-notices`.
 Checks without the refresh flag reject stale copies.
 
-`data/diary_backup.dart` exports a consistent snapshot of diary tables. The binary format uses a
-versioned header, random 16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations and
-[AES-GCM](https://pub.dev/documentation/cryptography/latest/cryptography/AesGcm-class.html)
-with a 256-bit key. Export checks that the snapshot can be read back. After authentication and
-validation, the app compares the incoming data with the destination and offers to back up the
-current diary. An import checks SQLite's write count and data version on the current connection
-before replacing the data. A change during the preview aborts the import. The old format without
-age flags is still supported.
 The optional [Health integration](https://pub.dev/packages/health) reads only today's summary after
-a tap. These transient values are excluded from the diary and the backup.
+a tap. These transient values are not stored in the diary.
 
 ## AI meal photo (KI-Foto)
 
