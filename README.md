@@ -75,8 +75,6 @@ preferences to Anthropic. Store subscription checks are separate. See [the priva
   German. Local drafts are marked until operator information has been provided.
 - AI consent includes confirmation of the app's minimum age of 16. Known younger
   profiles can use the diary without AI. Fasting and calculated goals are for adults.
-- Apple Health and Health Connect are optional, read-only and limited to today's weight, steps
-  and active energy. No background collection. Android requires API 26 for the Health plugin.
 - See [release and test checklist](docs/RELEASE-CHECK.md) for signing, build options and limits.
 
 ## Health note

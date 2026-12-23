@@ -10,7 +10,6 @@ import 'package:food_tracker/data/settings_repository.dart';
 import 'package:food_tracker/features/diary/diary_repository.dart';
 import 'package:food_tracker/features/photo/photo_consent_page.dart';
 import 'package:food_tracker/features/products/food_source.dart';
-import 'package:food_tracker/features/profile/health_page.dart';
 import 'package:food_tracker/router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +73,8 @@ void main() {
     await t.tap(find.text('Profil'));
     await t.pumpAndSettle();
     expect(find.text('Datensicherung'), findsNothing);
+    expect(find.text('Apple Health'), findsNothing);
+    expect(find.text('Health Connect'), findsNothing);
   });
 
   test('latest amount follows edits and refuses a different unit', () async {
@@ -184,34 +185,4 @@ void main() {
     await t.pumpAndSettle();
     expect(await today.get(), isEmpty);
   });
-  testWidgets(
-    'health summary requests data only after user action and never writes a weight',
-    (t) async {
-      t.view.physicalSize = const Size(800, 4100);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      var requests = 0;
-      await pumpFoodTrackerApp(
-        t,
-        db: db,
-        extraOverrides: [
-          healthReaderProvider.overrideWithValue((now) async {
-            requests++;
-            return (kg: 80.5, steps: 4321, activeKcal: null);
-          }),
-        ],
-      );
-      await t.tap(find.text('Profil'));
-      await t.pumpAndSettle();
-      await t.tap(find.text(healthName()));
-      await t.pumpAndSettle();
-      expect(requests, 0);
-      await t.tap(find.text('Tageswerte abrufen'));
-      await t.pumpAndSettle();
-      expect(requests, 1);
-      expect(find.text('4321'), findsOneWidget);
-      expect(find.text('Keine Angabe'), findsOneWidget);
-      expect(await db.select(db.weightEntries).get(), isEmpty);
-    },
-  );
 }

@@ -107,9 +107,6 @@ The local privacy and legal screens consume `assets/data/notices.json`, generate
 content of the HTML drafts by `tool/check_release.py --platform ios --draft --refresh-notices`.
 Checks without the refresh flag reject stale copies.
 
-The optional [Health integration](https://pub.dev/packages/health) reads only today's summary after
-a tap. These transient values are not stored in the diary.
-
 ## AI meal photo (KI-Foto)
 
 A build without AI hides the photo action and the recipe tab, unless there are saved recipes to read.

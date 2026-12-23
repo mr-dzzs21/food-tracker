@@ -46,8 +46,6 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSHealthShareUsageDescription</key>
-	<string>Show today's steps, active energy and weight when you request a health summary.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera scans barcodes of food products. With AI photo it also takes a photo of your meal, which is only sent if you allow AI photo.</string>
 	<key>NSSupportsLiveActivities</key>

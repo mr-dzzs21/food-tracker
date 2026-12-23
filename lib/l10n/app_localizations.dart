@@ -5227,54 +5227,6 @@ abstract class AppLocalizations {
   /// **'Search brands online at Open Food Facts'**
   String get searchBrandsOnline;
 
-  /// No description provided for @healthExplanation.
-  ///
-  /// In en, this message translates to:
-  /// **'When you request a summary, Mealtrack reads today’s steps, active energy and weight from {service}. This optional view never stores or sends the values. Revoke access in system settings.'**
-  String healthExplanation(Object service);
-
-  /// No description provided for @healthRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Read today’s data'**
-  String get healthRead;
-
-  /// No description provided for @healthUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No data available. Check access and whether today’s measurements exist.'**
-  String get healthUnavailable;
-
-  /// No description provided for @healthSteps.
-  ///
-  /// In en, this message translates to:
-  /// **'Steps'**
-  String get healthSteps;
-
-  /// No description provided for @healthActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active energy'**
-  String get healthActive;
-
-  /// No description provided for @healthWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest weight today'**
-  String get healthWeight;
-
-  /// No description provided for @healthMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Unavailable'**
-  String get healthMissing;
-
-  /// No description provided for @profileDataTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your data'**
-  String get profileDataTitle;
-
   /// No description provided for @dayRingLegend.
   ///
   /// In en, this message translates to:

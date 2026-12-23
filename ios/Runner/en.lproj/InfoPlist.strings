@@ -1,3 +1,2 @@
-"NSHealthShareUsageDescription" = "Show today's steps, active energy and weight when you request a health summary.";
 "NSCameraUsageDescription" = "The camera scans barcodes of food products. With AI photo it also takes a photo of your meal, which is only sent if you allow AI photo.";
 "NSPhotoLibraryUsageDescription" = "With AI photo you can choose a photo of your meal. The app only gets the one photo you choose and sends it only if you allow AI photo.";

@@ -33,9 +33,7 @@
           "Kamera: Barcodes scannen und Fotos für die KI-Funktionen aufnehmen. Nur wenn du die Kamera öffnest.",
           "Fotos: Über die Foto-Auswahl von iOS bekommt die App nur das eine Foto, das du auswählst, nicht deine Mediathek.",
           "Mitteilungen: Erinnerungen und „Fasten geschafft“ plant die App auf dem Gerät. Die Live-Aktivität schaltest du im Profil ein. Kalorien, Makros und Fastenzeiten können dann auf dem Sperrbildschirm sichtbar sein. Die App aktualisiert sie auf dem Gerät.",
-          "Freiwilliger Gesundheitsabruf",
-          "Unter „Profil“ kannst du deine heutigen Schritte, aktive Energie und Gewicht aus Apple Health oder Health Connect abrufen. Erst auf Wunsch fragt die App nach Leserechten. Die Werte erscheinen nur in dieser Ansicht, werden nicht im Tagebuch gespeichert und nicht an die KI gesendet. Zugriffsrechte kannst du jederzeit in den Systemeinstellungen zurücknehmen.",
-          "„Alle Daten löschen“ entfernt keine System-Backups oder Daten in Apple Health oder Health Connect. Ein Abo kündigst du separat im Store."
+          "„Alle Daten löschen“ entfernt keine System-Backups. Ein Abo kündigst du separat im Store."
         ],
         "links": []
       },
@@ -191,9 +189,7 @@
           "Camera: to scan barcodes and take photos for the AI features. Only when you open the camera.",
           "Photos: through the iOS photo picker the app only receives the one photo you choose, not your library.",
           "Notifications: reminders and “fast completed” are scheduled on the device. If you enable Live Activity in your profile, calories, macros and fasting times can appear on the lock screen. Updates are processed on the device.",
-          "Optional health summary",
-          "In Profile, you can request a summary of today's steps, active energy and weight from Apple Health or Health Connect. The app requests read access only when you choose this option. It displays the values on that page without storing them in the diary or sending them to AI. You can revoke access in system settings.",
-          "Deleting all app data does not delete system backups or data held by Apple Health or Health Connect. Cancel subscriptions separately in the store."
+          "Deleting all app data does not delete system backups. Cancel subscriptions separately in the store."
         ],
         "links": []
       },

@@ -3311,33 +3311,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchBrandsOnline => 'Marken online bei Open Food Facts suchen';
 
   @override
-  String healthExplanation(Object service) {
-    return 'Beim Abruf liest Mealtrack deine heutigen Schritte, aktive Energie und Gewicht aus $service. Die Anzeige ist freiwillig und nur für diese Seite. Die Werte werden weder gespeichert noch gesendet. Du kannst den Zugriff in den Systemeinstellungen widerrufen.';
-  }
-
-  @override
-  String get healthRead => 'Tageswerte abrufen';
-
-  @override
-  String get healthUnavailable =>
-      'Keine Daten verfügbar. Prüfe deinen Zugriff und ob heute Werte erfasst wurden.';
-
-  @override
-  String get healthSteps => 'Schritte';
-
-  @override
-  String get healthActive => 'Aktive Energie';
-
-  @override
-  String get healthWeight => 'Letztes Gewicht heute';
-
-  @override
-  String get healthMissing => 'Keine Angabe';
-
-  @override
-  String get profileDataTitle => 'Deine Daten';
-
-  @override
   String get dayRingLegend => 'Tagesverlauf · Mahlzeiten nach Uhrzeit';
 
   @override

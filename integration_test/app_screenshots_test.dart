@@ -49,7 +49,6 @@ import 'package:food_tracker/features/pro/pro_store.dart';
 import 'package:food_tracker/features/products/food_source.dart';
 import 'package:food_tracker/features/products/nutrients.dart';
 import 'package:food_tracker/features/profile/appearance_sheet.dart';
-import 'package:food_tracker/features/profile/health_page.dart';
 import 'package:food_tracker/features/water/water_card.dart';
 import 'package:food_tracker/features/weight/weight_repository.dart';
 import 'package:food_tracker/features/weight/weight_sheet.dart';
@@ -857,12 +856,6 @@ void main() {
         await rshot('h10-profil');
         await scrollDown(tester, 900);
         await rshot('h10b-profil-unten');
-      });
-      await step('health without permission request', () async {
-        await tapText(healthName());
-        expect(find.byType(HealthPage), findsOneWidget);
-        await rshot('h10c-health');
-        await close(find.byType(HealthPage));
       });
       await step('appearance sheet', () async {
         unawaited(showAppearanceSheet(ctx()));

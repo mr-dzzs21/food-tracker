@@ -37,7 +37,6 @@ import '../stats/stats_providers.dart';
 import '../water/water_repository.dart';
 import '../weight/weight_sheet.dart';
 import 'appearance_sheet.dart';
-import 'health_page.dart';
 
 /// Tab "Profil": daily goal and all settings.
 class ProfilePage extends ConsumerWidget {
@@ -163,19 +162,6 @@ class ProfilePage extends ConsumerWidget {
                     allowed: photoAllowed,
                     leading: icon(Icons.photo_camera_rounded, palettes[0]),
                   ),
-              ],
-            ),
-            SectionHeader(l10n.profileDataTitle),
-            _Group(
-              children: [
-                CardRow(
-                  leading: icon(Icons.favorite_border_rounded, palettes[3]),
-                  title: healthName(),
-                  subtitle: l10n.healthRead,
-                  onTap: () => Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute<void>(builder: (_) => const HealthPage()),
-                  ),
-                ),
               ],
             ),
             SectionHeader(l10n.profileInfoTitle),

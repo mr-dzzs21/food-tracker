@@ -3255,33 +3255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchBrandsOnline => 'Search brands online at Open Food Facts';
 
   @override
-  String healthExplanation(Object service) {
-    return 'When you request a summary, Mealtrack reads today’s steps, active energy and weight from $service. This optional view never stores or sends the values. Revoke access in system settings.';
-  }
-
-  @override
-  String get healthRead => 'Read today’s data';
-
-  @override
-  String get healthUnavailable =>
-      'No data available. Check access and whether today’s measurements exist.';
-
-  @override
-  String get healthSteps => 'Steps';
-
-  @override
-  String get healthActive => 'Active energy';
-
-  @override
-  String get healthWeight => 'Latest weight today';
-
-  @override
-  String get healthMissing => 'Unavailable';
-
-  @override
-  String get profileDataTitle => 'Your data';
-
-  @override
   String get dayRingLegend => 'Day timeline · Meals by time';
 
   @override
