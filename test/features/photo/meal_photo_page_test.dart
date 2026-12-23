@@ -784,6 +784,62 @@ void main() {
       ]);
     });
 
+    // Eight foods close together (a table at a kebab shop): the names stay on
+    // the photo – no numbers to look up – and none covers another.
+    testWidgets('a full table keeps readable names on the photo', (
+      tester,
+    ) async {
+      const foods = [
+        ('Hähnchenstücke, paniert', Offset(0.20, 0.50)),
+        ('Pommes frites', Offset(0.55, 0.50)),
+        ('Curly Fries', Offset(0.30, 0.82)),
+        ('Chicken Burger', Offset(0.82, 0.72)),
+        ('Cola', Offset(0.10, 0.14)),
+        ('Limonade', Offset(0.07, 0.05)),
+        ('Dip-Sauce', Offset(0.66, 0.49)),
+        ('Mayonnaise', Offset(0.92, 0.23)),
+      ];
+      recognizer = FakeMealRecognizer(
+        result: MealRecognition(
+          items: [
+            for (final (name, position) in foods)
+              RecognizedFood(
+                name: name,
+                grams: 100,
+                minGrams: 80,
+                maxGrams: 120,
+                position: position,
+              ),
+          ],
+        ),
+      );
+      await openAddFood(tester, consent: true);
+      await openPhoto(tester);
+      await takePhoto(tester);
+
+      expect(find.byType(FoodLabel), findsNWidgets(foods.length));
+      expect(
+        find.descendant(
+          of: find.byType(ScanPhoto),
+          matching: find.byType(CircleAvatar),
+        ),
+        findsNothing,
+      );
+      final photo = tester.getRect(find.byType(ScanPhoto));
+      final pills = [
+        for (final element in find.byKey(FoodLabel.pillKey).evaluate())
+          tester.getRect(find.byWidget(element.widget)),
+      ];
+      expect(pills, hasLength(foods.length));
+      for (final (i, pill) in pills.indexed) {
+        expect(photo.contains(pill.topLeft), isTrue, reason: '$pill');
+        expect(photo.contains(pill.bottomRight), isTrue, reason: '$pill');
+        for (final other in pills.skip(i + 1)) {
+          expect(pill.overlaps(other), isFalse, reason: '$pill $other');
+        }
+      }
+    });
+
     testWidgets('without places on the photo: no labels, success at once', (
       tester,
     ) async {

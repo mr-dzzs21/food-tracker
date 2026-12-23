@@ -199,41 +199,24 @@ class _ScanPhotoState extends State<ScanPhoto> with TickerProviderStateMixin {
           );
         }
 
-        // Fall back to numbered markers for dense photos. Each number is
-        // repeated in a wrapping legend under the photo.
-        final anchors = widget.labels.map((e) => onBox(e.position)).toList();
-        final dense = anchors.indexed.any(
-          (a) => anchors
-              .take(a.$1)
-              .any(
-                (b) =>
-                    (a.$2.dy - b.dy).abs() < 42 && (a.$2.dx - b.dx).abs() < 290,
-              ),
+        // Every food keeps its name on the photo; close together, the names
+        // move apart and a thin line leads to each food.
+        final dots = [for (final label in widget.labels) onBox(label.position)];
+        final texts = [
+          for (final label in widget.labels)
+            FoodLabel.measure(
+              context,
+              name: label.name,
+              kcal: label.detail,
+              maxWidth: width * 0.62,
+            ),
+        ];
+        final pills = placeFoodLabels(
+          dots: dots,
+          sizes: [for (final text in texts) text.size],
+          box: Size(width, height),
         );
-        final markers = <Offset>[];
-        for (final anchor in anchors) {
-          final p = Offset(
-            anchor.dx.clamp(16, width - 16),
-            anchor.dy.clamp(16, height - 16),
-          );
-          var best = p;
-          if (dense && markers.any((b) => (b - p).distance < 32)) {
-            var distance = double.infinity;
-            for (double y = 16; y <= height - 16; y += 32) {
-              for (double x = 16; x <= width - 16; x += 32) {
-                final test = Offset(x, y);
-                final d = (test - p).distance;
-                if (d < distance &&
-                    markers.every((b) => (b - test).distance >= 32)) {
-                  best = test;
-                  distance = d;
-                }
-              }
-            }
-          }
-          markers.add(best);
-        }
-        final photo = SizedBox(
+        return SizedBox(
           width: width,
           height: height,
           child: ClipRRect(
@@ -269,58 +252,22 @@ class _ScanPhotoState extends State<ScanPhoto> with TickerProviderStateMixin {
                       children: [
                         for (final (index, label) in widget.labels.indexed)
                           if (_shown(index) case final shown when shown > 0)
-                            if (dense)
-                              Positioned(
-                                left: markers[index].dx - 15,
-                                top: markers[index].dy - 15,
-                                child: CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: const Color(0xE5102018),
-                                  child: FittedBox(
-                                    child: Text(
-                                      '${index + 1}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              FoodLabel(
-                                name: label.name,
-                                kcal: label.detail,
-                                at: onBox(label.position),
-                                width: width,
-                                // Left half: the label points right.
-                                right: label.position.dx < 0.55,
-                                shown: shown,
-                              ),
+                            FoodLabel(
+                              name: texts[index].name,
+                              kcal: label.detail,
+                              at: dots[index],
+                              width: width,
+                              right: label.position.dx < 0.55,
+                              shown: shown,
+                              pill: pills[index],
+                              dotOnly: pills[index] == null,
+                            ),
                       ],
                     ),
                   ),
               ],
             ),
           ),
-        );
-        if (!dense) return photo;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            photo,
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                for (final (i, label) in widget.labels.indexed)
-                  Text(
-                    '${i + 1} · ${label.name} ${label.detail}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-              ],
-            ),
-          ],
         );
       },
     );
