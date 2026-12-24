@@ -5,7 +5,7 @@ thank you for your message. The app is complete and ready for customers. Here is
 1. SCREEN RECORDING
 Attached. It was recorded on an iPhone 15 with the current iOS version and starts with launching the app. It shows the diary, adding food, the AI photo, the subscription page with a sandbox purchase, recipes, statistics and the profile.
 - Accounts: the app has no registration and no login. All diary data stays on the device. "Profile > Delete all data" removes it.
-- User-generated content: there is no feed, no profiles, no comments and no contact between users. The only optional contribution: if a packaged product has no picture, a user can photograph the front of the pack for the public food database Open Food Facts. The app explains beforehand that the photo becomes public. An AI check rejects photos that show a person or a different product. Open Food Facts moderates its database, and problems can be reported to us through our support page.
+- User-generated content: there is no feed, no profiles, no comments and no contact between users. The only optional contribution: if a packaged product has no picture, a user can photograph the front of the pack for the public food database Open Food Facts. The app explains beforehand that the photo becomes public. An AI check rejects photos that show a face or a different product. Open Food Facts moderates its database, and problems can be reported to us through our support page.
 
 2. PURPOSE AND AUDIENCE
 Mealtrack AI is a food diary and calorie counter for people who want to lose, keep or gain weight or simply eat more consciously. Logging meals is usually slow. Here the user takes a photo, scans a barcode or searches a food and sees calories and nutrients. It works without an account, ads or tracking.
