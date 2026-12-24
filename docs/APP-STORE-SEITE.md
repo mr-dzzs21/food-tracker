@@ -146,9 +146,11 @@ Privacy Policy: https://mr-dzzs21.github.io/food-tracker/privacy.html
 
 | Feld | Wert |
 |---|---|
-| Support-URL | `https://mr-dzzs21.github.io/food-tracker/kontakt.html` |
+| Support-URL (Deutsch **und** English (U.K.), je Sprache eintragen) | `https://mr-dzzs21.github.io/food-tracker/kontakt.html` |
 | Marketing-URL (freiwillig) | `https://mr-dzzs21.github.io/food-tracker/` |
-| Copyright | `2027 Diyar Kaymaz` (Jahr der Veröffentlichung) |
+| Copyright | `2026 Diyar Kaymaz` (Apple: Jahr, in dem die Rechte entstanden sind; das ©-Zeichen setzt Apple selbst) |
+| App-Preis (Preise und Verfügbarkeit) | Kostenlos (0,00 €) – das Abo hat eigene Preise |
+| Inhaltsrechte (App-Informationen) | **Ja**, fremde Inhalte, und die Rechte sind da: Open Food Facts (ODbL, Fotos CC BY-SA), BLS 4.0 (CC BY 4.0), USDA (gemeinfrei) |
 | Prüfnotiz | steht in `docs/APP-STORE.md`, Abschnitt 6 |
 
 Preise stehen absichtlich nicht in der Beschreibung: In der Schweiz zeigt Apple Franken, und bei einer
