@@ -104,6 +104,83 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           flutter drive --no-pub -d "$device" --driver=test_driver/integration_test.dart --target=integration_test/app_screenshots_test.dart
 
+  # The store build is made with Xcode 26. These two jobs run such a build on
+  # iOS 27, on an iPhone and (iPhone app in its window) on an iPad.
+  ios27-build:
+    name: iOS 27, build with Xcode 26
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: xcodebuild -version
+      - run: flutter build ios --simulator --debug --no-pub --target=integration_test/app_screenshots_test.dart
+      - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app Runner.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-simulator
+          path: Runner.zip
+          retention-days: 3
+
+  ios27:
+    name: iOS 27 flows (${{ matrix.device }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: xcode-27
+    needs: ios27-build
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone-17-Pro, iPad-Air]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - uses: actions/download-artifact@v4
+        with:
+          name: runner-simulator
+      - run: ditto -x -k Runner.zip app
+      - name: Run offline flows on iOS 27
+        env:
+          MEALTRACK_SCREENSHOTS: ${{ runner.temp }}/shots
+          DEVICE: ${{ matrix.device }}
+        run: |
+          xcrun simctl list runtimes
+          pick=$(python3 - <<'PY'
+          import json, os, subprocess
+          runs = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"]))["runtimes"]
+          want = os.environ["DEVICE"]
+          fits = [(tuple(map(int, r["version"].split("."))), r["identifier"], t["identifier"])
+                  for r in runs if r["isAvailable"] and ".iOS-" in r["identifier"]
+                  for t in r["supportedDeviceTypes"] if want in t["identifier"]]
+          _, runtime, device = max(fits)
+          print(runtime, device)
+          PY
+          )
+          set -- $pick
+          echo "Runtime $1, device $2"
+          device=$(xcrun simctl create "Mealtrack iOS 27" "$2" "$1")
+          trap 'xcrun simctl shutdown "$device" || true; xcrun simctl delete "$device"' EXIT
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          flutter drive --no-pub -d "$device" --use-application-binary=app/Runner.app --driver=test_driver/integration_test.dart --target=integration_test/app_screenshots_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.device }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+
   server:
     name: KI-Foto server (typecheck, test)
     runs-on: ubuntu-latest
