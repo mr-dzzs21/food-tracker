@@ -159,10 +159,12 @@ jobs:
           pick=$(python3 - <<'PY'
           import json, os, subprocess
           runs = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"]))["runtimes"]
-          best = max((r for r in runs if r["isAvailable"] and ".iOS-" in r["identifier"]), key=lambda r: tuple(map(int, r["version"].split("."))))
           want = os.environ["DEVICE"]
-          types = [t["identifier"] for t in best["supportedDeviceTypes"] if want in t["identifier"]]
-          print(best["identifier"], types[-1])
+          fits = [(tuple(map(int, r["version"].split("."))), r["identifier"], t["identifier"])
+                  for r in runs if r["isAvailable"] and ".iOS-" in r["identifier"]
+                  for t in r["supportedDeviceTypes"] if want in t["identifier"]]
+          _, runtime, device = max(fits)
+          print(runtime, device)
           PY
           )
           set -- $pick
