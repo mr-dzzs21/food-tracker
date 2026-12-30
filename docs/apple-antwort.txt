@@ -3,7 +3,7 @@ Hello App Review team,
 thank you for your message. The app is complete and ready for customers. Here is the information you asked for.
 
 1. SCREEN RECORDING
-Attached. It was recorded on an iPhone 15 with the current iOS version and starts with launching the app. It shows the diary, adding food, the AI photo, the subscription page with a sandbox purchase, recipes, statistics and the profile.
+Attached. It was recorded on a physical iPhone 15 running iOS 26.0.1 and starts with launching the app. It shows the German version (the app also includes English): subscription page with a sandbox purchase, AI photo of a meal, adding food to the diary, recipes, statistics and profile. We also ran the main screens of the app on iOS 27.2 in the simulator without problems.
 - Accounts: the app has no registration and no login. All diary data stays on the device. "Profile > Delete all data" removes it.
 - User-generated content: there is no feed, no profiles, no comments and no contact between users. The only optional contribution: if a packaged product has no picture, a user can photograph the front of the pack for the public food database Open Food Facts. The app explains beforehand that the photo becomes public. An AI check rejects photos that show a face or a different product. Open Food Facts moderates its database, and problems can be reported to us through our support page.
 

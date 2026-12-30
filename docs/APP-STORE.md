@@ -108,7 +108,7 @@ Länge „7 Tage“ steht als Text in der App (`proTrialBadge`, `proStartTrial`,
 
 - **Seit der Rückfrage von Apple am 24.12.2026** (2.1 „Information Needed – New App Submission“) gilt der ausführliche Text in
   [apple-antwort.txt](apple-antwort.txt) (unter 4000 Zeichen): als Antwort an Apple **und** ins Feld Notizen, dazu ein
-  Bildschirmvideo vom echten iPhone mit aktuellem iOS. Der kurze Text hier war die erste Fassung.
+  Bildschirmvideo vom echten iPhone (iOS 26.0.1, Diyar aktualisiert nicht; iOS 27.2 im Simulator geprüft). Der kurze Text hier war die erste Fassung.
 
 - **Hinweise für die Prüfung** (App-Review-Informationen → Notizen, Englisch):
 
